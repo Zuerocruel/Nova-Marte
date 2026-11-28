@@ -551,8 +551,24 @@ function desenhar(t) {
   const escuro = 1 - Math.min(entra, t > LT.duracao - 2 ? clamp((LT.duracao - t) / 2) : 1, sai < 1 && c.plano_fim < LT.duracao - 0.1 ? Math.max(sai, 0.4) : 1);
   if (escuro > 0) { ctx.fillStyle = `rgba(0,0,0,${escuro})`; ctx.fillRect(0, 0, W, H); }
 }
+// thumb do YouTube: o cenário do instante t, sem legenda nem HUD, com o selo da parte e uma frase curta
+function thumb(t, parte, frase) {
+  const c = cenaEm(t);
+  const k = clamp((t - c.plano_ini) / Math.max(0.1, c.plano_fim - c.plano_ini)), kf = clamp((t - c.inicio) / Math.max(0.1, c.fim - c.inicio));
+  POS = []; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+  (CENAS[c.cena] || CENAS.estatica)(t, k, c.p || {}, kf, c);
+  ctx.fillStyle = COR.fundo; ctx.fillRect(0, 0, W, H);
+  ctx.drawImage(px, 0, 0, PW, PH, -W * 0.08, -H * 0.1, W * 1.16, H * 1.16);
+  const vg = ctx.createRadialGradient(W * 0.62, H * 0.6, H * 0.2, W / 2, H / 2, H);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.75)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = COR.ouro; ctx.fillRect(60, 60, 470, 130); ctx.fillStyle = '#05040a'; ctx.fillRect(72, 72, 446, 106);
+  T('PARTE ' + parte, 295, 128, 58, COR.ouro, { borda: false });
+  T(frase, W * 0.6, 400, 130, '#ffffff', { maxW: W * 0.7 });
+  T('EXPEDIÇÃO NORTE', W * 0.6, 530, 50, COR.ciano, { maxW: W * 0.7 });
+  return tela.toDataURL('image/png');
+}
 function quadro(i) { desenhar(i / LT.fps); return tela.toDataURL('image/jpeg', 0.9); }
 function carregar(lt) { LT = lt; return { quadros: Math.ceil(lt.duracao * lt.fps) }; }
 
-window.desenhar = desenhar; window.quadro = quadro; window.carregar = carregar;
+window.desenhar = desenhar; window.quadro = quadro; window.thumb = thumb; window.carregar = carregar;
 document.fonts.load(`20px ${FONTE}`).then(() => { window.pronto = true; }, () => { window.pronto = true; });

@@ -388,6 +388,26 @@ async def _filmar(n: int, abas: int) -> None:
         srv.shutdown()
 
 
+async def _thumb(n: int, t: float, frase: str) -> Path:
+    from playwright.async_api import async_playwright
+    saida = pasta_saida(n)
+    lt = ler_json(saida / "linha_do_tempo.json")
+    srv, url = servidor()
+    try:
+        async with async_playwright() as pw:
+            b = await _abrir(pw)
+            pg = await _aba(b, url, lt)
+            u = await pg.evaluate("([t, n, f]) => thumb(t, n, f)", [t, n, frase])
+            await b.close()
+    finally:
+        srv.shutdown()
+    png = saida / "thumb_1920.png"
+    png.write_bytes(base64.b64decode(u.split(",", 1)[1]))
+    final = saida / f"thumb_parte{n:02d}.jpg"   # 1280x720 e < 2 MB (limite do YouTube)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(png), "-vf", "scale=1280:720:flags=neighbor", "-q:v", "3", str(final)], check=True)
+    return final
+
+
 async def _previa(n: int, tempos: list[float]) -> list[Path]:
     from playwright.async_api import async_playwright
     saida = pasta_saida(n)
@@ -528,6 +548,7 @@ def main() -> None:
     ap.add_argument("--previa", type=float, nargs="+")
     ap.add_argument("--a-partir-de", choices=ETAPAS, default="voz")
     ap.add_argument("--abas", type=int, default=4)
+    ap.add_argument("--thumb", nargs=2, metavar=("SEGUNDO", "FRASE"), help='thumb do YouTube: --thumb 562 "36 HORAS"')
     a = ap.parse_args()
     n = a.parte
     rot = ler_json(pasta_parte(n) / "roteiro.json")
@@ -539,6 +560,9 @@ def main() -> None:
         com_voz = all((CACHE / f"{chave(f)}.json").exists() for f in falas)
         vozes = {f["id"]: ({**ler_json(CACHE / f"{chave(f)}.json"), "audio": None} if com_voz else estimar(f)) for f in falas}
         print(escrever_md(n, rot, linha_do_tempo(rot, falas, vozes)))
+        return
+    if a.thumb:
+        print(asyncio.run(_thumb(n, float(a.thumb[0]), a.thumb[1])))
         return
     if a.previa:
         for p in asyncio.run(_previa(n, a.previa)):
