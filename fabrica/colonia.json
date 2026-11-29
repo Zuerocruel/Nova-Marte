@@ -676,7 +676,8 @@
             "progresso": [
               0.6,
               1
-            ]
+            ],
+            "tomada": "oxiValvula"
           },
           {
             "fala": "Oxigênio fabricado em Marte! Cada respiração agora é feita aqui mesmo.",
@@ -688,7 +689,34 @@
             "progresso": [
               1,
               1
-            ]
+            ],
+            "tomada": "oxiPrimeiroAr"
+          }
+        ],
+        "etapas": [
+          {
+            "de": 0.15,
+            "ate": 0.38,
+            "tomada": "oxiCilindros",
+            "fala": "Os tanques chegam deitados. Bolsas de ar enchem embaixo deles e põem cada um de pé, sem guindaste."
+          },
+          {
+            "de": 0.38,
+            "ate": 0.6,
+            "tomada": "oxiCeramica",
+            "fala": "Numa tenda limpa, um braço robótico empilha placas finas de cerâmica: é ali que o gás carbônico vira oxigênio, a oitocentos graus."
+          },
+          {
+            "de": 0.6,
+            "ate": 0.8,
+            "tomada": "oxiTubos",
+            "fala": "Depois, os tubos de cobre. Cada junta ganha espuma: se borbulhar, está vazando."
+          },
+          {
+            "de": 0.8,
+            "ate": 1.0,
+            "tomada": "oxiFiltro",
+            "fala": "Por último, o nariz do gerador: uma hélice puxa o ar de Marte por um filtro que segura a poeira."
           }
         ]
       }
@@ -786,7 +814,21 @@
               1
             ]
           }
-        ]
+        ],
+        "fundacao": {
+          "abre": "Com a obra pronta, ninguém foi descansar: a colônia já começou a Oficina dos Robôs.",
+          "etapas": [
+            {
+              "tomada": "oficRodo",
+              "fala": "E quem aplaina o terreno são os próprios robôs de carga: dois deles puxam uma lâmina de aço, como um rodo gigante."
+            },
+            {
+              "tomada": "oficEstacas",
+              "fala": "Depois, estacas de rosca são parafusadas fundo no chão, e as placas de grelha do piso encaixam por cima."
+            }
+          ],
+          "fecha": "Fim do dia: piso de aço pronto, {pct} por cento!"
+        }
       }
     },
     {

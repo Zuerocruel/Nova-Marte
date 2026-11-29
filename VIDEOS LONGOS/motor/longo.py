@@ -52,6 +52,11 @@ VOZES = {   # vozes nativas brasileiras (desde a Parte 2); a Vega e o Batata só
     "vega_p1": {"voice_id": "nPczCjzI2devNBz1zQrb", "nome": "Brian"},
     "batata_p1": {"voice_id": "TX3LPaxmHKxFdv7VOQHJ", "nome": "Liam"},
 }
+# ritmo "tenso" (desde a Parte 2): voz mais solta (stability 0 = Creative no v3), narrador desacelerado sem mudar o tom
+# (rubberband) e pausas que dependem da emoção da fala, para a frase "assentar" com o ambiente e a trilha
+TEMPO_VOZ = {"narrador": 0.92, "outros": 0.97}
+SUSSURRO = ("whisper", "quiet", "soft", "uneasy", "scared", "nervous", "hushed")
+CORRIDA = ("urgent", "panick", "breathless", "shouting", "desperate")
 PAUSA = 0.45          # silêncio padrão depois de cada fala (s); a fala pode pedir mais ("pausa")
 ABERTURA = 0.8        # respiro antes da primeira fala
 FIM = 4.0             # tela final depois da pergunta
@@ -65,10 +70,20 @@ AMBIENTE = {
     "filtro": ("barraca", 0.8), "estatica": ("estatica", 0.8), "mapa": ("espaco", 1.0), "planeta": ("espaco", 1.0),
     "pulsos": ("estatica", 0.35), "dunas": ("vento", 0.35), "caminhada": ("capacete", 1.0), "traje": ("coracao", 1.0),
     "topo": ("capacete", 0.8), "partindo": ("capacete", 1.0), "marcas": ("vento", 0.4), "pergunta": ("espaco", 0.7),
+    # Parte 2
+    "trilha": ("capacete", 0.8), "dupla": ("vento", 0.4), "recarga": ("capacete", 0.6), "baliza": ("vento", 0.5),
+    "treno": ("vento", 0.45), "medida": ("vento", 0.4), "redemoinho": ("tempestade", 0.45), "embacado": ("capacete", 1.0),
+    "crista": ("vento", 0.6), "porDoSol": ("vento", 0.35), "noite": ("espaco", 0.8), "escotilha": ("vento", 0.3),
+    "luzes": ("espaco", 0.9),
 }
 
 
-AMBIENTE2 = {"caminhada": ("passos", 0.7), "dunas": ("passos", 0.3)}
+# camadas extras por cenário: passos, ventilação do traje (dentro do capacete), respiração ofegante nas crises
+DENTRO_TRAJE = {"frente", "dunas", "caminhada", "topo", "partindo", "marcas", "traje", "trilha", "crista", "porDoSol",
+                "medida", "luzes", "embacado", "recarga", "escotilha", "noite", "dupla", "baliza", "treno", "redemoinho"}
+AMBIENTE2 = {"caminhada": [("passos", 0.7)], "dunas": [("passos", 0.3)], "trilha": [("passos", 0.6), ("areia", 0.5)],
+             "crista": [("respira", 1.3), ("areia", 0.7)], "embacado": [("respira", 1.1)], "traje": [("respira", 1.0)],
+             "medida": [("areia", 0.35)], "noite": [("gelo", 0.6)], "escotilha": [("gelo", 0.4)], "luzes": [("gelo", 0.4)]}
 
 # ------------------------------------------------------------------ util
 def ler_env() -> None:
@@ -105,18 +120,38 @@ def limpo(texto: str) -> str:
     return TAG.sub("", texto).strip()
 
 
+def ritmo_tenso(f: dict, tags: list[str], ultima: bool) -> tuple[float, float]:
+    """(pausa depois da fala, tempo da voz) no ritmo tenso: corrida = respiro curto; sussurro = silêncio longo;
+    frase curta ganha tempo para pesar; fim de capítulo respira mais."""
+    tl = [m.lower() for m in tags]
+    tem = lambda grupo: any(m.startswith(x) for m in tl for x in grupo)
+    corre, baixo = tem(CORRIDA), tem(SUSSURRO)
+    pausa = 0.45 if corre else 1.15 if baixo else 0.95 if tem(("tense", "serious", "firm")) else 0.8
+    if len(limpo(f["t"])) < 28:
+        pausa += 0.35
+    pausa = max(pausa, f.get("pausa", 0) * 1.7) + (1.3 if ultima else 0)
+    base = TEMPO_VOZ["narrador" if f.get("voz", "narrador") == "narrador" else "outros"]
+    tempo = 1.0 if corre else base - (0.03 if baixo else 0)
+    return round(min(pausa, 4.5), 2), tempo
+
+
 def falas_planas(rot: dict) -> list[dict]:
     """As falas em ordem, cada uma com o bloco, o relógio e o HUD herdados da anterior."""
     out, relogio, hud = [], "", {}
+    tenso = rot.get("ritmo") == "tenso"
+    ajustes = {**AJUSTES, "stability": rot.get("estabilidade", AJUSTES["stability"])}
     for bi, b in enumerate(rot["blocos"]):
         for fi, f in enumerate(b["falas"]):
             relogio = f.get("r", relogio)
             hud = {**hud, **f.get("h", {})}
+            tags = re.findall(r"\[([^\]]+)\]", f["t"])
+            pausa, tempo = ritmo_tenso(f, tags, fi == len(b["falas"]) - 1) if tenso else (f.get("pausa", PAUSA), 1.0)
             out.append({"id": f"{bi:02d}-{fi:02d}", "ref": f"{b['id']}-{fi}", "bloco": b["id"], "bloco_nome": b["nome"],
                         "primeira_do_bloco": fi == 0, "texto": f["t"], "legenda": limpo(f["t"]), "cena": f["c"],
-                        "p": f.get("p", {}), "relogio": relogio, "hud": dict(hud), "pausa": f.get("pausa", PAUSA),
+                        "p": f.get("p", {}), "relogio": relogio, "hud": dict(hud), "pausa": pausa, "tempo": tempo, "ajustes": ajustes,
+                        "revela": bool(f.get("revela")),
                         "voz": rot.get("vozes", {}).get(f.get("voz", "narrador"), f.get("voz", "narrador")), "radio": bool(f.get("radio")), "intercom": bool(f.get("intercom")), "mix": f.get("mix", 1.0),
-                        "sons": f.get("sons", []), "tom": re.findall(r"\[([^\]]+)\]", f["t"]), "cam": f.get("cam")})
+                        "sons": f.get("sons", []), "tom": tags, "cam": f.get("cam")})
     return out
 
 
@@ -127,7 +162,7 @@ def mmss(s: float) -> str:
 # ------------------------------------------------------------------ voz (ElevenLabs, cache próprio)
 def chave(f: dict) -> str:
     v = VOZES[f["voz"]]["voice_id"]
-    return hashlib.sha1(json.dumps([v, MODELO, AJUSTES, f["texto"]], ensure_ascii=False).encode()).hexdigest()[:20]
+    return hashlib.sha1(json.dumps([v, MODELO, f.get("ajustes", AJUSTES), f["texto"]], ensure_ascii=False).encode()).hexdigest()[:20]
 
 
 def palavras_de(chars, ini, fim) -> list[dict]:
@@ -197,7 +232,7 @@ def gerar_voz(falas: list[dict], sem_voz: bool) -> dict:
         if not meta.exists():
             r = s.post(f"https://api.elevenlabs.io/v1/text-to-speech/{VOZES[f['voz']]['voice_id']}/with-timestamps",
                        params={"output_format": "mp3_44100_128"}, timeout=240,
-                       json={"text": f["texto"], "model_id": MODELO, "language_code": "pt", "voice_settings": AJUSTES})
+                       json={"text": f["texto"], "model_id": MODELO, "language_code": "pt", "voice_settings": f.get("ajustes", AJUSTES)})
             r.raise_for_status()
             j = r.json()
             mp3.write_bytes(base64.b64decode(j["audio_base64"]))
@@ -218,18 +253,21 @@ def duracao(arq: Path) -> float:
 
 # ------------------------------------------------------------------ linha do tempo
 def linha_do_tempo(rot: dict, falas: list[dict], vozes: dict) -> dict:
-    t = ABERTURA
+    t = ABERTURA * (1.6 if rot.get("ritmo") == "tenso" else 1)
     cenas, capitulos = [], []
-    for f in falas:
+    for i, f in enumerate(falas):
         v = vozes[f["id"]]
+        k = f.get("tempo", 1.0)
         if f["primeira_do_bloco"]:
             capitulos.append({"t": round(t, 2), "nome": f"{f['relogio']} — {f['bloco_nome']}" if f["relogio"] else f["bloco_nome"]})
         ini = t
-        fim_voz = ini + v["duracao"]
-        fim = fim_voz + f["pausa"]
-        cenas.append({**{k: f[k] for k in ("id", "ref", "bloco", "cena", "p", "relogio", "hud", "voz", "radio", "intercom", "mix", "sons", "tom", "cam")},
+        fim_voz = ini + v["duracao"] / k
+        pausa = max(f["pausa"], 1.5) if i + 1 < len(falas) and falas[i + 1].get("revela") else f["pausa"]
+        fim = fim_voz + pausa
+        cenas.append({**{q: f[q] for q in ("id", "ref", "bloco", "cena", "p", "relogio", "hud", "voz", "radio", "intercom", "mix", "sons", "tom", "cam", "revela")},
+                      "tempo": k,
                       "texto": f["legenda"], "inicio": round(ini, 3), "fim_voz": round(fim_voz, 3), "fim": round(fim, 3),
-                      "palavras": [{"p": w["p"], "i": round(ini + w["i"], 3), "f": round(ini + w["f"], 3)} for w in v["palavras"]],
+                      "palavras": [{"p": w["p"], "i": round(ini + w["i"] / k, 3), "f": round(ini + w["f"] / k, 3)} for w in v["palavras"]],
                       "audio": v["audio"]})
         t = fim
     # cenas seguidas com o mesmo cenário viram um "plano" contínuo (a animação não recomeça a cada frase)
@@ -240,7 +278,7 @@ def linha_do_tempo(rot: dict, falas: list[dict], vozes: dict) -> dict:
         c["plano_fim"] = cenas[i + 1]["plano_fim"] if i + 1 < len(cenas) and cenas[i + 1]["cena"] == c["cena"] else c["fim"]
     total = t + FIM
     cenas[-1]["fim"] = cenas[-1]["plano_fim"] = round(total, 3)
-    return {"parte": rot["parte"], "titulo": rot["titulo"], "fps": FPS, "duracao": round(total, 3),
+    return {"parte": rot["parte"], "titulo": rot["titulo"], "fps": FPS, "duracao": round(total, 3), "ritmo": rot.get("ritmo", ""),
             "cenas": cenas, "capitulos": capitulos, "sfx": efeitos(cenas) + transicoes(cenas), "ambiente": ambientes(cenas),
             "musica": trilha(cenas, total)}
 
@@ -251,6 +289,9 @@ def efeitos(cenas: list[dict]) -> list[dict]:
     por_ref = {c["ref"]: c for c in cenas}
     sfx = []
     for c in cenas:
+        if c.get("revela"):
+            sfx.append({"tipo": "subida", "t": round(max(0.0, c["inicio"] - 2.9), 3), "vol": 0.8})
+            sfx.append({"tipo": "impacto", "t": round(c["inicio"] - 0.04, 3), "vol": 0.55})
         for s in c.get("sons", []):
             base = c["fim_voz"] if s.get("de") == "fim" else c["inicio"]
             t0 = max(0.0, base + s.get("t", 0.0))
@@ -317,6 +358,8 @@ def trilha(cenas: list[dict], total: float) -> list[dict]:
     out = []
     for pl in planos:
         h = "silencio" if pl["cs"][0]["cena"] == "pergunta" else humor(pl["cs"])
+        for c in pl["cs"]:
+            c["clima"] = h   # a imagem usa o mesmo clima da trilha (cor, vinheta)
         if out and out[-1]["humor"] == h:
             out[-1]["fim"] = pl["fim"]
         else:
@@ -337,8 +380,10 @@ def ambientes(cenas: list[dict]) -> list[dict]:
         if c["cena"] == "acampamento":
             vol = 0.35 + 0.65 * c["p"].get("tempestade", 0.5)
         out.append({"tipo": tipo, "t": c["plano_ini"], "dur": round(c["plano_fim"] - c["plano_ini"], 3), "vol": vol})
-        if c["cena"] in AMBIENTE2:   # segunda camada (passos na areia...)
-            t2, v2 = AMBIENTE2[c["cena"]]
+        camadas = list(AMBIENTE2.get(c["cena"], []))
+        if c["cena"] in DENTRO_TRAJE:
+            camadas.append(("suporte", 1.5))
+        for t2, v2 in camadas:   # camadas extras (passos, areia, ventilação do traje...)
             out.append({"tipo": t2, "t": c["plano_ini"], "dur": round(c["plano_fim"] - c["plano_ini"], 3), "vol": v2})
     return out
 
@@ -370,11 +415,14 @@ def escrever_md(n: int, rot: dict, lt: dict) -> Path:
         linhas.append(f"- `{mmss(cena['inicio'])}` {visual} {cena['relogio']}{quem} — {falas[cena['id']]['texto']}"
                       + (f" 🔊 {sons}" if sons else "") + "  ")
         linhas.append(f"  **{cena['texto'].upper()}**")
-    planos, alertas = [], []
+    planos, alertas = [], []   # imagem "parada" = mesmo cenário com os mesmos parâmetros (troca de fase conta como imagem nova)
     for cena in lt["cenas"]:
-        if not planos or planos[-1][0] != cena["plano_ini"]:
-            planos.append((cena["plano_ini"], cena["plano_fim"], cena["cena"]))
-    for ini, fim, nome in planos:
+        chave_img = (cena["cena"], json.dumps({k: v for k, v in cena["p"].items() if k not in ("contagem", "timer", "luz", "pct")}, sort_keys=True))
+        if planos and planos[-1][3] == chave_img and planos[-1][1] == cena["inicio"]:
+            planos[-1][1] = cena["fim"]
+        else:
+            planos.append([cena["inicio"], cena["fim"], cena["cena"], chave_img])
+    for ini, fim, nome, _ in planos:
         if fim - ini > 15 and nome != "pergunta":
             alertas.append(f"- ⚠ `{mmss(ini)}` cenário **{nome}** fica {fim - ini:.0f}s na tela: troque de cenário ou mostre o que a fala diz (máx. ~15 s)")
     for cena in lt["cenas"]:
@@ -382,15 +430,7 @@ def escrever_md(n: int, rot: dict, lt: dict) -> Path:
             alertas.append(f"- ⚠ `{mmss(cena['inicio'])}` fala de {cena['fim'] - cena['inicio']:.0f}s no primeiro minuto: quebre em frases curtas")
     linhas += ["", "## Ritmo (retenção)", "", "Câmera automática: cada fala vira tomadas de 2–4 s; regra: nenhum cenário parado mais de ~15 s, "
                "e no primeiro minuto nenhuma fala acima de ~9 s.", ""] + (alertas or ["- ✔ sem alertas"])
-    linhas += ["", "## Checklist", "",
-               "- [x] Primeira frase com horário exato e evento acontecendo (SOL 11 · 19:42, a voz some)",
-               "- [x] Prazo concreto até 4% (38 minutos até a tempestade; VOLTA-CASA em 36 h)",
-               "- [x] Plantado no começo volta no fim (VOLTA-CASA dispara às 07:42 e o rover parte sem eles)",
-               "- [x] 4 loops abertos; as marcas frescas, o 4-1-7 e a frase da Vega ficam para a Parte 2",
-               "- [x] 5 fatos reais (sem GPS, pressão/ebulição, poeira e o Opportunity, rotina no isolamento, 0,84 kg O₂/dia)",
-               "- [x] Virada a cada ~60–90 s (11 blocos)", "- [x] Respiro: o filtro e a semente do VinnY",
-               "- [x] 2ª pessoa, sem metalinguagem; ninguém tira o traje", "- [x] Pergunta de duas opções no fim e na descrição",
-               "- [x] Nada do vídeo de referência", "- [x] Bate com a bíblia e com o ep. 13 dos Shorts (mesma gravação)"]
+    linhas += ["", "## Checklist", ""] + [f"- [x] {x}" for x in rot.get("checklist", [])]
     arq = pasta_parte(n) / "roteiro.md"
     arq.write_text("\n".join(linhas) + "\n", encoding="utf-8")
     return arq
@@ -525,17 +565,34 @@ SFX = {
                "volume='if(lt(t\\,0.5)\\,pow(t/0.5\\,3)\\,exp(-(t-0.5)*16))':eval=frame,volume=1.6"),
     "impacto": ("aevalsrc=0.95*sin(2*PI*(62-30*t)*t)*exp(-2.6*t)+0.3*(random(0)-0.5)*exp(-14*t):s=44100:d=2.6",
                 "lowpass=f=260,aecho=0.8:0.5:90|170:0.3|0.18"),
+    "metal": ("aevalsrc=0.5*sin(2*PI*310*t)*exp(-5*t)+0.35*sin(2*PI*787*t)*exp(-7*t)+0.2*sin(2*PI*1453*t)*exp(-11*t):s=44100:d=1.6",
+              "aecho=0.7:0.5:60:0.3"),
+    "subida": ("aevalsrc=0.22*sin(2*PI*(90*t+14*t*t*t))*pow(t/2.9\\,2)+0.3*(random(0)-0.5)*pow(t/2.9\\,4):s=44100:d=2.9",
+               "highpass=f=120,lowpass=f=5000,aecho=0.8:0.6:80|140:0.35|0.2,afade=t=out:st=2.8:d=0.1"),
     "motor": ("aevalsrc=0.22*sin(2*PI*(170+50*t)*t)+0.12*sin(2*PI*(340+100*t)*t)+0.18*(random(0)-0.5):s=44100:d=4.5",
               "lowpass=f=1400,afade=t=in:d=0.8,afade=t=out:st=3.2:d=1.3"),
 }
 # ambientes (camas longas); {d} = duração
 AMB = {
-    "vento": "anoisesrc=color=brown:amplitude=0.6:d={d}[a];[a]lowpass=f=520,volume='0.45+0.35*sin(t*0.53)*sin(t*0.21)':eval=frame",
+    "vento": "anoisesrc=color=brown:amplitude=0.6:d={d}[a];anoisesrc=color=pink:amplitude=0.4:d={d}[b];"
+             "[a]lowpass=f=520,volume='0.45+0.35*sin(t*0.53)*sin(t*0.21)':eval=frame[a2];"
+             "[b]bandpass=f=1300:t=h:w=500,volume='0.5*pow(max(0\\,sin(t*0.23)*sin(t*0.61+1))\\,2)':eval=frame[b2];[a2][b2]amix=2:normalize=0",
     "tempestade": "anoisesrc=color=pink:amplitude=0.6:d={d}[a];[a]bandpass=f=700:t=h:w=900,volume='1.4+1.1*abs(sin(t*0.9)*sin(t*0.37))':eval=frame",
     "barraca": "anoisesrc=color=brown:amplitude=0.5:d={d}[a];sine=f=118:d={d}[b];[a]lowpass=f=230,volume='0.35+0.2*abs(sin(t*0.8))':eval=frame[a2];"
                "[b]volume=0.035[b2];[a2][b2]amix=2:normalize=0",
     "estatica": "anoisesrc=color=white:amplitude=0.4:d={d}[a];[a]bandpass=f=2400:t=h:w=2600,volume='0.5+0.25*abs(sin(t*7.3)*sin(t*3.1))':eval=frame",
-    "espaco": "sine=f=41:d={d}[a];sine=f=61.5:d={d}[b];[a][b]amix=2:normalize=0,volume='0.5*(0.7+0.3*sin(t*0.4))':eval=frame",
+    "espaco": "sine=f=41:d={d}[a];sine=f=61.5:d={d}[b];anoisesrc=color=brown:amplitude=0.4:d={d}[c];[c]lowpass=f=300,volume=0.35[c2];"
+              "[a][b][c2]amix=3:normalize=0,volume='0.5*(0.7+0.3*sin(t*0.4))':eval=frame",
+    # ventilação do suporte de vida dentro do capacete: chiado baixo constante + zumbido leve
+    "suporte": "anoisesrc=color=pink:amplitude=0.3:d={d}[a];sine=f=96:d={d}[b];[a]bandpass=f=420:t=h:w=300,volume=0.45[a2];"
+               "[b]volume=0.025,tremolo=f=0.3:d=0.3[b2];[a2][b2]amix=2:normalize=0",
+    # respiração ofegante (crises): inspira/expira rápido, ~0.55 Hz
+    "respira": "anoisesrc=color=pink:amplitude=0.6:d={d}[a];[a]bandpass=f=1100:t=h:w=1400,"
+               "volume='0.9*pow(max(0\\,sin(2*PI*t*0.55))\\,3)+0.5*pow(max(0\\,sin(2*PI*t*0.55+2.6))\\,4)':eval=frame",
+    # areia raspando (trenó / descida)
+    "areia": "anoisesrc=color=white:amplitude=0.4:d={d}[a];[a]highpass=f=2500,lowpass=f=7000,volume='0.35+0.3*abs(sin(t*1.7)*sin(t*0.9))':eval=frame",
+    # frio da noite: estalos de gelo esparsos
+    "gelo": "anoisesrc=color=white:amplitude=0.9:d={d}[a];[a]highpass=f=3000,volume='gt(random(0)\\,0.985)*0.9':eval=frame,aecho=0.6:0.5:45:0.3",
     "capacete": "anoisesrc=color=pink:amplitude=0.5:d={d}[a];anoisesrc=color=brown:amplitude=0.5:d={d}[b];"
                 "[a]bandpass=f=900:t=h:w=1200,volume='0.7*pow(max(0\\,sin(2*PI*t*0.3))\\,2)':eval=frame[a2];[b]lowpass=f=300,volume=0.25[b2];[a2][b2]amix=2:normalize=0",
     "passos": "anoisesrc=color=brown:amplitude=0.9:d={d}[a];[a]highpass=f=180,lowpass=f=1500,"
@@ -546,18 +603,45 @@ AMB = {
 
 
 # trilha de fundo (sintetizada, estéreo com leve desafinação entre os canais); {d} = duração
-MUSICA = {
-    "tensao": "aevalsrc='0.30*sin(2*PI*55*t)+0.15*sin(2*PI*82.41*t)+0.08*sin(2*PI*58.27*t)*(0.5+0.5*sin(2*PI*0.13*t))"
-              "+0.55*sin(2*PI*44*t)*exp(-9*mod(t\\,0.85))|0.30*sin(2*PI*55.25*t)+0.15*sin(2*PI*82.7*t)"
-              "+0.08*sin(2*PI*58.5*t)*(0.5+0.5*sin(2*PI*0.11*t))+0.55*sin(2*PI*44*t)*exp(-9*mod(t\\,0.85))':s=44100:d={d},lowpass=f=900",
-    "calma": "aevalsrc='(0.22*sin(2*PI*73.42*t)+0.12*sin(2*PI*110*t)+0.09*sin(2*PI*146.83*t)+0.07*sin(2*PI*174.61*t)+0.05*sin(2*PI*220*t))"
-             "*(0.65+0.35*sin(2*PI*0.07*t))|(0.22*sin(2*PI*73.6*t)+0.12*sin(2*PI*110.3*t)+0.09*sin(2*PI*147.1*t)+0.07*sin(2*PI*174.9*t)"
-             "+0.05*sin(2*PI*220.4*t))*(0.65+0.35*sin(2*PI*0.06*t+1))':s=44100:d={d},lowpass=f=1600",
-    "misterio": "aevalsrc='0.26*sin(2*PI*49*t)+0.035*sin(2*PI*1174.66*t*(1+0.002*sin(2*PI*5*t)))*pow(sin(2*PI*0.09*t)\\,2)"
-                "+0.025*sin(2*PI*1661.2*t)*pow(sin(2*PI*0.07*t+1)\\,2)|0.26*sin(2*PI*49.2*t)+0.035*sin(2*PI*1176*t*(1+0.002*sin(2*PI*5.3*t)))"
-                "*pow(sin(2*PI*0.08*t+2)\\,2)+0.025*sin(2*PI*1663*t)*pow(sin(2*PI*0.06*t)\\,2)':s=44100:d={d},aecho=0.8:0.7:400|700:0.3|0.2",
-}
-VOL_MUSICA = {"tensao": 0.3, "calma": 0.24, "misterio": 0.32}
+def _musica() -> dict:
+    """Trilha sintetizada, estéreo (canal direito levemente desafinado). {d} = duração do trecho.
+    tensão: drone grave serrilhado + segunda menor que incha + batida de coração + cluster agudo em trêmolo, crescendo.
+    mistério: sub grave + sinos de trítono com eco longo + nota que incha e corta.
+    calma: pad de acordes (Rém, Si♭, Fá, Dó) que trocam devagar, cruzando em seno² (nunca dá clique)."""
+    def serra(f, a):   # 4 harmônicos = timbre de cordas graves
+        return f"{a}*(sin(2*PI*{f}*t)+0.5*sin(2*PI*{2*f}*t)+0.33*sin(2*PI*{3*f}*t)+0.22*sin(2*PI*{4*f}*t))"
+
+    def tensao(dt):
+        cresce = "(0.5+0.5*t/{d})"
+        coracao = ("0.6*sin(2*PI*44*t)*(exp(-16*mod(t\\,0.86))+0.7*exp(-16*(mod(t\\,0.86)-0.25))*gte(mod(t\\,0.86)\\,0.25))")
+        agudo = (f"(0.018*sin(2*PI*{880 + dt}*t)+0.014*sin(2*PI*{932.33 + dt}*t))*(0.5+0.5*sin(2*PI*6.5*t))*pow(t/{{d}}\\,1.5)")
+        menor = f"0.06*sin(2*PI*{58.27 + dt}*t)*pow(sin(2*PI*0.045*t)\\,2)"
+        return f"({serra(55 + dt, 0.11)}+{menor}+{agudo})*{cresce}+{coracao}*{cresce}"
+
+    def misterio(dt):
+        sinos = "+".join(f"0.07*sin(2*PI*{f + dt}*t)*exp(-1.3*mod(t+{o}\\,{per}))"
+                         for f, per, o in ((587.33, 3.7, 0.0), (830.61, 5.3, 1.9), (698.46, 7.1, 4.2)))
+        incha = f"0.05*sin(2*PI*{220 + dt}*t)*pow(mod(t\\,6.4)/6.4\\,3)"
+        return f"0.22*sin(2*PI*{49 + dt / 2}*t)+0.08*sin(2*PI*{73.42 + dt}*t)*pow(sin(2*PI*0.06*t)\\,2)+{sinos}+{incha}"
+
+    def calma(dt):
+        acordes = [(73.42, 110, 146.83, 174.61), (58.27, 116.54, 146.83, 174.61), (87.31, 130.81, 174.61, 220), (65.41, 130.81, 164.81, 196)]
+        def camada(desloc, pares):   # cada camada toca 2 acordes, alternando a cada 16 s, e some no ponto da troca
+            idx = f"mod(floor((t+{desloc})/16)\\,2)"
+            notas = "+".join(f"{a}*sin(2*PI*if(eq({idx}\\,0)\\,{acordes[pares[0]][n] + dt}\\,{acordes[pares[1]][n] + dt})*t)"
+                             for n, a in enumerate((0.16, 0.1, 0.08, 0.06)))
+            return f"({notas})*pow(sin(PI*(t+{desloc})/16)\\,2)"
+        return f"{camada(0, (0, 2))}+{camada(8, (1, 3))}"
+
+    filtros = {"tensao": "lowpass=f=2400,aecho=0.8:0.6:140|260:0.3|0.18",
+               "misterio": "aecho=0.8:0.7:500|900:0.35|0.25",
+               "calma": "lowpass=f=1500,aecho=0.8:0.6:180|330:0.28|0.16"}
+    return {nome: f"aevalsrc='{fn(0)}|{fn(0.4)}':s=44100:d={{d}},{filtros[nome]}"
+            for nome, fn in (("tensao", tensao), ("misterio", misterio), ("calma", calma))}
+
+
+MUSICA = _musica()
+VOL_MUSICA = {"tensao": 0.42, "calma": 0.3, "misterio": 0.4}
 
 
 def trecho_musica(d: Path, tipo: str, dur: float) -> Path:
@@ -628,7 +712,8 @@ def montar(n: int, sem_voz: bool) -> Path:
 
     RADIO = "highpass=f=320,lowpass=f=3100,acrusher=bits=10:mix=0.25,volume=1.4"
     INTERCOM = "highpass=f=180,lowpass=f=5200,volume=1.15"   # comunicador do traje, de perto: limpo, só um pouco abafado
-    voz = [(c["audio"], c["inicio"], ",".join(x for x in (RADIO if c.get("radio") else INTERCOM if c.get("intercom") else "", f"volume={c.get('mix', 1.0)}" if c.get("mix", 1.0) != 1.0 else "") if x))
+    lento = lambda c: f"rubberband=tempo={c['tempo']}:formant=preserved" if c.get("tempo", 1.0) != 1.0 else ""
+    voz = [(c["audio"], c["inicio"], ",".join(x for x in (lento(c), RADIO if c.get("radio") else INTERCOM if c.get("intercom") else "", f"volume={c.get('mix', 1.0)}" if c.get("mix", 1.0) != 1.0 else "") if x))
            for c in lt["cenas"] if c.get("audio")]
     efeitos = [(str(trecho_assobio(sd, s["dur"])) if s["tipo"] == "assobio" else str(sd / f"{s['tipo']}.wav"), s["t"],
                 f"volume={s.get('vol', 1.0)}" if s.get("vol", 1.0) != 1.0 else "") for s in lt["sfx"]]
@@ -643,8 +728,8 @@ def montar(n: int, sem_voz: bool) -> Path:
     mixar(amb, amb_wav)
     # ambiente abaixa quando a voz entra (sidechain); efeitos ficam por cima, sem abaixar
     ff("-i", voz_wav, "-i", fx_wav, "-i", amb_wav, "-filter_complex",
-       "[0]asplit=2[v][sc];[2][sc]sidechaincompress=threshold=0.04:ratio=5:attack=25:release=500[a];"
-       "[v][1][a]amix=3:normalize=0:weights=1 0.9 0.6,loudnorm=I=-15:TP=-1.5:LRA=13[o]", "-map", "[o]", "-ar", 44100, mix)
+       "[0]asplit=2[v][sc];[2][sc]sidechaincompress=threshold=0.03:ratio=7:attack=30:release=900[a];"
+       "[v][1][a]amix=3:normalize=0:weights=1 0.9 0.75,loudnorm=I=-15:TP=-1.5:LRA=13[o]", "-map", "[o]", "-ar", 44100, mix)
     final = saida / (f"parte{n:02d}" + ("_previa_sem_voz" if sem_voz else "") + ".mp4")
     ff("-framerate", FPS, "-i", saida / "quadros" / "%06d.jpg", "-i", mix, "-c:v", "libx264", "-preset", "medium", "-crf", 18,
        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", final)
@@ -674,7 +759,7 @@ def main() -> None:
 
     if a.md:
         com_voz = all((CACHE / f"{chave(f)}.json").exists() for f in falas)
-        vozes = {f["id"]: ({**ler_json(CACHE / f"{chave(f)}.json"), "audio": None} if com_voz else estimar(f)) for f in falas}
+        vozes = {f["id"]: ({**ler_json(CACHE / f"{chave(f)}.json"), "audio": "cache"} if com_voz else estimar(f)) for f in falas}
         print(escrever_md(n, rot, linha_do_tempo(rot, falas, vozes)))
         return
     if a.thumb:

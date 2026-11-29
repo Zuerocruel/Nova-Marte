@@ -402,7 +402,7 @@ def coletar(numero: int, so_fundadores: bool = False) -> dict:
         "fonte_obras": fonte_obras,
         "crateras": [] if so_fundadores else crateras(db, campos, ultimo),
         "servicos": {FURIA: [], DESTAQUE: []} if so_fundadores else fila_de_servicos(db, campos, numero),
-        # quem entrou pelos comentários e ainda não se cadastrou (sem casa; não conta na população nem no ritmo)
+        # quem entrou pelos comentários e ainda não se cadastrou (sem casa, mas CONTA na população e no ritmo)
         "andarilhos": [] if so_fundadores else andarilhos(db),
         "handles_colonos": [] if so_fundadores else sorted(handles_dos_colonos(db)),
         "no_banco": {  # sempre registrado, mesmo quando o episódio ignora (modo só fundadores)
@@ -428,9 +428,20 @@ def coletar(numero: int, so_fundadores: bool = False) -> dict:
         }
     dados["populacao"] = len(col["fundadores"]) + dados["colonos_total"]
     fora = config.ausentes(numero)
-    for c in dados["mundo"]:
-        if c["codigo"] in fora:
-            c["ausente"] = True   # em expedição: some do mapa e das tomadas (fabrica/expedicao.json)
+    # andarilhos (entraram pelos comentários, sem casa) FAZEM PARTE da colônia (dono, ep. 11): entram na população;
+    # os andarilhos novos deste episódio só contam hoje
+    anda = dados.get("andarilhos", [])
+    dados["populacao"] += len(anda)
+    dados["populacao_anterior"] = dados.get("populacao_anterior", 0) + sum(1 for x in anda if not x.get("novo"))
+    fora_aqui = [c for c in dados["mundo"] if c["codigo"] in fora]
+    for c in fora_aqui:
+        c["ausente"] = True   # em expedição: some do mapa e das tomadas (fabrica/expedicao.json)
+    # quem está na expedição NÃO conta na população da colônia (pedido do dono, ep. 11): o mesmo número vale
+    # para a cena da população, a mão de obra, as imagens e o POV. O anterior também desconta, para não virar "queda".
+    if fora_aqui:
+        dados["populacao"] -= len(fora_aqui)
+        dados["populacao_anterior"] = max(0, dados["populacao_anterior"] - len(fora_aqui))
+    dados["na_expedicao"] = [c.get("falado") or c["nome"] for c in fora_aqui]
     return dados
 
 

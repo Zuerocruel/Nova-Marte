@@ -235,6 +235,7 @@ GANCHOS = [   # fim de TODO episódio: chamada para o site + "concorre a líder 
 # Missão do Dia quando a obra NÃO termina e/ou NÃO começa no episódio (a obra leva vários dias)
 RETOMAR = ["Missão do Dia: continuar a obra {da} {obra}. Ontem paramos em {p0} por cento.",
            "De volta ao canteiro: {a} {obra} está em {p0} por cento. Hora de trabalhar."]
+# {pop} = o MESMO número da cena da população (com andarilhos, sem a expedição): o ep. 10 disse 25 e depois 27
 MAO_DE_OBRA_IGUAL = ["Hoje são {pop} na obra. Cada colono é mais uma mão trabalhando.",
                      "A equipe segue com {pop}. Quanto mais gente, mais rápido a obra anda."]
 MAO_DE_OBRA_MAIS = ["Hoje a obra ganhou reforço: são {pop} trabalhando, {novos} a mais que ontem.",
@@ -327,10 +328,8 @@ def resultado_da_votacao(n: int) -> dict | None:
 def mao_de_obra(d: dict) -> tuple[int, int]:
     """(quem trabalha hoje, quem trabalhava no episódio anterior): colonos + fundadores + ANDARILHOS (quem entrou
     pelos comentários também pega no pesado, mesmo sem casa). Os andarilhos novos deste episódio só contam hoje."""
-    andarilhos = d.get("andarilhos", [])
-    hoje = d["populacao"] + len(andarilhos)
-    antes = d.get("populacao_anterior", d["populacao"]) + sum(1 for a in andarilhos if not a.get("novo"))
-    return hoje, antes
+    # a população já soma os andarilhos e desconta a expedição (episodio.py): um número só no episódio inteiro
+    return d["populacao"], d.get("populacao_anterior", d["populacao"])
 
 
 def avanco_da_obra(d: dict, obra: dict, n: int) -> tuple[int, int]:
@@ -351,7 +350,7 @@ def cenas_da_missao(d: dict, obra: dict, missao: dict, p0: int, p1: int, rnd: ra
     a, b = p0 / 100, p1 / 100
     meio = a + (b - a) / 2
     nome = obra["nome"]
-    pop, antes = mao_de_obra(d)
+    pop, antes = mao_de_obra(d)   # o mesmo número da cena da população
     fem = nome.split()[0].lower().endswith("a")   # Estufa → a; Extrator, Reator → o
     fmt = dict(obra=nome, a="a" if fem else "o", A="A" if fem else "O", da="da" if fem else "do",
                pronta="pronta" if fem else "pronto", ela="ela" if fem else "ele", p0=extenso(p0), p1=extenso(p1), ganho=extenso(p1 - p0),
@@ -391,8 +390,10 @@ def cenas_da_missao(d: dict, obra: dict, missao: dict, p0: int, p1: int, rnd: ra
             tomadas.append({"tipo": etapas[i]["tomada"], "frac": [round(ini / len(texto), 3), round(pos / len(texto), 3)]})
         return texto, tomadas
 
-    def construir(de, ate, fallback_txt, alvo="obra", zoom=6, depois=""):
-        fala, tms = com_etapas(fallback_txt, de, ate, depois)
+    def construir(de, ate, fallback_txt, alvo="obra", zoom=6, depois="", ate_etapas=None):
+        # ate_etapas: no dia da conclusão a obra pula direto para 100%, então TODAS as etapas que faltam entram aqui
+        # (ep. 11: o Gerador foi de 15 a 100 e só 2 das 4 etapas apareceram)
+        fala, tms = com_etapas(fallback_txt, de, ate if ate_etapas is None else ate_etapas, depois)
         g = generica(fala, "construir", alvo, zoom, [de, ate])
         if tms:
             g["tomadas"] = tms
@@ -408,7 +409,7 @@ def cenas_da_missao(d: dict, obra: dict, missao: dict, p0: int, p1: int, rnd: ra
     if p1 >= 100:                      # dia da conclusão: fecha com as cenas originais (ligar)
         return [generica(gen(RETOMAR), "apresentar", "obra", 4.5, [a, a]),
                 generica(mao, "construir", "obra", 5, [a, a]),
-                construir(a, meio, gen(CONSTRUIR)),
+                construir(a, meio, gen(CONSTRUIR), ate_etapas=1.0),
                 original(3, [meio, 1]), original(4, [1, 1])]
     return [generica(gen(RETOMAR), "apresentar", "obra", 4.5, [a, a]),   # dia do meio
             generica(mao, "construir", "obra", 5, [a, a]),
@@ -451,6 +452,10 @@ def montar(d: dict) -> dict:
               f"{extenso(novos).capitalize()} novos colonos chegaram desde o último episódio.")
     else:
         f.add(f"A população segue firme: {plural(pop, 'colono', 'colonos')} na Operação Marte Zero.")
+    fora = d.get("na_expedicao") or []
+    if fora:   # a colônia sabe que eles saíram: a conta já vem sem eles, e a fala diz por quê
+        nomes = fora[0] if len(fora) == 1 else ", ".join(fora[:-1]) + " e " + fora[-1]
+        f.add(f" {nomes} {'segue' if len(fora) == 1 else 'seguem'} na Expedição Norte, fora dessa conta.")
     cenas.append(cena("populacao", "populacao", f, camera={"alvo": "colonia", "zoom": 3.0},
                       contagem=[antes, pop]))
 
@@ -481,7 +486,7 @@ def montar(d: dict) -> dict:
     for i, e in enumerate(escolhidos[:2], 1):
         info = {"rede": e["rede"], "autor": e["autor"], "texto": e["comentario_tela"], "quem": e["quem"], "indice": i}
         abre = rnd.choice(["Correio da colônia! ", "Abrindo o correio da colônia! "]) if i == 1 else "E tem mais! "
-        cenas.append(cena(f"correio_{i}a", "correio", Fala().add(f"{abre}{e['autor_falado']} comentou {REDES_FALADAS.get(e['rede'], '')}: "
+        cenas.append(cena(f"correio_{i}a", "correio", Fala().add(f"{abre}Comentário de {e['autor_falado']}, {REDES_FALADAS.get(e['rede'], '')}: "
                                                                  f"{e['comentario_falado']}"),
                           camera={"alvo": "base", "zoom": 4.5}, correio={**info, "fase": "comentario"}))
         cenas.append(cena(f"correio_{i}b", "correio", Fala().add(e["resposta"]), voz=e["quem"],

@@ -40,6 +40,13 @@ sincronizada com a voz (fala de personagem entre aspas, na cor dele). Relógio f
 - Todo cenário tem algo se mexendo (vento, gente trabalhando, texto digitando, ponteiro).
 - Fala tensa (`[urgent]`, `[tense]`, `[scared]`…) = câmera na mão e aproximação mais rápida.
 
+**Ritmo de voz e emoção (lição da Parte 2, 1ª versão "rápida demais, sem tensão"):** no roteiro.json, `"ritmo": "tenso"`
+e `"estabilidade": 0.0` (v3 Creative). O motor desacelera o narrador (0,92; sussurro 0,89; corrida 1,0), dá pausa por
+emoção (corrida 0,45 s; tenso 0,95 s; sussurro 1,15 s; fim de capítulo +1,3 s) e `"revela": true` põe subida + impacto
+antes da fala. No texto: `[short pause]`, `[pause]`, `[long pause]`, `[exhales]`, `[gulps]`, `[gasps]`, `[sighs]` e
+reticências dentro da frase. A imagem acompanha: cor por clima, vinheta que pulsa com o coração na tensão, poeira no ar,
+grão, título de capítulo e legenda menor no sussurro e tremendo na corrida. O 1º minuto continua cortando a cada 2–4 s.
+
 **Som (ambientação):** narração + ambiente estéreo por cenário (vento, tempestade, barraca, capacete, passos) +
 trilha por clima (tensão / calma / mistério, escolhida pelas marcas de emoção) + whoosh nas trocas de cenário e
 impacto grave em cada capítulo. O som é dito uma vez e age sozinho nas pausas.

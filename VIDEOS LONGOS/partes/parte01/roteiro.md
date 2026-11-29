@@ -202,24 +202,9 @@ Voz: narrador intenso (eleven_v3, emoção entre [colchetes]); a Vega e o Batata
 
 Câmera automática: cada fala vira tomadas de 2–4 s; regra: nenhum cenário parado mais de ~15 s, e no primeiro minuto nenhuma fala acima de ~9 s.
 
-- ⚠ `0:00` cenário **radio** fica 15s na tela: troque de cenário ou mostre o que a fala diz (máx. ~15 s)
 - ⚠ `0:30` cenário **roverPainel** fica 17s na tela: troque de cenário ou mostre o que a fala diz (máx. ~15 s)
-- ⚠ `0:48` cenário **gravacao** fica 18s na tela: troque de cenário ou mostre o que a fala diz (máx. ~15 s)
-- ⚠ `1:12` cenário **barraca** fica 18s na tela: troque de cenário ou mostre o que a fala diz (máx. ~15 s)
-- ⚠ `1:30` cenário **item** fica 43s na tela: troque de cenário ou mostre o que a fala diz (máx. ~15 s)
-- ⚠ `2:52` cenário **chao** fica 16s na tela: troque de cenário ou mostre o que a fala diz (máx. ~15 s)
-- ⚠ `3:14` cenário **fato** fica 64s na tela: troque de cenário ou mostre o que a fala diz (máx. ~15 s)
-- ⚠ `4:32` cenário **vazamento** fica 58s na tela: troque de cenário ou mostre o que a fala diz (máx. ~15 s)
-- ⚠ `5:44` cenário **filtro** fica 31s na tela: troque de cenário ou mostre o que a fala diz (máx. ~15 s)
-- ⚠ `6:16` cenário **semente** fica 21s na tela: troque de cenário ou mostre o que a fala diz (máx. ~15 s)
-- ⚠ `6:37` cenário **estatica** fica 22s na tela: troque de cenário ou mostre o que a fala diz (máx. ~15 s)
-- ⚠ `6:59` cenário **planeta** fica 16s na tela: troque de cenário ou mostre o que a fala diz (máx. ~15 s)
-- ⚠ `7:15` cenário **pulsos** fica 31s na tela: troque de cenário ou mostre o que a fala diz (máx. ~15 s)
-- ⚠ `7:51` cenário **dunas** fica 17s na tela: troque de cenário ou mostre o que a fala diz (máx. ~15 s)
-- ⚠ `8:21` cenário **traje** fica 20s na tela: troque de cenário ou mostre o que a fala diz (máx. ~15 s)
-- ⚠ `8:41` cenário **topo** fica 16s na tela: troque de cenário ou mostre o que a fala diz (máx. ~15 s)
-- ⚠ `9:09` cenário **partindo** fica 20s na tela: troque de cenário ou mostre o que a fala diz (máx. ~15 s)
-- ⚠ `9:29` cenário **marcas** fica 22s na tela: troque de cenário ou mostre o que a fala diz (máx. ~15 s)
+- ⚠ `4:39` cenário **vazamento** fica 17s na tela: troque de cenário ou mostre o que a fala diz (máx. ~15 s)
+- ⚠ `5:44` cenário **filtro** fica 16s na tela: troque de cenário ou mostre o que a fala diz (máx. ~15 s)
 - ⚠ `0:16` fala de 10s no primeiro minuto: quebre em frases curtas
 - ⚠ `0:35` fala de 12s no primeiro minuto: quebre em frases curtas
 - ⚠ `0:55` fala de 10s no primeiro minuto: quebre em frases curtas

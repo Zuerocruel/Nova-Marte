@@ -184,6 +184,8 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
   const [q, setQ] = useState('');
   const [resultados, setResultados] = useState<PersonagemPublico[] | null>(null);
   const [total, setTotal] = useState<number | null>(null);
+  // o número mostrado não conta quem está na Expedição Norte (o total do banco continua definindo os anéis do bairro)
+  const naColonia = total === null ? null : Math.max(0, total - EM_EXPEDICAO.size);
   const [ultimos, setUltimos] = useState<PersonagemPublico[]>([]);
   const [estado, setEstado] = useState<EstadoColonia | null>(null);
   const [telaCheia, setTelaCheia] = useState(false);
@@ -1009,11 +1011,11 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
         {/* barra de notícias: episódio, população, quem está online e quem acabou de chegar */}
         <div className="barra-vivo" aria-live="polite">
           <span className="barra-titulo">MARTE ZERO <b>AO VIVO</b></span>
-          {total !== null && <span className="barra-num">{total.toLocaleString('pt-BR')} COLONOS</span>}
+          {naColonia !== null && <span className="barra-num">{naColonia.toLocaleString('pt-BR')} COLONOS</span>}
           {onlineN !== undefined && <span className="barra-online"><i /> {Math.max(1, onlineN)} ONLINE AGORA</span>}
           <span className="barra-rolando">
             <span>
-              {e?.episodio && <>EP. {e.episodio.numero} · {e.episodio.titulo.replace(/^Episódio \d+ · /, '')}{total !== null ? ` · a colônia chegou a ${total.toLocaleString('pt-BR')} colonos` : ''}</>}
+              {e?.episodio && <>EP. {e.episodio.numero} · {e.episodio.titulo.replace(/^Episódio \d+ · /, '')}{naColonia !== null ? ` · a colônia chegou a ${naColonia.toLocaleString('pt-BR')} colonos` : ''}</>}
               {ultimos.length > 0 && <> · Acabaram de chegar: {ultimos.map((u) => u.nome).join(', ')}</>}
             </span>
           </span>

@@ -39,7 +39,9 @@ LIMITE_BYTES = 15 * 1000 * 1000        # "abaixo de 15 MB" (usa a conta menor: 1
 ALVO_BYTES = int(LIMITE_BYTES * 0.92)   # folga para o cabeçalho do MP4 e a variação do encoder
 AUDIO_KBPS = 128
 SHORTS_MAX_S = 178.0    # Shorts aceita até 3 min (180 s): folga de 2 s
-SHORTS_FATOR_MAX = 1.10  # acelera no máximo 10% (voz ainda natural); passou disso, o episódio precisa ser encurtado
+# acelera no máximo 10% (voz ainda natural); passou disso, o episódio precisa ser encurtado. O dono pode liberar mais
+# num episódio específico (ep. 11: 3:40 → acelerado ~24%, autorizado na conversa): SHORTS_FATOR_MAX=1.25 python youtube.py ...
+SHORTS_FATOR_MAX = float(os.environ.get("SHORTS_FATOR_MAX") or 1.10)
 MINUTOS_AGENDAMENTO = 30
 MINUTOS_MINIMO = 20
 FUSO_BR = timezone(timedelta(hours=-3))   # America/Sao_Paulo (sem horário de verão desde 2019)

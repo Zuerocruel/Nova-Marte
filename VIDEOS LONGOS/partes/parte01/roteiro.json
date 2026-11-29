@@ -15,6 +15,7 @@
     "twist": "O rover vai embora sozinho (VOLTA-CASA) e, no lugar dele, as marcas que não são de vocês aparecem frescas por cima das suas pegadas",
     "pergunta": "Você segue as marcas, ou espera na barraca por um resgate que alguém pode nem mandar?"
   },
+  "checklist": ["Primeira frase com horário exato e evento acontecendo (SOL 11 · 19:42, a voz some)", "Prazo concreto até 4% (38 minutos até a tempestade; VOLTA-CASA em 36 h)", "Plantado no começo volta no fim (VOLTA-CASA dispara às 07:42 e o rover parte sem eles)", "4 loops abertos; as marcas frescas, o 4-1-7 e a frase da Vega ficam para a Parte 2", "5 fatos reais (sem GPS, pressão/ebulição, poeira e o Opportunity, rotina no isolamento, 0,84 kg O₂/dia)", "Virada a cada ~60–90 s (11 blocos)", "Respiro: o filtro e a semente do VinnY", "2ª pessoa, sem metalinguagem; ninguém tira o traje", "Pergunta de duas opções no fim e na descrição", "Nada do vídeo de referência", "Bate com a bíblia e com o ep. 13 dos Shorts (mesma gravação)"],
   "blocos": [
     {"id": "gancho", "nome": "O RÁDIO CAI", "falas": [
       {"t": "[tense] Sol onze. Dezenove e quarenta e dois. A voz da Comandante Vega some no meio de uma palavra.", "c": "radio", "p": {"sinal": 1}, "r": "SOL 11 · 19:42", "h": {"o2": "3,5 SÓIS", "temp": -70, "sinal": 1}, "pausa": 0.3},

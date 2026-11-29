@@ -1,0 +1,1040 @@
+{
+  "parte": 2,
+  "titulo": "As marcas que vão pro norte",
+  "voce": "VinnY",
+  "parceiro": "Batata",
+  "_leia": "Cada fala: t = texto (as [marcas] em inglês são a emoção da voz eleven_v3 e não aparecem na legenda), c = cenário, p = parâmetros do cenário, r = relógio, h = medidores, pausa = silêncio depois da fala (s), voz = narrador | vega | batata | vinny, radio = filtro de rádio, intercom = comunicador do traje (conversa de perto), mix = volume da fala, cam = focos da câmera por tomada, sons = efeitos [{s, de: inicio|fim, t: atraso, cada, vezes, ate, vol}]. Regra do dono: o som é dito UMA vez e depois age sozinho, na pausa. Escolha do público na Parte 1: SEGUIR AS MARCAS.",
+  "campos": {
+    "relogio_motivo": "19:42 (o rádio caiu às 19:42 do sol 11; as marcas acabam às 19:42 do sol 14) e o número 7 (o tique a cada 7 s, a curva a cada 7 m, os furos a cada 7 m)",
+    "plantado": "A baliza cravada ao lado da barraca, piscando a cada 2 segundos",
+    "anomalia": "Furos de coleta de amostra ao lado das marcas, um a cada 7 metros: alguma coisa faz o mesmo trabalho que vocês vieram fazer",
+    "fatos_reais": [
+      "Redemoinhos de poeira em Marte deixam rastros escuros visíveis da órbita",
+      "Andar de traje gasta perto de 250 kcal por hora (medido nas caminhadas da Apollo); o suor embaça o visor e congela",
+      "Um sol (dia de Marte) tem 24 h 39 min",
+      "O pôr do sol em Marte é azul: a poeira fina espalha o vermelho e deixa o azul perto do sol",
+      "Fobos cruza o céu ao contrário, de oeste para leste, duas vezes por dia"
+    ],
+    "loops": [
+      "O que fez as marcas e os furos",
+      "A escotilha 4·1·7 e o tique que vem de dentro",
+      "A luz que vem pelas marcas, igual à baliza que ficou na barraca",
+      "A frase cortada da Vega: 'o segundo sinal do norte não é…'"
+    ],
+    "cruzamento": "Do alto de uma duna, o rádio pega a base por alguns segundos: a Vega anuncia que o rover voltou sozinho (ep. 13 dos Shorts) e que ninguém sai até a colônia decidir. Eles gritam, mas a base não ouve.",
+    "twist": "As marcas acabam numa escotilha com 4·1·7 pintado, e o tique vem lá de dentro. Ao olhar para trás, uma luz piscando igual à baliza que ficou na barraca, a 27 km, vem vindo pelas marcas",
+    "pergunta": "Você abre a escotilha, ou espera a luz chegar?"
+  },
+  "checklist": [
+    "Primeira frase com horário exato e evento acontecendo (SOL 13 · 07:51, o rover sumindo e as marcas frescas)",
+    "Prazo concreto até 4% (3,5 kg de O₂ = 48 horas para dois)",
+    "Plantado no começo volta no fim (a baliza piscando a cada 2 s volta como a luz que vem pelas marcas)",
+    "4 loops abertos; a escotilha, a luz e a frase da Vega ficam para a Parte 3",
+    "5 fatos reais (redemoinhos vistos da órbita, 250 kcal/h de traje, sol de 24 h 39 min, pôr do sol azul, Fobos ao contrário)",
+    "Virada a cada ~60 s (12 blocos)",
+    "Respiro: a noite sob Fobos e a semente",
+    "2ª pessoa (você é o VinnY), sem metalinguagem; ninguém tira o traje",
+    "Pergunta de duas opções no fim e na descrição (ABRIR ou ESPERAR)",
+    "Nada do vídeo de referência",
+    "Bate com a bíblia e com os Shorts: a Vega anuncia a volta do rover (ep. 13) e diz que a colônia vai decidir; nada muda na série principal"
+  ],
+  "blocos": [
+    {
+      "id": "gancho",
+      "nome": "AS MARCAS",
+      "falas": [
+        {
+          "t": "[tense] Sol treze. [short pause] Sete e cinquenta e um. [exhales] O rover virou um ponto de poeira... lá no sul.",
+          "c": "trilha",
+          "p": {
+            "roverLonge": 1,
+            "parado": 1
+          },
+          "r": "SOL 13 · 07:51",
+          "h": {
+            "o2": "2 SÓIS",
+            "temp": -48,
+            "sinal": 0
+          },
+          "cam": [
+            "fundo"
+          ],
+          "pausa": 0.3
+        },
+        {
+          "t": "[whispers] E aos seus pés... as marcas vão para o norte.",
+          "c": "marcas",
+          "p": {
+            "revela": 1,
+            "norte": true
+          },
+          "pausa": 0.3
+        },
+        {
+          "t": "[breathless] VinnY... [gulps] elas são frescas. Isso passou aqui... agora.",
+          "voz": "batata",
+          "intercom": true,
+          "c": "dupla",
+          "p": {},
+          "pausa": 0.2
+        },
+        {
+          "t": "[quietly] O Batata olha para você. [long pause] Esperando.",
+          "c": "dupla",
+          "p": {},
+          "cam": [
+            "parceiro"
+          ],
+          "pausa": 0.4
+        }
+      ]
+    },
+    {
+      "id": "prazo",
+      "nome": "DOIS SÓIS",
+      "falas": [
+        {
+          "t": "[serious] Você faz a conta que ele não quer fazer.",
+          "c": "item",
+          "p": {
+            "item": "cilindro",
+            "n": 2,
+            "rotulo": "O2 NA BARRACA"
+          },
+          "pausa": 0.2
+        },
+        {
+          "t": "[quietly] Sobrou um cilindro cheio. E outro pela metade. [short pause] Três quilos e meio de oxigênio. [pause] Para dois.",
+          "c": "item",
+          "p": {
+            "item": "cilindro",
+            "n": 2,
+            "rotulo": "3,5 KG · 2 PESSOAS"
+          }
+        },
+        {
+          "t": "[tense] Dois sóis. [short pause] Quarenta e oito horas de ar. [exhales] Depois disso... não importa a direção.",
+          "c": "item",
+          "p": {
+            "item": "cilindro",
+            "n": 2,
+            "rotulo": "= 48 HORAS"
+          },
+          "sons": [
+            {
+              "s": "impacto",
+              "de": "fim",
+              "t": 0.1,
+              "vol": 0.6
+            }
+          ],
+          "revela": true
+        },
+        {
+          "t": "[shaky] O meu traje... está em onze por cento.",
+          "voz": "batata",
+          "intercom": true,
+          "c": "traje",
+          "p": {
+            "pct": 11
+          },
+          "sons": [
+            {
+              "s": "alarme",
+              "de": "fim",
+              "t": 0.2
+            }
+          ]
+        },
+        {
+          "t": "[calm] Primeiro ele. [short pause] Você liga a mangueira do cilindro no traje do Batata. [sighs] E espera o ponteiro subir.",
+          "c": "recarga",
+          "p": {
+            "voce": 38,
+            "de": 11,
+            "ate": 40
+          },
+          "pausa": 0.3
+        },
+        {
+          "t": "[determined] Antes de sair, você crava uma baliza do lado da barraca. [short pause] E liga a luz.",
+          "c": "baliza",
+          "p": {},
+          "sons": [
+            {
+              "s": "bipe",
+              "de": "fim",
+              "t": 0.1
+            }
+          ]
+        },
+        {
+          "t": "[softly] Uma piscada a cada dois segundos. [pause] Se alguém vier, vai achar a barraca. E vai saber... que vocês foram para o norte.",
+          "c": "baliza",
+          "p": {
+            "liga": true
+          },
+          "pausa": 0.5
+        }
+      ]
+    },
+    {
+      "id": "treno",
+      "nome": "O TRENÓ",
+      "falas": [
+        {
+          "t": "[focused] Ninguém carrega cilindro no braço por quilômetros de areia.",
+          "c": "treno",
+          "p": {
+            "fase": 0
+          }
+        },
+        {
+          "t": "O piso da barraca solta numa placa só. Você amarra os trinta metros de cabo na ponta. [short pause] Virou um trenó.",
+          "c": "treno",
+          "p": {
+            "fase": 1
+          },
+          "sons": [
+            {
+              "s": "batida",
+              "de": "fim",
+              "t": 0.1,
+              "vol": 0.6
+            }
+          ]
+        },
+        {
+          "t": "[softly] Em cima, os dois cilindros, a água, as rações. [short pause] E o vasinho com a semente... preso com fita.",
+          "c": "treno",
+          "p": {
+            "fase": 2
+          },
+          "sons": [
+            {
+              "s": "fita",
+              "de": "fim",
+              "t": 0.1
+            }
+          ]
+        },
+        {
+          "t": "[chuckles] A batata vai junto. Ela também é da expedição.",
+          "voz": "vinny",
+          "intercom": true,
+          "c": "dupla",
+          "p": {},
+          "cam": [
+            "voce"
+          ]
+        },
+        {
+          "t": "[laughs softly] Você é ridículo.",
+          "voz": "batata",
+          "intercom": true,
+          "c": "dupla",
+          "p": {
+            "riso": true
+          },
+          "cam": [
+            "parceiro"
+          ],
+          "pausa": 0.3
+        },
+        {
+          "t": "[quietly] Vocês puxam o trenó. [pause] E a barraca fica para trás... piscando.",
+          "c": "trilha",
+          "p": {
+            "baliza": 1,
+            "treno": 1
+          },
+          "sons": [
+            {
+              "s": "ziper",
+              "de": "inicio",
+              "t": 0.2,
+              "vol": 0.6
+            }
+          ],
+          "pausa": 0.6
+        }
+      ]
+    },
+    {
+      "id": "sete",
+      "nome": "SETE METROS",
+      "falas": [
+        {
+          "t": "[curious] As marcas são duas linhas finas... a quarenta centímetros uma da outra.",
+          "c": "medida",
+          "p": {
+            "regua": "40 CM"
+          },
+          "r": "SOL 13 · 10:20",
+          "h": {
+            "o2": "1,8 SOL",
+            "temp": -35,
+            "sinal": 0
+          }
+        },
+        {
+          "t": "[thoughtful] Conta os passos. [short pause] Elas viram a cada sete metros. [pause] Sempre sete.",
+          "voz": "batata",
+          "intercom": true,
+          "c": "medida",
+          "p": {
+            "zigue": true
+          }
+        },
+        {
+          "t": "[uneasy] Sete. [pause] Como o tique debaixo da barraca. [whispers] A cada sete segundos.",
+          "c": "chao",
+          "p": {
+            "tic": true
+          },
+          "sons": [
+            {
+              "s": "tic",
+              "de": "fim",
+              "t": 0.4
+            }
+          ],
+          "pausa": 0.6
+        },
+        {
+          "t": "[serious] O Batata tem uma explicação. [short pause] Ele sempre tem.",
+          "c": "redemoinho",
+          "p": {}
+        },
+        {
+          "t": "Em Marte existem redemoinhos de poeira da altura de prédios. Eles deixam rastros escuros no chão. [short pause] Tão grandes, que dá para ver da órbita.",
+          "c": "redemoinho",
+          "p": {
+            "grande": true
+          }
+        },
+        {
+          "t": "[firm] Mas redemoinho não vira em ângulo. [short pause] E não vira a cada sete metros.",
+          "c": "medida",
+          "p": {
+            "zigue": true
+          },
+          "cam": [
+            "zigue"
+          ]
+        },
+        {
+          "t": "[whispers] E redemoinho... não faz isso.",
+          "c": "medida",
+          "p": {
+            "furos": true
+          },
+          "cam": [
+            "geral"
+          ],
+          "pausa": 0.4
+        },
+        {
+          "t": "[tense] Ao lado das marcas, furos. [short pause] Redondos. Do tamanho de uma moeda. [pause] Fundos. [whispers] Um a cada sete metros.",
+          "c": "medida",
+          "p": {
+            "furos": true
+          },
+          "cam": [
+            "furo",
+            "furo",
+            "zigue"
+          ],
+          "revela": true
+        },
+        {
+          "t": "[nervous] Batata... [gulps] isso é coleta de amostra.",
+          "voz": "vinny",
+          "intercom": true,
+          "c": "dupla",
+          "p": {},
+          "cam": [
+            "voce"
+          ],
+          "pausa": 0.4
+        },
+        {
+          "t": "[quietly] É o que vocês vieram fazer aqui. [pause] Alguma coisa está fazendo o mesmo trabalho. [whispers] Na frente de vocês.",
+          "c": "trilha",
+          "p": {
+            "treno": 1
+          },
+          "pausa": 0.6
+        }
+      ]
+    },
+    {
+      "id": "regras",
+      "nome": "O SUOR",
+      "falas": [
+        {
+          "t": "[serious] Regra do traje que ninguém conta. [short pause] Andar na areia de traje é como subir escada com uma mochila de trinta quilos.",
+          "c": "caminhada",
+          "p": {},
+          "r": "SOL 13 · 12:00",
+          "h": {
+            "o2": "1,7 SOL",
+            "temp": -24,
+            "sinal": 0
+          }
+        },
+        {
+          "t": "Nas caminhadas da Apollo, um astronauta gastava perto de duzentas e cinquenta calorias por hora. [short pause] O corpo esquenta. [exhales] E sua.",
+          "c": "dupla",
+          "p": {}
+        },
+        {
+          "t": "[tense] O suor vira vapor. [short pause] O vapor embaça o visor... por dentro.",
+          "c": "embacado",
+          "p": {
+            "nivel": 0.3
+          }
+        },
+        {
+          "t": "[whispers] E à noite... congela.",
+          "c": "embacado",
+          "p": {
+            "nivel": 1
+          },
+          "pausa": 0.3
+        },
+        {
+          "t": "[serious] O que te derruba aqui não é cansar. [pause] É suar.",
+          "c": "embacado",
+          "p": {
+            "nivel": 1
+          },
+          "cam": [
+            "baixo"
+          ],
+          "pausa": 0.4
+        },
+        {
+          "t": "[calm] Então vocês andam devagar. Cinquenta minutos andando, dez parados. [short pause] Sem correr. [pause] Nunca.",
+          "c": "trilha",
+          "p": {
+            "treno": 1
+          }
+        },
+        {
+          "t": "[calm] E o dia aqui é comprido. Um sol de Marte tem vinte e quatro horas e trinta e nove minutos. [short pause] Quase um dia da Terra. [exhales] Só que mais frio.",
+          "c": "planeta",
+          "p": {
+            "fase": "planeta"
+          },
+          "pausa": 0.4
+        }
+      ]
+    },
+    {
+      "id": "crista",
+      "nome": "A CRISTA",
+      "falas": [
+        {
+          "t": "[tense] Quinze e vinte. A trilha sobe por uma duna alta. [short pause] Do outro lado... a encosta cai quase reta.",
+          "c": "crista",
+          "p": {
+            "fase": "sobe"
+          },
+          "r": "SOL 13 · 15:20",
+          "h": {
+            "o2": "1,5 SOL",
+            "temp": -30,
+            "sinal": 0
+          }
+        },
+        {
+          "t": "[urgent] O trenó escorrega! O cabo estica. [gasps] E rasga a sua luva de lado.",
+          "c": "crista",
+          "p": {
+            "fase": "escorrega"
+          },
+          "sons": [
+            {
+              "s": "corte",
+              "de": "fim",
+              "t": -0.3,
+              "vol": 0.7
+            }
+          ]
+        },
+        {
+          "t": "[panicked] Um cilindro pula da fita. [short pause] E rola encosta abaixo.",
+          "c": "crista",
+          "p": {
+            "fase": "rola"
+          },
+          "sons": [
+            {
+              "s": "batida",
+              "de": "fim",
+              "t": 0.1,
+              "cada": 0.45,
+              "vezes": 5,
+              "vol": 0.6
+            }
+          ],
+          "pausa": 1.2,
+          "revela": true
+        },
+        {
+          "t": "[breathless] Você não pensa. Desce sentado, de costas, atrás dele.",
+          "c": "crista",
+          "p": {
+            "fase": "desce"
+          }
+        },
+        {
+          "t": "[breathless] A areia vem junto. O joelho bate numa pedra. [gasps] Um estalo no traje.",
+          "c": "crista",
+          "p": {
+            "fase": "desce"
+          },
+          "sons": [
+            {
+              "s": "batida",
+              "de": "fim",
+              "t": -0.4
+            }
+          ],
+          "pausa": 0.5
+        },
+        {
+          "t": "[urgent] Você olha o painel do braço. [heavy breathing] Pressão do traje... [long pause] ok. [exhales] Ok.",
+          "c": "traje",
+          "p": {
+            "pct": 41
+          },
+          "pausa": 0.4
+        },
+        {
+          "t": "[relieved] Lá embaixo, o cilindro parou numa pedra. [sighs] Inteiro.",
+          "c": "crista",
+          "p": {
+            "fase": "parou"
+          },
+          "pausa": 0.3
+        },
+        {
+          "t": "[shaky] Nunca mais faz isso. [short pause] Nunca mais.",
+          "voz": "batata",
+          "intercom": true,
+          "c": "dupla",
+          "p": {},
+          "cam": [
+            "parceiro"
+          ],
+          "pausa": 0.6
+        }
+      ]
+    },
+    {
+      "id": "base",
+      "nome": "A BASE FALA",
+      "falas": [
+        {
+          "t": "[quietly] Dezoito e quarenta. Do alto da última duna, o sol se põe. [pause] E o pôr do sol em Marte... é azul.",
+          "c": "porDoSol",
+          "p": {},
+          "r": "SOL 13 · 18:40",
+          "h": {
+            "o2": "1,3 SOL",
+            "temp": -55,
+            "sinal": 0
+          }
+        },
+        {
+          "t": "[softly] A poeira fina espalha a luz vermelha pelo céu. Perto do sol, só sobra o azul. [short pause] O contrário da Terra.",
+          "c": "porDoSol",
+          "p": {
+            "fato": true
+          },
+          "pausa": 0.4
+        },
+        {
+          "t": "[tense] E então... o rádio estala. [short pause] Vocês estão alto o bastante.",
+          "c": "radio",
+          "p": {
+            "sinal": 2
+          },
+          "h": {
+            "sinal": 1
+          },
+          "sons": [
+            {
+              "s": "clique",
+              "de": "fim",
+              "t": 0.1
+            }
+          ]
+        },
+        {
+          "t": "[urgent] Alerta no portão norte. [short pause] O rover da expedição voltou. Sozinho.",
+          "voz": "vega",
+          "radio": true,
+          "c": "radio",
+          "p": {
+            "sinal": 2
+          },
+          "revela": true
+        },
+        {
+          "t": "[firm] Ninguém sai pelas dunas até a colônia decidir.",
+          "voz": "vega",
+          "radio": true,
+          "c": "radio",
+          "p": {
+            "sinal": 2
+          },
+          "pausa": 0.2
+        },
+        {
+          "t": "[shouting] Base! Aqui é o VinnY! A gente está vivo! [desperate] Base!",
+          "voz": "vinny",
+          "intercom": true,
+          "c": "radio",
+          "p": {
+            "sinal": 2,
+            "tx": true
+          },
+          "pausa": 0.3
+        },
+        {
+          "t": "[quietly] O rádio do traje escuta a antena grande da base. [short pause] Mas a voz dele não chega nem a dez quilômetros.",
+          "c": "alcance",
+          "p": {
+            "raio": "VOZ DO TRAJE · 10 KM",
+            "base": "BASE · 60 KM"
+          }
+        },
+        {
+          "t": "[whispers] Eles não te ouvem.",
+          "c": "radio",
+          "p": {
+            "sinal": 0
+          },
+          "h": {
+            "sinal": 0
+          },
+          "sons": [
+            {
+              "s": "corte",
+              "de": "inicio",
+              "t": 0.0
+            }
+          ],
+          "pausa": 0.8
+        },
+        {
+          "t": "[serious] A colônia sabe que o rover voltou. [pause] Não sabe que vocês estão vivos. [sighs] Nunca foi a mesma coisa.",
+          "c": "planeta",
+          "p": {
+            "fase": "deserto"
+          },
+          "pausa": 0.6
+        }
+      ]
+    },
+    {
+      "id": "noite",
+      "nome": "SOB FOBOS",
+      "falas": [
+        {
+          "t": "[calm] Noite. [pause] Sem barraca. Vocês dormem sentados no trenó, costas com costas, para dividir o calor.",
+          "c": "noite",
+          "p": {},
+          "r": "SOL 13 · 22:30",
+          "h": {
+            "o2": "1,2 SOL",
+            "temp": -80,
+            "sinal": 0
+          }
+        },
+        {
+          "t": "[softly] No céu, uma lua pequena anda ao contrário. [short pause] É Fobos. Ela nasce no oeste e se põe no leste. Duas vezes por dia.",
+          "c": "noite",
+          "p": {
+            "fobos": true
+          }
+        },
+        {
+          "t": "[softly] Você abre o vasinho. Três gotas do cantil. [pause] Nem uma a mais.",
+          "c": "semente",
+          "p": {
+            "broto": 1,
+            "gota": true
+          },
+          "sons": [
+            {
+              "s": "gota",
+              "de": "fim",
+              "t": 0.2
+            }
+          ],
+          "pausa": 0.5
+        },
+        {
+          "t": "[quietly] VinnY. [short pause] Por que você trouxe uma batata?",
+          "voz": "batata",
+          "intercom": true,
+          "c": "noite",
+          "p": {
+            "fobos": true
+          },
+          "cam": [
+            "dupla"
+          ]
+        },
+        {
+          "t": "[warm] Pra ter aqui alguma coisa que cresce. [short pause] Em vez de acabar.",
+          "voz": "vinny",
+          "intercom": true,
+          "c": "semente",
+          "p": {
+            "broto": 1
+          },
+          "pausa": 0.6
+        },
+        {
+          "t": "[quietly] O Batata não responde. [pause] Mas você sente as costas dele relaxarem.",
+          "c": "noite",
+          "p": {
+            "fobos": true
+          },
+          "pausa": 0.8
+        }
+      ]
+    },
+    {
+      "id": "perto",
+      "nome": "MAIS PERTO",
+      "falas": [
+        {
+          "t": "[whispers] Duas e sete da madrugada. [short pause] Você acorda com o capacete vibrando.",
+          "c": "noite",
+          "p": {
+            "vibra": true
+          },
+          "r": "SOL 14 · 02:07",
+          "h": {
+            "o2": "1 SOL",
+            "temp": -84,
+            "sinal": 0
+          }
+        },
+        {
+          "t": "[whispers] Tic. [pause] Debaixo do trenó. [short pause] Debaixo de vocês.",
+          "c": "chao",
+          "p": {
+            "tic": true
+          },
+          "sons": [
+            {
+              "s": "tic",
+              "de": "inicio",
+              "t": 0.0
+            }
+          ],
+          "pausa": 0.8
+        },
+        {
+          "t": "[nervous] E no rádio, de novo. [short pause] Quatro. [short pause] Um. [short pause] Sete.",
+          "c": "pulsos",
+          "p": {
+            "n": 3
+          },
+          "sons": [
+            {
+              "s": "pulsos417",
+              "de": "fim",
+              "t": 0.2
+            }
+          ],
+          "pausa": 2.4
+        },
+        {
+          "t": "[tense] Só que agora, mais forte. [short pause] Muito mais forte.",
+          "c": "pulsos",
+          "p": {
+            "n": 3,
+            "forte": true
+          },
+          "pausa": 0.3
+        },
+        {
+          "t": "[whispers] Mais perto. [gulps] A gente está chegando mais perto.",
+          "voz": "batata",
+          "intercom": true,
+          "c": "dupla",
+          "p": {
+            "noite": true
+          },
+          "cam": [
+            "parceiro"
+          ],
+          "pausa": 0.6
+        }
+      ]
+    },
+    {
+      "id": "interna",
+      "nome": "NOVE POR CENTO",
+      "falas": [
+        {
+          "t": "[tense] Sol catorze. Seis e meia. [short pause] Hora de trocar o cilindro.",
+          "c": "recarga",
+          "p": {
+            "voce": 9,
+            "de": 60,
+            "ate": 60
+          },
+          "r": "SOL 14 · 06:30",
+          "h": {
+            "o2": "0,7 SOL",
+            "temp": -70,
+            "sinal": 0
+          }
+        },
+        {
+          "t": "[confused] Espera. [short pause] O meu traje está em sessenta. [alarmed] O seu está em nove.",
+          "voz": "batata",
+          "intercom": true,
+          "c": "traje",
+          "p": {
+            "pct": 9
+          },
+          "sons": [
+            {
+              "s": "alarme",
+              "de": "inicio",
+              "t": 0.1
+            }
+          ],
+          "revela": true
+        },
+        {
+          "t": "[quietly] Ele entende antes de você explicar.",
+          "c": "dupla",
+          "p": {},
+          "cam": [
+            "parceiro"
+          ],
+          "pausa": 0.4
+        },
+        {
+          "t": "[tense] De madrugada, duas vezes, você passou o seu ar para o traje dele. [short pause] Ele estava em onze. [sighs] Você achou que dava.",
+          "c": "recarga",
+          "p": {
+            "inverso": true
+          }
+        },
+        {
+          "t": "[serious] Dava. [pause] Até agora. O último cilindro tem ar até a meia-noite. [short pause] Para os dois.",
+          "c": "item",
+          "p": {
+            "item": "cilindro",
+            "n": 1,
+            "rotulo": "AR ATÉ 00:00"
+          },
+          "sons": [
+            {
+              "s": "impacto",
+              "de": "fim",
+              "t": 0.1,
+              "vol": 0.6
+            }
+          ]
+        },
+        {
+          "t": "[quietly] O perigo, de novo, não é Marte. [pause] É você... querendo salvar alguém.",
+          "c": "dupla",
+          "p": {},
+          "cam": [
+            "voce"
+          ],
+          "pausa": 0.6
+        }
+      ]
+    },
+    {
+      "id": "marco",
+      "nome": "19:42",
+      "falas": [
+        {
+          "t": "[tense] O dia inteiro andando. As marcas, os furos... de sete em sete metros.",
+          "c": "trilha",
+          "p": {
+            "treno": 1,
+            "noite": false
+          },
+          "r": "SOL 14 · 16:00",
+          "h": {
+            "o2": "8 H",
+            "temp": -40,
+            "sinal": 0
+          }
+        },
+        {
+          "t": "[whispers] E às dezenove e quarenta e dois... a mesma hora em que o rádio caiu, três sóis atrás...",
+          "c": "trilha",
+          "p": {
+            "treno": 1,
+            "noite": true,
+            "fim": true
+          },
+          "r": "SOL 14 · 19:42",
+          "h": {
+            "o2": "4 H",
+            "temp": -62,
+            "sinal": 0
+          },
+          "cam": [
+            "geral",
+            "placa"
+          ]
+        },
+        {
+          "t": "[whispers] ...as marcas acabam. [pause] Numa placa de metal, meio enterrada na areia.",
+          "c": "escotilha",
+          "p": {
+            "fase": "ve"
+          },
+          "pausa": 0.4,
+          "revela": true
+        },
+        {
+          "t": "[tense] Uma escotilha. Redonda. [short pause] Pintado na tampa, em tinta descascada: [pause] quatro, um, sete.",
+          "c": "escotilha",
+          "p": {
+            "fase": "perto"
+          },
+          "cam": [
+            "geral",
+            "borda",
+            "numero"
+          ],
+          "pausa": 0.4
+        },
+        {
+          "t": "[whispers] Você encosta o visor no metal. [long pause] E espera.",
+          "c": "escotilha",
+          "p": {
+            "fase": "visor"
+          },
+          "cam": [
+            "geral"
+          ],
+          "sons": [
+            {
+              "s": "metal",
+              "de": "fim",
+              "t": -0.6,
+              "vol": 0.5
+            }
+          ],
+          "pausa": 1.6
+        },
+        {
+          "t": "[whispers] Tic.",
+          "c": "escotilha",
+          "p": {
+            "fase": "visor",
+            "tic": true
+          },
+          "sons": [
+            {
+              "s": "tic",
+              "de": "inicio",
+              "t": 0.0
+            }
+          ],
+          "pausa": 0.8
+        },
+        {
+          "t": "[scared] Vem lá de dentro.",
+          "c": "escotilha",
+          "p": {
+            "fase": "visor",
+            "tic": true
+          },
+          "pausa": 0.8
+        }
+      ]
+    },
+    {
+      "id": "twist",
+      "nome": "A OUTRA LUZ",
+      "falas": [
+        {
+          "t": "[whispers] VinnY. [gulps] Olha pra trás.",
+          "voz": "batata",
+          "intercom": true,
+          "c": "luzes",
+          "p": {
+            "fase": 1
+          },
+          "cam": [
+            "voces"
+          ],
+          "pausa": 0.4
+        },
+        {
+          "t": "[quietly] Ao sul, no horizonte, uma luz. [pause] Piscando a cada dois segundos.",
+          "c": "luzes",
+          "p": {
+            "fase": 1
+          },
+          "cam": [
+            "luz"
+          ],
+          "revela": true
+        },
+        {
+          "t": "[uneasy] Igual à sua baliza. [short pause] Só que a sua ficou cravada na areia... a vinte e sete quilômetros daqui.",
+          "c": "luzes",
+          "p": {
+            "fase": 2
+          }
+        },
+        {
+          "t": "[whispers] Alguém achou a barraca. Arrancou a baliza. [pause] E está vindo pelas marcas.",
+          "c": "luzes",
+          "p": {
+            "fase": 3
+          },
+          "pausa": 0.6
+        },
+        {
+          "t": "[serious] Pode ser o resgate. [short pause] Mas a Vega disse que ninguém sai até a colônia decidir.",
+          "c": "luzes",
+          "p": {
+            "fase": 3
+          },
+          "sons": [
+            {
+              "s": "tic",
+              "de": "fim",
+              "t": 0.6
+            }
+          ],
+          "pausa": 0.8
+        },
+        {
+          "t": "[serious] Você abre a escotilha... ou espera a luz chegar?",
+          "c": "pergunta",
+          "p": {
+            "a": "ABRIR A ESCOTILHA",
+            "b": "ESPERAR A LUZ"
+          }
+        }
+      ]
+    }
+  ],
+  "ritmo": "tenso",
+  "estabilidade": 0.0
+}

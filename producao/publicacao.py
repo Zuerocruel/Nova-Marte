@@ -133,6 +133,9 @@ def video_da_rede(numero: int, rede: str) -> Path:
     pasta = config.pasta_episodio(numero)
     if rede in ("instagram", "tiktok") and CORTES_DESDE <= numero <= CORTES_ATE:
         return pasta / f"episodio_{numero:03d}_{rede}.mp4"
+    rapido = pasta / f"episodio_{numero:03d}_{rede}_rapido.mp4"   # episódio acelerado p/ caber nos 3 min (dono autoriza)
+    if rede == "instagram" and rapido.exists():
+        return rapido
     return pasta / f"episodio_{numero:03d}.mp4"
 
 

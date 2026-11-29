@@ -90,7 +90,7 @@ function vento(t, n, forca, cor = '#b98a62') {
   }
 }
 // colono de traje (de lado): corpo do traje claro, faixa da cor da pessoa, visor escuro
-const PESSOA = { voce: { faixa: '#ff8a3d' }, vinny: { faixa: '#4ed37a' } };
+const PESSOA = { voce: { faixa: '#ff8a3d' }, vinny: { faixa: '#4ed37a' } };   // 'vinny' = o parceiro de 'você' (troca nas partes pares)
 function astronauta(x, chao, t, o = {}) {
   const d = o.dir || 1, e = o.esc || 1, anda = o.anda ? Math.sin(t * 9 + (o.fase || 0)) : 0, faixa = (PESSOA[o.quem] || PESSOA.voce).faixa;
   const s = (v) => v * e;
@@ -127,6 +127,30 @@ function barracaFora(x, chao, t, tremor = 0) {
   for (let i = 1; i < 4; i++) { g.strokeStyle = '#9aa0b5'; g.lineWidth = 1; g.beginPath(); g.ellipse(x + s, chao, 34 * i / 4, 26, 0, Math.PI, 0); g.stroke(); }
   R(x - 5 + s, chao - 14, 10, 8, '#ffe58a');
 }
+function treno(x, chao, t, o = {}) {   // o piso da barraca virado trenó, com a carga presa com fita
+  R(x - 30, chao - 5, 60, 5, '#c9ced9'); R(x - 32, chao - 7, 4, 4, '#c9ced9');
+  if (o.carga !== false) {
+    R(x - 24, chao - 15, 7, 10, '#e4e6f0'); R(x - 24, chao - 15, 7, 2, COR.ciano);
+    if (!o.semUm) { R(x - 15, chao - 15, 7, 10, '#e4e6f0'); R(x - 15, chao - 15, 7, 2, COR.ciano); }
+    R(x - 5, chao - 12, 8, 7, '#2c6fb8'); R(x + 5, chao - 11, 8, 6, '#8a6a42');
+    R(x + 16, chao - 13, 7, 8, '#8a4a2a'); A(0.4, () => R(x + 16, chao - 18, 7, 5, '#bff8ff')); R(x + 19, chao - 18, 1, 4, COR.ok);
+    R(x - 26, chao - 9, 52, 1, '#9aa0b5');
+  }
+}
+function marcasZig(x0, x1, y, t, cor = '#3a1c12', desloca = 0) {   // as duas linhas em zigue-zague no chão
+  for (let x = x0; x < x1; x += 2) {
+    const q = ((x + desloca) % 28 + 28) % 28, dy = q < 14 ? q / 14 : (28 - q) / 14;
+    R(x, y + dy * 8, 2, 1, cor); R(x, y + 6 + dy * 8, 2, 1, cor);
+  }
+}
+function capacete(x, y, e, faixa, d, t, o = {}) {   // capacete grande de perfil (plano médio)
+  const s = (v) => v * e;
+  R(x - s(26), y + s(22), s(52), s(40), '#d8dbe6'); R(x - s(26), y + s(34), s(52), s(5), faixa);
+  circ(x, y, s(26), '#e4e6f0'); circ(x, y, s(24), '#eef0f8');
+  g.fillStyle = '#1e2440'; g.beginPath(); g.ellipse(x + d * s(8), y + s(2), s(14), s(16), 0, 0, Math.PI * 2); g.fill();
+  A(0.5, () => { g.fillStyle = '#8fe6ff'; g.beginPath(); g.ellipse(x + d * s(4), y - s(6), s(4), s(6), -0.5, 0, Math.PI * 2); g.fill(); });
+  if (o.respira) for (let i = 0; i < 3; i++) { const q = (t * 0.5 + i / 3) % 1; A((1 - q) * 0.35, () => R(x + d * s(12), y + s(10) - q * s(14), s(2), s(2), '#ffffff')); }
+}
 function painel(x, y, w, h, cor = '#07060f') { R(x - 3, y - 3, w + 6, h + 6, '#3a3352'); R(x, y, w, h, cor); for (let yy = y; yy < y + h; yy += 3) A(0.05, () => R(x, yy, w, 1, '#ffffff')); }
 
 // ---------------------------------------------------------------- cenários (t = tempo, k = 0..1 no plano, p = parâmetros, kf = 0..1 na fala)
@@ -144,6 +168,7 @@ const CENAS = {
     for (let y = 214; y < 260; y += 6) for (let x = 120; x < 360; x += 6) R(x, y, 3, 3, '#2a2438');   // grade do alto-falante
     R(420, 60, 14, 130, '#2a2438'); R(424, 60 + (caiu ? 110 : 30 + Math.sin(t * 3) * 8), 6, 14, COR.ouro);
     rotulo('RÁDIO · BASE NOVA MARTE', 240, 34, '#c9ced9', 22);
+    if (p.tx) { if (Math.floor(t * 3) % 2) circ(400, 66, 5, COR.alerta); rotulo('TRANSMITINDO · SEM RETORNO', 240, 160, COR.alerta, 24); }
     if (caiu) rotulo('SEM SINAL', 240, 160, COR.alerta, 34);
   },
   frente(t, k, p, kf) {
@@ -269,8 +294,8 @@ const CENAS = {
     g.strokeStyle = COR.alerta; g.lineWidth = 2; g.setLineDash([6, 5]); g.beginPath(); g.arc(acamp.x, acamp.y, r * saida(kf * 2), 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
     seg(acamp, { x: base.x, y: lerp(acamp.y, base.y, saida(kf * 1.5)) }, 1, '#6b6f86');
     circ(acamp.x, acamp.y, 5, COR.ouro); circ(base.x, base.y, 6, COR.ciano);
-    rotulo('VOCÊS', 290, 70, COR.ouro, 18); rotulo('BASE · 45 KM', 330, 214, COR.ciano, 18);
-    rotulo('ALCANCE DO RÁDIO · 40 KM', 240, 36, COR.alerta, 20);
+    rotulo('VOCÊS', 290, 70, COR.ouro, 18); rotulo(p.base || 'BASE · 45 KM', 330, 214, COR.ciano, 18);
+    rotulo(p.raio || 'ALCANCE DO RÁDIO · 40 KM', 240, 36, COR.alerta, 20);
   },
   semente(t, k, p, kf) {
     R(0, 0, PW, PH, '#0f0c14');
@@ -409,7 +434,9 @@ const CENAS = {
     for (let x = 44; x < 436; x += 40) R(x, 52, 1, 146, '#0c2014');
     const mostra = p.n === 3 ? (p.some ? 1 - kf : 1) : 0;
     let x = 60; const y0 = 125;
-    if (p.n === 3) for (const grupo of [4, 1, 7]) { for (let i = 0; i < grupo; i++) { A(mostra, () => R(x, y0 - 30, 6, 30, COR.ok)); x += 12; } x += 30; }
+    const alt = p.forte ? 60 : 30;
+    if (p.n === 3) for (const grupo of [4, 1, 7]) { for (let i = 0; i < grupo; i++) { A(mostra, () => R(x, y0 - alt, 6, alt, p.forte ? '#8affb0' : COR.ok)); x += 12; } x += 30; }
+    if (p.forte) rotulo('SINAL: FORTE · MAIS PERTO', 240, 40, COR.alerta, 20);
     A(0.8, () => R(44, y0, 392, 1, COR.ok));
     if (p.n === 0) for (let i = 0; i < 392; i += 2) R(44 + i, y0 - Math.abs(hash(i, Math.floor(t * 20)) - 0.5) * 10, 1, 2, '#2a6a3a');
     if (p.n === 3 && !p.some && !p.base) rotulo('4 · 1 · 7', 240, 214, COR.ok, 34);
@@ -474,19 +501,185 @@ const CENAS = {
     if (rev > 0) for (let i = 0; i < 60 * rev; i++) { const x = i * 8, y = 165 + ((i % 2) ? -14 : 14); A(0.95, () => { R(x, y - 3, 6, 6, '#3a1c12'); R(x, y + 18, 6, 6, '#3a1c12'); }); }
     if (p.norte) { rotulo('NORTE', 430, 40, COR.ouro, 30); A(0.5 + 0.5 * Math.sin(t * 4), () => seg({ x: 380, y: 140 }, { x: 460, y: 70 }, 3, COR.ouro)); }
   },
+  trilha(t, k, p, kf) {
+    // vista de lado: vocês dois puxando o trenó para o norte (direita), seguindo as marcas; o mundo anda para trás
+    const noite = !!p.noite, anda = p.parado ? 0 : t * 10;
+    ceu(noite, p.poeira || 0.05, t); if (!noite) circ(380, 46, 9, '#f0d8b0');
+    dunas(PH * 0.56, t, noite ? [COR.duna2, COR.duna] : ['#8a5a3a', '#6e4430'], anda * 0.3);
+    const chao = PH * 0.8;
+    R(0, chao, PW, PH - chao, noite ? '#2e1c18' : '#7a4a30');
+    marcasZig(p.fim ? 0 : 0, p.fim ? 400 : PW, chao + 10, t, noite ? '#1a0e0a' : '#3a1c12', anda);
+    if (p.roverLonge) { const rx = lerp(70, 20, k); g.save(); g.translate(rx, PH * 0.6); g.scale(0.25, 0.25); rover(0, 0, t, { reboque: true, dir: -1, anda: true }); g.restore(); A(0.6, () => R(rx + 2, PH * 0.6 - 6, 18, 6, '#9a7a5a')); }
+    if (p.baliza) { barracaFora(lerp(150, 40, k), chao - 2, t); if (Math.floor(t / 1) % 2 === 0) { circ(lerp(186, 76, k), chao - 34, 3, '#ffe58a'); A(0.3, () => circ(lerp(186, 76, k), chao - 34, 10, '#ffe58a')); } seg({ x: lerp(186, 76, k), y: chao }, { x: lerp(186, 76, k), y: chao - 32 }, 1, '#9aa0b5'); }
+    if (p.fim) { R(392, chao + 4, 34, 10, '#6b6f86'); R(394, chao + 4, 30, 2, '#9aa0b5'); }
+    if (p.treno) { treno(150, chao, t); seg({ x: 182, y: chao - 6 }, { x: 214, y: chao - 18 }, 1, '#c9ced9'); }
+    astronauta(p.treno ? 222 : 200, chao, t, { quem: 'voce', anda: !p.parado, esc: 1.15 });
+    astronauta(p.treno ? 252 : 236, chao, t, { quem: 'vinny', anda: !p.parado, esc: 1.15, fase: 1.3 });
+    vento(t, 20, 0.3);
+  },
+  dupla(t, k, p, kf) {
+    // plano médio: os dois capacetes frente a frente (você à esquerda)
+    const noite = !!p.noite;
+    ceu(noite, 0.1, t); dunas(PH * 0.62, t, noite ? [COR.duna2, COR.duna] : ['#8a5a3a', '#6e4430']);
+    const pula = p.riso ? Math.abs(Math.sin(t * 9)) * 3 : 0;
+    capacete(150, 150, 2.1, PESSOA.voce.faixa, 1, t, { respira: true });
+    capacete(330, 150 - pula, 2.1, PESSOA.vinny.faixa, -1, t + 1.3, { respira: true });
+    if (noite) A(0.45, () => R(0, 0, PW, PH, '#05040a'));
+  },
+  recarga(t, k, p, kf) {
+    // a mangueira do cilindro no traje; os dois medidores (você e o parceiro)
+    R(0, 0, PW, PH, '#2a1a14'); dunas(PH * 0.5, t, ['#5a3826', '#4a2c1c']);
+    R(60, 90, 30, 110, '#e4e6f0'); R(60, 90, 30, 8, '#ffffff'); R(66, 78, 18, 14, '#6b6f86'); R(60, 150, 30, 12, COR.ciano);
+    g.strokeStyle = '#1b1530'; g.lineWidth = 4; g.beginPath(); g.moveTo(84, 82); g.bezierCurveTo(160, 20, 200, 170, 250, 120); g.stroke();
+    const flui = (t * 60) % 200; for (let i = 0; i < 4; i++) A(0.8, () => R(100 + ((flui + i * 50) % 150), 70 + Math.sin(((flui + i * 50) % 150) / 30) * 30, 3, 3, '#8fe6ff'));
+    const barra = (x, rot, de, ate, cor) => {
+      const v = lerp(de, ate, saida(kf)); painel(x, 60, 60, 150, '#07060f');
+      R(x + 8, 60 + 142 - 134 * v / 100, 44, 134 * v / 100, v < 15 ? COR.alerta : cor);
+      rotulo(rot, x + 30, 228, '#c9ced9', 16); rotulo(Math.round(v) + '%', x + 30, 44, v < 15 ? COR.alerta : '#ffffff', 22);
+    };
+    if (p.inverso) { barra(280, 'VOCÊ', 38, 9, PESSOA.voce.faixa); barra(380, 'PARCEIRO', 11, 60, PESSOA.vinny.faixa); }
+    else { barra(280, 'VOCÊ', p.voce ?? 38, p.voce ?? 38, PESSOA.voce.faixa); barra(380, 'PARCEIRO', p.de ?? 11, p.ate ?? 40, PESSOA.vinny.faixa); }
+  },
+  baliza(t, k, p, kf) {
+    ceu(false, 0.1, t); dunas(PH * 0.58, t, ['#8a5a3a', '#6e4430']);
+    const chao = PH * 0.82; R(0, chao, PW, PH - chao, '#7a4a30');
+    barracaFora(170, chao, t);
+    const crava = p.liga ? 1 : saida(kf * 1.5), bx = 260, topo = chao - 40 * crava;
+    seg({ x: bx, y: chao + 4 }, { x: bx, y: topo }, 2, '#9aa0b5');
+    astronauta(bx + 22, chao, t, { quem: 'voce', dir: -1, braco: { x: bx + 2, y: topo + 6 } });
+    if (p.liga) { const on = Math.floor(t / 1) % 2 === 0; circ(bx, topo - 3, 4, on ? '#ffe58a' : '#6b5a2a'); if (on) A(0.35, () => circ(bx, topo - 3, 26, '#ffe58a')); rotulo('1 PISCADA A CADA 2 s', bx, topo - 36, COR.ouro, 18); }
+  },
+  treno(t, k, p, kf) {
+    // de cima: o piso da barraca virando trenó
+    R(0, 0, PW, PH, '#7a4a30'); for (let i = 0; i < 60; i++) R(hash(i, 61) * PW, hash(i, 62) * PH, 3, 2, '#6e4028');
+    const f = p.fase || 0;
+    R(130, 80, 220, 120, '#c9ced9'); R(130, 80, 220, 4, '#e4e6f0'); for (let x = 140; x < 350; x += 20) R(x, 84, 1, 116, '#aeb3c4');
+    if (f >= 1) { g.strokeStyle = '#ffc83d'; g.lineWidth = 2; g.beginPath(); g.moveTo(350, 140); for (let i = 0; i < 40; i++) g.lineTo(350 + i * 3 * saida(f > 1 ? 1 : kf), 140 + Math.sin(i * 0.8) * 6); g.stroke(); rotulo('CABO · 30 M', 410, 116, COR.ouro, 16); }
+    if (f >= 2) {
+      const ap = f > 2 ? 1 : kf;
+      [['cil', 160, 110], ['cil', 190, 110], ['agua', 230, 112], ['racao', 270, 118], ['vaso', 310, 120]].forEach(([q, x, y], i) => {
+        if (ap * 6 < i) return;
+        if (q === 'cil') { R(x - 9, y - 22, 18, 52, '#e4e6f0'); R(x - 9, y + 10, 18, 6, COR.ciano); }
+        else if (q === 'agua') { R(x - 9, y - 18, 18, 40, '#2c6fb8'); }
+        else if (q === 'racao') { R(x - 11, y - 12, 22, 28, '#8a6a42'); }
+        else { R(x - 10, y, 20, 16, '#8a4a2a'); A(0.4, () => circ(x, y, 12, '#bff8ff')); R(x - 1, y - 8, 2, 8, COR.ok); }
+      });
+      if (ap > 0.8) for (let i = 0; i < 3; i++) R(140, 100 + i * 30, 200, 3, '#9aa0b5');
+    }
+    rotulo(f >= 2 ? 'TRENÓ · 2 CILINDROS · ÁGUA · RAÇÕES · SEMENTE' : 'PISO DA BARRACA', 240, 228, COR.ouro, 16);
+  },
+  medida(t, k, p, kf) {
+    // close no chão: as marcas, a trena e os furos
+    R(0, 0, PW, PH, '#7a4a30'); for (let i = 0; i < 90; i++) R(hash(i, 63) * PW, hash(i, 64) * PH, 3, 2, '#6e4028');
+    for (let x = 0; x < PW; x += 3) { const q = (x % 120) / 120, dy = q < 0.5 ? q * 2 : 2 - q * 2; R(x, 110 + dy * 40, 3, 4, '#3a1c12'); R(x, 150 + dy * 40, 3, 4, '#3a1c12'); }
+    if (p.regua) { R(40, 214, 400 * saida(kf * 1.5), 8, '#ffc83d'); for (let x = 40; x < 40 + 400 * saida(kf * 1.5); x += 20) R(x, 214, 1, 8, '#6b4a2e'); rotulo(p.regua, 240, 246, COR.ouro, 26); }
+    if (p.zigue) { for (const x of [60, 180, 300, 420]) { A(0.5 + 0.5 * Math.sin(t * 4), () => R(x - 1, 96, 2, 110, COR.ok)); } rotulo('VIRA A CADA 7 M', 240, 60, COR.ok, 22); }
+    if (p.furos) for (const [x, i] of [[120, 0], [240, 1], [360, 2]]) {
+      const ap = clamp(kf * 3 - i); if (ap <= 0) continue;
+      A(ap, () => { circ(x, 86, 9, '#5a3420'); circ(x, 86, 6, '#120806'); });
+    }
+    if (p.furos && kf > 0.5) rotulo('FUROS · 1 A CADA 7 M', 240, 40, COR.alerta, 20);
+  },
+  redemoinho(t, k, p, kf) {
+    ceu(false, 0.15, t); dunas(PH * 0.62, t, ['#8a5a3a', '#6e4430'], 60);
+    const chao = PH * 0.8; R(0, chao, PW, PH - chao, '#7a4a30');
+    const x = lerp(60, 420, k);
+    for (let i = 0; i < 4; i++) A(0.7, () => R(0, chao + 4 + i * 2, x, 2, '#4a2a18'));   // o rastro escuro que ele deixa
+    for (let y = chao; y > 20; y -= 4) { const w = 6 + (chao - y) * 0.18, ox = Math.sin(y * 0.05 + t * 6) * (chao - y) * 0.04; A(0.55, () => R(x + ox - w / 2, y, w, 4, (y / 4) % 2 ? '#b98a62' : '#9a7a5a')); }
+    rotulo(p.grande ? 'RASTROS VISTOS DA ÓRBITA' : 'REDEMOINHO DE POEIRA', 240, 40, COR.ouro, 22);
+  },
+  embacado(t, k, p, kf) {
+    // de dentro do capacete: o mundo lá fora sumindo no vapor
+    ceu(false, 0.05, t); dunas(PH * 0.55, t, ['#8a5a3a', '#6e4430']); R(0, PH * 0.8, PW, PH, '#7a4a30');
+    const n = clamp((p.nivel ?? 0.4) + kf * 0.4);
+    for (let i = 0; i < 70; i++) { const r = 10 + hash(i, 65) * 40; A(n * 0.35, () => circ(hash(i, 66) * PW, PH - hash(i, 67) * PH * n * 1.2, r, '#e6ecf2')); }
+    if (p.nivel >= 1) for (let i = 0; i < 40; i++) { const x = hash(i, 68) * PW, y = hash(i, 69) * PH; seg({ x, y }, { x: x + 6, y: y + 6 }, 1, '#ffffff'); seg({ x: x + 6, y }, { x, y: y + 6 }, 1, '#ffffff'); }
+    g.fillStyle = '#05040a'; g.beginPath(); g.rect(0, 0, PW, PH); g.ellipse(240, 140, 225, 125, 0, 0, Math.PI * 2); g.fill('evenodd');
+    if (p.nivel >= 1) rotulo('À NOITE, CONGELA', 240, 40, '#bff8ff', 22);
+  },
+  crista(t, k, p, kf) {
+    // a encosta de uma duna alta: subir, o trenó escorrega, o cilindro rola, você desce atrás
+    ceu(false, 0.1, t);
+    g.fillStyle = '#8a5a3a'; g.beginPath(); g.moveTo(0, 70); g.lineTo(90, 60); g.lineTo(PW, 250); g.lineTo(PW, PH); g.lineTo(0, PH); g.fill();
+    g.fillStyle = '#6e4430'; g.beginPath(); g.moveTo(90, 60); g.lineTo(PW, 250); g.lineTo(PW, 262); g.lineTo(90, 72); g.fill();
+    const y = (x) => 60 + (x - 90) * (190 / 390);
+    R(420, 238, 26, 14, '#4a3a34'); R(424, 236, 18, 4, '#5a4a44');   // a pedra lá embaixo
+    const f = p.fase || 'sobe';
+    if (f === 'sobe') { astronauta(60, 68, t, { quem: 'voce', anda: true }); astronauta(30, 72, t, { quem: 'vinny', anda: true }); treno(110, y(110) + 2, t); }
+    if (f === 'escorrega') { const tx = lerp(110, 170, saida(kf)); astronauta(60, 68, t, { quem: 'voce', dir: 1, braco: { x: 70, y: 56 } }); seg({ x: 70, y: 56 }, { x: tx - 28, y: y(tx) - 6 }, 1, kf > 0.6 ? COR.alerta : '#c9ced9'); treno(tx, y(tx) + 2, t); astronauta(30, 72, t, { quem: 'vinny' }); }
+    if (f === 'rola' || f === 'desce' || f === 'parou') {
+      const cx = f === 'parou' ? 412 : lerp(170, 405, f === 'rola' ? saida(kf) : 1), ang = (f === 'parou' ? 0 : t * 12);
+      g.save(); g.translate(cx, y(cx) - 6); g.rotate(ang); R(-9, -5, 18, 10, '#e4e6f0'); R(5, -5, 4, 10, COR.ciano); g.restore();
+      treno(170, y(170) + 2, t, { semUm: true });
+      if (f === 'rola') { astronauta(60, 68, t, { quem: 'voce' }); astronauta(30, 72, t, { quem: 'vinny' }); }
+      else { const ax = f === 'parou' ? 392 : lerp(90, 380, saida(kf)); g.save(); g.translate(ax, y(ax)); g.rotate(0.45); astronauta(0, 0, t, { quem: 'voce', dir: 1, braco: f === 'parou' ? { x: 16, y: -14 } : null }); g.restore();
+        for (let i = 0; i < 10; i++) { const q = (t * 1.5 + i / 10) % 1; A(0.6 * (1 - q), () => R(ax - q * 40, y(ax - q * 40) - 4 - q * 8, 3, 3, '#c98a5e')); }
+        astronauta(30, 72, t, { quem: 'vinny' }); }
+    }
+  },
+  porDoSol(t, k, p, kf) {
+    // o pôr do sol azul: céu escuro cor de ferrugem, halo azul em volta do sol baixo
+    const gr = g.createLinearGradient(0, 0, 0, PH); gr.addColorStop(0, '#1a1220'); gr.addColorStop(0.6, '#5a3a2e'); gr.addColorStop(1, '#3a2418');
+    g.fillStyle = gr; g.fillRect(0, 0, PW, PH);
+    const sy = lerp(150, 175, k);
+    const halo = g.createRadialGradient(240, sy, 4, 240, sy, 120); halo.addColorStop(0, 'rgba(170,215,255,0.95)'); halo.addColorStop(0.3, 'rgba(90,150,220,0.45)'); halo.addColorStop(1, 'rgba(60,90,160,0)');
+    g.fillStyle = halo; g.fillRect(0, 0, PW, PH); circ(240, sy, 5, '#f4fbff');
+    g.fillStyle = '#1a0f0c'; g.beginPath(); g.moveTo(0, 190); g.quadraticCurveTo(240, 165, PW, 195); g.lineTo(PW, PH); g.lineTo(0, PH); g.fill();
+    astronauta(200, 178, t, { quem: 'voce', esc: 1.1 }); astronauta(228, 178, t, { quem: 'vinny', esc: 1.1 }); treno(160, 182, t);
+    if (p.fato) rotulo('PÔR DO SOL EM MARTE: AZUL', 240, 44, '#bfe3ff', 22);
+  },
+  noite(t, k, p, kf) {
+    R(0, 0, PW, PH, '#05040c');
+    for (let i = 0; i < 160; i++) R(hash(i, 91) * PW, hash(i, 92) * PH * 0.7, 1, 1, i % 9 ? '#8a8aa0' : '#ffffff');
+    if (p.fobos) { const fx = lerp(40, 440, (t * 0.02) % 1); g.fillStyle = '#c9b8a8'; g.beginPath(); g.ellipse(fx, 60, 6, 4, 0.3, 0, Math.PI * 2); g.fill(); circ(fx - 2, 59, 1.5, '#8a7a6a'); rotulo('FOBOS', fx, 84, '#c9ced9', 14); }
+    g.fillStyle = '#140c0c'; g.beginPath(); g.moveTo(0, 200); g.quadraticCurveTo(240, 186, PW, 205); g.lineTo(PW, PH); g.lineTo(0, PH); g.fill();
+    treno(240, 214, t, { carga: false });
+    astronauta(226, 210, t, { quem: 'voce', dir: -1, esc: 1.2 }); astronauta(254, 210, t, { quem: 'vinny', dir: 1, esc: 1.2 });
+    for (let i = 0; i < 3; i++) { const q = (t * 0.4 + i / 3) % 1; A((1 - q) * 0.4, () => R(214 - q * 10, 180 - q * 16, 2, 2, '#ffffff')); A((1 - q) * 0.4, () => R(266 + q * 10, 180 - q * 16, 2, 2, '#ffffff')); }
+    if (p.vibra && Math.floor(t * 8) % 2) A(0.25, () => R(0, 0, PW, PH, '#ffc83d'));
+  },
+  escotilha(t, k, p, kf, c) {
+    // as marcas acabam numa escotilha redonda meio enterrada, com 4·1·7 pintado
+    const f = p.fase || 've';
+    R(0, 0, PW, PH, f === 've' ? '#3a2418' : '#5a3826');
+    if (f === 've') {
+      ceu(true, 0.1, t); dunas(PH * 0.55, t);
+      R(0, PH * 0.78, PW, PH, '#4a2c1c'); marcasZig(0, 300, PH * 0.82, t, '#1a0e0a');
+      g.fillStyle = '#6b6f86'; g.beginPath(); g.ellipse(340, PH * 0.84, 34, 9, 0, 0, Math.PI * 2); g.fill(); R(310, PH * 0.84, 60, 3, '#3a3352');
+      return;
+    }
+    for (let i = 0; i < 60; i++) R(hash(i, 95) * PW, hash(i, 96) * PH, 3, 2, '#4a2c1c');
+    const r = f === 'visor' ? 150 : 110;
+    circ(240, 150, r + 8, '#3a3352'); circ(240, 150, r, '#6b6f86'); circ(240, 150, r - 14, '#5a5e74');
+    for (let a = 0; a < 12; a++) circ(240 + Math.cos(a / 12 * Math.PI * 2) * (r - 6), 150 + Math.sin(a / 12 * Math.PI * 2) * (r - 6), 3, '#9aa0b5');
+    g.fillStyle = '#7a4a30'; g.beginPath(); g.moveTo(0, 190); g.quadraticCurveTo(240, 220, PW, 180); g.lineTo(PW, PH); g.lineTo(0, PH); g.fill();   // areia cobrindo a metade
+    rotulo('4 · 1 · 7', 240, 130, '#c9a24a', f === 'visor' ? 60 : 48);
+    if (f === 'visor') { g.fillStyle = 'rgba(30,36,64,0.55)'; g.beginPath(); g.rect(0, 0, PW, PH); g.ellipse(240, 140, 200, 110, 0, 0, Math.PI * 2); g.fill('evenodd'); }
+    if (p.tic) { const q = ((t - c.inicio) % 1.6) / 1.6; A(1 - q, () => { g.strokeStyle = '#ffc83d'; g.lineWidth = 2; g.beginPath(); g.arc(240, 150, 20 + q * 140, 0, Math.PI * 2); g.stroke(); }); }
+  },
+  luzes(t, k, p, kf) {
+    // olhando para o sul, de noite: uma luz piscando no horizonte, igual à baliza... e vindo
+    R(0, 0, PW, PH, '#05040c'); for (let i = 0; i < 120; i++) R(hash(i, 97) * PW, hash(i, 98) * PH * 0.55, 1, 1, '#8a8aa0');
+    g.fillStyle = '#120a0a'; g.beginPath(); g.moveTo(0, 168); g.quadraticCurveTo(240, 160, PW, 170); g.lineTo(PW, PH); g.lineTo(0, PH); g.fill();
+    const f = p.fase || 1, vem = f >= 3 ? kf : 0, lx = 250 - vem * 6, ly = 163 + vem * 3, on = Math.floor(t / 1) % 2 === 0;
+    if (on) { circ(lx, ly, 1.5 + vem, '#ffe58a'); A(0.35, () => circ(lx, ly, 7 + vem * 3, '#ffe58a')); }
+    if (f >= 2) rotulo(f >= 3 ? 'VINDO PARA CÁ' : 'IGUAL À SUA BALIZA', lx, ly - 30, COR.ouro, 18);
+    g.fillStyle = '#05040a'; R(90, 200, 36, 70, '#0a0810'); circ(108, 192, 16, '#0a0810'); R(360, 205, 34, 65, '#0a0810'); circ(377, 196, 15, '#0a0810');   // vocês dois de costas, em silhueta
+    A(0.25, () => { circ(108, 192, 10, '#2a3050'); circ(377, 196, 9, '#2a3050'); });
+  },
   pergunta(t, k, p, kf, c) {
     R(0, 0, PW, PH, '#07060c');
     const fimFala = c.palavras.length ? c.palavras[c.palavras.length - 1].f : c.inicio + 3;
     const mostra = clamp((t - fimFala + 0.3) / 0.6);
     POS.push(() => {
       ctx.globalAlpha = mostra;
-      for (const [x, cor, txt] of [[W * 0.29, COR.ouro, 'SEGUIR AS MARCAS'], [W * 0.71, COR.ciano, 'ESPERAR O RESGATE']]) {
+      for (const [x, cor, txt] of [[W * 0.29, COR.ouro, p.a || 'SEGUIR AS MARCAS'], [W * 0.71, COR.ciano, p.b || 'ESPERAR O RESGATE']]) {
         ctx.fillStyle = '#14101f'; ctx.fillRect(x - 320, 380, 640, 220); ctx.fillStyle = cor; ctx.fillRect(x - 320, 380, 640, 8); ctx.fillRect(x - 320, 592, 640, 8);
         T(txt, x, 490, 36, cor, { maxW: 580 });
       }
       T('OU', W / 2, 490, 44, '#ffffff');
       ctx.globalAlpha = clamp((t - fimFala - 1.2) / 0.8);
-      T('EXPEDIÇÃO NORTE · PARTE 1', W / 2, 820, 34, '#9aa0b5');
+      T('EXPEDIÇÃO NORTE · PARTE ' + LT.parte, W / 2, 820, 34, '#9aa0b5');
       ctx.globalAlpha = 1;
     });
   },
@@ -525,16 +718,21 @@ function legenda(c, t) {
   ws.forEach((w, i) => { atual.push(w); if (atual.length >= 3 || /[.,!?:]$/.test(w.p) || i === ws.length - 1) { blocos.push(atual); atual = []; } });
   const b = blocos.find((bl, i) => t >= bl[0].i - 0.05 && t < (blocos[i + 1] ? blocos[i + 1][0].i - 0.05 : bl[bl.length - 1].f + 0.5));
   if (!b) return;
-  const txt = b.map((w) => w.p).join(' ').toUpperCase().replace(/[.,]$/, '');
+  const txt = b.map((w) => w.p).join(' ').toUpperCase().replace(/^[.…]+|[.,…]+$/g, '');   // sem reticências soltas na legenda
+  const fino = LT.ritmo === 'tenso', tom = c.tom || [];
+  const baixo = fino && tom.some((m) => SUSSURRO.test(m)), corre = fino && tom.some((m) => CORRE.test(m));
+  const pulo = fino ? 1 + 0.07 * (1 - saida(clamp((t - b[0].i) / 0.14))) : 1;
+  const q = Math.floor(t * 20), tremeX = corre ? (hash(q, 41) - 0.5) * 6 : 0, tremeY = corre ? (hash(q, 42) - 0.5) * 4 : 0;
+  const tam = (baixo ? 50 : corre ? 64 : 60) * pulo;
   // fala de personagem entre aspas: rádio em ciano, conversa direta (intercom do traje) em cor de quem fala
   const COR_FALA = { vinny: '#b8f27a', batata: '#ffb86b', batata_p1: '#ffb86b', vega: '#8fe6ff', vega_p1: '#8fe6ff' };
   const personagem = c.voz && !['narrador', 'callum'].includes(c.voz);
-  T(personagem ? `“${txt}”` : txt, W / 2, H - 92, 60, c.radio ? '#8fe6ff' : personagem ? (COR_FALA[c.voz] || '#ffe28a') : '#ffffff', { maxW: W - 200 });
+  T(personagem ? `“${txt}”` : txt, W / 2 + tremeX, H - 92 + tremeY, tam, c.radio ? '#8fe6ff' : personagem ? (COR_FALA[c.voz] || '#ffe28a') : baixo ? '#d3d7e4' : '#ffffff', { maxW: W - 200 });
 }
 
 // visor do capacete (você está de traje): borda escura arredondada, reflexo que corre devagar e o vapor da
 // respiração que embaça a parte de baixo a cada expiração
-const VISOR = new Set(['frente', 'dunas', 'caminhada', 'topo', 'partindo', 'marcas', 'traje']);
+const VISOR = new Set(['frente', 'dunas', 'caminhada', 'topo', 'partindo', 'marcas', 'traje', 'trilha', 'crista', 'porDoSol', 'medida', 'luzes']);
 function visor(t, c) {
   ctx.save();
   ctx.fillStyle = 'rgba(4,3,8,0.92)';
@@ -583,10 +781,25 @@ const FOCOS = {
   partindo: { geral: [240, 135, 1], rover: [330, 200, 2.0, 'rover', 'vai', 'embora', 'parte', 'rodas', 'reboque'], voces: [100, 210, 2.4, 'você', 'vinny', 'corre', 'grita', 'mão'] },
   marcas: { geral: [240, 135, 1], pegadas: [200, 168, 2.0, 'pegadas', 'suas', 'nossas'], zigue: [300, 168, 2.4, 'marcas', 'zigue', 'frescas', 'não são'], norte: [420, 62, 2.4, 'norte'] },
   pergunta: { geral: [240, 135, 1] },
+  trilha: { geral: [240, 135, 1], dupla: [236, 190, 2.2, 'vocês', 'puxam', 'andam', 'trenó'], marcas: [300, 222, 2.4, 'marcas', 'linhas', 'norte', 'trilha'], fundo: [80, 160, 2.0, 'rover', 'barraca', 'trás', 'sul', 'baliza'], placa: [400, 216, 2.6, 'placa', 'metal', 'acabam'] },
+  dupla: { geral: [240, 135, 1], voce: [150, 150, 1.8, 'você', 'seu'], parceiro: [330, 150, 1.8, 'batata', 'ele', 'dele'] },
+  recarga: { geral: [240, 135, 1], cilindro: [90, 130, 2.0, 'cilindro', 'mangueira'], medidores: [330, 135, 1.9, 'por cento', 'ponteiro', 'traje', 'sessenta', 'nove', 'onze'] },
+  baliza: { geral: [240, 135, 1], luz: [260, 160, 2.4, 'luz', 'piscada', 'pisca', 'liga'], barraca: [175, 200, 2.0, 'barraca'] },
+  treno: { geral: [240, 135, 1], carga: [240, 140, 1.3, 'cilindros', 'água', 'rações', 'vasinho', 'semente'], cabo: [400, 135, 2.2, 'cabo', 'amarra'] },
+  medida: { geral: [240, 135, 1], trena: [240, 225, 2.2, 'centímetros', 'metros', 'passos'], furo: [240, 86, 2.6, 'furos', 'moeda', 'fundos', 'redondos'], zigue: [180, 140, 1.7, 'vira', 'curva', 'sete'] },
+  redemoinho: { geral: [240, 135, 1], coluna: [300, 120, 1.7, 'redemoinhos', 'prédios'], rastro: [160, 225, 2.2, 'rastros', 'chão', 'órbita'] },
+  embacado: { geral: [240, 135, 1], baixo: [240, 200, 1.8, 'vapor', 'embaça'] },
+  crista: { geral: [240, 135, 1], topo: [80, 70, 2.3, 'sobe', 'trenó', 'cabo', 'luva'], meio: [240, 150, 1.7, 'rola', 'cilindro', 'desce', 'areia'], pedra: [410, 235, 2.4, 'pedra', 'parou', 'joelho'] },
+  porDoSol: { geral: [240, 135, 1], sol: [240, 155, 2.2, 'azul', 'sol', 'luz'], voces: [210, 175, 2.4, 'vocês', 'alto', 'duna'] },
+  noite: { geral: [240, 135, 1], ceu: [240, 70, 1.6, 'fobos', 'lua', 'céu', 'oeste'], dupla: [240, 200, 2.4, 'costas', 'calor', 'dormem', 'acorda', 'capacete'] },
+  escotilha: { geral: [240, 135, 1], numero: [240, 135, 1.6, 'quatro', 'sete', 'tinta', 'pintado'], borda: [330, 160, 2.2, 'metal', 'redonda', 'visor'] },
+  luzes: { geral: [240, 135, 1], luz: [250, 160, 2.8, 'luz', 'piscando', 'baliza', 'vindo', 'mexendo'], voces: [240, 210, 1.6, 'vocês', 'trás'] },
 };
 const FOCO_PADRAO = { geral: [240, 135, 1], esq: [165, 135, 1.6], dir: [315, 135, 1.6], centro: [240, 135, 2.0] };
 const TENSO = /^(urgent|tense|scared|breathless|shaky|panicked|alarmed|shouting|firm)/i;
 const MOVS = ['in', 'deriva', 'out', 'in', 'deriva'];
+const SUSSURRO = /^(whisper|quiet|soft|uneasy|scared|nervous|hushed)/i;
+const CORRE = /^(urgent|panick|breathless|shouting|desperate)/i;
 
 function prepararTomadas(lt) {
   let prev = null, recentes = [];
@@ -597,7 +810,8 @@ function prepararTomadas(lt) {
     let ult = c.inicio;
     if (c.cena !== 'pergunta') for (let i = 1; i < ws.length; i++) {
       const tc = ws[i].i - 0.1, desde = tc - ult, ant = ws[i - 1].p;
-      const ok = (/[.!?…:]["”]?$/.test(ant) && desde >= 1.6) || (/[,;—]$/.test(ant) && desde >= 2.8) || desde >= 4.2;
+      const [pf, pv, pm] = lt.ritmo === 'tenso' && tc > 60 ? [2.2, 3.4, 5.0] : [1.6, 2.8, 4.2];   // ritmo tenso: tomadas mais longas (o 1º minuto segue cortando rápido)
+      const ok = (/[.!?…:]["”]?$/.test(ant) && desde >= pf) || (/[,;—]$/.test(ant) && desde >= pv) || desde >= pm;
       if (ok && c.fim - tc >= 1.5) { cortes.push(tc); ult = tc; }
     }
     const tenso = (c.tom || []).some((m) => TENSO.test(m));
@@ -613,7 +827,10 @@ function prepararTomadas(lt) {
       }
       prev = nome; recentes = [nome, ...recentes].slice(0, 2);
       const f = focos[nome], i = Math.floor(hash(ini * 7.3, 3) * MOVS.length);
-      return { ini, fim, nome, x: f[0], y: f[1], z: f[2], mov: c.cena === 'pergunta' ? 'fixo' : (tenso && f[2] > 1.2 ? 'in' : MOVS[i]), dx: 14 + hash(ini, 4) * 16, tenso };
+      const baixo = (c.tom || []).some((m) => SUSSURRO.test(m));
+      const z = lt.ritmo === 'tenso' ? Math.min(f[2], 2.3) : f[2];   // zoom de pixel art acima de ~2.3x vira bloco borrado
+      return { ini, fim, nome, x: f[0], y: f[1], z, mov: c.cena === 'pergunta' ? 'fixo' : ((tenso || baixo) && z > 1.2 ? 'in' : MOVS[i]),
+        dx: (14 + hash(ini, 4) * 16) * (lt.ritmo === 'tenso' ? 0.6 : 1), tenso, baixo };
     });
   }
 }
@@ -622,12 +839,77 @@ function camera(c, t) {
   let tm = ts[0];
   for (const s of ts) if (s.ini <= t) tm = s;
   const u = clamp((t - tm.ini) / Math.max(0.1, tm.fim - tm.ini)), m = suave(u);
-  let z = tm.mov === 'fixo' ? 1 : tm.z * (tm.mov === 'in' ? lerp(1, tm.tenso ? 1.16 : 1.1, m) : tm.mov === 'out' ? lerp(1.1, 1, m) : 1.05);
+  let z = tm.mov === 'fixo' ? 1 : tm.z * (tm.mov === 'in' ? lerp(1, tm.tenso ? 1.16 : tm.baixo ? 1.14 : 1.1, tm.baixo ? u : m) : tm.mov === 'out' ? lerp(1.1, 1, m) : 1.05);
   z = Math.max(z, 1.035);
   let cx = tm.x + (tm.mov === 'deriva' ? lerp(-1, 1, m) * tm.dx / Math.sqrt(tm.z) : 0), cy = tm.y;
   const vw = PW / z, vh = PH / z;
   cx = clamp(cx, vw / 2, PW - vw / 2); cy = clamp(cy, vh / 2, PH - vh / 2);
   return { vx: cx - vw / 2, vy: cy - vh / 2, vw, vh, tm };
+}
+
+// ---------------------------------------------------------------- acabamento de cinema (por cima da pixel art)
+const FORA = new Set(['frente', 'dunas', 'caminhada', 'topo', 'partindo', 'marcas', 'trilha', 'crista', 'porDoSol', 'medida', 'luzes',
+  'dupla', 'baliza', 'treno', 'redemoinho', 'escotilha', 'noite', 'acampamento']);
+const DENTRO = new Set(['barraca', 'item', 'semente', 'chao', 'filtro', 'vazamento', 'gravacao', 'roverPainel']);
+const NOTURNO = new Set(['noite', 'escotilha', 'luzes']);
+const TOM_CLIMA = { tensao: ['#ff5a2a', 0.2], misterio: ['#2f8fb5', 0.24], calma: ['#ffc27a', 0.13] };
+// batida de coração (o mesmo desenho da trilha de tensão): tum-tum a cada 0,86 s
+const coracao = (t) => { const q = t % 0.86; return Math.exp(-9 * q) + (q > 0.25 ? 0.7 * Math.exp(-9 * (q - 0.25)) : 0); };
+const GRAO = [0, 1, 2].map((n) => {
+  const cv = document.createElement('canvas'); cv.width = 480; cv.height = 270;
+  const cg = cv.getContext('2d'), im = cg.createImageData(480, 270);
+  for (let i = 0; i < im.data.length; i += 4) { const v = hash(i, n + 9) * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+  cg.putImageData(im, 0, 0); return cv;
+});
+function acabamento(c, t, cam) {
+  if (LT.ritmo !== 'tenso') return;
+  const cl = TOM_CLIMA[c.clima];
+  ctx.save(); ctx.globalCompositeOperation = 'soft-light';
+  if (cl) { ctx.globalAlpha = cl[1]; ctx.fillStyle = cl[0]; ctx.fillRect(0, 0, W, H); }
+  if (NOTURNO.has(c.cena)) { ctx.globalAlpha = 0.28; ctx.fillStyle = '#2a4aa0'; ctx.fillRect(0, 0, W, H); }
+  ctx.restore();
+  // poeira no ar em primeiro plano, com paralaxe da câmera (fora: o vento leva; dentro: flutua devagar)
+  const fora = FORA.has(c.cena), dentro = DENTRO.has(c.cena);
+  if (!fora && !dentro) return;
+  const n = fora ? (NOTURNO.has(c.cena) ? 18 : 34) : 22, ox = cam.vx / PW * W, oy = cam.vy / PH * H;
+  ctx.save();
+  for (let i = 0; i < n; i++) {
+    const prof = 0.4 + hash(i, 21) * 1.2, v = fora ? 40 + 90 * prof : 6 + 10 * prof;
+    let x = (hash(i, 22) * W * 1.4 - t * v - ox * prof * 0.5) % (W * 1.4); if (x < 0) x += W * 1.4; x -= W * 0.2;
+    let y = (hash(i, 23) * H + Math.sin(t * (0.4 + hash(i, 24)) + i) * 30 * prof + (dentro ? -t * 4 * prof : 0) - oy * prof * 0.5) % H; if (y < 0) y += H;
+    const r = 1.5 + prof * 3.2, a = (0.12 + 0.25 * hash(i, 25)) * (dentro ? 0.8 : 1);
+    ctx.fillStyle = NOTURNO.has(c.cena) ? '#9fb6e8' : '#f2c39a';
+    ctx.globalAlpha = a * 0.45; ctx.beginPath(); ctx.arc(x, y, r * 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+function vinheta(c, t) {
+  const fino = LT.ritmo === 'tenso';
+  const pulso = fino && c.clima === 'tensao' ? 0.12 * coracao(t) : 0;
+  const forte = fino ? (c.clima === 'misterio' ? 0.72 : c.clima === 'tensao' ? 0.7 : 0.62) : 0.6;
+  const vg = ctx.createRadialGradient(W / 2, H / 2, H * (fino ? 0.3 - pulso : 0.35), W / 2, H / 2, H * 0.95);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${Math.min(0.9, forte + pulso)})`);
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  if (fino) {   // grão de filme
+    ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = 0.07;
+    const q = Math.floor(t * 24), dx = hash(q, 31) * 40;
+    ctx.imageSmoothingEnabled = true; ctx.drawImage(GRAO[q % 3], -dx, -dx, W + 40, H + 40); ctx.imageSmoothingEnabled = false;
+    ctx.restore();
+  }
+}
+// título do capítulo: entra datilografado no alto do quadro nos 4 primeiros segundos de cada bloco
+function titulo(t) {
+  if (LT.ritmo !== 'tenso') return;
+  const cp = (LT.capitulos || []).filter((x) => x.t <= t).pop();
+  if (!cp || t - cp.t > 4.2) return;
+  const u = t - cp.t, nome = cp.nome.split('—').pop().trim(), n = LT.capitulos.indexOf(cp) + 1;
+  const a = clamp(u / 0.4) * clamp((4.2 - u) / 0.6), letras = Math.floor(clamp((u - 0.25) / 1.0) * nome.length);
+  ctx.save(); ctx.globalAlpha = a;
+  T('CAPÍTULO ' + n, W / 2, 178, 20, COR.ciano, { borda: false });
+  ctx.fillStyle = COR.ouro; const lw = 40 + 520 * saida(clamp(u / 0.9)); ctx.fillRect(W / 2 - lw / 2, 200, lw, 3);
+  T(nome.slice(0, Math.max(0, letras)), W / 2, 240, 40, '#ffffff');
+  ctx.restore();
 }
 
 // ---------------------------------------------------------------- quadro
@@ -654,14 +936,15 @@ function desenhar(t) {
   CAM = { vx: cam.vx - sx / W * cam.vw, vy: cam.vy - sy / H * cam.vh, vw: cam.vw, vh: cam.vh };
   ctx.fillStyle = COR.fundo; ctx.fillRect(0, 0, W, H);
   ctx.drawImage(px, cam.vx, cam.vy, cam.vw, cam.vh, sx - 8, sy - 8, W + 16, H + 16);
+  acabamento(c, t, cam);
   if (VISOR.has(c.cena)) visor(t, c);
-  const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.95);
-  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.6)');
-  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  vinheta(c, t);
   for (const f of POS) f();
   hud(c);
+  titulo(t);
   legenda(c, t);
-  const entra = clamp((t - c.plano_ini) / 0.15), sai = clamp((c.plano_fim - t) / 0.12);
+  const capitulo = LT.ritmo === 'tenso' && CAPS.has(c.plano_ini);   // começo de capítulo: abre do preto mais devagar
+  const entra = clamp((t - c.plano_ini) / (capitulo ? 0.6 : 0.15)), sai = clamp((c.plano_fim - t) / 0.12);
   const escuro = 1 - Math.min(entra, t > LT.duracao - 2 ? clamp((LT.duracao - t) / 2) : 1, sai < 1 && c.plano_fim < LT.duracao - 0.1 ? Math.max(sai, 0.4) : 1);
   if (escuro > 0) { ctx.fillStyle = `rgba(0,0,0,${escuro})`; ctx.fillRect(0, 0, W, H); }
 }
@@ -678,13 +961,19 @@ function thumb(t, parte, frase) {
   vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.75)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = COR.ouro; ctx.fillRect(60, 60, 470, 130); ctx.fillStyle = '#05040a'; ctx.fillRect(72, 72, 446, 106);
   T('PARTE ' + parte, 295, 128, 58, COR.ouro, { borda: false });
-  T(frase, W * 0.6, 400, 130, '#ffffff', { maxW: W * 0.7 });
-  T('EXPEDIÇÃO NORTE', W * 0.6, 530, 50, COR.ciano, { maxW: W * 0.7 });
+  for (const f of POS) f();   // rótulos da cena (ex.: o 4 · 1 · 7 pintado na escotilha)
+  const fundo = ctx.createLinearGradient(0, H - 360, 0, H); fundo.addColorStop(0, 'rgba(0,0,0,0)'); fundo.addColorStop(1, 'rgba(0,0,0,0.8)');
+  ctx.fillStyle = fundo; ctx.fillRect(0, H - 360, W, 360);
+  T(frase, W / 2, H - 200, 130, '#ffffff', { maxW: W * 0.8 });
+  T('EXPEDIÇÃO NORTE', W / 2, H - 80, 50, COR.ciano, { maxW: W * 0.7 });
   return tela.toDataURL('image/png');
 }
 function quadro(i) { desenhar(i / LT.fps); return tela.toDataURL('image/jpeg', 0.9); }
+let CAPS = new Set();
 function carregar(lt) {
   LT = lt; prepararTomadas(lt);
+  CAPS = new Set(lt.cenas.filter((c, i) => i && c.bloco !== lt.cenas[i - 1].bloco).map((c) => c.plano_ini));
+  if (lt.parte % 2 === 0) { PESSOA.voce.faixa = '#4ed37a'; PESSOA.vinny.faixa = '#ff8a3d'; }
   return { quadros: Math.ceil(lt.duracao * lt.fps), tomadas: lt.cenas.map((c) => c.tomadas.map((s) => [+s.ini.toFixed(2), +s.fim.toFixed(2), s.nome])) };
 }
 

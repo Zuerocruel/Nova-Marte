@@ -2027,6 +2027,252 @@ function tomadaOxiImpressora(t, k) {
   const pronta = ccam >= total;
   return placaFund(pronta ? 'BASE PRONTA!' : 'IMPRIMINDO A BASE · CAMADA ' + Math.min(total, ccam + 1), t, pronta ? COR.ok : COR.ouro);
 }
+// ================================================================== ep. 11+: Gerador de Oxigênio (etapas exclusivas)
+// Nada de guindaste, aranha, solda ou placa na ventosa: cilindros ERGUIDOS por bolsas de ar, pilha de cerâmica
+// montada por braço de bancada dentro de uma tenda limpa, tubos testados com espuma e o "nariz" que puxa o ar de Marte.
+function cilindroT(x, base, h, cor = '#eef0f8', faixa = '#4ed37a') {   // cilindro de pé: corpo + faixa verde + tampa
+  R(x - 9, base - h, 18, h, cor); R(x - 9, base - h, 4, h, '#ffffff'); R(x + 5, base - h, 4, h, '#c9ced9');
+  R(x - 9, base - h * 0.55, 18, 5, faixa); R(x - 5, base - h - 6, 10, 6, '#6b6f86'); R(x - 2, base - h - 10, 4, 4, '#4a4466');
+}
+function tomadaOxiCilindros(t, k, cena) {
+  // um cilindro deitado no carrinho; bolsas de ar laranja embaixo dele INFLAM e o põem de pé, ao lado dos já erguidos
+  TREMOR = 0;
+  ceuT(0.05); dunasLonge(t, 0.5);
+  const chao = TH * 0.7;
+  R(0, chao, TW, TH - chao, '#b9915a'); R(0, chao, TW, 3, '#d6b277');               // a base impressa (ep. 10)
+  const prontos = 2 + Math.floor(clamp(k) * 2);
+  for (let i = 0; i < prontos; i++) cilindroT(TW - 40 - i * 26, chao, 96);
+  // o cilindro novo gira de deitado (ang 0) para de pé (ang 1) sobre a quina, empurrado pelas bolsas
+  const sobe = suave(clamp((k - 0.25) / 0.5)), px = TW - 40 - prontos * 26, L = 96;
+  const ang = (1 - sobe) * (Math.PI / 2);
+  tx.save(); tx.translate(px + 9, chao); tx.rotate(-ang);
+  R(-18, -L, 18, L, '#eef0f8'); R(-18, -L, 4, L, '#ffffff'); R(-18, -L * 0.55, 18, 5, '#4ed37a'); R(-14, -L - 6, 10, 6, '#6b6f86');
+  tx.restore();
+  // as bolsas de ar: enchem (pulsando) debaixo do cilindro deitado, murcham quando ele assenta
+  const enche = clamp(k / 0.3) * (1 - clamp((k - 0.8) / 0.15));
+  for (let i = 0; i < 3; i++) {
+    const bx = px - 70 + i * 26, bh = 4 + enche * (10 + i * 8) + Math.sin(t * 10 + i) * enche;
+    R(bx, chao - bh, 22, bh, '#ff8a3d'); R(bx, chao - bh, 22, 2, '#ffc08a'); R(bx + 9, chao - bh - 3, 4, 3, '#4a4466');
+  }
+  // mangueira até o compressorzinho; colono no gatilho do ar, outro firmando a ponta com a mão
+  R(30, chao - 22, 34, 22, '#4a4466'); R(34, chao - 18, 10, 6, Math.floor(t * 5) % 2 ? '#4ed37a' : '#2a2140');
+  seg({ x: 64, y: chao - 6 }, { x: px - 70, y: chao - 4 }, 2, '#2a2140');
+  const a = colonoQualquer(11), b = colonoQualquer(12);
+  ator(a.pal, { x: 82, chao, dir: 1, maoF: { x: 60, y: chao - 18 }, maoT: { x: 56, y: chao - 14 } }, t, 2.6);
+  const xb = px - 40;
+  ator(b.pal, { x: xb, chao, dir: 1, agacha: 0.4, maoF: { x: px + 4 - Math.sin(ang) * 60, y: chao - Math.cos(ang) * 60 - 8 } }, t, 2.6);
+  if (sobe > 0.97 && Math.floor(t * 4) % 2) R(px - 6, chao - 4, 30, 3, '#ffffff');   // "tum": assentou
+  return placaEtapa('TANQUES DE OXIGÊNIO', cena, t);
+}
+function tomadaOxiCeramica(t, k, cena) {
+  // dentro de uma tenda limpa (luz azulada): o braço de bancada empilha placas de cerâmica, finas, uma por uma;
+  // no fim a caixa fecha e esquenta até brilhar laranja (a reação precisa de 800 graus)
+  TREMOR = 0;
+  R(0, 0, TW, TH, '#16203a');
+  for (let x = 0; x < TW; x += 22) R(x, 0, 2, TH, '#1c2848');                      // a lona da tenda
+  const mesa = TH * 0.72;
+  R(20, mesa, TW - 40, 10, '#9aa0b5'); R(20, mesa, TW - 40, 2, '#eef0f8'); R(30, mesa + 10, 8, TH - mesa, '#4a4466'); R(TW - 38, mesa + 10, 8, TH - mesa, '#4a4466');
+  const total = 12, feitas = Math.min(total, Math.floor(clamp(k / 0.7) * total)), sx = TW * 0.55;
+  for (let i = 0; i < feitas; i++) { R(sx - 30, mesa - 6 - i * 6, 60, 4, i % 2 ? '#e8e2d0' : '#d6ccb0'); R(sx - 30, mesa - 2 - i * 6, 60, 2, '#3fd0c9'); }
+  // o braço: base na esquerda, pega a placa na pilha de reserva e leva até o topo
+  const pegando = (k / 0.7 * total) % 1, carrega = feitas < total;
+  const res = { x: 70, y: mesa - 30 }, top = { x: sx, y: mesa - 14 - feitas * 6 };
+  const q = pegando < 0.5 ? suave(pegando * 2) : 1 - suave((pegando - 0.5) * 2);
+  const mao = carrega ? { x: lerp(res.x, top.x, q), y: lerp(res.y, top.y, q) - Math.sin(q * Math.PI) * 30 } : { x: sx - 60, y: mesa - 120 };
+  for (let i = 0; i < 5; i++) R(56, mesa - 8 - i * 5, 30, 4, '#e8e2d0');           // a reserva de placas
+  const ombro = { x: 110, y: mesa - 70 };
+  R(100, mesa - 70, 20, 70, '#e2603b');
+  const j = ik(ombro, mao, 60, 60, 1); seg(ombro, j.meio, 6, '#ffc83d'); seg(j.meio, j.fim, 5, '#ffc83d');
+  R(mao.x - 6, mao.y - 2, 12, 4, '#4a4466'); if (carrega && q > 0.05 && q < 0.95) R(mao.x - 30, mao.y + 2, 60, 4, '#e8e2d0');
+  // fecha a caixa e esquenta
+  const fecha = clamp((k - 0.72) / 0.1), quente = clamp((k - 0.82) / 0.15);
+  if (fecha > 0) { const h = 14 + total * 6; R(sx - 36, mesa - h * fecha, 72, h * fecha, '#6b6f86'); R(sx - 36, mesa - h * fecha, 72, 3, '#9aa0b5'); }
+  if (quente > 0) { tx.globalAlpha = 0.25 + 0.15 * Math.sin(t * 6); R(sx - 46, mesa - 100, 92, 100, '#ff8a3d'); tx.globalAlpha = 1; R(sx - 14, mesa - 50, 28, 6, quente > 0.6 ? '#ffc83d' : '#ff8a3d'); }
+  // a cientista de jaleco em cima do traje confere no tablet (é quem programou o braço)
+  const c = colonoQualquer(13), xc = TW - 50;
+  const r = ator(c.pal, { x: xc, chao: TH - 10, dir: -1, alegre: quente > 0.8, maoF: { x: xc - 18, y: TH - 70 } }, t, 3);
+  ferramentaT('tablet', r.maoF, r.cotF, t, 3);
+  return () => { placaEtapa(quente > 0 ? 'AQUECENDO A 800 GRAUS' : 'PILHA DE CERÂMICA', cena, t, 210)(); };
+}
+function tomadaOxiTubos(t, k, cena) {
+  // close nas juntas da tubulação: a colona passa espuma com o pincel em cada junta; numa delas bolhas crescem (vazamento!)
+  // → aperta a abraçadeira → a espuma para de borbulhar → próxima junta
+  TREMOR = 0;
+  R(0, 0, TW, TH, '#3a2342'); dunasLonge(t, 0.3, ['#5a2a1a', '#4a2218']);
+  const ty = TH * 0.5;
+  R(0, ty - 10, TW, 20, '#c98b4a'); R(0, ty - 10, TW, 4, '#f0b878'); R(0, ty + 8, TW, 2, '#8a5a2a');   // tubo de cobre
+  const juntas = [60, 140, 220];
+  const ativa = Math.min(2, Math.floor(k * 3)), kk = (k * 3) % 1;
+  juntas.forEach((jx, i) => {
+    R(jx - 6, ty - 14, 12, 28, '#9aa0b5'); R(jx - 6, ty - 14, 12, 3, '#eef0f8');                  // abraçadeira
+    if (i < ativa) { tx.globalAlpha = 0.7; R(jx - 10, ty - 16, 20, 4, '#eef0f8'); tx.globalAlpha = 1; R(jx - 3, ty - 26, 6, 6, '#4ed37a'); }   // ok
+  });
+  const jx = juntas[ativa], vaza = ativa === 1;
+  const espuma = clamp(kk / 0.35);
+  tx.globalAlpha = 0.8; R(jx - 10, ty - 16, 20 * espuma, 5, '#eef0f8'); tx.globalAlpha = 1;
+  const aperto = clamp((kk - 0.6) / 0.2);
+  if (vaza && espuma > 0.5) {   // bolhas crescendo e estourando, até o aperto
+    const forca = 1 - aperto;
+    for (let i = 0; i < 6; i++) { const f = (t * 1.5 + i / 6) % 1, r = (2 + f * 7) * forca; if (r > 1) { tx.strokeStyle = '#eef0f8'; tx.lineWidth = 1; tx.beginPath(); tx.arc(jx - 6 + i * 3, ty - 18 - f * 18, r, 0, Math.PI * 2); tx.stroke(); } }
+  }
+  const c = colonoQualquer(14), px = jx - 34;
+  R(0, ty + 46, TW, TH - ty - 46, '#2a1d30'); R(0, ty + 46, TW, 2, '#4a3450');   // passarela logo abaixo do tubo
+  const r = ator(c.pal, { x: px, chao: ty + 46, dir: 1, maoF: { x: jx - 4 + Math.sin(t * 10) * 3 * (1 - aperto), y: ty - 18 }, maoT: { x: jx - 12, y: ty - 10 } }, t, 3);
+  ferramentaT(vaza && kk > 0.55 ? 'chave' : 'escova', r.maoF, r.cotF, t, 3);
+  if (vaza && espuma > 0.5 && aperto < 0.3) bolha('!', r.cab.x, r.cab.y - 14, espuma - 0.5, '#ff8a5c', 48);
+  if (ativa === 2 && kk > 0.7) R(jx - 3, ty - 26, 6, 6, '#4ed37a');
+  return placaEtapa(vaza && aperto < 1 ? 'VAZAMENTO NA JUNTA 2' : 'TESTE DE VAZAMENTO', cena, t, 200);
+}
+function tomadaOxiFiltro(t, k, cena) {
+  // o "nariz" do gerador: uma tomada de ar com filtro de malha; a hélice começa a girar, a poeira gruda no filtro
+  // e o ar limpo (CO2, em azul) entra pelo tubo; no fim o filtro sacode sozinho e solta a poeira
+  ceuT(0, 0.2); dunasLonge(t, 0.52);
+  const chao = TH * 0.72;
+  chaoT(chao, '#b9915a', '#9a7748');
+  const fx = TW * 0.42, fy = chao - 120, fw = 90, fh = 90;
+  R(fx - 8, fy - 8, fw + 16, fh + 16, '#4a4466'); R(fx, fy, fw, fh, '#1b1530');
+  const gira = suave(clamp(k / 0.3)), ang = t * 14 * gira;
+  for (let p = 0; p < 4; p++) { const a = ang + p * Math.PI / 2; seg({ x: fx + fw / 2, y: fy + fh / 2 }, { x: fx + fw / 2 + Math.cos(a) * 36, y: fy + fh / 2 + Math.sin(a) * 36 }, 6, '#9aa0b5'); }
+  // a malha do filtro, ficando cor de ferrugem com a poeira presa
+  const suja = clamp((k - 0.2) / 0.55) * (1 - clamp((k - 0.82) / 0.1));
+  for (let x = fx; x < fx + fw; x += 6) R(x, fy, 1, fh, suja > 0.4 ? '#a24c30' : '#6b6f86');
+  for (let y = fy; y < fy + fh; y += 6) R(fx, y, fw, 1, suja > 0.4 ? '#a24c30' : '#6b6f86');
+  tx.globalAlpha = 0.5 * suja; R(fx, fy, fw, fh, '#c4643c'); tx.globalAlpha = 1;
+  // poeira vindo do deserto até a malha
+  if (gira > 0.5) for (let i = 0; i < 14; i++) { const q = (t * 0.9 + i / 14) % 1; R(lerp(-10, fx, q), fy + hashT(i, 141) * fh + Math.sin(q * 6 + i) * 6, 2, 2, '#e8b48c'); }
+  // o ar limpo (azul) entra pelo tubo até o gerador à direita
+  R(fx + fw + 8, fy + fh / 2 - 6, TW - fx - fw, 12, '#9aa0b5');
+  if (gira > 0.5) for (let i = 0; i < 6; i++) { const q = (t * 1.6 + i / 6) % 1; R(lerp(fx + fw + 10, TW, q), fy + fh / 2 - 2, 6, 4, '#8fe6ff'); }
+  // sacudida que limpa o filtro (k > 0.82): poeira caindo e TREMOR
+  const sacode = k > 0.82 && k < 0.92;
+  TREMOR = sacode ? 0.3 : 0.05 * gira;
+  if (k > 0.82) for (let i = 0; i < 18; i++) { const q = clamp((k - 0.82) / 0.15); R(fx + hashT(i, 142) * fw, fy + fh + q * (chao - fy - fh) * hashT(i, 143), 3, 3, '#a24c30'); }
+  // colono com a lanterna olhando a malha, depois dá joinha
+  const c = colonoQualquer(15), xc = fx - 40;
+  const r = ator(c.pal, { x: xc, chao, dir: 1, alegre: k > 0.9, maoF: k > 0.9 ? { x: xc + 10, y: chao - 80 } : { x: xc + 22, y: fy + fh - 10 } }, t, 2.8);
+  if (k <= 0.9) ferramentaT('lanterna', r.maoF, r.cotF, t, 2.8);
+  return placaEtapa(k > 0.82 ? 'FILTRO SE LIMPA SOZINHO' : 'ENTRADA DE AR DE MARTE', cena, t, 200);
+}
+function tomadaOxiValvula(t, k, cena) {
+  // Lia gira o volante vermelho; o ponteiro do medidor de O2 sai do zero e sobe; ela se vira para a câmera
+  TREMOR = 0;
+  R(0, 0, TW, TH, '#2a2140');
+  const chao = TH * 0.82;
+  R(0, chao, TW, TH - chao, '#3a3258');
+  for (let i = 0; i < 4; i++) cilindroT(TW - 30 - i * 24, chao, 110, '#d2d5e2');
+  R(0, TH * 0.42, TW * 0.7, 10, '#c98b4a');                                        // o tubo vem até a válvula
+  const vx = TW * 0.42, vy = TH * 0.42 + 5, gira = suave(clamp((k - 0.1) / 0.45));
+  R(vx - 6, vy - 26, 12, 26, '#6b6f86');
+  for (let p = 0; p < 6; p++) { const a = gira * Math.PI * 3 + p * Math.PI / 3; seg({ x: vx, y: vy - 30 }, { x: vx + Math.cos(a) * 16, y: vy - 30 + Math.sin(a) * 16 }, 3, '#e04f5f'); }
+  tx.strokeStyle = '#e04f5f'; tx.lineWidth = 3; tx.beginPath(); tx.arc(vx, vy - 30, 16, 0, Math.PI * 2); tx.stroke();
+  // medidor redondo
+  const mx = TW * 0.2, my = TH * 0.28, mr = 30, nivel = suave(clamp((k - 0.4) / 0.5));
+  tx.fillStyle = '#eef0f8'; tx.beginPath(); tx.arc(mx, my, mr, 0, Math.PI * 2); tx.fill();
+  for (let i = 0; i <= 8; i++) { const a = Math.PI * 0.8 + i / 8 * Math.PI * 1.4; R(mx + Math.cos(a) * (mr - 5) - 1, my + Math.sin(a) * (mr - 5) - 1, 2, 2, i > 5 ? '#4ed37a' : '#2a2140'); }
+  const ap = Math.PI * 0.8 + nivel * Math.PI * 1.2 + Math.sin(t * 20) * 0.03 * nivel;
+  seg({ x: mx, y: my }, { x: mx + Math.cos(ap) * (mr - 8), y: my + Math.sin(ap) * (mr - 8) }, 2, '#e04f5f');
+  R(mx - 3, my - 3, 6, 6, '#2a2140');
+  if (nivel > 0.1) for (let i = 0; i < 4; i++) { const q = (t * 1.2 + i / 4) % 1; tx.globalAlpha = 0.6 * (1 - q); R(lerp(vx + 10, TW, q), vy - 2, 4, 4, '#8fe6ff'); tx.globalAlpha = 1; }
+  const vira = k > 0.75;
+  const r = ator(FUNDADOR_PAL.lia, { x: vx - 30, chao, dir: vira ? -1 : 1, alegre: k > 0.85,
+    maoF: vira ? { x: vx - 50, y: chao - 90 } : { x: vx - 8 + Math.cos(gira * 9) * 6, y: vy - 34 + Math.sin(gira * 9) * 6 },
+    maoT: vira ? null : { x: vx - 12, y: vy - 22 } }, t, 3.2);
+  void r;
+  return () => texto(nivel > 0.6 ? 'O2 SUBINDO' : 'A PRIMEIRA VÁLVULA', W / 2, 220, 42, nivel > 0.6 ? COR.ok : '#ffffff', { maxW: W - 120 });
+}
+function tomadaOxiPrimeiroAr(t, k) {
+  // dentro do módulo: o painel troca "AR DA TERRA" por "AR DE MARTE"; um balão de festa enche no bico do gerador
+  // e sobe até o teto, a colônia comemora em volta
+  TREMOR = 0;
+  R(0, 0, TW, TH, '#1e1a30');
+  for (let x = 0; x < TW; x += 45) R(x, 0, 3, TH * 0.7, '#262040');
+  const chao = TH * 0.8;
+  R(0, chao, TW, TH - chao, '#2a2140');
+  // painel no alto
+  const troca = k > 0.35;
+  R(40, 90, TW - 80, 44, '#0b0916'); R(40, 90, TW - 80, 3, '#4a4466');
+  // balão: enche no bico e sobe
+  const bx = TW * 0.5, enche = suave(clamp(k / 0.45)), sobe = suave(clamp((k - 0.5) / 0.4));
+  R(bx - 6, chao - 40, 12, 40, '#9aa0b5'); R(bx - 2, chao - 46, 4, 6, '#4ed37a');
+  const by = lerp(chao - 46 - 14 * enche, 160, sobe), br = 4 + 14 * enche;
+  tx.fillStyle = '#4ed37a'; tx.beginPath(); tx.arc(bx, by - br, br, 0, Math.PI * 2); tx.fill();
+  R(bx - br * 0.5, by - br * 1.6, 3, 3, '#bff8c8');
+  if (sobe > 0) seg({ x: bx, y: by }, { x: bx + Math.sin(t * 3) * 4, y: by + 26 }, 1, '#eef0f8');
+  // colonos em volta: pulam quando o balão sobe
+  for (let i = 0; i < 4; i++) {
+    const c = colonoQualquer(30 + i), x = [40, 90, TW - 90, TW - 40][i], feliz = sobe > 0.2;
+    ator(c.pal, { x, chao, dir: x < bx ? 1 : -1, alegre: feliz, pulo: feliz ? Math.abs(Math.sin(t * 6 + i)) * 7 : 0, cabeca: -4, maoF: feliz ? { x: x + (x < bx ? 14 : -14), y: chao - 80 } : null }, t, 2.6);
+  }
+  return () => {
+    texto(troca ? 'AR DE MARTE · 100%' : 'AR DA TERRA · RESERVA', W / 2, 112 * TE, 30, troca ? COR.ok : COR.ouro, { maxW: W - 160 });
+    if (sobe > 0.5) texto('FEITO AQUI!', W / 2, 330, 56, '#ffffff', { maxW: W - 120 });
+  };
+}
+// ================================================================== fundação da Oficina dos Robôs (ep. 11)
+// Exclusiva: sem trator, rolo, impressora ou concreto. Dois robôs de carga puxam uma lâmina de aço como rodo;
+// depois estacas de rosca são parafusadas no chão e as placas de grelha do piso encaixam por cima.
+function robozinhoT(x, chao, t, dir = 1, cor = '#ffc83d') {   // robô de carga: caixa sobre esteira, olho piscando
+  R(x - 14, chao - 8, 28, 8, '#2a2140'); for (let i = 0; i < 4; i++) R(x - 12 + i * 7 + ((t * 20) % 7) * dir * 0.3, chao - 6, 3, 3, '#6b6f86');
+  R(x - 12, chao - 26, 24, 18, cor); R(x - 12, chao - 26, 24, 3, '#fff0a0');
+  R(x + dir * 4 - 3, chao - 22, 6, 5, '#1b1530'); R(x + dir * 4 - 1, chao - 21, 2, 2, Math.floor(t * 3) % 4 ? '#8fe6ff' : '#1b1530');
+  R(x - 1, chao - 32, 2, 6, '#9aa0b5'); R(x - 2, chao - 34, 4, 3, '#e04f5f');
+}
+function tomadaOficRodo(t, k) {
+  ceuT(0.05); dunasLonge(t, 0.5, ['#d18a5c', '#b8603c']);
+  const chao = TH * 0.68, lx = lerp(-60, TW + 40, suave(k));
+  R(0, chao + 26, TW, TH - chao, '#a24c30');
+  for (let x = 0; x < TW; x += 2) {
+    const liso = x < lx - 4, h = liso ? 0 : Math.abs(Math.sin(x * 0.09) * 6 + Math.sin(x * 0.031 + 2) * 6);
+    R(x, chao - h, 2, 28 + h, liso ? '#c97a50' : '#a24c30');
+    if (liso && x % 18 === 0) R(x, chao + 4, 12, 1, '#e09a70');                    // riscos finos da lâmina
+  }
+  // a lâmina de aço (vertical, raspando) com a poeira empilhada na frente
+  R(lx - 4, chao - 22, 6, 26, '#c9ced9'); R(lx - 4, chao - 22, 2, 26, '#eef0f8');
+  const monte = 4 + k * 10; tx.fillStyle = '#8f4129'; tx.beginPath(); tx.moveTo(lx + 2, chao + 2); tx.lineTo(lx + 2, chao - monte); tx.lineTo(lx + 2 + monte * 1.6, chao + 2); tx.fill();
+  // dois robôs à frente puxando pelos cabos (andam juntos, um pouco descompassados)
+  for (let i = 0; i < 2; i++) {
+    const rx = lx + 50 + i * 40, ry = chao - 2 + Math.sin(t * 8 + i) * 0.6;
+    seg({ x: lx, y: chao - 16 + i * 6 }, { x: rx - 14, y: ry - 14 }, 1, '#6b6f86');
+    robozinhoT(rx, ry, t + i * 0.3, 1);
+  }
+  TREMOR = 0.12;
+  for (let i = 0; i < 5; i++) { const q = (t * 1.4 + i / 5) % 1; tx.globalAlpha = 0.5 * (1 - q); R(lx + 4 + q * 20, chao - 6 - q * 16, 4, 4, '#e8b48c'); tx.globalAlpha = 1; }
+  // colono atrás conferindo o nível com uma bolha d'água (régua com bolha verde)
+  const c = colonoQualquer(16), xc = Math.max(30, lx - 70);
+  const r = ator(c.pal, { x: xc, chao, dir: 1, agacha: 0.6, maoF: { x: xc + 20, y: chao - 8 }, maoT: { x: xc + 4, y: chao - 8 } }, t, 2.6);
+  R(xc + 2, chao - 6, 30, 4, '#ffc83d'); R(xc + 14 + Math.sin(t * 2) * 1.5, chao - 5, 5, 2, '#4ed37a');
+  void r;
+  return placaFund('ROBÔS APLAINANDO', t);
+}
+function tomadaOficEstacas(t, k) {
+  // corte lateral do chão: a estaca de rosca gira e desce (terra subindo em espiral); depois as grelhas encaixam
+  TREMOR = 0;
+  ceuT(0.1); dunasLonge(t, 0.42, ['#d18a5c', '#b8603c']);
+  const chao = TH * 0.55;
+  R(0, chao, TW, TH - chao, '#8f4129'); for (let y = chao + 20; y < TH; y += 24) R(0, y, TW, 2, '#7a3420');   // camadas do chão em corte
+  R(0, chao, TW, 3, '#c97a50');
+  const N = 4, xs = [50, 110, 170, 230], fase = clamp(k / 0.7) * N;
+  for (let i = 0; i < N; i++) {
+    const q = clamp(fase - i), fundo = 20 + q * 110, x = xs[i];
+    for (let y = chao - 14; y < chao + fundo; y += 6) { R(x - 2, y, 4, 6, '#9aa0b5'); if (y > chao) R(x - 7 + ((y / 6 + (q < 1 ? t * 8 : 0)) % 2) * 7, y + 2, 7, 2, '#c9ced9'); }   // haste + rosca
+    R(x - 8, chao - 18, 16, 6, '#4a4466');                                         // cabeça da estaca
+    if (q > 0 && q < 1) {   // o motor de mão girando em cima + terra subindo
+      const c = colonoQualquer(17 + i), r = ator(c.pal, { x: x - 22, chao, dir: 1, maoF: { x: x - 4, y: chao - 30 }, maoT: { x: x + 4, y: chao - 28 } }, t, 2.4);
+      void r; R(x - 10, chao - 40, 20, 18, '#e2603b'); R(x - 10, chao - 40, 20, 3, '#ff8a5c');
+      for (let j = 0; j < 4; j++) { const a = t * 10 + j * 1.6; R(x + Math.cos(a) * 12 - 2, chao - 4 - ((t * 30 + j * 5) % 10), 3, 3, '#a24c30'); }
+      TREMOR = 0.1;
+    }
+  }
+  // as placas de grelha descem e encaixam entre as cabeças das estacas
+  const enc = clamp((k - 0.7) / 0.25);
+  for (let i = 0; i < N - 1; i++) {
+    const q = clamp(enc * (N - 1) - i), y = lerp(chao - 80, chao - 20, saida(q)), x0 = xs[i] + 8, w = xs[i + 1] - xs[i] - 16;
+    if (q <= 0) continue;
+    R(x0, y, w, 5, '#6b6f86'); for (let x = x0 + 3; x < x0 + w; x += 6) R(x, y + 1, 2, 3, '#2a2140');
+    if (q >= 1 && Math.floor(t * 4) % 2 && enc < 1) R(x0, y - 2, w, 1, '#ffffff');
+  }
+  return placaFund(enc > 0 ? (enc >= 1 ? 'PISO DE AÇO PRONTO!' : 'ENCAIXANDO O PISO DE GRELHA') : 'ESTACAS DE ROSCA · ' + Math.min(N, Math.floor(fase) + 1) + ' DE ' + N, t, enc >= 1 ? COR.ok : COR.ouro);
+}
 // ---- ep. 10: resultado SIM da "expedição pro norte": o rover puxa o reboque da equipe pelas dunas seguindo as marcas
 // estranhas (zigue-zague, não são do nosso pneu) até o vento apagar a trilha → acampamento com barraca inflável à noite
 function tomadaExpTravessia(t, k) {
@@ -2268,6 +2514,9 @@ function desenharTomada(tm, t) {
                   cmdAranha: tomadaCmdAranha, cmdCasco: tomadaCmdCasco, cmdJanelas: tomadaCmdJanelas,
                   cmdPainel: tomadaCmdPainel, cmdCupula: tomadaCmdCupula, cmdTerra: tomadaCmdTerra,
                   oxiRolo: tomadaOxiRolo, oxiImpressora: tomadaOxiImpressora,
+                  oxiCilindros: tomadaOxiCilindros, oxiCeramica: tomadaOxiCeramica, oxiTubos: tomadaOxiTubos,
+                  oxiFiltro: tomadaOxiFiltro, oxiValvula: tomadaOxiValvula, oxiPrimeiroAr: tomadaOxiPrimeiroAr,
+                  oficRodo: tomadaOficRodo, oficEstacas: tomadaOficEstacas,
                   expTravessia: tomadaExpTravessia, expAcampamento: tomadaExpAcampamento,
                   voltaRover: tomadaVoltaRover, voltaMensagem: tomadaVoltaMensagem };
   const fn = tm.tipo.startsWith('cctv:') ? comCCTV(extraFn[tm.tipo.slice(5)], 'CAM 03 · CANTEIRO') : extraFn[tm.tipo];
