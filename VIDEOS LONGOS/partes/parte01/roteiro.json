@@ -1,5 +1,6 @@
 {
   "parte": 1,
+  "vozes": {"narrador": "callum", "vega": "vega_p1", "batata": "batata_p1"},
   "titulo": "Perdidos além das dunas",
   "voce": "Batata",
   "parceiro": "VinnY",

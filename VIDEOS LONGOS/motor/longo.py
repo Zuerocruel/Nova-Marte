@@ -42,10 +42,15 @@ LARGURA, ALTURA = 1920, 1080
 
 MODELO = "eleven_v3"
 AJUSTES = {"stability": 0.5, "similarity_boost": 0.8, "use_speaker_boost": True}
-VOZES = {   # narrador intenso e urgente; a Vega e o Batata só aparecem pelo rádio / gravador
-    "narrador": {"voice_id": "N2lVS1w4EtoT3dr4eOWO", "nome": "Callum"},
-    "vega": {"voice_id": "nPczCjzI2devNBz1zQrb", "nome": "Brian"},
-    "batata": {"voice_id": "TX3LPaxmHKxFdv7VOQHJ", "nome": "Liam"},
+VOZES = {   # vozes nativas brasileiras (desde a Parte 2); a Vega e o Batata só aparecem pelo rádio / gravador
+    "narrador": {"voice_id": "dX7gRq1dIvLTgUaWpEFn", "nome": "Rafael Valente"},
+    "callum": {"voice_id": "N2lVS1w4EtoT3dr4eOWO", "nome": "Callum"},   # narrador da Parte 1 (roteiro: "narrador": "callum")
+    "vega": {"voice_id": "l5wTjEH1vxiX3OmxRV3i", "nome": "Tatiana"},       # a Comandante Vega é mulher
+    "batata": {"voice_id": "td1pAqucJKi0fIG1UBXD", "nome": "Luiz"},
+    "vinny": {"voice_id": "6TTixGON25Rq6y6JrW7V", "nome": "Will Brian"},
+    # vozes da Parte 1 (o roteiro dela aponta para estas em "vozes", para refazer igual ao que foi publicado)
+    "vega_p1": {"voice_id": "nPczCjzI2devNBz1zQrb", "nome": "Brian"},
+    "batata_p1": {"voice_id": "TX3LPaxmHKxFdv7VOQHJ", "nome": "Liam"},
 }
 PAUSA = 0.45          # silêncio padrão depois de cada fala (s); a fala pode pedir mais ("pausa")
 ABERTURA = 0.8        # respiro antes da primeira fala
@@ -62,6 +67,8 @@ AMBIENTE = {
     "topo": ("capacete", 0.8), "partindo": ("capacete", 1.0), "marcas": ("vento", 0.4), "pergunta": ("espaco", 0.7),
 }
 
+
+AMBIENTE2 = {"caminhada": ("passos", 0.7), "dunas": ("passos", 0.3)}
 
 # ------------------------------------------------------------------ util
 def ler_env() -> None:
@@ -108,8 +115,8 @@ def falas_planas(rot: dict) -> list[dict]:
             out.append({"id": f"{bi:02d}-{fi:02d}", "ref": f"{b['id']}-{fi}", "bloco": b["id"], "bloco_nome": b["nome"],
                         "primeira_do_bloco": fi == 0, "texto": f["t"], "legenda": limpo(f["t"]), "cena": f["c"],
                         "p": f.get("p", {}), "relogio": relogio, "hud": dict(hud), "pausa": f.get("pausa", PAUSA),
-                        "voz": f.get("voz", "narrador"), "radio": bool(f.get("radio")), "mix": f.get("mix", 1.0),
-                        "sons": f.get("sons", [])})
+                        "voz": rot.get("vozes", {}).get(f.get("voz", "narrador"), f.get("voz", "narrador")), "radio": bool(f.get("radio")), "intercom": bool(f.get("intercom")), "mix": f.get("mix", 1.0),
+                        "sons": f.get("sons", []), "tom": re.findall(r"\[([^\]]+)\]", f["t"]), "cam": f.get("cam")})
     return out
 
 
@@ -220,7 +227,7 @@ def linha_do_tempo(rot: dict, falas: list[dict], vozes: dict) -> dict:
         ini = t
         fim_voz = ini + v["duracao"]
         fim = fim_voz + f["pausa"]
-        cenas.append({**{k: f[k] for k in ("id", "ref", "bloco", "cena", "p", "relogio", "hud", "voz", "radio", "mix", "sons")},
+        cenas.append({**{k: f[k] for k in ("id", "ref", "bloco", "cena", "p", "relogio", "hud", "voz", "radio", "intercom", "mix", "sons", "tom", "cam")},
                       "texto": f["legenda"], "inicio": round(ini, 3), "fim_voz": round(fim_voz, 3), "fim": round(fim, 3),
                       "palavras": [{"p": w["p"], "i": round(ini + w["i"], 3), "f": round(ini + w["f"], 3)} for w in v["palavras"]],
                       "audio": v["audio"]})
@@ -234,7 +241,8 @@ def linha_do_tempo(rot: dict, falas: list[dict], vozes: dict) -> dict:
     total = t + FIM
     cenas[-1]["fim"] = cenas[-1]["plano_fim"] = round(total, 3)
     return {"parte": rot["parte"], "titulo": rot["titulo"], "fps": FPS, "duracao": round(total, 3),
-            "cenas": cenas, "capitulos": capitulos, "sfx": efeitos(cenas), "ambiente": ambientes(cenas)}
+            "cenas": cenas, "capitulos": capitulos, "sfx": efeitos(cenas) + transicoes(cenas), "ambiente": ambientes(cenas),
+            "musica": trilha(cenas, total)}
 
 
 def efeitos(cenas: list[dict]) -> list[dict]:
@@ -268,6 +276,56 @@ def efeitos(cenas: list[dict]) -> list[dict]:
     return sfx
 
 
+def transicoes(cenas: list[dict]) -> list[dict]:
+    """Whoosh curto chegando em cada troca de cenário; impacto grave no começo de cada bloco (capítulo)."""
+    out = []
+    for i, c in enumerate(cenas[1:], 1):
+        if c["bloco"] != cenas[i - 1]["bloco"]:
+            out.append({"tipo": "impacto", "t": round(c["inicio"] - 0.05, 3), "vol": 0.8})
+        elif c["cena"] != cenas[i - 1]["cena"]:
+            out.append({"tipo": "whoosh", "t": round(max(0, c["inicio"] - 0.5), 3), "vol": 0.55})
+    return out
+
+
+TENSAO = {"urgent", "tense", "scared", "breathless", "shaky", "panicked", "alarmed", "shouting", "firm", "serious"}
+CALMA = {"calm", "quietly", "softly", "tired", "warm", "gentle", "chuckles", "relieved", "hopeful", "sighs"}
+MISTERIO = {"uneasy", "whispers", "mysterious", "hushed", "nervous"}
+CENA_MISTERIO = {"pulsos", "estatica", "chao", "marcas", "planeta", "mapa"}
+
+
+def humor(cs: list[dict]) -> str:
+    conta = {"tensao": 0, "calma": 0, "misterio": 0}
+    for c in cs:
+        for m in c.get("tom", []):
+            m = m.lower().split()[0]
+            conta["tensao"] += m in TENSAO
+            conta["calma"] += m in CALMA
+            conta["misterio"] += m in MISTERIO
+        conta["misterio"] += 2 * (c["cena"] in CENA_MISTERIO)
+    return max(conta, key=lambda k: (conta[k], k == "misterio")) if any(conta.values()) else "calma"
+
+
+def trilha(cenas: list[dict], total: float) -> list[dict]:
+    """Trilha de fundo por clima (tensão, calma, mistério): um trecho por sequência de cenários com o mesmo clima,
+    que atravessa os cortes sem recomeçar; entre climas, cruza em 2 s."""
+    planos = []
+    for c in cenas:
+        if planos and planos[-1]["ini"] == c["plano_ini"]:
+            planos[-1]["cs"].append(c)
+        else:
+            planos.append({"ini": c["plano_ini"], "fim": c["plano_fim"], "cs": [c]})
+    out = []
+    for pl in planos:
+        h = "silencio" if pl["cs"][0]["cena"] == "pergunta" else humor(pl["cs"])
+        if out and out[-1]["humor"] == h:
+            out[-1]["fim"] = pl["fim"]
+        else:
+            out.append({"humor": h, "ini": pl["ini"], "fim": pl["fim"]})
+    out[-1]["fim"] = total
+    return [{"tipo": s["humor"], "t": round(max(0.0, s["ini"] - 1.0), 3), "dur": round(s["fim"] - s["ini"] + 2.0, 3)}
+            for s in out if s["humor"] != "silencio"]
+
+
 def ambientes(cenas: list[dict]) -> list[dict]:
     """Um trecho de ambiente por plano (cenário contínuo), com o tipo e o volume do cenário."""
     out, vistos = [], set()
@@ -279,6 +337,9 @@ def ambientes(cenas: list[dict]) -> list[dict]:
         if c["cena"] == "acampamento":
             vol = 0.35 + 0.65 * c["p"].get("tempestade", 0.5)
         out.append({"tipo": tipo, "t": c["plano_ini"], "dur": round(c["plano_fim"] - c["plano_ini"], 3), "vol": vol})
+        if c["cena"] in AMBIENTE2:   # segunda camada (passos na areia...)
+            t2, v2 = AMBIENTE2[c["cena"]]
+            out.append({"tipo": t2, "t": c["plano_ini"], "dur": round(c["plano_fim"] - c["plano_ini"], 3), "vol": v2})
     return out
 
 
@@ -304,11 +365,23 @@ def escrever_md(n: int, rot: dict, lt: dict) -> Path:
             pct = 100 * cena["inicio"] / lt["duracao"]
             linhas += ["", f"### {mmss(cena['inicio'])} ({pct:.0f}%) · {b['nome']}", ""]
         visual = f"[{cena['cena']}" + (f" · {', '.join(f'{k}={v}' for k, v in cena['p'].items())}" if cena["p"] else "") + "]"
-        quem = "" if cena["voz"] == "narrador" else f" **({cena['voz'].upper()}{', rádio' if cena['radio'] else ''})**"
+        quem = "" if cena["voz"] in ("narrador", "callum") else f" **({cena['voz'].split('_')[0].upper()}{', rádio' if cena['radio'] else ', intercom' if cena.get('intercom') else ''})**"
         sons = ", ".join(s["s"] for s in cena.get("sons", []))
         linhas.append(f"- `{mmss(cena['inicio'])}` {visual} {cena['relogio']}{quem} — {falas[cena['id']]['texto']}"
                       + (f" 🔊 {sons}" if sons else "") + "  ")
         linhas.append(f"  **{cena['texto'].upper()}**")
+    planos, alertas = [], []
+    for cena in lt["cenas"]:
+        if not planos or planos[-1][0] != cena["plano_ini"]:
+            planos.append((cena["plano_ini"], cena["plano_fim"], cena["cena"]))
+    for ini, fim, nome in planos:
+        if fim - ini > 15 and nome != "pergunta":
+            alertas.append(f"- ⚠ `{mmss(ini)}` cenário **{nome}** fica {fim - ini:.0f}s na tela: troque de cenário ou mostre o que a fala diz (máx. ~15 s)")
+    for cena in lt["cenas"]:
+        if cena["inicio"] < 60 and cena["fim"] - cena["inicio"] > 9:
+            alertas.append(f"- ⚠ `{mmss(cena['inicio'])}` fala de {cena['fim'] - cena['inicio']:.0f}s no primeiro minuto: quebre em frases curtas")
+    linhas += ["", "## Ritmo (retenção)", "", "Câmera automática: cada fala vira tomadas de 2–4 s; regra: nenhum cenário parado mais de ~15 s, "
+               "e no primeiro minuto nenhuma fala acima de ~9 s.", ""] + (alertas or ["- ✔ sem alertas"])
     linhas += ["", "## Checklist", "",
                "- [x] Primeira frase com horário exato e evento acontecendo (SOL 11 · 19:42, a voz some)",
                "- [x] Prazo concreto até 4% (38 minutos até a tempestade; VOLTA-CASA em 36 h)",
@@ -369,6 +442,11 @@ async def _filmar(n: int, abas: int) -> None:
         async with async_playwright() as pw:
             b = await _abrir(pw)
             pgs = [await _aba(b, url, lt) for _ in range(abas)]
+            tms = await pgs[0].evaluate("() => LT.cenas.map((c) => c.tomadas.map((s) => [+s.ini.toFixed(2), +s.fim.toFixed(2), s.nome]))")
+            lt["tomadas"] = tms
+            gravar_json(saida / "linha_do_tempo.json", lt)
+            durs = [b_ - a_ for cena in tms for a_, b_, _ in cena]
+            print(f"  {len(durs)} tomadas · média {sum(durs) / len(durs):.1f}s · maior {max(durs):.1f}s")
             feitos, t0, faixa = 0, time.time(), math.ceil(total / abas)
 
             async def trabalhar(pg, de, ate):
@@ -443,6 +521,10 @@ SFX = {
     "fita": ("anoisesrc=color=pink:amplitude=1.0:d=0.55", "volume=2.5,bandpass=f=3200:t=h:w=2500,tremolo=f=55:d=0.8,afade=t=out:st=0.3:d=0.25"),
     "batida": ("aevalsrc=0.9*sin(2*PI*85*t)*exp(-22*t)+0.25*(random(0)-0.5)*exp(-40*t):s=44100:d=0.3", "lowpass=f=900"),
     "gota": ("aevalsrc=0.5*sin(2*PI*(1500-2600*t)*t)*exp(-28*t):s=44100:d=0.22", "aecho=0.6:0.4:40:0.25"),
+    "whoosh": ("anoisesrc=color=pink:amplitude=0.8:d=0.75", "bandpass=f=1400:t=h:w=2200,"
+               "volume='if(lt(t\\,0.5)\\,pow(t/0.5\\,3)\\,exp(-(t-0.5)*16))':eval=frame,volume=1.6"),
+    "impacto": ("aevalsrc=0.95*sin(2*PI*(62-30*t)*t)*exp(-2.6*t)+0.3*(random(0)-0.5)*exp(-14*t):s=44100:d=2.6",
+                "lowpass=f=260,aecho=0.8:0.5:90|170:0.3|0.18"),
     "motor": ("aevalsrc=0.22*sin(2*PI*(170+50*t)*t)+0.12*sin(2*PI*(340+100*t)*t)+0.18*(random(0)-0.5):s=44100:d=4.5",
               "lowpass=f=1400,afade=t=in:d=0.8,afade=t=out:st=3.2:d=1.3"),
 }
@@ -456,9 +538,34 @@ AMB = {
     "espaco": "sine=f=41:d={d}[a];sine=f=61.5:d={d}[b];[a][b]amix=2:normalize=0,volume='0.5*(0.7+0.3*sin(t*0.4))':eval=frame",
     "capacete": "anoisesrc=color=pink:amplitude=0.5:d={d}[a];anoisesrc=color=brown:amplitude=0.5:d={d}[b];"
                 "[a]bandpass=f=900:t=h:w=1200,volume='0.7*pow(max(0\\,sin(2*PI*t*0.3))\\,2)':eval=frame[a2];[b]lowpass=f=300,volume=0.25[b2];[a2][b2]amix=2:normalize=0",
+    "passos": "anoisesrc=color=brown:amplitude=0.9:d={d}[a];[a]highpass=f=180,lowpass=f=1500,"
+              "volume='0.9*exp(-26*mod(t\\,0.62))+0.6*exp(-30*mod(t+0.31\\,0.62))':eval=frame",
     "coracao": "aevalsrc=0.8*sin(2*PI*52*t)*exp(-28*mod(t\\,0.72))+0.55*sin(2*PI*48*t)*exp(-28*mod(t-0.22\\,0.72))*gte(mod(t\\,0.72)\\,0.22):s=44100:d={d}[c];"
                "anoisesrc=color=pink:amplitude=0.5:d={d}[a];[a]bandpass=f=900:t=h:w=1200,volume='0.38*pow(max(0\\,sin(2*PI*t*0.55))\\,2)':eval=frame[a2];[c][a2]amix=2:normalize=0",
 }
+
+
+# trilha de fundo (sintetizada, estéreo com leve desafinação entre os canais); {d} = duração
+MUSICA = {
+    "tensao": "aevalsrc='0.30*sin(2*PI*55*t)+0.15*sin(2*PI*82.41*t)+0.08*sin(2*PI*58.27*t)*(0.5+0.5*sin(2*PI*0.13*t))"
+              "+0.55*sin(2*PI*44*t)*exp(-9*mod(t\\,0.85))|0.30*sin(2*PI*55.25*t)+0.15*sin(2*PI*82.7*t)"
+              "+0.08*sin(2*PI*58.5*t)*(0.5+0.5*sin(2*PI*0.11*t))+0.55*sin(2*PI*44*t)*exp(-9*mod(t\\,0.85))':s=44100:d={d},lowpass=f=900",
+    "calma": "aevalsrc='(0.22*sin(2*PI*73.42*t)+0.12*sin(2*PI*110*t)+0.09*sin(2*PI*146.83*t)+0.07*sin(2*PI*174.61*t)+0.05*sin(2*PI*220*t))"
+             "*(0.65+0.35*sin(2*PI*0.07*t))|(0.22*sin(2*PI*73.6*t)+0.12*sin(2*PI*110.3*t)+0.09*sin(2*PI*147.1*t)+0.07*sin(2*PI*174.9*t)"
+             "+0.05*sin(2*PI*220.4*t))*(0.65+0.35*sin(2*PI*0.06*t+1))':s=44100:d={d},lowpass=f=1600",
+    "misterio": "aevalsrc='0.26*sin(2*PI*49*t)+0.035*sin(2*PI*1174.66*t*(1+0.002*sin(2*PI*5*t)))*pow(sin(2*PI*0.09*t)\\,2)"
+                "+0.025*sin(2*PI*1661.2*t)*pow(sin(2*PI*0.07*t+1)\\,2)|0.26*sin(2*PI*49.2*t)+0.035*sin(2*PI*1176*t*(1+0.002*sin(2*PI*5.3*t)))"
+                "*pow(sin(2*PI*0.08*t+2)\\,2)+0.025*sin(2*PI*1663*t)*pow(sin(2*PI*0.06*t)\\,2)':s=44100:d={d},aecho=0.8:0.7:400|700:0.3|0.2",
+}
+VOL_MUSICA = {"tensao": 0.3, "calma": 0.24, "misterio": 0.32}
+
+
+def trecho_musica(d: Path, tipo: str, dur: float) -> Path:
+    arq = d / f"mus_{tipo}_{dur:.2f}_{VOL_MUSICA[tipo]}.wav"
+    if not arq.exists():
+        ff("-filter_complex", MUSICA[tipo].format(d=dur) + f",volume={VOL_MUSICA[tipo]},afade=t=in:d=2,afade=t=out:st={max(0, dur - 2)}:d=2,"
+           "aformat=sample_rates=44100:channel_layouts=stereo[o]", "-map", "[o]", "-t", dur, arq)
+    return arq
 
 
 def ff(*args) -> None:
@@ -482,11 +589,18 @@ def trecho_assobio(d: Path, dur: float) -> Path:
 
 
 def trecho_ambiente(d: Path, tipo: str, dur: float, vol: float) -> Path:
-    arq = d / f"amb_{tipo}_{dur:.2f}_{vol:.2f}.wav"
+    """Cama de ambiente em estéreo: o mesmo desenho de som com ruído diferente em cada lado (rajadas que passam
+    de um ouvido para o outro), em vez do mesmo sinal duplicado."""
+    arq = d / f"amb2_{tipo}_{dur:.2f}_{vol:.2f}.wav"
     if not arq.exists():
-        grafo = AMB[tipo].format(d=dur + 0.6)
-        ff("-filter_complex", f"{grafo},volume={vol},afade=t=in:d=0.5,afade=t=out:st={dur}:d=0.6,"
-                              "aformat=sample_rates=44100:channel_layouts=stereo[o]", "-map", "[o]", "-t", dur + 0.6, arq)
+        lados = []
+        for semente in (11, 23):
+            grafo = AMB[tipo].format(d=dur + 0.6).replace("anoisesrc=", f"anoisesrc=seed={semente}:")
+            lado = d / f"_lado{semente}.wav"
+            ff("-filter_complex", f"{grafo},volume={vol},afade=t=in:d=0.5,afade=t=out:st={dur}:d=0.6,"
+                                  "aformat=sample_rates=44100:channel_layouts=mono[o]", "-map", "[o]", "-t", dur + 0.6, lado)
+            lados.append(lado)
+        ff("-i", lados[0], "-i", lados[1], "-filter_complex", "[0][1]join=inputs=2:channel_layout=stereo[o]", "-map", "[o]", arq)
     return arq
 
 
@@ -513,11 +627,13 @@ def montar(n: int, sem_voz: bool) -> Path:
         ff(*cmd, "-/filter_complex", script, "-map", "[o]", "-t", dur, destino)
 
     RADIO = "highpass=f=320,lowpass=f=3100,acrusher=bits=10:mix=0.25,volume=1.4"
-    voz = [(c["audio"], c["inicio"], ",".join(x for x in (RADIO if c.get("radio") else "", f"volume={c.get('mix', 1.0)}" if c.get("mix", 1.0) != 1.0 else "") if x))
+    INTERCOM = "highpass=f=180,lowpass=f=5200,volume=1.15"   # comunicador do traje, de perto: limpo, só um pouco abafado
+    voz = [(c["audio"], c["inicio"], ",".join(x for x in (RADIO if c.get("radio") else INTERCOM if c.get("intercom") else "", f"volume={c.get('mix', 1.0)}" if c.get("mix", 1.0) != 1.0 else "") if x))
            for c in lt["cenas"] if c.get("audio")]
     efeitos = [(str(trecho_assobio(sd, s["dur"])) if s["tipo"] == "assobio" else str(sd / f"{s['tipo']}.wav"), s["t"],
                 f"volume={s.get('vol', 1.0)}" if s.get("vol", 1.0) != 1.0 else "") for s in lt["sfx"]]
     amb = [(str(trecho_ambiente(sd, a["tipo"], a["dur"], a["vol"])), a["t"], "") for a in lt["ambiente"]]
+    amb += [(str(trecho_musica(sd, m["tipo"], m["dur"])), m["t"], "") for m in lt.get("musica", [])]
     voz_wav, fx_wav, amb_wav, mix = saida / "voz.wav", saida / "efeitos.wav", saida / "ambiente.wav", saida / "mix.wav"
     if voz:
         mixar(voz, voz_wav)
@@ -528,7 +644,7 @@ def montar(n: int, sem_voz: bool) -> Path:
     # ambiente abaixa quando a voz entra (sidechain); efeitos ficam por cima, sem abaixar
     ff("-i", voz_wav, "-i", fx_wav, "-i", amb_wav, "-filter_complex",
        "[0]asplit=2[v][sc];[2][sc]sidechaincompress=threshold=0.04:ratio=5:attack=25:release=500[a];"
-       "[v][1][a]amix=3:normalize=0:weights=1 0.9 0.8,loudnorm=I=-15:TP=-1.5:LRA=13[o]", "-map", "[o]", "-ar", 44100, mix)
+       "[v][1][a]amix=3:normalize=0:weights=1 0.9 0.6,loudnorm=I=-15:TP=-1.5:LRA=13[o]", "-map", "[o]", "-ar", 44100, mix)
     final = saida / (f"parte{n:02d}" + ("_previa_sem_voz" if sem_voz else "") + ".mp4")
     ff("-framerate", FPS, "-i", saida / "quadros" / "%06d.jpg", "-i", mix, "-c:v", "libx264", "-preset", "medium", "-crf", 18,
        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", final)
