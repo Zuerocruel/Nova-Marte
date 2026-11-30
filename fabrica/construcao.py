@@ -186,6 +186,54 @@ ROTEIROS["gelo"] = {
                 "Cada seguidor vira colono na Operação Marte Zero. Link na bio 👆\n\n"
                 "#operacaomartezero #marte #pixelart #aguaemmarte #colonizarmarte"),
 }
+ROTEIROS["oxigenio"] = {
+    "nome": "Gerador de Oxigênio",
+    # cena toda exclusiva (construcao_oxigenio.js), seguindo a obra contada nos eps. 10 e 11 (colonia.json):
+    # rolo vibratório, base impressa de enxofre, tanques erguidos por bolsas de ar, cerâmica na tenda limpa,
+    # cobre com teste da espuma, hélice com filtro e a primeira válvula
+    "etapas": [
+        {"id": "abertura", "min": 6,
+         "fala": "Como se fabrica ar para respirar em Marte, do zero? Volta comigo para o primeiro dia do Gerador de Oxigênio."},
+        {"id": "rolo", "etapa": 1, "sol": 1, "titulo": "COMPACTAR O CHÃO", "sub": "Rolo vibratório, passada por passada", "min": 13,
+         "fala": "Etapa um: aplainar. O chão de Marte é fofo demais para aguentar uma máquina pesada. "
+                 "Então um rolo vibratório passa e repassa, e cada passada deixa o terreno mais liso e mais firme."},
+        {"id": "impressora", "etapa": 2, "sol": 3, "titulo": "FUNDAÇÃO IMPRESSA", "sub": "Enxofre derretido com areia de Marte", "min": 18,
+         "fala": "Etapa dois: a fundação, impressa em 3D. Um pórtico gigante corre nos trilhos e derrete enxofre com areia marciana. "
+                 "O bico desenha a base camada por camada, e ela esfria dura como pedra."},
+        {"id": "cilindros", "etapa": 3, "sol": 5, "titulo": "TANQUES DE PÉ", "sub": "Bolsas de ar no lugar do guindaste", "min": 16,
+         "fala": "Etapa três: os tanques. Eles chegam deitados, rolando pela rampa. Aí bolsas de ar enchem embaixo de cada um, "
+                 "e o tanque vai ficando de pé, devagarinho, sem nenhum guindaste."},
+        {"id": "ceramica", "etapa": 4, "sol": 7, "titulo": "CÉLULAS DE CERÂMICA", "sub": "Montadas numa tenda sem poeira", "min": 18,
+         "fala": "Etapa quatro: o coração do gerador. Numa tenda limpa, sem um grão de poeira, um braço robótico empilha placas finas de cerâmica. "
+                 "Bem quentes, elas arrancam o oxigênio do gás carbônico, molécula por molécula."},
+        {"id": "tubos", "etapa": 5, "sol": 9, "titulo": "TUBOS DE COBRE", "sub": "E o teste da espuma", "min": 15,
+         "fala": "Etapa cinco: os tubos de cobre. Cada junta ganha uma espuma: se borbulhar, está vazando. "
+                 "Essa aqui borbulhou! Mais um aperto na chave… e agora, nenhuma bolha."},
+        {"id": "filtro", "etapa": 6, "sol": 10, "titulo": "ENTRADA DE AR", "sub": "Hélice e filtro de poeira", "min": 13,
+         "fala": "Etapa seis: o nariz do gerador. Uma hélice puxa o ar de Marte para dentro, "
+                 "e um filtro segura a poeira fina antes que ela chegue na cerâmica."},
+        {"id": "ligar", "etapa": 7, "sol": 12, "titulo": "LIGAR", "sub": "800 graus e a primeira válvula", "min": 17,
+         "fala": "Etapa sete: ligar. O cabo traz a força da Fazenda Solar, e a cerâmica esquenta até oitocentos graus. "
+                 "A válvula abre… e o medidor sobe. Oxigênio puro, feito com o ar de Marte!"},
+        {"id": "voo", "sol": 12, "min": 8,
+         "fala": "Gerador de Oxigênio: do ar venenoso de Marte ao ar que a colônia respira, com a mão de cada colono."},
+        {"id": "convite", "min": 6,
+         "fala": "Qual construção você quer ver sendo feita na próxima? Comenta aí. E cada seguidor vira colono em Marte."},
+    ],
+    # capa: instante da cena (s, na linha do tempo sem voz), enquadramento e título (ajustar com --previa)
+    "capa": {"t": 120.0, "plano": {"tx": 0.1, "ty": 0.3, "tz": 0.75, "zoom": 50, "pitch": 0.4},
+             "linhas": [["COMO SE FABRICA", 50, "#ffffff"], ["", 22, "#ffffff"], ["OXIGÊNIO", 96, "#8fe6ff"],
+                        ["EM MARTE?", 84, "#ffd04a"]],
+             "thumb": {"y0": 560, "plano": {"tx": -0.2, "ty": 0.3, "tz": 0.7, "zoom": 26, "pitch": 0.4},
+                       "linhas": [["GERADOR DE OXIGÊNIO", 54, "#8fe6ff"], ["EM MARTE", 72, "#ffd04a"]]}},
+    "legenda": ("Como se fabrica OXIGÊNIO em Marte? 🫁🚀 Do chão fofo até a primeira válvula aberta, etapa por etapa: "
+                "rolo vibratório, base impressa com enxofre, tanques erguidos por bolsas de ar, placas de cerâmica a 800 °C "
+                "que tiram o oxigênio do gás carbônico, tubos de cobre com o teste da espuma e o filtro de poeira. "
+                "Com os colonos de verdade trabalhando na obra.\n\n"
+                "Qual construção você quer ver na próxima? Comenta! 👇\n"
+                "Cada seguidor vira colono na Operação Marte Zero. Link na bio 👆\n\n"
+                "#operacaomartezero #marte #pixelart #oxigenio #colonizarmarte"),
+}
 INICIO_FALA = 0.45     # respiro entre o começo da etapa e a narração
 SOBRA = 0.9            # respiro depois da fala
 
