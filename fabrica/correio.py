@@ -425,6 +425,12 @@ def gerar(n: int, refazer: bool = False) -> dict | None:
     comentarios, avisos = coletar(n - 1)
     for a in avisos:
         print(f"  {a}")
+    # regra do dono (ep. 11 saiu com placar parcial porque o TikTok não foi lido): se alguma rede não foi lida,
+    # PARA antes de gravar o correio.json, senão o episódio sai com votos faltando
+    falhas = [a for a in avisos if re.search(r"não está logado|não consegui|ainda não foi logado|erro", a, re.I)]
+    if falhas:
+        raise SystemExit("Correio: não li todas as redes, então parei (sem placar parcial):\n  " + "\n  ".join(falhas)
+                         + "\nResolva (ex.: python redes_web.py --login) e gere de novo.")
     lido = escolher(n, comentarios)
     escolhidos, interpretados = lido["escolhidos"], lido["votos"]
     votos = contar_votos(comentarios, interpretados)

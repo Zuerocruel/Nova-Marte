@@ -37,6 +37,8 @@ def main() -> None:
     ap.add_argument("--a-partir-de", choices=ETAPAS, default="coleta")
     ap.add_argument("--abas", type=int, default=4, help="abas do navegador filmando em paralelo")
     ap.add_argument("--manter-quadros", action="store_true")
+    ap.add_argument("--ritmo", action="store_true",
+                    help="teste de retenção: problema na 1ª frase, closes de rosto, cortes secos e fim emendado no começo")
     a = ap.parse_args()
 
     n = a.episodio
@@ -62,7 +64,7 @@ def main() -> None:
 
     if faz("roteiro"):
         print("2/7 roteiro")
-        r = roteiro.montar(d)
+        r = roteiro.montar(d, ritmo=a.ritmo)
         config.gravar_json(pasta / "roteiro.json", r)
         (pasta / "post.txt").write_text(roteiro.legenda_post(d, r), encoding="utf-8")
         for c in r["cenas"]:
@@ -81,6 +83,8 @@ def main() -> None:
         for c in lt["cenas"]:
             print(f"  {c['inicio']:6.2f}s → {c['fim']:6.2f}s  {c['id']}")
         print(f"  duração total: {lt['duracao']:.1f}s")
+        if lt.get("ritmo") and not a.sem_voz and not (90 <= lt["duracao"] <= 180):   # pedido do dono: 1:30 a 3:00
+            raise SystemExit(f"Modo ritmo: {lt['duracao']:.0f}s fora de 1:30–3:00. Ajuste o roteiro antes de filmar.")
 
     if faz("filmagem"):
         print("5/7 filmagem (navegador headless, 30 fps)")

@@ -418,7 +418,12 @@ def cenas_da_missao(d: dict, obra: dict, missao: dict, p0: int, p1: int, rnd: ra
             generica(gen(FIM_DO_DIA), "construir", "colonia", 3.2, [b, b])]
 
 
-def montar(d: dict) -> dict:
+GANCHO_RITMO = "Vire colono em {site} e concorra a líder da colônia! Amanhã: {proxima}."
+
+
+def montar(d: dict, ritmo: bool = False) -> dict:
+    """ritmo=True (teste do ep. 12, estudo de retenção): o problema abre o vídeo já na 1ª frase, a abertura e o
+    gancho ficam curtos e o diretor entra no modo ritmo (closes de rosto, cortes secos, fim emendado no começo)."""
     n = d["numero"]
     rnd = random.Random(n)  # mesma escolha de template sempre que o mesmo episódio for gerado
     fund = d["fundadores"]
@@ -435,8 +440,11 @@ def montar(d: dict) -> dict:
     else:
         f = Fala().add(rnd.choice(ABERTURAS).format(n=extenso(n)))
         f.add(f" {est['falado'].capitalize()}, dia {extenso(dia_est)}. Lá fora, {eventos.temp_falada(temp, extenso)}.")
-        if dia_est == 1 or rnd.random() < 0.35:           # 1º dia da estação sempre ganha a frase do clima
+        if (dia_est == 1 or rnd.random() < 0.35) and not ritmo:   # 1º dia da estação sempre ganha a frase do clima
             f.add(" " + rnd.choice(est["frases"]))
+        if ritmo:   # curta: o gancho do vídeo é o problema, que vem antes
+            f = Fala().add(f"Operação Marte Zero, episódio {extenso(n)}. {est['falado'].capitalize()}, "
+                           f"{eventos.temp_falada(temp, extenso)}.")
     cenas.append(cena("abertura", "abertura", f, camera={"alvo": "base", "zoom": 4.2}))
 
     # 2. população
@@ -637,7 +645,7 @@ def montar(d: dict) -> dict:
         f = Fala().add(f"Quer ser um dos primeiros colonos da Operação Marte Zero? Entre em {config.SITE_FALADO} e vire "
                        f"colono premium: quem entra pelo site concorre a líder da colônia! No próximo episódio: {proxima}.")
     else:
-        f = Fala().add(rnd.choice(GANCHOS).format(site=config.SITE_FALADO, proxima=proxima))
+        f = Fala().add((GANCHO_RITMO if ritmo else rnd.choice(GANCHOS)).format(site=config.SITE_FALADO, proxima=proxima))
     prox = (next((o["slug"] for o in d["obras"] if o["status"] != "concluida" and o["slug"] != obra["slug"]), None)
             if concluida else None)
     # obra terminou: o gancho mostra o terreno JÁ DEMARCADO da próxima obra (estacas + placa "PRÓXIMA OBRA")
@@ -646,8 +654,8 @@ def montar(d: dict) -> dict:
 
     # ordem da história: o problema estoura logo no começo (depois da abertura) e é resolvido logo ANTES da obra
     ids = [c["id"] for c in cenas]
-    if "problema" in ids:
-        cenas.insert(1, cenas.pop(ids.index("problema")))
+    if "problema" in ids:   # modo ritmo: o problema É a primeira frase do vídeo (o gancho dos 2 primeiros segundos)
+        cenas.insert(0 if ritmo else 1, cenas.pop(ids.index("problema")))
     ids = [c["id"] for c in cenas]
     if "solucao" in ids:
         sol = cenas.pop(ids.index("solucao"))
@@ -658,6 +666,7 @@ def montar(d: dict) -> dict:
     return {
         "numero": n,
         "titulo": titulo,
+        "ritmo": ritmo,
         "missao_obra": obra["slug"],
         # "Construindo a Estufa Hidropônica" (a obra leva vários episódios); a partir do 2º dia "… · dia 2"
         "missao_titulo": (f"Inauguração d{'a' if obra['nome'].split()[0].lower().endswith('a') else 'o'} {obra['nome']}"

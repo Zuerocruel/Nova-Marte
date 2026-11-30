@@ -59,9 +59,11 @@ def expressao_musica() -> str:
     return f"({pad})*{env}*{lento}+{baixo}*{env}+{arp}"
 
 
-def gerar_musica(destino: Path, duracao: float) -> str:
+def gerar_musica(destino: Path, duracao: float, laco: bool = False) -> str:
     arquivos = sorted(p for p in config.MUSICA.glob("*") if p.suffix.lower() in (".mp3", ".wav", ".ogg", ".m4a", ".flac"))
-    fade = f"afade=t=in:d=1.5,afade=t=out:st={max(0, duracao - 2.5):.2f}:d=2.5"
+    # modo ritmo: sem entrar/sair aos poucos (o fim emenda no começo); só 50 ms para não estalar
+    fade = (f"afade=t=in:d=0.05,afade=t=out:st={max(0, duracao - 0.05):.3f}:d=0.05" if laco else
+            f"afade=t=in:d=1.5,afade=t=out:st={max(0, duracao - 2.5):.2f}:d=2.5")
     if arquivos:
         ffmpeg("-stream_loop", -1, "-i", arquivos[0], "-t", f"{duracao:.3f}",
                "-af", f"aformat=sample_rates={SR}:channel_layouts=stereo,{fade}", destino)
@@ -91,7 +93,31 @@ def gerar_narracao(destino: Path, lt: dict) -> bool:
     return True
 
 
-def mixar(musica: Path, narracao: Path, destino: Path, tem_voz: bool) -> None:
+def gerar_efeitos(destino: Path, cortes: list[float], duracao: float) -> bool:
+    """Modo ritmo: um "whoosh" curtinho e baixo em cada corte para close (o som acompanha a imagem)."""
+    cortes = [c for c in cortes if 0.3 < c < duracao - 0.3]
+    if not cortes:
+        return False
+    whoosh = ("anoisesrc=d=0.26:c=pink:a=0.6:r=44100,highpass=f=500,lowpass=f=4200,"
+              "afade=t=in:d=0.09,afade=t=out:st=0.1:d=0.16,volume=0.5")
+    partes = [f"{whoosh},aformat=sample_rates={SR}:channel_layouts=stereo,adelay={int(c * 1000)}|{int(c * 1000)}[w{i}]"
+              for i, c in enumerate(cortes)]
+    junta = "".join(f"[w{i}]" for i in range(len(cortes)))
+    partes.append(f"{junta}amix=inputs={len(cortes)}:normalize=0,apad,atrim=0:{duracao:.3f}[out]")
+    ffmpeg("-filter_complex", ";".join(partes), "-map", "[out]", destino)
+    return True
+
+
+def mixar(musica: Path, narracao: Path, destino: Path, tem_voz: bool, efeitos: Path | None = None) -> None:
+    if tem_voz and efeitos:
+        grafo = ("[1:a]asplit=2[voz][chave];"
+                 "[0:a]volume=0.55[m];"
+                 "[m][chave]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=400[mduck];"
+                 "[voz]volume=1.0[v];[2:a]volume=0.35[fx];"
+                 "[mduck][v][fx]amix=inputs=3:normalize=0:duration=first,"
+                 "loudnorm=I=-14:TP=-1.5:LRA=11,aformat=sample_rates=48000[out]")
+        ffmpeg("-i", musica, "-i", narracao, "-i", efeitos, "-filter_complex", grafo, "-map", "[out]", destino)
+        return
     if tem_voz:
         grafo = ("[1:a]asplit=2[voz][chave];"
                  "[0:a]volume=0.55[m];"
@@ -207,9 +233,15 @@ def montar_pasta(pasta: Path, nome_final: str, manter_quadros: bool = False) -> 
     if n < esperado:
         raise SystemExit(f"Faltam quadros: {n} de {esperado}. Rode a filmagem de novo.")
 
-    print(f"  música: {gerar_musica(pasta / 'musica.wav', lt['duracao'])}")
+    ritmo = bool(lt.get("ritmo"))
+    print(f"  música: {gerar_musica(pasta / 'musica.wav', lt['duracao'], laco=ritmo)}")
     tem_voz = gerar_narracao(pasta / "narracao.wav", lt)
-    mixar(pasta / "musica.wav", pasta / "narracao.wav", pasta / "mix.wav", tem_voz)
+    efeitos = None
+    arq_cortes = pasta / "cortes_ritmo.json"
+    if ritmo and arq_cortes.exists() and gerar_efeitos(pasta / "efeitos.wav", config.ler_json(arq_cortes)["cortes"], lt["duracao"]):
+        efeitos = pasta / "efeitos.wav"
+        print(f"  efeitos: whoosh em {len(config.ler_json(arq_cortes)['cortes'])} cortes")
+    mixar(pasta / "musica.wav", pasta / "narracao.wav", pasta / "mix.wav", tem_voz, efeitos)
     print(f"  legendas: {gerar_legendas(pasta / 'legendas.ass', lt)} eventos")
 
     final = pasta / nome_final

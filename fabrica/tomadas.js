@@ -2273,6 +2273,133 @@ function tomadaOficEstacas(t, k) {
   }
   return placaFund(enc > 0 ? (enc >= 1 ? 'PISO DE AÇO PRONTO!' : 'ENCAIXANDO O PISO DE GRELHA') : 'ESTACAS DE ROSCA · ' + Math.min(N, Math.floor(fase) + 1) + ' DE ' + N, t, enc >= 1 ? COR.ok : COR.ouro);
 }
+// ================================================================== ep. 12+: Oficina dos Robôs (etapas exclusivas)
+// Nada de guindaste, solda, ventosa ou bolsa de ar: paredes que chegam dobradas como sanfona e o robô de carga abre,
+// telhado de gomos inflados que endurecem, ponte rolante num trilho do teto e a bancada apertada na chave de torque.
+function pisoGrelhaT(chao, x0 = 0, x1 = TW) {   // o piso de aço da fundação (ep. 11), visto de lado
+  R(x0, chao, x1 - x0, 6, '#6b6f86'); R(x0, chao, x1 - x0, 2, '#9aa0b5');
+  for (let x = x0 + 3; x < x1; x += 8) R(x, chao + 2, 3, 3, '#2a2140');
+}
+function tomadaOficParedes(t, k, cena) {
+  // o painel dobrado em sanfona fica preso no canto; o robô puxa o cabo e cada gomo da sanfona abre até a parede ficar
+  // lisa; no fim a trava desce no piso ("clac") e o colono confere no tablet
+  TREMOR = 0;
+  ceuT(0.05); dunasLonge(t, 0.5, ['#d18a5c', '#b8603c']);
+  const chao = TH * 0.7;
+  R(0, chao + 6, TW, TH - chao, '#a24c30');
+  pisoGrelhaT(chao, 10, TW - 10);
+  // as paredes de ontem/antes, já abertas, ao fundo (mais escuras)
+  R(14, chao - 128, 44, 128, '#7d8396'); R(14, chao - 128, 44, 4, '#9aa0b5');
+  const x0 = 64, N = 7, H = 118, u = saida(clamp(k / 0.78));
+  const larg = lerp(5, 25, u);
+  for (let i = 0; i < N; i++) {   // cada gomo: claro/escuro alternado enquanto dobrado; vira uma cor só aberto
+    const x = x0 + i * larg, claro = i % 2 === 0;
+    const cor = u > 0.97 ? '#c9ced9' : (claro ? '#e4e6f0' : '#7d8396');
+    R(x, chao - H, larg + 0.5, H, cor);
+    if (u > 0.97) R(x, chao - H, 1, H, '#9aa0b5');                                 // emenda fininha
+    if (i % 2 && u < 0.97) R(x, chao - H, 1, H, '#4a4466');                         // vinco da dobra
+  }
+  R(x0, chao - H, N * larg, 4, '#eef0f8');
+  const ponta = x0 + N * larg;
+  // o robô de carga puxando o cabo preso na ponta da sanfona
+  const rx = ponta + 34 + Math.sin(t * 9) * 0.6 * (u < 1 ? 1 : 0);
+  seg({ x: ponta, y: chao - 60 }, { x: rx - 14, y: chao - 18 }, 1, '#6b6f86');
+  robozinhoT(rx, chao, t, 1, '#ffc83d');
+  // a trava desce e prende no piso
+  const trava = clamp((k - 0.8) / 0.1);
+  R(ponta - 6, chao - 14 + trava * 10, 6, 8, '#e2603b');
+  if (trava >= 1 && Math.floor(t * 5) % 2 && k < 0.97) R(ponta - 12, chao - 2, 18, 2, '#ffffff');
+  const c = colonoQualquer(21), xc = 40;
+  const r = ator(c.pal, { x: xc, chao, dir: 1, alegre: trava >= 1, maoF: { x: xc + 18, y: chao - 70 } }, t, 2.6);
+  ferramentaT('tablet', r.maoF, r.cotF, t, 2.6);
+  return placaEtapa(trava >= 1 ? 'PAREDE TRAVADA!' : 'PAREDES DE SANFONA', cena, t, 200);
+}
+function tomadaOficTelhado(t, k, cena) {
+  // a garagem vista de lado: em cima, uma lona com 5 gomos murchos; o compressor enche um gomo de cada vez e ele
+  // muda de cor quando endurece (de bege mole para cinza-azulado brilhante)
+  TREMOR = 0.04;
+  ceuT(0.08, 0.1); dunasLonge(t, 0.48, ['#d18a5c', '#b8603c']);
+  const chao = TH * 0.74, topo = chao - 120, x0 = 34, x1 = TW - 34;
+  R(0, chao + 6, TW, TH - chao, '#a24c30');
+  pisoGrelhaT(chao, 20, TW - 20);
+  R(x0, topo, 12, chao - topo, '#c9ced9'); R(x1 - 12, topo, 12, chao - topo, '#c9ced9');   // as paredes de sanfona
+  R(x0 + 12, chao - 70, x1 - x0 - 24, 70, '#2a2140');                                     // dentro, no escuro
+  const N = 5, w = (x1 - x0) / N;
+  for (let i = 0; i < N; i++) {
+    const q = clamp(k * 1.15 * N - i * 1.0), cheio = saida(clamp(q / 0.7)), duro = clamp((q - 0.75) / 0.25);
+    const cx = x0 + w * i + w / 2, rx = w / 2, ry = lerp(2, 16, cheio);
+    const cor = duro > 0.5 ? '#b8c7e0' : '#e8d6b0';
+    tx.fillStyle = cor; tx.beginPath(); tx.ellipse(cx, topo, rx, ry, 0, Math.PI, 0); tx.fill();
+    if (cheio > 0.3) { tx.fillStyle = duro > 0.5 ? '#eef4ff' : '#f6e8c8'; tx.beginPath(); tx.ellipse(cx - rx * 0.3, topo - ry * 0.55, rx * 0.25, Math.max(1, ry * 0.18), 0, 0, Math.PI * 2); tx.fill(); }
+    R(cx - rx, topo - 1, rx * 2, 3, '#8a7a5c');
+    if (q > 0 && q < 0.75) for (let j = 0; j < 3; j++) { const f = (t * 3 + j / 3) % 1; tx.globalAlpha = 0.6 * (1 - f); R(cx - 6 + j * 6, topo - ry - 4 - f * 10, 2, 2, '#ffffff'); tx.globalAlpha = 1; }
+  }
+  // compressor no chão e a mangueira subindo pela parede até o gomo da vez
+  const vez = Math.min(N - 1, Math.floor(k * 1.15 * N)), gx = x0 + w * vez + w / 2;
+  R(TW - 84, chao - 24, 40, 24, '#4a4466'); R(TW - 80, chao - 20, 12, 6, Math.floor(t * 6) % 2 ? '#4ed37a' : '#2a2140');
+  seg({ x: TW - 64, y: chao - 24 }, { x: x1 - 6, y: topo + 6 }, 2, '#2a2140'); seg({ x: x1 - 6, y: topo + 6 }, { x: gx, y: topo - 2 }, 2, '#2a2140');
+  const c = colonoQualquer(22), xc = TW - 110;
+  const r = ator(c.pal, { x: xc, chao, dir: 1, maoF: { x: TW - 76, y: chao - 22 }, alegre: k > 0.92 }, t, 2.6);
+  void r;
+  return placaEtapa(k > 0.9 ? 'TELHADO ENDURECEU!' : 'TELHADO DE GOMOS', cena, t, 200);
+}
+function tomadaOficPonte(t, k, cena) {
+  // dentro da garagem: o trilho entra pelo teto, a ponte amarela rola até o meio, o gancho desce, pega o robô
+  // quebrado (soltando fumaça) e levanta do chão; o colono comanda pelo controle
+  TREMOR = 0;
+  R(0, 0, TW, TH, '#1c1830');
+  for (let x = 0; x < TW; x += 30) R(x, 0, 2, TH * 0.78, '#231e3a');                 // a parede de sanfona por dentro
+  const chao = TH * 0.78, teto = 70;
+  R(0, chao, TW, TH - chao, '#2a2140'); pisoGrelhaT(chao);
+  const trilho = clamp(k / 0.35);
+  R(0, teto, TW * trilho, 8, '#9aa0b5'); R(0, teto, TW * trilho, 2, '#eef0f8');
+  for (let x = 20; x < TW * trilho; x += 50) R(x, teto - 10, 4, 10, '#6b6f86');      // suportes do teto
+  const anda = suave(clamp((k - 0.35) / 0.3)), px = lerp(-40, TW * 0.55, anda);
+  if (k > 0.3) { R(px - 46, teto + 8, 92, 14, '#ffc83d'); R(px - 46, teto + 8, 92, 3, '#fff0a0'); for (let i = -2; i <= 2; i++) R(px + i * 18 - 2, teto + 12, 4, 6, '#c99a20'); }
+  // o robô quebrado no chão: fumacinha saindo
+  const bx = TW * 0.55, desce = clamp((k - 0.65) / 0.15), sobe = suave(clamp((k - 0.82) / 0.15));
+  const ganchoY = lerp(teto + 22, chao - 44, desce) - sobe * 60;
+  if (k > 0.62) { seg({ x: px, y: teto + 22 }, { x: px, y: ganchoY }, 2, '#c9ced9'); R(px - 5, ganchoY, 10, 4, '#6b6f86'); R(px + 3, ganchoY + 4, 3, 6, '#6b6f86'); }
+  const roboY = chao - sobe * 60;
+  robozinhoT(bx, roboY, 0, -1, '#9aa0b5');
+  for (let i = 0; i < 4; i++) { const q = (t * 0.8 + i / 4) % 1; tx.globalAlpha = 0.4 * (1 - q); R(bx - 4 + Math.sin(q * 5 + i) * 4, roboY - 30 - q * 30, 6, 6, '#6b6f86'); tx.globalAlpha = 1; }
+  const c = colonoQualquer(23), xc = 50;
+  const r = ator(c.pal, { x: xc, chao, dir: 1, alegre: sobe > 0.8, maoF: { x: xc + 16, y: chao - 60 } }, t, 3);
+  R(r.maoF.x - 4, r.maoF.y - 8, 8, 10, '#e2603b'); R(r.maoF.x - 1, r.maoF.y - 12, 2, 4, '#9aa0b5');   // controle remoto
+  return placaEtapa(sobe > 0.5 ? 'LEVANTOU O ROBÔ!' : 'PONTE ROLANTE', cena, t, 200);
+}
+function tomadaOficTorque(t, k, cena) {
+  // close na bancada: 3 parafusos; a chave de torque gira em cada um, o ponteiro sobe até a marca verde e "CLIQUE!"
+  TREMOR = 0;
+  R(0, 0, TW, TH, '#241d36');
+  const mesa = TH * 0.58;
+  R(0, mesa, TW, 22, '#7d8396'); R(0, mesa, TW, 3, '#c9ced9'); R(0, mesa + 22, TW, TH - mesa, '#1b1530');
+  const xs = [60, 135, 210], N = 3, f = k * N, i = Math.min(N - 1, Math.floor(f)), q = f - i;
+  xs.forEach((x, j) => {
+    R(x - 9, mesa - 6, 18, 6, '#4a4466'); R(x - 5, mesa - 10, 10, 4, '#9aa0b5');
+    if (j < i || (j === i && q > 0.8)) R(x - 3, mesa - 18, 6, 6, '#4ed37a');
+  });
+  // a chave: cabo comprido girando em volta do parafuso da vez (em perspectiva: vai e volta)
+  const x = xs[i], aperta = clamp(q / 0.75), ang = -0.9 + Math.sin(aperta * Math.PI * 3) * 0.45;
+  const ponta = { x: x + Math.cos(ang) * 95, y: mesa - 10 + Math.sin(ang) * 30 };
+  seg({ x, y: mesa - 10 }, ponta, 7, '#c9ced9'); R(x - 8, mesa - 16, 16, 10, '#6b6f86');
+  // o mostrador da chave: ponteiro subindo até a marca verde
+  const mx = ponta.x - 10, my = ponta.y - 40;
+  tx.fillStyle = '#eef0f8'; tx.beginPath(); tx.arc(mx, my, 20, 0, Math.PI * 2); tx.fill();
+  R(mx + 8, my - 16, 6, 6, '#4ed37a');
+  const pa = Math.PI * 0.85 + aperta * Math.PI * 0.9;
+  seg({ x: mx, y: my }, { x: mx + Math.cos(pa) * 15, y: my + Math.sin(pa) * 15 }, 2, '#e04f5f');
+  // a mão grande do colono (luva) no cabo
+  const c = colonoQualquer(24);
+  seg({ x: TW + 20, y: TH * 0.86 }, { x: ponta.x + 6, y: ponta.y + 14 }, 16, c.pal.roupa);
+  R(ponta.x - 6, ponta.y - 6, 20, 16, '#c9ced9'); R(ponta.x - 6, ponta.y - 6, 20, 3, '#eef0f8');
+  const clique = q > 0.75 && q < 0.95;
+  if (clique) { tx.globalAlpha = 0.5; R(x - 30, mesa - 40, 60, 40, '#ffffff'); tx.globalAlpha = 1; }
+  return () => {
+    placaEtapa('CHAVE DE TORQUE · ' + (i + 1) + ' DE ' + N, cena, t, 200)();
+    if (clique) texto('CLIQUE!', xs[i] * TE, (mesa - 70) * TE, 70, COR.ok);
+  };
+}
 // ---- ep. 10: resultado SIM da "expedição pro norte": o rover puxa o reboque da equipe pelas dunas seguindo as marcas
 // estranhas (zigue-zague, não são do nosso pneu) até o vento apagar a trilha → acampamento com barraca inflável à noite
 function tomadaExpTravessia(t, k) {
@@ -2405,6 +2532,228 @@ function tomadaVoltaMensagem(t, k) {
     if (k > 0.7) texto(Math.floor(t * 2.5) % 2 ? 'NÃO VENHAM' : '', W / 2, (py + ph + 40) * TE, 54, COR.alerta, { maxW: W - 120 });
   };
 }
+// ================================================================== MODO RITMO (ep. 12, teste dos 4 pontos)
+// Estudo de retenção: (1) algo novo na tela ~10x a cada 10 s, (2) rosto em close boa parte do tempo, (3) o 1º quadro
+// já é um rosto grande no meio do problema (sem entrar do preto), (4) som cheio — e o último quadro emenda no primeiro.
+// Liga com EP.ritmo (fabricar.py --ritmo). Episódios antigos não mudam.
+let INSERTOS = [];
+const ENQ_MAPA = [{ z: 1, dx: 0, dy: 0 }, { z: 1.34, dx: -40, dy: 26 }, { z: 0.86, dx: 34, dy: -14 }, { z: 1.18, dx: 52, dy: 34 }];
+const ENQ_TOMADA = [{ z: 1, dx: 0, dy: 0 }, { z: 1.22, dx: -36, dy: 40 }, { z: 1.08, dx: 30, dy: -24 }, { z: 1.3, dx: 44, dy: 60 }];
+const ENQ_ROSTO = [{ z: 1, dx: 0, dy: 0 }, { z: 1.12, dx: 0, dy: 70 }, { z: 1.05, dx: -30, dy: 30 }];
+function blocoIdx(t) {   // índice do bloco de legenda que está na tela (ou o último que passou)
+  let i = -1;
+  for (let j = 0; j < BLOCOS_LEG.length; j++) { if (BLOCOS_LEG[j].ini <= t) i = j; else break; }
+  return Math.max(0, i);
+}
+function enquadre(t, tipo) {
+  if (!EP.ritmo) return { z: 1, dx: 0, dy: 0 };
+  const L = tipo === 'rosto' ? ENQ_ROSTO : tipo === 'mapa' ? ENQ_MAPA : ENQ_TOMADA;
+  // bloco longo (> 1,2 s) ganha mais um corte no meio
+  const i = blocoIdx(t), b = BLOCOS_LEG[i], longo = b && b.fim - b.ini > 1.2 && t > (b.ini + b.fim) / 2;
+  return L[(i * 2 + (longo ? 1 : 0)) % L.length];
+}
+window.enquadre = enquadre;
+
+function quemFundador(id) {
+  const f = EP.mundo.fundadores.find((x) => x.id === id) || {};
+  return { nome: f.curto || f.nome || id, pal: FUNDADOR_PAL[id] || FUNDADOR_PAL.vega, fundador: true };
+}
+function pessoaDoFoco(alvo) {
+  const [tipo, ...resto] = alvo.split(':'), id = resto.join(':');
+  if (tipo === 'colono' || tipo === 'compra') { const c = colonoPorCodigo.get(id.split(':')[0]); return c ? { ...pessoaT(c), mostra: true } : null; }
+  if (tipo === 'andarilho') { const a = (EP.mundo.andarilhos || []).find((x) => x.handle === id); return a ? { nome: '@' + a.handle, pal: paletaDe(a.seed || 7), mostra: true } : null; }
+  if (tipo === 'fundador') return quemFundador(id);
+  return null;
+}
+function heroiRosto() { return { ...heroiDaTomada(), mostra: true }; }
+
+// rosto grande em pixel art: cabeça ~metade da altura da tela, gola do traje, fundo do lugar e a expressão do momento
+function blocoArred(x0, y0, x1, y1, r, cor) {   // retângulo com cantos em degraus (cara de pixel art)
+  R(x0 + r, y0, x1 - x0 - 2 * r, y1 - y0, cor);
+  R(x0 + r * 0.4, y0 + r * 0.4, x1 - x0 - r * 0.8, y1 - y0 - r * 0.8, cor);
+  R(x0, y0 + r, x1 - x0, y1 - y0 - 2 * r, cor);
+}
+function fundoRosto(tipo, t) {
+  if (tipo === 'alarme') {
+    R(0, 0, TW, TH, '#2a0f1c');
+    for (let y = 0; y < TH; y += 48) R(0, y, TW, 3, '#3a1626');
+    R(18, 40, 40, 70, '#120a14'); R(22, 44, 32, 40, ((Math.floor(t * 4 + 0.5) % 2) + 2) % 2 ? '#ff4d4d' : '#5a1a1a');   // painel piscando
+  } else if (tipo === 'estudio') {
+    R(0, 0, TW, TH, '#24193d');
+    for (let x = 10; x < TW; x += 60) { tx.globalAlpha = 0.18; tx.fillStyle = '#9b7bff'; tx.beginPath(); tx.moveTo(x, 0); tx.lineTo(x + 20, 0); tx.lineTo(x + 70, TH); tx.lineTo(x - 30, TH); tx.fill(); tx.globalAlpha = 1; }
+  } else if (tipo === 'marte') {
+    ceuT(0.05); dunasLonge(t, 0.66);
+    R(0, TH * 0.8, TW, TH * 0.2, '#a24c30');
+  } else if (tipo === 'noite') {
+    R(0, 0, TW, TH, '#0e0b1c');
+    for (let i = 0; i < 40; i++) R(hashT(i, 501) * TW, hashT(i, 502) * TH * 0.6, 2, 2, i % 5 ? '#6b6f86' : '#eef0f8');
+  } else {   // base: dentro do módulo, parede de chapas e janela redonda com Marte lá fora
+    R(0, 0, TW, TH, '#1e1a30');
+    for (let x = 0; x < TW; x += 45) R(x, 0, 3, TH, '#262040');
+    tx.fillStyle = '#3a3258'; tx.beginPath(); tx.arc(TW - 40, 70, 34, 0, Math.PI * 2); tx.fill();
+    tx.fillStyle = '#e2905c'; tx.beginPath(); tx.arc(TW - 40, 70, 26, 0, Math.PI * 2); tx.fill();
+    R(TW - 66, 78, 52, 18, '#c4643c');
+  }
+}
+function rostoT(pal, o, t) {
+  // o: { expr: neutro|feliz|susto|fala|esforco|pensa|determinado, boca: 0..1 (fala), olha: -1..1, seed }
+  const cx = TW / 2, top = 84, bot = 312, hw = 90, e = o.expr || 'neutro';
+  const oy = Math.round(Math.sin(t * 2.2 + (o.seed || 0)) * 1.5 + (e === 'susto' ? Math.sin(t * 30) * 1.2 : 0));
+  tx.save(); tx.translate(0, oy);
+  const sombra = escurece(pal.pele, 0.8), escuro = '#1b1530';
+  // pescoço e ombros do traje (gola de metal + emblema)
+  R(cx - 34, bot - 10, 68, 50, sombra);
+  tx.fillStyle = pal.roupa; tx.beginPath(); tx.moveTo(18, TH); tx.lineTo(34, bot + 52); tx.lineTo(TW - 34, bot + 52); tx.lineTo(TW - 18, TH); tx.fill();
+  R(TW - 70, bot + 52, 52, TH - bot - 52, escurece(pal.roupa, 0.78));
+  R(cx - 62, bot + 30, 124, 18, '#9aa0b5'); R(cx - 62, bot + 30, 124, 4, '#eef0f8');
+  R(cx + 30, bot + 76, 18, 12, '#eef0f8'); R(cx + 33, bot + 79, 12, 6, COR.ouro);
+  // orelhas, cabeça e queixo
+  R(cx - hw - 10, 176, 16, 44, sombra); R(cx + hw - 6, 176, 16, 44, sombra);
+  blocoArred(cx - hw, top, cx + hw, bot - 34, 22, pal.pele);
+  blocoArred(cx - hw + 16, bot - 60, cx + hw - 16, bot, 18, pal.pele);
+  R(cx + hw - 22, top + 24, 22, bot - top - 70, sombra);                          // lado na sombra
+  // cabelo ou boné
+  if (pal.chapeu) {
+    blocoArred(cx - hw - 6, top - 14, cx + hw + 6, top + 34, 12, pal.cabelo);
+    R(cx - hw - 6, top + 26, 2 * hw + 50, 10, escurece(pal.cabelo, 0.82));         // aba
+    R(cx - 14, top + 2, 28, 16, COR.marte);                                       // emblema da missão no boné
+  } else {
+    blocoArred(cx - hw - 4, top - 10, cx + hw + 4, top + 38, 14, pal.cabelo);
+    R(cx - hw - 4, top + 20, 16, 74, pal.cabelo); R(cx + hw - 12, top + 20, 16, 60, pal.cabelo);
+    R(cx - 40, top + 30, 50, 14, pal.cabelo);                                     // franja
+  }
+  // olhos (piscam), sobrancelhas
+  const pisca = !['susto'].includes(e) && ((t + (o.seed || 0) * 0.37) % 3.3) < 0.13;
+  const ey = 196, olhar = (o.olha || 0) * 7;
+  for (const s of [-1, 1]) {
+    const ox = cx + s * 40;
+    const w = e === 'susto' ? 40 : 34, h = e === 'susto' ? 36 : (e === 'feliz' ? 16 : e === 'esforco' ? 12 : 24);
+    if (pisca) R(ox - w / 2, ey - 2, w, 5, escuro);
+    else {
+      R(ox - w / 2, ey - h / 2, w, h, '#ffffff');
+      const p = e === 'susto' ? 12 : 14;
+      R(ox - p / 2 + olhar, ey - p / 2 + (e === 'pensa' ? -5 : 0), p, Math.min(p, h), escuro);
+      R(ox - p / 2 + olhar + 3, ey - p / 2 + 2, 4, 4, '#ffffff');
+      if (e === 'feliz') R(ox - w / 2, ey + h / 2 - 4, w, 4, pal.pele);               // olho sorrindo
+    }
+    const sb = e === 'susto' ? -40 : e === 'pensa' ? (s < 0 ? -30 : -22) : -24;
+    if (e === 'determinado' || e === 'esforco') { R(ox - 20, ey + sb + (s < 0 ? 0 : 4), 20, 7, escurece(pal.cabelo, 0.85)); R(ox, ey + sb + (s < 0 ? 4 : 0), 20, 7, escurece(pal.cabelo, 0.85)); }
+    else R(ox - 22, ey + sb, 44, 7, escurece(pal.cabelo, 0.85));
+  }
+  // nariz
+  R(cx - 6, 222, 12, 26, sombra); R(cx - 10, 244, 20, 6, sombra);
+  // bochechas
+  if (e === 'feliz' || e === 'fala') { tx.globalAlpha = 0.3; R(cx - 82, 236, 26, 12, '#ff6b6b'); R(cx + 56, 236, 26, 12, '#ff6b6b'); tx.globalAlpha = 1; }
+  // boca
+  const my = 272;
+  if (e === 'susto') { R(cx - 16, my - 10, 32, 38, escuro); R(cx - 11, my + 16, 22, 9, '#a03a3a'); }
+  else if (e === 'feliz') { R(cx - 32, my - 6, 8, 8, escuro); R(cx + 24, my - 6, 8, 8, escuro); R(cx - 26, my, 52, 12, escuro); R(cx - 22, my, 44, 5, '#ffffff'); }
+  else if (e === 'fala') { const h = 6 + (o.boca || 0) * 24; R(cx - 22, my - 2, 44, h, escuro); R(cx - 18, my - 2, 36, 4, '#ffffff'); if ((o.boca || 0) > 0.5) R(cx - 10, my + h - 10, 20, 7, '#a03a3a'); }
+  else if (e === 'esforco') { R(cx - 30, my - 6, 60, 18, escuro); R(cx - 27, my - 3, 54, 12, '#ffffff'); for (let x = cx - 18; x < cx + 27; x += 9) R(x, my - 3, 2, 12, '#9aa0b5'); }
+  else if (e === 'pensa') { R(cx - 8, my + 2, 22, 6, escuro); R(cx + 12, my - 2, 10, 6, escuro); }
+  else if (e === 'determinado') { R(cx - 26, my, 52, 6, escuro); R(cx - 30, my + 4, 6, 6, escuro); R(cx + 24, my + 4, 6, 6, escuro); }
+  else R(cx - 24, my, 48, 6, escuro);
+  // suor (susto / esforço)
+  if (e === 'susto' || e === 'esforco') { const q = (t * 0.9) % 1; R(cx + hw - 40, 150 + q * 90, 8, 12, '#bff8ff'); R(cx + hw - 38, 146 + q * 90, 4, 4, '#bff8ff'); }
+  tx.restore();
+}
+function tomadaRosto(t, k, cena, tm) {
+  const o = tm || {};
+  const tl = o.laco ? t - EP.duracao : t;          // o último quadro desenha igual ao primeiro (o vídeo emenda)
+  fundoRosto(o.fundo, tl);
+  let boca = 0;
+  if (o.expr === 'fala') {   // boca abre com a palavra que está sendo dita (é a voz dela/dele)
+    const w = (cena.palavras || []).find((x) => t >= x.i && t < x.f);
+    if (w) boca = 0.35 + 0.65 * Math.abs(Math.sin((t - w.i) * 16));
+  }
+  rostoT(o.quem.pal, { expr: o.expr, boca, olha: o.olha || 0, seed: o.seed || 0 }, tl);
+  if (o.fundo === 'alarme') {   // luz vermelha girando por cima
+    tx.globalCompositeOperation = 'lighter';
+    const cxl = TW / 2 + Math.cos(tl * 4) * 160, g = tx.createRadialGradient(cxl, 140, 10, cxl, 140, 260);
+    g.addColorStop(0, 'rgba(255,50,50,0.45)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    tx.fillStyle = g; tx.fillRect(0, 0, TW, TH);
+    tx.globalCompositeOperation = 'source-over';
+  }
+  TREMOR = o.expr === 'susto' ? 0.25 : 0;
+  return () => { if (o.quem.mostra || o.quem.fundador) texto(o.quem.nome.toUpperCase(), W / 2, 268, 46, o.quem.fundador ? COR.ouro : '#ffffff', { maxW: W - 140 }); };
+}
+
+// quem aparece em close em cada tipo de cena (j = quantos closes a cena já teve)
+function closeDaCena(c, j, t) {
+  const alt = (a, b) => (j % 2 ? b : a);
+  switch (c.tipo) {
+    case 'problema': return { quem: heroiRosto(), expr: 'susto', fundo: 'alarme' };
+    case 'abertura': return { quem: quemFundador(alt('vega', 'lia')), expr: 'feliz', fundo: 'base' };
+    case 'populacao': return { quem: { ...colonoQualquer(40 + j), mostra: true }, expr: 'feliz', fundo: 'marte' };
+    case 'resultado': return { quem: j % 3 === 1 ? { ...colonoQualquer(44 + j), mostra: true } : quemFundador(alt('vega', 'lia')), expr: 'feliz', fundo: 'base' };
+    case 'correio': {
+      const quem = (c.correio || {}).quem || 'vega';
+      return c.correio && c.correio.fase === 'resposta' ? { quem: quemFundador(quem), expr: 'fala', fundo: 'estudio' }
+        : { quem: quemFundador(quem), expr: 'pensa', fundo: 'estudio', olha: -1 };
+    }
+    case 'solucao': {
+      const fim = c.fala_inicio + (c.fim - c.fala_inicio) * 0.75;
+      return { quem: heroiRosto(), expr: t > fim ? 'feliz' : 'determinado', fundo: 'base' };
+    }
+    case 'missao':
+      if (c.acao === 'apresentar') return { quem: quemFundador(alt('vega', 'lia')), expr: 'determinado', fundo: 'marte' };
+      if (c.acao === 'ligar') return { quem: j % 2 ? { ...colonoQualquer(60 + j), mostra: true } : quemFundador('lia'), expr: 'feliz', fundo: 'marte' };
+      return { quem: j % 3 === 2 ? quemFundador(alt('vega', 'lia')) : { ...colonoQualquer(50 + j), mostra: true }, expr: j % 3 === 2 ? 'determinado' : 'esforco', fundo: 'marte' };
+    case 'fundacao': return { quem: { ...colonoQualquer(70 + j), mostra: true }, expr: 'esforco', fundo: 'marte' };
+    case 'votacao': return { quem: quemFundador(alt('vega', 'lia')), expr: 'pensa', fundo: 'base', olha: alt(-1, 1) };
+    case 'gancho': return { quem: quemFundador(alt('lia', 'vega')), expr: 'feliz', fundo: 'noite' };
+    case 'expedicao': return { quem: quemFundador('vega'), expr: 'susto', fundo: 'base' };
+    default: return { quem: { ...colonoQualquer(80 + j), mostra: true }, expr: 'feliz', fundo: 'marte' };
+  }
+}
+function planejarRitmo() {
+  INSERTOS = [];
+  if (!EP.ritmo || !BLOCOS_LEG.length) return;
+  const base = (t) => TOMADAS.find((x) => t >= x.ini && t < x.fim) || null;
+  const cenaDe = (t) => EP.cenas.find((c) => t < c.fim) || EP.cenas[EP.cenas.length - 1];
+  const POR_NOME = new Set(['boas_vindas', 'andarilhos', 'destaque', 'compras']);
+  const conta = new Map(), closes = new Map();
+  const blocos = BLOCOS_LEG.slice().sort((a, b) => a.ini - b.ini);
+  blocos.forEach((b, i) => {
+    const fim = Math.min(blocos[i + 1] ? blocos[i + 1].ini : b.fim, b.ini + 1.6), dur = fim - b.ini;
+    if (dur < 0.4) return;
+    const c = cenaDe(b.ini), j = conta.get(c) || 0;
+    conta.set(c, j + 1);
+    const tb = base(b.ini);
+    let close = null;
+    if (POR_NOME.has(c.tipo)) {   // quem é chamado pelo nome aparece em close na hora em que o nome é dito
+      const f = (c.focos || []).find((x) => x.t >= b.ini - 0.25 && x.t < fim);
+      const p = f && pessoaDoFoco(f.alvo);
+      if (p) close = { quem: p, expr: 'feliz', fundo: 'marte' };
+      else if (!tb && j % 2 === 1) close = closeDaCena(c, closes.get(c) || 0, b.ini);
+    } else if (!tb) { if (j % 2 === 1) close = closeDaCena(c, closes.get(c) || 0, b.ini); }
+    else if (tb.tipo === 'correio') { if (j % 2 === 1) close = closeDaCena(c, closes.get(c) || 0, b.ini); }
+    else if (j % 3 === 2 && b.ini - tb.ini > 1.0 && tb.fim - fim > 0.3) close = closeDaCena(c, closes.get(c) || 0, b.ini);
+    if (!close) return;
+    closes.set(c, (closes.get(c) || 0) + 1);
+    INSERTOS.push({ ini: b.ini, fim, tipo: 'rosto', cena: c, ...close, seed: i });
+  });
+  // 1º quadro: rosto grande do herói no susto, já no alarme (sem entrar do preto)
+  const c0 = EP.cenas[0];
+  const abre = c0.tipo === 'problema' ? { quem: heroiRosto(), expr: 'susto', fundo: 'alarme' } : closeDaCena(c0, 0, 0);
+  const b0 = blocos[0], f0 = Math.max(1.1, b0 ? Math.min(b0.fim, (blocos[1] || b0).ini) : 1.1);
+  INSERTOS = INSERTOS.filter((x) => x.ini >= f0);
+  INSERTOS.unshift({ ini: 0, fim: f0, tipo: 'rosto', cena: c0, ...abre, seed: 0 });
+  // último quadro: o MESMO close do começo, desenhado no tempo t - duração (no último quadro fica idêntico ao 1º)
+  const ult = EP.cenas[EP.cenas.length - 1], ws = (ult.palavras || []);
+  const ini = Math.max(EP.duracao - 1.4, ws.length ? ws[ws.length - 1].f + 0.15 : EP.duracao - 1.2);
+  INSERTOS = INSERTOS.filter((x) => x.fim <= ini);
+  INSERTOS.push({ ini, fim: EP.duracao + 1, tipo: 'rosto', cena: ult, ...abre, seed: 0, laco: true });
+}
+window.cortesDoRitmo = () => {   // para o som: um "whoosh" baixinho em cada corte para close (audio.py)
+  if (!EP.ritmo) return [];
+  return INSERTOS.filter((x) => x.ini > 0.5).map((x) => +x.ini.toFixed(3));
+};
+window.estatisticaRitmo = () => {
+  const dur = EP.duracao, rosto = INSERTOS.reduce((a, x) => a + Math.min(x.fim, dur) - x.ini, 0);
+  return { closes: INSERTOS.length, pct_rosto: +(100 * rosto / dur).toFixed(1), blocos: BLOCOS_LEG.length, dur };
+};
+
 // trechos de tempo de cada etapa dentro da fala da missão (frac = fração do texto; a fala é quase linear)
 function trechosDasEtapas(m, inteiro = false) {
   const ws = m.palavras || [], fi = ws.length ? ws[0].i : m.fala_inicio, ff = ws.length ? ws[ws.length - 1].f : m.fim;
@@ -2494,8 +2843,12 @@ function prepararTomadas() {
   for (const m of comEtapa) for (const [ini, fim, tipo] of trechosDasEtapas(m)) add(ini, fim, tipo, m);
   const c = constr[Math.min(constr.length - 1, 1)] || constr[0];
   if (!comEtapa.length && c && !EP.cenas.some((x) => x.acao === 'plantar' && x === c)) add(c.inicio + (c.fim - c.inicio) * 0.2, c.fim - (c.fim - c.inicio) * 0.12, 'obra', c);
+  planejarRitmo();
 }
-function tomadaEm(t) { return TOMADAS.find((x) => t >= x.ini && t < x.fim) || null; }
+function tomadaEm(t) {
+  const ins = EP.ritmo ? INSERTOS.find((x) => t >= x.ini && t < x.fim) : null;
+  return ins || TOMADAS.find((x) => t >= x.ini && t < x.fim) || null;
+}
 
 function desenharTomada(tm, t) {
   const k = (t - tm.ini) / (tm.fim - tm.ini);
@@ -2517,22 +2870,27 @@ function desenharTomada(tm, t) {
                   oxiCilindros: tomadaOxiCilindros, oxiCeramica: tomadaOxiCeramica, oxiTubos: tomadaOxiTubos,
                   oxiFiltro: tomadaOxiFiltro, oxiValvula: tomadaOxiValvula, oxiPrimeiroAr: tomadaOxiPrimeiroAr,
                   oficRodo: tomadaOficRodo, oficEstacas: tomadaOficEstacas,
+                  oficParedes: tomadaOficParedes, oficTelhado: tomadaOficTelhado, oficPonte: tomadaOficPonte, oficTorque: tomadaOficTorque,
+                  rosto: tomadaRosto,
                   expTravessia: tomadaExpTravessia, expAcampamento: tomadaExpAcampamento,
                   voltaRover: tomadaVoltaRover, voltaMensagem: tomadaVoltaMensagem };
   const fn = tm.tipo.startsWith('cctv:') ? comCCTV(extraFn[tm.tipo.slice(5)], 'CAM 03 · CANTEIRO') : extraFn[tm.tipo];
-  const extra = fn(t, k, tm.cena);
+  const extra = fn(t, k, tm.cena, tm);
   tx.globalAlpha = 1;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.imageSmoothingEnabled = false;
   // leve empurrão de câmera (dolly) durante a tomada; TREMOR sacode (vento, redemoinho, escavadeira)
-  const z = 1 + k * 0.06 + (TREMOR ? 0.03 : 0);
-  const sx = TREMOR ? (hashT(Math.floor(t * 24), 1) - 0.5) * TREMOR * 14 : 0, sy = TREMOR ? (hashT(Math.floor(t * 24), 2) - 0.5) * TREMOR * 14 : 0;
+  // modo ritmo: o enquadramento pula a cada bloco de legenda (corte seco de plano aberto → fechado)
+  const enq = tm.laco ? enquadre(0, 'rosto') : enquadre(t, tm.tipo === 'rosto' ? 'rosto' : 'tomada');   // o fim enquadra igual ao 1º quadro
+  const kz = tm.laco ? 0 : k, tt = tm.laco ? t - EP.duracao : t;   // no laço, o empurrão e o tremor batem com o 1º quadro
+  const z = (1 + kz * 0.06 + (TREMOR ? 0.03 : 0)) * enq.z;
+  const sx = (TREMOR ? (hashT(Math.floor(tt * 24 + 1000), 1) - 0.5) * TREMOR * 14 : 0) + enq.dx, sy = (TREMOR ? (hashT(Math.floor(tt * 24 + 1000), 2) - 0.5) * TREMOR * 14 : 0) + enq.dy;
   ctx.drawImage(tcv, 0, 0, TW, TH, W / 2 - (W * z) / 2 + sx, H / 2 - (H * z) / 2 + sy, W * z, H * z);
   // vinheta e linhas finas (cara de filme)
   ctx.drawImage(vinheta, 0, 0);
   if (extra) extra();
   // corte: um flash rápido na entrada
-  const corte = clamp(1 - (t - tm.ini) / 0.12);
+  const corte = tm.tipo === 'rosto' ? 0 : clamp(1 - (t - tm.ini) / 0.12);
   if (corte > 0) { ctx.globalAlpha = corte * 0.6; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
 }
 

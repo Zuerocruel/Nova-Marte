@@ -36,6 +36,7 @@ def montar_ep(pasta: Path) -> dict:
         **{k: lt[k] for k in ("numero", "titulo", "missao_obra", "missao_titulo", "proxima", "duracao", "fps", "cenas")},
         "proxima_obra": lt.get("proxima_obra"),
         "curto": lt.get("curto"),          # corte do Instagram/TikTok (cortes.py): sem entrar do preto
+        "ritmo": lt.get("ritmo"),          # modo ritmo (fabricar.py --ritmo): closes, cortes secos e fim emendado no começo
         "estacao": lt.get("estacao"),      # clima/etiqueta do topo (eventos.py)
         "problema": lt.get("problema"),    # problema do dia (deixa o clima mais forte se for de clima)
         "site_tela": config.SITE_TELA,
@@ -105,6 +106,11 @@ async def _filmar(pasta: Path, abas: int) -> int:
             print(f"  navegador: {nome} · {abas} abas")
             paginas = [await nova_aba(browser, url, ep) for _ in range(abas)]
             total = paginas[0][1]["quadros"]
+            if ep.get("ritmo"):   # tempos dos cortes para close (whoosh no audio.py) + quanto do vídeo é rosto
+                cortes = await paginas[0][0].evaluate("cortesDoRitmo()")
+                est = await paginas[0][0].evaluate("estatisticaRitmo()")
+                config.gravar_json(pasta / "cortes_ritmo.json", {"cortes": cortes, **est})
+                print(f"  ritmo: {est['closes']} closes · {est['pct_rosto']}% do vídeo em rosto · {est['blocos']} blocos de legenda")
             feitos, inicio = 0, time.time()
             faixa = math.ceil(total / abas)
 

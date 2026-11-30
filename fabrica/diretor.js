@@ -2807,11 +2807,16 @@ function desenhar(t) {
   if (tm) {
     window.desenharTomada(tm, t);
     legendaGrande(t);
+    if (EP.ritmo) return;   // modo ritmo: sem entrar/sair do preto (o último quadro emenda no primeiro)
     const pr = Math.max(1 - clamp(t / 0.6), clamp((t - (EP.duracao - 0.9)) / 0.9));
     if (pr > 0) { ctx.globalAlpha = pr; ret(0, 0, W, H, '#000'); ctx.globalAlpha = 1; }
     return;
   }
-  const cam = camera(t);
+  let cam = camera(t);
+  if (EP.ritmo) {   // modo ritmo: plano aberto/fechado trocando a cada bloco de legenda (corte seco)
+    const e = window.enquadre(t, 'mapa'), z = cam.z * e.z;
+    cam = { x: cam.x - e.dx / z, y: cam.y - e.dy / z, z };
+  }
   const cena = cenaEm(t);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.imageSmoothingEnabled = false;
@@ -2863,7 +2868,7 @@ function desenhar(t) {
 
   // entra e sai do preto
   // corte curto (Instagram/TikTok) começa já na ação: sem entrar do preto
-  const preto = Math.max(EP.curto ? 0 : 1 - clamp(t / 0.6), clamp((t - (EP.duracao - 0.9)) / 0.9));
+  const preto = EP.ritmo ? 0 : Math.max(EP.curto ? 0 : 1 - clamp(t / 0.6), clamp((t - (EP.duracao - 0.9)) / 0.9));
   if (preto > 0) { ctx.globalAlpha = preto; ret(0, 0, W, H, '#000'); ctx.globalAlpha = 1; }
 }
 

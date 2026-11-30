@@ -828,7 +828,33 @@
             }
           ],
           "fecha": "Fim do dia: piso de aço pronto, {pct} por cento!"
-        }
+        },
+        "etapas": [
+          {
+            "de": 0.15,
+            "ate": 0.35,
+            "tomada": "oficParedes",
+            "fala": "As paredes chegam dobradas, como sanfona: um robô puxa cada painel e ele se abre sozinho, travando no piso."
+          },
+          {
+            "de": 0.35,
+            "ate": 0.6,
+            "tomada": "oficTelhado",
+            "fala": "O telhado é uma lona de gomos: o compressor enche cada gomo, e ela endurece em cima da garagem."
+          },
+          {
+            "de": 0.6,
+            "ate": 0.8,
+            "tomada": "oficPonte",
+            "fala": "Lá dentro, um trilho no teto recebe a ponte rolante: é ela que vai levantar os robôs quebrados."
+          },
+          {
+            "de": 0.8,
+            "ate": 1.0,
+            "tomada": "oficTorque",
+            "fala": "Por fim, cada parafuso da bancada é apertado com a chave de torque, até o clique."
+          }
+        ]
       }
     },
     {
