@@ -1,7 +1,7 @@
 # Embalagem · Expedição Norte, Parte 1 (só YouTube, vídeo normal 16:9)
 
 ## 5 opções de título (padrão: gerúndio + tempo extremo + situação-limite + Parte)
-1. **Sobrevivendo 36 horas perdido no deserto de Marte (Parte 1)** ← recomendado (o 36 é o relógio do vídeo)
+1. **EXPEDIÇÃO AO NORTE - Sobrevivendo 36 horas perdido no deserto de Marte (Parte 1)** ← recomendado (o 36 é o relógio do vídeo)
 2. Passando 3 dias sem rádio além das dunas de Marte (Parte 1)
 3. Sobrevivendo a uma tempestade de poeira em Marte, sem contato com a base (Parte 1)
 4. Esperando 36 horas por um resgate que não vem, em Marte (Parte 1)

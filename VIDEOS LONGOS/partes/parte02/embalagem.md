@@ -3,7 +3,7 @@
 Escolha do público na Parte 1 (comentários): **SEGUIR AS MARCAS**.
 
 ## 5 opções de título (padrão: gerúndio + tempo/quantidade extrema + situação-limite + Parte)
-1. **Seguindo marcas misteriosas por 27 km no deserto de Marte (Parte 2)** ← recomendado
+1. **EXPEDIÇÃO AO NORTE - Seguindo marcas misteriosas por 27 km no deserto de Marte (Parte 2)** ← recomendado
 2. Sobrevivendo 48 horas com o último cilindro de oxigênio em Marte (Parte 2)
 3. Andando 2 sóis atrás de algo que não é humano, em Marte (Parte 2)
 4. Seguindo rastros que viram a cada 7 metros em Marte (Parte 2)

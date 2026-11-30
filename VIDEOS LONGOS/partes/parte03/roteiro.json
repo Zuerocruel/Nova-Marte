@@ -1,0 +1,1048 @@
+{
+ "parte": 3,
+ "titulo": "O que tem debaixo da escotilha",
+ "voce": "Batata",
+ "parceiro": "VinnY",
+ "_leia": "Cada fala: t = texto (as [marcas] em inglês são a emoção da voz eleven_v3 e não aparecem na legenda), c = cenário, p = parâmetros do cenário, r = relógio, h = medidores, pausa = silêncio depois da fala (s), voz = narrador | vega | batata | vinny, radio = filtro de rádio, intercom = comunicador do traje (conversa de perto), mix = volume da fala, cam = focos da câmera por tomada, sons = efeitos [{s, de: inicio|fim, t: atraso, cada, vezes, ate, vol}]. Regra do dono: o som é dito UMA vez e depois age sozinho, na pausa. Escolha do público na Parte 2: ABRIR A ESCOTILHA ('Sim entra na escotilha não tem nada a perder'). Pedido do dono: debaixo da escotilha, um ambiente alienígena. Ninguém tira o traje.",
+ "ritmo": "tenso",
+ "estabilidade": 0.0,
+ "campos": {
+  "relogio_motivo": "19:42 (abrem a escotilha na mesma hora em que o rádio caiu no sol 11) e o 4·1·7 / o 7 (degraus em grupos de 4·1·7, veios que acendem a cada 7 s, o anel que gira um dente a cada 7 s, as Sete Irmãs, as batidas 4·1·7 no fim)",
+  "plantado": "A luz piscando ao sul, vindo pelas marcas (fim da Parte 2): volta no fim como as batidas 4·1·7 na tampa fechada",
+  "anomalia": "Lá embaixo tem pressão e calor: 62 hPa (o limite em que o sangue para de ferver) e 4 °C, e o oxigênio de fora do traje sobe. Em Marte isso não existe sozinho",
+  "fatos_reais": [
+   "Tubos de lava: rios de rocha derretida que esfriam por fora e escorrem por dentro, deixando um túnel",
+   "Em Marte os tubos de lava podem ser muito maiores que na Terra, porque a gravidade é só 38% da nossa",
+   "Em 2007 a sonda Mars Odyssey (NASA) viu sete claraboias no vulcão Arsia Mons, apelidadas de 'Sete Irmãs'",
+   "Limite de Armstrong: abaixo de ~62 hPa a água do corpo ferve a 37 °C; a pressão de Marte é de ~6 hPa",
+   "Plantas da Terra viram para a luz (fototropismo), mas devagar, em horas"
+  ],
+  "loops": [
+   "Quem ou o que fez o túnel, o jardim e o anel",
+   "Quem desenhou a colônia na parede e marcou vocês dois",
+   "Quem bate 4·1·7 na tampa: a luz que vinha do sul, o resgate ou quem fez as marcas",
+   "O anel agora gira ao contrário depois que você encostou nele",
+   "A frase cortada da Vega: 'o segundo sinal do norte não é…'"
+  ],
+  "cruzamento": "Nenhum novo; a colônia ainda não decidiu o resgate nos Shorts, então as batidas podem ou não ser o resgate",
+  "twist": "Na parede ao lado do anel, um desenho gravado da colônia vista de cima, com uma linha para o norte e dois riscos (um laranja, um verde) no ponto aceso: vocês. Aí a escotilha se fecha lá em cima e alguém bate 4·1·7 por fora",
+  "pergunta": "Você responde as batidas, ou segue o túnel?"
+ },
+ "checklist": [
+  "Primeira frase com horário exato e evento acontecendo (SOL 14 · 19:42, a luva já na trava, a luz vindo)",
+  "Prazo concreto até 4% (4 horas de oxigênio para os dois)",
+  "Plantado no começo volta no fim (a luz que vinha pelas marcas volta como as batidas 4·1·7 na tampa)",
+  "5 loops abertos; as batidas, o desenho e o anel ao contrário ficam para a Parte 4",
+  "5 fatos reais (tubos de lava, gravidade de 38%, Sete Irmãs de Arsia Mons, limite de Armstrong, fototropismo)",
+  "Virada a cada ~60 s (11 blocos)",
+  "Respiro: a semente do VinnY no jardim e o caderno",
+  "2ª pessoa (você é o Batata), sem metalinguagem; ninguém tira o traje",
+  "Pergunta de duas opções no fim e na descrição (RESPONDER ou SEGUIR)",
+  "Nada do vídeo de referência",
+  "Bate com a bíblia e com os Shorts: nada muda na série principal"
+ ],
+ "blocos": [
+  {
+   "id": "gancho",
+   "nome": "A TAMPA",
+   "falas": [
+    {
+     "t": "[tense] Sol catorze. [short pause] Dezenove e quarenta e dois. [exhales] A luz ainda pisca... lá no sul.",
+     "c": "luzes",
+     "p": {
+      "fase": 3,
+      "mudo": true
+     },
+     "r": "SOL 14 · 19:42",
+     "h": {
+      "o2": "4 H",
+      "temp": -62,
+      "sinal": 0
+     },
+     "cam": [
+      "luz"
+     ],
+     "pausa": 0.3
+    },
+    {
+     "t": "[whispers] E a sua luva... já está na trava da escotilha.",
+     "c": "abrindo",
+     "p": {},
+     "cam": [
+      "luvas"
+     ],
+     "pausa": 0.3
+    },
+    {
+     "t": "[breathless] Batata... [gulps] se a gente abrir isso, não tem volta.",
+     "voz": "vinny",
+     "intercom": true,
+     "c": "dupla",
+     "p": {
+      "noite": true
+     },
+     "cam": [
+      "parceiro"
+     ],
+     "pausa": 0.2
+    },
+    {
+     "t": "[determined] Você gira.",
+     "c": "abrindo",
+     "p": {
+      "gira": true
+     },
+     "cam": [
+      "trava"
+     ],
+     "sons": [
+      {
+       "s": "metal",
+       "de": "fim",
+       "t": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "prazo",
+   "nome": "QUATRO HORAS",
+   "falas": [
+    {
+     "t": "[tense] Quatro horas de oxigênio. [short pause] Para os dois.",
+     "c": "dupla",
+     "p": {
+      "noite": true
+     },
+     "cam": [
+      "voce"
+     ]
+    },
+    {
+     "t": "[quietly] Até a luz chegar... [pause] ou até o ar acabar.",
+     "c": "luzes",
+     "p": {
+      "fase": 3
+     }
+    },
+    {
+     "t": "[gasps] A tampa cede. [short pause] E sobe um bafo... de dentro para fora.",
+     "c": "abrindo",
+     "p": {
+      "aberta": true,
+      "chia": true
+     },
+     "cam": [
+      "boca"
+     ],
+     "revela": true,
+     "sons": [
+      {
+       "s": "assobio",
+       "de": "inicio",
+       "t": 0.6,
+       "ate": "descida-0"
+      }
+     ]
+    },
+    {
+     "t": "[uneasy] Gás saindo. [pause] Lá embaixo tem pressão. [short pause] Em Marte... isso não existe.",
+     "c": "abrindo",
+     "p": {
+      "aberta": true,
+      "chia": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "descida",
+   "nome": "QUARENTA E UM DEGRAUS",
+   "falas": [
+    {
+     "t": "[whispers] Uma escada. [short pause] Você desce primeiro.",
+     "c": "descida",
+     "p": {
+      "cima": true
+     },
+     "r": "SOL 14 · 19:58",
+     "cam": [
+      "geral"
+     ]
+    },
+    {
+     "t": "[tense] E conta. Como sempre. [pause] Os degraus vêm em grupos. [short pause] Quatro. Um. Sete.",
+     "c": "descida",
+     "p": {
+      "conta": "4 · 1 · 7"
+     },
+     "cam": [
+      "degrau",
+      "numero"
+     ]
+    },
+    {
+     "t": "[scared] Na parede, um veio verde acende. [pause] Apaga. [long pause] Sete segundos. [short pause] Acende.",
+     "c": "descida",
+     "p": {
+      "veios": true
+     },
+     "cam": [
+      "veio"
+     ],
+     "sons": [
+      {
+       "s": "tic",
+       "de": "fim",
+       "t": 0.3,
+       "vol": 0.5
+      }
+     ]
+    },
+    {
+     "t": "[whispers] Isso tá... respirando?",
+     "voz": "vinny",
+     "intercom": true,
+     "c": "descida",
+     "p": {
+      "veios": true
+     }
+    },
+    {
+     "t": "[tense] Trinta degraus. [short pause] Trinta e um. [pause] No trinta e quatro... o metal estala.",
+     "c": "descida",
+     "p": {
+      "veios": true,
+      "conta": "34"
+     },
+     "cam": [
+      "degrau",
+      "numero"
+     ],
+     "sons": [
+      {
+       "s": "metal",
+       "de": "fim",
+       "t": -0.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "queda",
+   "nome": "A QUEDA",
+   "falas": [
+    {
+     "t": "[panicked] Você cai.",
+     "c": "descida",
+     "p": {
+      "veios": true,
+      "cai": true
+     },
+     "pausa": 0.2,
+     "sons": [
+      {
+       "s": "whoosh",
+       "de": "inicio",
+       "t": 0.0
+      }
+     ]
+    },
+    {
+     "t": "[breathless] Quatro metros, no escuro. [short pause] E você bate de costas no chão.",
+     "c": "tampa",
+     "p": {},
+     "sons": [
+      {
+       "s": "batida",
+       "de": "inicio",
+       "t": 0.1
+      },
+      {
+       "s": "impacto",
+       "de": "inicio",
+       "t": 0.1,
+       "vol": 0.5
+      }
+     ]
+    },
+    {
+     "t": "[calm] Em Marte, cair quatro metros bate como um metro e meio na Terra. [pause] A gravidade fraca salvou as suas costas.",
+     "c": "fato",
+     "p": {
+      "fato": "gravidade"
+     }
+    },
+    {
+     "t": "[scared] Mas no visor... uma trinca. [pause] E um assobio fino.",
+     "c": "embacado",
+     "p": {
+      "trinca": true,
+      "nivel": 0.15
+     },
+     "h": {
+      "o2": "3,5 H"
+     },
+     "sons": [
+      {
+       "s": "assobio",
+       "de": "fim",
+       "t": -0.8,
+       "ate": "queda-6"
+      }
+     ]
+    },
+    {
+     "t": "[urgent] Você arranca a fita do cinto. [short pause] Uma volta. Duas. Três.",
+     "c": "embacado",
+     "p": {
+      "trinca": true,
+      "fita": true,
+      "nivel": 0.15
+     },
+     "sons": [
+      {
+       "s": "fita",
+       "de": "inicio",
+       "t": 1.2
+      },
+      {
+       "s": "fita",
+       "de": "inicio",
+       "t": 2.2
+      },
+      {
+       "s": "fita",
+       "de": "inicio",
+       "t": 3.0
+      }
+     ]
+    },
+    {
+     "t": "[breathless] Segura! [short pause] Tô descendo!",
+     "voz": "vinny",
+     "intercom": true,
+     "c": "descida",
+     "p": {
+      "veios": true
+     }
+    },
+    {
+     "t": "[uneasy] O assobio afina... e quase some. [pause] Não por causa da fita. [short pause] O ar do seu traje... quase não tem para onde fugir. Como se lá fora não fosse Marte.",
+     "c": "embacado",
+     "p": {
+      "trinca": true,
+      "fita": true,
+      "nivel": 0.1
+     }
+    },
+    {
+     "t": "[quietly] O VinnY pula os últimos degraus e acende a luz em você. [pause] Depois... acende a luz em volta.",
+     "c": "descida",
+     "p": {
+      "veios": true,
+      "conta": "41"
+     },
+     "cam": [
+      "veio"
+     ],
+     "sons": [
+      {
+       "s": "batida",
+       "de": "fim",
+       "t": -1.2,
+       "vol": 0.6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tubo",
+   "nome": "A CATEDRAL",
+   "falas": [
+    {
+     "t": "[awed] Ele põe a luz no máximo. [long pause] E ela não acha o teto.",
+     "c": "tubo",
+     "p": {
+      "acende": true
+     },
+     "r": "SOL 14 · 20:10",
+     "h": {
+      "temp": 4
+     },
+     "revela": true,
+     "cam": [
+      "voces",
+      "arco"
+     ]
+    },
+    {
+     "t": "[quietly] Um túnel. Redondo. [short pause] Oitenta metros de altura... e some no escuro dos dois lados.",
+     "c": "tubo",
+     "p": {
+      "escala": true
+     },
+     "cam": [
+      "arco",
+      "fundo"
+     ]
+    },
+    {
+     "t": "[serious] Tem nome: tubo de lava. [short pause] Rocha derretida que esfriou por fora... e escorreu por dentro.",
+     "c": "tubo",
+     "p": {},
+     "cam": [
+      "fundo",
+      "chao"
+     ]
+    },
+    {
+     "t": "[calm] Em Marte, eles podem ser gigantes. [pause] A gravidade é só trinta e oito por cento da nossa. O teto aguenta um vão que na Terra desabaria.",
+     "c": "fato",
+     "p": {
+      "fato": "gravidade"
+     }
+    },
+    {
+     "t": "[quietly] Em dois mil e sete, uma sonda viu da órbita sete buracos no vulcão Arsia. [short pause] Apelidaram de Sete Irmãs. Portas para tubos assim.",
+     "c": "fato",
+     "p": {
+      "fato": "irmas"
+     }
+    },
+    {
+     "t": "[whispers] Sete. [pause] De novo.",
+     "c": "tubo",
+     "p": {},
+     "cam": [
+      "voces"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ar",
+   "nome": "O AR",
+   "falas": [
+    {
+     "t": "[uneasy] O pulso do traje apita.",
+     "c": "sensor",
+     "p": {
+      "alerta": true,
+      "v": {
+       "pressao": [
+        6,
+        6,
+        "hPa"
+       ]
+      }
+     },
+     "r": "SOL 14 · 20:18",
+     "sons": [
+      {
+       "s": "bipe",
+       "de": "inicio",
+       "t": 0.0,
+       "cada": 0.4,
+       "vezes": 3
+      }
+     ]
+    },
+    {
+     "t": "[tense] Pressão, lá em cima: seis. [short pause] Aqui embaixo... sessenta e dois. [pause] Temperatura: quatro graus. Acima de zero.",
+     "c": "sensor",
+     "p": {
+      "v": {
+       "pressao": [
+        6,
+        62,
+        "hPa"
+       ],
+       "temp": [
+        -62,
+        4,
+        "°C"
+       ]
+      }
+     },
+     "cam": [
+      "numero"
+     ]
+    },
+    {
+     "t": "[serious] Sessenta e dois é o número da fronteira. [short pause] Abaixo dele, o sangue de uma pessoa sem traje ferve. [pause] Na temperatura do corpo.",
+     "c": "fato",
+     "p": {
+      "fato": "armstrong"
+     }
+    },
+    {
+     "t": "[whispers] E esse lugar parou... exatamente na fronteira. [pause] Como se alguém tivesse enchido... até ali.",
+     "c": "sensor",
+     "p": {
+      "v": {
+       "pressao": [
+        62,
+        62,
+        "hPa"
+       ],
+       "temp": [
+        4,
+        4,
+        "°C"
+       ]
+      }
+     },
+     "cam": [
+      "tela"
+     ]
+    },
+    {
+     "t": "[quietly] O perigo aqui embaixo não é o frio. [long pause] É que tudo parece... feito para vocês.",
+     "c": "tubo",
+     "p": {
+      "parado": true
+     },
+     "cam": [
+      "voces"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jardim",
+   "nome": "O JARDIM",
+   "falas": [
+    {
+     "t": "[gasps] Batata. [short pause] Aponta a luz pra cá.",
+     "voz": "vinny",
+     "intercom": true,
+     "c": "jardim",
+     "p": {
+      "gente": true
+     },
+     "r": "SOL 14 · 20:40",
+     "h": {
+      "o2": "3 H"
+     },
+     "revela": true,
+     "cam": [
+      "vinny"
+     ]
+    },
+    {
+     "t": "[whispers] Fios. Centenas. [short pause] Finos como cabelo, brotando da rocha... mais altos que vocês.",
+     "c": "jardim",
+     "p": {},
+     "cam": [
+      "fios",
+      "ponta"
+     ]
+    },
+    {
+     "t": "[uneasy] Não tem vento aqui. [long pause] E eles se mexem.",
+     "c": "jardim",
+     "p": {},
+     "cam": [
+      "fios"
+     ]
+    },
+    {
+     "t": "[scared] Você mexe a luz. [pause] E as pontas... viram atrás dela.",
+     "c": "jardim",
+     "p": {
+      "vira": true,
+      "luz": true
+     },
+     "cam": [
+      "ponta"
+     ]
+    },
+    {
+     "t": "[quietly] Planta vira pra luz. [short pause] Na Terra, em horas. [pause] Isso aqui... virou em um segundo.",
+     "voz": "vinny",
+     "intercom": true,
+     "c": "jardim",
+     "p": {
+      "vira": true,
+      "luz": true,
+      "gente": true
+     },
+     "cam": [
+      "vinny"
+     ]
+    },
+    {
+     "t": "[whispers] No pé dos fios, bolhas sobem da rocha. [pause] E o oxigênio lá fora do traje... sobe junto.",
+     "c": "sensor",
+     "p": {
+      "v": {
+       "pressao": [
+        62,
+        62,
+        "hPa"
+       ],
+       "temp": [
+        4,
+        4,
+        "°C"
+       ],
+       "o2": [
+        0.1,
+        4,
+        "%"
+       ]
+      }
+     },
+     "cam": [
+      "numero"
+     ]
+    },
+    {
+     "t": "[awed] Eles estão fazendo ar.",
+     "c": "jardim",
+     "p": {},
+     "cam": [
+      "bolhas"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "semente",
+   "nome": "A SEMENTE",
+   "falas": [
+    {
+     "t": "[calm] O VinnY tira da bolsa o vasinho lacrado. [short pause] A semente de batata.",
+     "c": "semente",
+     "p": {
+      "caverna": true
+     },
+     "r": "SOL 14 · 21:05",
+     "h": {
+      "o2": "2,5 H"
+     }
+    },
+    {
+     "t": "[softly] Se isso aqui faz ar... [pause] ela crescia aqui. Sem estufa. [short pause] Sem nada.",
+     "voz": "vinny",
+     "intercom": true,
+     "c": "semente",
+     "p": {
+      "broto": true,
+      "caverna": true
+     }
+    },
+    {
+     "t": "[quietly] Você anota tudo no caderno. Hora. Pressão. Graus. [pause] A letra treme. [short pause] O caderno é a única coisa que ainda faz sentido.",
+     "c": "sensor",
+     "p": {
+      "v": {
+       "pressao": [
+        62,
+        62,
+        "hPa"
+       ],
+       "temp": [
+        4,
+        4,
+        "°C"
+       ],
+       "o2": [
+        4,
+        4,
+        "%"
+       ]
+      }
+     },
+     "cam": [
+      "tela"
+     ]
+    },
+    {
+     "t": "[quietly] Depois, o VinnY fica muito tempo calado. [long pause] E diz baixinho:",
+     "c": "jardim",
+     "p": {
+      "gente": true
+     },
+     "cam": [
+      "vinny"
+     ]
+    },
+    {
+     "t": "[whispers] O ar tá aqui, Batata. [pause] Do lado de fora do vidro. [short pause] E a gente não pode respirar.",
+     "voz": "vinny",
+     "intercom": true,
+     "c": "dupla",
+     "p": {
+      "noite": true
+     },
+     "cam": [
+      "parceiro"
+     ]
+    },
+    {
+     "t": "[serious] Ar vocês têm. [pause] Nunca foi esse o problema. [long pause] O problema é não saber de quem ele é.",
+     "c": "jardim",
+     "p": {},
+     "cam": [
+      "bolhas"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "anel",
+   "nome": "O TIQUE",
+   "falas": [
+    {
+     "t": "[whispers] Tic.",
+     "c": "jardim",
+     "p": {},
+     "cam": [
+      "fios"
+     ],
+     "sons": [
+      {
+       "s": "tic",
+       "de": "inicio",
+       "t": 0.0
+      }
+     ],
+     "pausa": 0.8
+    },
+    {
+     "t": "[tense] Vocês seguem o som. [short pause] As marcas no chão vão para o mesmo lugar.",
+     "c": "tubo",
+     "p": {},
+     "cam": [
+      "chao",
+      "fundo"
+     ]
+    },
+    {
+     "t": "[awed] Na parede, um anel de pedra polida. [pause] Do tamanho de uma porta.",
+     "c": "anel",
+     "p": {
+      "gente": true
+     },
+     "r": "SOL 14 · 21:20",
+     "revela": true,
+     "cam": [
+      "geral"
+     ]
+    },
+    {
+     "t": "[whispers] A cada sete segundos, ele gira um dente.",
+     "c": "anel",
+     "p": {},
+     "cam": [
+      "dentes"
+     ],
+     "sons": [
+      {
+       "s": "tic",
+       "de": "fim",
+       "t": 0.2,
+       "cada": 7,
+       "ate": "luva-0"
+      }
+     ]
+    },
+    {
+     "t": "[quietly] No centro, riscos que acendem. [pause] Quatro. Um. Sete.",
+     "c": "anel",
+     "p": {},
+     "cam": [
+      "centro"
+     ]
+    },
+    {
+     "t": "[tense] E o rádio, mudo há três sóis... chia.",
+     "c": "pulsos",
+     "p": {
+      "n": 0
+     },
+     "h": {
+      "sinal": 0
+     },
+     "sons": [
+      {
+       "s": "pulsos417",
+       "de": "fim",
+       "t": 0.2,
+       "vol": 0.9
+      }
+     ],
+     "pausa": 5.0
+    },
+    {
+     "t": "[whispers] Quatro. Um. Sete. [pause] Alto. Claro. [short pause] Aqui dentro, o sinal não é fraco. Aqui ele nasce.",
+     "c": "pulsos",
+     "p": {
+      "n": 3,
+      "forte": true
+     }
+    },
+    {
+     "t": "[serious] Os pulsos no rádio. O tique debaixo da barraca. As marcas. [long pause] Tudo vem daqui.",
+     "c": "anel",
+     "p": {},
+     "cam": [
+      "dentes",
+      "centro"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "luva",
+   "nome": "A LUVA",
+   "falas": [
+    {
+     "t": "[tense] Você encosta a luva no anel. [short pause] Só para medir.",
+     "c": "anel",
+     "p": {
+      "gente": true,
+      "toca": true
+     },
+     "r": "SOL 14 · 21:40",
+     "h": {
+      "o2": "2 H"
+     },
+     "cam": [
+      "voce"
+     ]
+    },
+    {
+     "t": "[gasps] E o tique para.",
+     "c": "anel",
+     "p": {
+      "gente": true,
+      "toca": true,
+      "para": true
+     },
+     "cam": [
+      "dentes"
+     ],
+     "pausa": 1.2
+    },
+    {
+     "t": "[scared] Os veios do túnel inteiro apagam. [pause] Escuro total. Só as luzes de vocês.",
+     "c": "tubo",
+     "p": {
+      "apaga": true
+     },
+     "cam": [
+      "voces"
+     ]
+    },
+    {
+     "t": "[breathless] Batata... [gulps] o que você fez?",
+     "voz": "vinny",
+     "intercom": true,
+     "c": "tubo",
+     "p": {
+      "apaga": true
+     }
+    },
+    {
+     "t": "[whispers] Dez segundos. [pause] Vinte. [long pause] Tic.",
+     "c": "tubo",
+     "p": {
+      "apaga": true
+     },
+     "cam": [
+      "arco"
+     ],
+     "sons": [
+      {
+       "s": "tic",
+       "de": "fim",
+       "t": -0.3
+      }
+     ]
+    },
+    {
+     "t": "[uneasy] Tudo acende de novo. [pause] Mas o anel... agora gira ao contrário.",
+     "c": "anel",
+     "p": {
+      "contra": true
+     },
+     "revela": true,
+     "cam": [
+      "dentes"
+     ],
+     "sons": [
+      {
+       "s": "tic",
+       "de": "inicio",
+       "t": 1.0,
+       "cada": 7,
+       "ate": "desenho-0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "desenho",
+   "nome": "O DESENHO",
+   "falas": [
+    {
+     "t": "[tense] Ao lado do anel, a parede é lisa. [short pause] E tem um desenho gravado.",
+     "c": "desenho",
+     "p": {
+      "revela2": true
+     },
+     "r": "SOL 14 · 22:00",
+     "h": {
+      "o2": "1,5 H"
+     },
+     "cam": [
+      "geral"
+     ]
+    },
+    {
+     "t": "[whispers] Três círculos. Um quadrado. [pause] Visto de cima.",
+     "c": "desenho",
+     "p": {},
+     "cam": [
+      "domos"
+     ]
+    },
+    {
+     "t": "[scared] Você conhece esse desenho. [long pause] Você mora nele.",
+     "c": "desenho",
+     "p": {
+      "rot": "BASE NOVA MARTE"
+     },
+     "revela": true,
+     "cam": [
+      "domos"
+     ]
+    },
+    {
+     "t": "[whispers] E da colônia sai uma linha, subindo para o norte... até um ponto aceso. [short pause] Piscando.",
+     "c": "desenho",
+     "p": {
+      "linha": true,
+      "revela2": true
+     },
+     "cam": [
+      "linha",
+      "ponto"
+     ]
+    },
+    {
+     "t": "[scared] No ponto, dois riscos. [pause] Um laranja. Um verde. [long pause] Vocês.",
+     "c": "desenho",
+     "p": {
+      "linha": true,
+      "dois": true
+     },
+     "cam": [
+      "ponto"
+     ]
+    },
+    {
+     "t": "[whispers] Isso foi feito... hoje?",
+     "voz": "vinny",
+     "intercom": true,
+     "c": "desenho",
+     "p": {
+      "linha": true,
+      "dois": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "batidas",
+   "nome": "AS BATIDAS",
+   "falas": [
+    {
+     "t": "[gasps] Lá em cima, um estalo de metal. [pause] O círculo de estrelas no alto do poço... diminui.",
+     "c": "tampa",
+     "p": {
+      "fecha": true
+     },
+     "r": "SOL 14 · 22:42",
+     "h": {
+      "o2": "1 H"
+     },
+     "sons": [
+      {
+       "s": "metal",
+       "de": "inicio",
+       "t": 0.3
+      },
+      {
+       "s": "impacto",
+       "de": "fim",
+       "t": 0.1,
+       "vol": 0.6
+      }
+     ]
+    },
+    {
+     "t": "[whispers] E some. [long pause] A escotilha fechou.",
+     "c": "tampa",
+     "p": {
+      "fechada": true
+     }
+    },
+    {
+     "t": "[scared] E alguém bate na tampa. [short pause] Por fora.",
+     "c": "tampa",
+     "p": {
+      "fechada": true,
+      "bate": true
+     },
+     "cam": [
+      "boca"
+     ],
+     "sons": [
+      {
+       "s": "batidas417",
+       "de": "fim",
+       "t": 0.4,
+       "vol": 0.9
+      }
+     ],
+     "pausa": 6.5
+    },
+    {
+     "t": "[whispers] Quatro. Uma. Sete.",
+     "c": "tampa",
+     "p": {
+      "fechada": true
+     },
+     "cam": [
+      "boca"
+     ]
+    },
+    {
+     "t": "[serious] Pode ser quem trouxe a luz. Pode ser o resgate. [pause] Ou quem fez as marcas. [long pause] E vocês têm uma hora de ar.",
+     "c": "tubo",
+     "p": {},
+     "cam": [
+      "voces",
+      "fundo"
+     ]
+    },
+    {
+     "t": "[serious] Você responde as batidas... ou segue o túnel?",
+     "c": "pergunta",
+     "p": {
+      "a": "RESPONDER AS BATIDAS",
+      "b": "SEGUIR O TÚNEL"
+     }
+    }
+   ]
+  }
+ ]
+}
