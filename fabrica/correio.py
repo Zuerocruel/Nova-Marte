@@ -52,7 +52,7 @@ def titulo_do_episodio(n: int) -> str | None:
 
 def _e_do_episodio(titulo: str, n: int) -> bool:
     alvo = titulo_do_episodio(n)
-    return (alvo is not None and titulo.strip() == alvo.strip()) or re.search(rf"#{n}", titulo) is not None
+    return (alvo is not None and titulo.strip() == alvo.strip()) or re.search(rf"#{n}\b", titulo) is not None
 
 
 def youtube(episodio: int | None = None, videos: int = 15, por_video: int = 100) -> tuple[list[dict], str]:
@@ -115,14 +115,29 @@ def tiktok() -> tuple[list[dict], str]:
 
 def comentarios_manuais(n: int) -> list[dict]:
     """Comentários lidos fora da fábrica (ex.: TikTok lido pelo Chrome do dono enquanto o navegador da fábrica não
-    loga): saida/epNNN/comentarios_manuais.json = [{"rede": "tiktok", "id": "...", "autor": "...", "texto": "..."}]."""
+    loga): saida/epNNN/comentarios_manuais.json = [{"rede": "tiktok", "id": "...", "autor": "...", "texto": "..."}]
+    ou {"lidas": ["tiktok"], "comentarios": [...]} quando a rede foi conferida à mão (mesmo com 0 comentários)."""
     arq = config.SAIDA / f"ep{n:03d}" / "comentarios_manuais.json"
     if not arq.exists():
         return []
+    dados = config.ler_json(arq)
+    lista = dados.get("comentarios", []) if isinstance(dados, dict) else dados
     return [{"rede": c["rede"], "id": c["id"], "autor": c["autor"].lstrip("@"), "texto": c["texto"],
              "curtidas": c.get("curtidas", 0), "em": c.get("em"), "post": c.get("post", ""),
              "ja_respondido": bool(c.get("ja_respondido"))}
-            for c in config.ler_json(arq)]
+            for c in lista]
+
+
+def redes_lidas_a_mao(n: int) -> set[str]:
+    """Redes que o dono conferiu à mão para o episódio n (comentarios_manuais.json): a falha da coleta pelo site
+    nelas não trava o correio."""
+    arq = config.SAIDA / f"ep{n:03d}" / "comentarios_manuais.json"
+    if not arq.exists():
+        return set()
+    dados = config.ler_json(arq)
+    lista = dados.get("comentarios", []) if isinstance(dados, dict) else dados
+    lidas = set(dados.get("lidas", [])) if isinstance(dados, dict) else set()
+    return {r.lower() for r in lidas} | {c["rede"].lower() for c in lista}
 
 
 def coletar(episodio: int | None = None) -> tuple[list[dict], list[str]]:
@@ -138,6 +153,10 @@ def coletar(episodio: int | None = None) -> tuple[list[dict], list[str]]:
             lista, avs = [], [f"Instagram/TikTok: erro na coleta pelo site ({type(e).__name__}: {str(e)[:120]})"]
         todos += lista
         avisos += avs
+        lidas = redes_lidas_a_mao(episodio)
+        avisos[:] = [a for a in avisos if a.split(":")[0].strip().lower() not in lidas]
+        for r in sorted(lidas):
+            avisos.append(f"{r.capitalize()}: conferido à mão (comentarios_manuais.json)")
         manuais = comentarios_manuais(episodio)
         if manuais:
             todos += manuais

@@ -614,6 +614,91 @@ export function situacaoRobo(i: number, de: P, para: P, agoraS: number) {
   return { x: de.x, y: de.y, dir: 1 as 1 | -1, carregado: false, andando: false, recarga: true };
 }
 
+// ------------------------------------------------------------------ robôs da oficina (ep. 12)
+/** Os 4 robôs que a Doutora Lia programou no ep. 12. Cada um é um: modelo, cor e função próprios (como cada
+ *  rover é do seu dono). Ciclo completo, como o do rover: sai pelo portão da oficina, vai até o trabalho,
+ *  trabalha, volta, ENTRA na oficina e fica lá dentro recarregando (às vezes na ponte rolante, manutenção) até o
+ *  próximo turno. Blocos de 5 min sorteados pelo número do bloco: quem abre o mapa vê todos no mesmo lugar. */
+export type AfazerRobo = 'carga' | 'carga_pesada' | 'paineis' | 'varrer';
+export type FaseRobo = 'saindo' | 'indo' | 'trabalhando' | 'voltando' | 'entrando' | 'recarga' | 'manutencao';
+export const ROBOS: { nome: string; afazer: AfazerRobo; v: number }[] = [
+  { nome: 'R-01 Tatu', afazer: 'carga', v: 15 },
+  { nome: 'R-02 Formiga', afazer: 'carga_pesada', v: 11 },
+  { nome: 'R-03 Espanador', afazer: 'paineis', v: 13 },
+  { nome: 'R-04 Rodinha', afazer: 'varrer', v: 17 },
+];
+export function descricaoRobo(af: AfazerRobo, fase: FaseRobo): string {
+  if (fase === 'recarga') return 'dentro da oficina, recarregando a bateria';
+  if (fase === 'manutencao') return 'dentro da oficina, na ponte rolante (manutenção)';
+  if (fase === 'saindo') return 'saindo da oficina para o turno';
+  if (fase === 'entrando' || fase === 'voltando') return 'voltando para a oficina';
+  const faz = { carga: 'levando caixas de material para a obra', carga_pesada: 'levando a carga pesada para a obra',
+                paineis: 'tirando a poeira dos painéis solares', varrer: 'varrendo a poeira da praça' }[af];
+  return fase === 'indo' ? `a caminho: ${faz}` : faz;
+}
+export function situacaoRoboOficina(i: number, porta: P, obra: P, paineis: Lugar | null, praca: Lugar | null, agoraS: number) {
+  const rb = ROBOS[i % ROBOS.length];
+  let af = rb.afazer;
+  if (af === 'paineis' && !paineis) af = 'carga';
+  if (af === 'varrer' && !praca) af = 'carga';
+  const BL = 300, tt = agoraS + i * 73, bloco = Math.floor(tt / BL);
+  let u = tt - bloco * BL;
+  const r = (n: number) => h01(9100 + i, bloco, n), v = rb.v;
+  const fora = { x: porta.x + (i - 1.5) * 5, y: porta.y + 3 }, dentro = { x: porta.x, y: porta.y - 8 };
+  const zona = af === 'paineis' ? paineis : af === 'varrer' ? praca : null;
+  const alvo = zona ? { x: (zona.x + zona.w / 2) * CASA, y: (zona.y + zona.h) * CASA - 4 } : { x: obra.x + (i - 1.5) * 6, y: obra.y };
+  const ida = dist(fora, alvo) / v, SAI = 3;
+  const turno = BL * entre(0.5, 0.7, r(1));   // o resto do bloco fica dentro da oficina
+  const fase = (f: FaseRobo, pos: P, o: { dir?: number; carregado?: boolean; andando?: boolean; vis?: number } = {}) => ({
+    x: pos.x, y: pos.y, dir: ((o.dir ?? 1) < 0 ? -1 : 1) as 1 | -1, carregado: !!o.carregado,
+    andando: !!o.andando, afazer: af, fase: f, visivel: o.vis ?? 1, nome: rb.nome });
+  const lerpP = (a: P, b: P, k: number) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
+  const recolher = () => fase(r(2) < 0.25 ? 'manutencao' : 'recarga', dentro, { vis: 0 });
+  // 1) sai pelo portão
+  if (u < SAI) return fase('saindo', lerpP(dentro, fora, u / SAI), { andando: true, vis: u / SAI, carregado: af.startsWith('carga') });
+  u -= SAI;
+  const trabalho = turno - 2 * SAI - 2 * ida;
+  if (trabalho < 15) return recolher();
+  if (af === 'carga' || af === 'carga_pesada') {   // viagens: leva (com caixa), descarrega, volta, carrega de novo na porta
+    const descarga = af === 'carga' ? 5 : 9, carga = af === 'carga' ? 6 : 10, viagem = 2 * ida + descarga + carga;
+    const n = Math.max(1, Math.floor((turno - 2 * SAI) / viagem));
+    for (let j = 0; j < n; j++) {
+      if (u < ida) return fase('indo', lerpP(fora, alvo, u / ida), { dir: alvo.x - fora.x, carregado: true, andando: true });
+      u -= ida;
+      if (u < descarga) return fase('trabalhando', { x: alvo.x + Math.sin(agoraS * 6 + i) * 0.5, y: alvo.y }, { dir: alvo.x - fora.x, carregado: u < descarga / 2 });
+      u -= descarga;
+      if (u < ida) return fase('voltando', lerpP(alvo, fora, u / ida), { dir: fora.x - alvo.x, andando: true });
+      u -= ida;
+      if (j < n - 1) { if (u < carga) return fase('trabalhando', fora, { carregado: u > carga / 2 }); u -= carga; }
+    }
+  } else {
+    if (u < ida) return fase('indo', lerpP(fora, alvo, u / ida), { dir: alvo.x - fora.x, andando: true });
+    u -= ida;
+    if (u < trabalho) {   // dentro da zona: um caminho contínuo (entra pela borda de baixo, fileiras em serpentina, volta)
+      const z = zona!, x0 = z.x * CASA + 4, x1 = (z.x + z.w) * CASA - 4, y0 = z.y * CASA + 4, y1 = (z.y + z.h) * CASA - 4;
+      const fil = af === 'paineis' ? Math.max(2, Math.round(z.h)) : 5;
+      const pts: P[] = [alvo];
+      for (let f = 0; f < fil; f++) {
+        const y = y1 - (y1 - y0) * (f / (fil - 1));
+        pts.push(f % 2 === 0 ? { x: x0, y } : { x: x1, y }, f % 2 === 0 ? { x: x1, y } : { x: x0, y });
+      }
+      pts.push(alvo);
+      const segs = pts.slice(1).map((b, j) => dist(pts[j], b)), total = segs.reduce((a, b) => a + b, 0);
+      let resto = (u / trabalho) * total, j = 0;
+      while (j < segs.length - 1 && resto > segs[j]) { resto -= segs[j]; j++; }
+      const a = pts[j], b = pts[j + 1], q = segs[j] ? resto / segs[j] : 0;
+      const pos = lerpP(a, b, q);
+      return fase('trabalhando', { x: pos.x, y: pos.y + (af === 'varrer' ? Math.sin(u * 3) * 1.5 : 0) }, { dir: b.x - a.x || 1, andando: true });
+    }
+    u -= trabalho;
+    if (u < ida) return fase('voltando', lerpP(alvo, fora, u / ida), { dir: fora.x - alvo.x, andando: true });
+    u -= ida;
+  }
+  // 2) entra pelo portão e fica lá dentro até o próximo turno
+  if (u < SAI) return fase('entrando', lerpP(fora, dentro, u / SAI), { andando: true, vis: 1 - u / SAI });
+  return recolher();
+}
+
 // ------------------------------------------------------------------ andarilhos (sem casa)
 /** Quem chegou pelos comentários e ainda não tem casa: zanza em volta da base, para, senta, olha, segue. */
 export function situacaoAndarilho(seed: number, i: number, centro: P, agoraS: number) {

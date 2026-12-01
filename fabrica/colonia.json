@@ -800,7 +800,8 @@
             "progresso": [
               0.6,
               1
-            ]
+            ],
+            "tomada": "oficPrograma"
           },
           {
             "fala": "Portão aberto! O primeiro robô sai da oficina, pronto para o turno da noite.",
@@ -812,7 +813,8 @@
             "progresso": [
               1,
               1
-            ]
+            ],
+            "tomada": "oficPortao"
           }
         ],
         "fundacao": {
@@ -950,7 +952,21 @@
               1
             ]
           }
-        ]
+        ],
+        "fundacao": {
+          "abre": "Com a obra pronta, ninguém foi descansar: a colônia já começou a Cantina Comunitária.",
+          "etapas": [
+            {
+              "tomada": "cantAspirador",
+              "fala": "Um aspirador gigante suga as pedras soltas e deixa o chão liso."
+            },
+            {
+              "tomada": "cantSacos",
+              "fala": "Depois, sacos de terra marciana são enrolados em anel e socados com pilão."
+            }
+          ],
+          "fecha": "Fim do dia: anel de base pronto, {pct} por cento!"
+        }
       }
     },
     {

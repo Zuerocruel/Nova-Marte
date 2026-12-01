@@ -2400,6 +2400,349 @@ function tomadaOficTorque(t, k, cena) {
     if (clique) texto('CLIQUE!', xs[i] * TE, (mesa - 70) * TE, 70, COR.ok);
   };
 }
+// ---- ep. 12: final da Oficina (exclusivo): Lia programa os robôs no painel da oficina; o portão de enrolar sobe
+function tomadaOficPrograma(t, k, cena) {
+  // dentro da oficina, noite: a fila de robôs de carga parada; Lia digita no painel, as linhas de código sobem
+  // na tela, e um por um o olho de cada robô passa de vermelho para verde, com o horário do turno em cima
+  TREMOR = 0;
+  R(0, 0, TW, TH, '#16122a');
+  for (let x = 0; x < TW; x += 30) R(x, 0, 2, TH * 0.76, '#1f1a36');
+  const chao = TH * 0.76;
+  R(0, chao, TW, TH - chao, '#2a2140'); pisoGrelhaT(chao);
+  R(0, 64, TW, 6, '#9aa0b5');                                                       // o trilho da ponte rolante
+  // o painel (tela grande na parede) com o código subindo
+  const px = 24, py = 96, pw = 120, ph = 92;
+  R(px - 4, py - 4, pw + 8, ph + 8, '#4a4466'); R(px, py, pw, ph, '#0c1a14');
+  const rol = t * 18;
+  for (let i = 0; i < 12; i++) {
+    const y = py + 6 + ((i * 9 - rol) % (ph - 6) + (ph - 6)) % (ph - 6);
+    const w = 20 + hashT(i, 41) * 80, ind = (i % 3) * 8;
+    R(px + 6 + ind, y, Math.min(w, pw - 12 - ind), 3, i % 4 === 0 ? '#ffc83d' : '#4ed37a');
+  }
+  // a fila de robôs: o olho acende verde quando o programa chega nele
+  const N = 4, prontos = Math.floor(clamp((k - 0.15) / 0.7) * (N + 0.001));
+  for (let i = 0; i < N; i++) {
+    const rx = 150 + i * 30, ok = i < prontos;
+    robozinhoT(rx, chao, ok ? t + i : 0, -1, ok ? '#ffc83d' : '#9aa0b5');
+    R(rx - 7, chao - 22, 6, 5, '#1b1530'); R(rx - 5, chao - 21, 2, 2, ok ? '#4ed37a' : '#e04f5f');
+    if (ok && i === prontos - 1 && Math.floor(t * 6) % 2) R(rx - 14, chao - 42, 28, 2, '#4ed37a');
+  }
+  // Lia no painel: as mãos vão e vêm no teclado
+  const xl = 92, dig = Math.sin(t * 14) * 2;
+  ator(FUNDADOR_PAL.lia, { x: xl, chao, dir: -1, maoF: { x: px + pw - 12, y: py + ph + 8 + dig }, maoT: { x: px + pw - 28, y: py + ph + 8 - dig } }, t, 3);
+  R(px + pw - 40, py + ph + 10, 36, 6, '#6b6f86');                                    // teclado
+  const fim = prontos >= N;
+  return () => {
+    texto('TURNO DA NOITE · 22h → 6h', W / 2, 210, 34, COR.agua, { maxW: W - 120 });
+    texto(fim ? 'ROBÔS PROGRAMADOS!' : 'PROGRAMANDO · ' + Math.min(N, prontos + 1) + ' DE ' + N, W / 2, 280, 40, fim ? COR.ok : '#ffffff', { maxW: W - 100 });
+  };
+}
+function tomadaOficPortao(t, k) {
+  // de fora, ao entardecer: o portão de enrolar sobe em ripas, a luz amarela de dentro se espalha na areia,
+  // o primeiro robô sai rolando com o farol aceso e os colonos de cada lado comemoram
+  TREMOR = 0;
+  ceuT(0.35, 0.05); dunasLonge(t, 0.5, ['#b8603c', '#8f4129']);
+  const chao = TH * 0.72;
+  R(0, chao, TW, TH - chao, '#8f4129');
+  const gx = 70, gw = 130, gt = chao - 120;
+  R(gx - 16, gt - 22, gw + 32, chao - gt + 22, '#7d8396'); R(gx - 16, gt - 22, gw + 32, 4, '#c9ced9');   // fachada
+  R(gx - 16, gt - 22, gw + 32, 10, '#ffc83d');                                                          // faixa amarela da oficina
+  const abre = saida(clamp(k / 0.45)), alto = (chao - gt) * (1 - abre);
+  R(gx, gt, gw, chao - gt, '#ffe08a');                                                                  // dentro iluminado
+  tx.globalAlpha = 0.35 * abre; tx.fillStyle = '#ffe08a'; tx.beginPath();                              // a luz na areia
+  tx.moveTo(gx, chao); tx.lineTo(gx + gw, chao); tx.lineTo(gx + gw + 60, TH); tx.lineTo(gx - 60, TH); tx.fill(); tx.globalAlpha = 1;
+  for (let y = gt; y < gt + alto; y += 6) { R(gx, y, gw, 5, '#9aa0b5'); R(gx, y + 5, gw, 1, '#4a4466'); }   // ripas do portão
+  R(gx - 4, gt - 6, gw + 8, 8, '#4a4466');                                                              // o rolo em cima
+  // o robô sai rolando (com farol) quando o portão passa da metade
+  const sai = suave(clamp((k - 0.45) / 0.4)), rx = gx + gw * 0.5, ry = lerp(chao - 8, chao + 40, sai);
+  if (k > 0.4) {
+    tx.globalAlpha = 0.5; tx.fillStyle = '#fff6c8'; tx.beginPath(); tx.moveTo(rx, ry - 20); tx.lineTo(rx - 34, TH); tx.lineTo(rx + 34, TH); tx.fill(); tx.globalAlpha = 1;
+    robozinhoT(rx, ry, t, 1, '#ffc83d');
+  }
+  const festa = k > 0.7;
+  for (let i = 0; i < 4; i++) {
+    const c = colonoQualquer(40 + i), x = [22, 46, TW - 46, TW - 22][i];
+    ator(c.pal, { x, chao: chao + 30, dir: x < TW / 2 ? 1 : -1, alegre: festa, pulo: festa ? Math.abs(Math.sin(t * 6 + i)) * 6 : 0, maoF: festa ? { x: x + (x < TW / 2 ? 10 : -10), y: chao - 40 } : null }, t, 2.4);
+  }
+  return () => { if (abre > 0.3) texto('PORTÃO ABERTO!', W / 2, 250, 60, festa ? COR.ok : '#ffffff', { maxW: W - 100 }); };
+}
+// ================================================================== fundação da Cantina Comunitária (ep. 12)
+// Exclusiva: sem rodo, rolo, trator, laser, concreto, enxofre ou estacas. Um aspirador gigante sobre rodas suga as
+// pedras soltas e deixa o chão liso; depois sacos compridos são cheios de terra marciana, enrolados em anel e socados.
+function tomadaCantAspirador(t, k) {
+  ceuT(0.05); dunasLonge(t, 0.5, ['#d18a5c', '#b8603c']);
+  const chao = TH * 0.68, ax = lerp(TW - 110, -40, suave(k));   // já entra no quadro: a fala começa por ele
+  R(0, chao + 26, TW, TH - chao, '#a24c30');
+  for (let x = 0; x < TW; x += 2) {   // à esquerda do bocal ainda tem pedra; à direita (onde já passou) fica liso
+    const liso = x > ax + 30;
+    R(x, chao, 2, 28, liso ? '#c97a50' : '#a24c30');
+    if (!liso && hashT(x, 77) > 0.86) R(x, chao - 3 - hashT(x, 78) * 4, 4, 4 + hashT(x, 78) * 3, '#7a3420');   // pedras soltas
+  }
+  // a máquina: tanque redondo sobre 2 rodas grandes, mangueira até o bocal raspando o chão
+  const by = chao - 2 + Math.sin(t * 10) * 0.5;
+  tx.fillStyle = '#e89a55'; tx.beginPath(); tx.arc(ax + 50, by - 44, 30, 0, Math.PI * 2); tx.fill();
+  R(ax + 34, by - 66, 14, 6, '#f4b46b');
+  for (const wx of [ax + 32, ax + 70]) { tx.fillStyle = '#2a2140'; tx.beginPath(); tx.arc(wx, by - 10, 12, 0, Math.PI * 2); tx.fill(); R(wx - 2, by - 12, 4, 4, '#9aa0b5'); }
+  seg({ x: ax + 26, y: by - 50 }, { x: ax + 6, y: by - 30 }, 6, '#4a4466'); seg({ x: ax + 6, y: by - 30 }, { x: ax + 14, y: by - 6 }, 6, '#4a4466');
+  R(ax + 2, by - 6, 30, 6, '#6b6f86');                                                // o bocal largo
+  for (let i = 0; i < 6; i++) { const q = (t * 2.2 + i / 6) % 1; R(lerp(ax + 14, ax + 40, q), lerp(by - 6, by - 50, q), 3, 3, '#7a3420'); }
+  tx.globalAlpha = 0.35; tx.fillStyle = '#8fe6ff'; tx.beginPath(); tx.arc(ax + 56, by - 48, 10, 0, Math.PI * 2); tx.fill(); tx.globalAlpha = 1;
+  R(ax + 50, by - 42 - k * 4, 12, 4 + k * 6, '#7a3420');                              // o tanque enchendo de pedra
+  TREMOR = 0.08;
+  // o colono empurrando pela alça, atrás
+  const c = colonoQualquer(51), xc = ax + 104;
+  R(ax + 76, by - 60, 22, 3, '#9aa0b5');
+  ator(c.pal, { x: xc, chao, dir: -1, anda: t * 7, maoF: { x: ax + 80, y: by - 60 }, maoT: { x: ax + 90, y: by - 60 } }, t, 2.6);
+  return placaFund('ASPIRANDO AS PEDRAS', t);
+}
+function tomadaCantSacos(t, k) {
+  // de cima, em ângulo: o anel da cantina; a mangueira enche o saco comprido que vai sendo deitado em círculo;
+  // cada volta completa é socada com pilão e sobe uma camada (3 camadas)
+  TREMOR = 0;
+  ceuT(0.1); dunasLonge(t, 0.42, ['#d18a5c', '#b8603c']);
+  const chao = TH * 0.5;
+  R(0, chao, TW, TH - chao, '#c97a50');
+  const cx = TW / 2, cy = TH * 0.7, rx = 96, ry = 44, N = 3, f = clamp(k / 0.92) * N;
+  for (let cam = 0; cam < N; cam++) {
+    const q = clamp(f - cam), voltas = Math.floor(q * 40), dy = -cam * 9;
+    for (let a = 0; a < voltas; a++) {   // cada gomo do saco (bege), com a costura escura
+      const ang = Math.PI * 0.5 + (a / 40) * Math.PI * 2, x = cx + Math.cos(ang) * rx, y = cy + dy + Math.sin(ang) * ry;
+      R(x - 6, y - 5, 12, 10, a % 2 ? '#e8d6b0' : '#dcc79c'); R(x - 6, y + 4, 12, 1, '#8a7a5c');
+    }
+    if (q > 0 && q < 1) {   // a ponta do saco sendo enchida: mangueira descendo do funil
+      const ang = Math.PI * 0.5 + (voltas / 40) * Math.PI * 2, x = cx + Math.cos(ang) * rx, y = cy + dy + Math.sin(ang) * ry;
+      seg({ x, y: y - 6 }, { x: x + 10, y: 60 }, 3, '#4a4466'); R(x - 2, 52, 26, 14, '#e2603b');
+      for (let j = 0; j < 3; j++) R(x + 4 + j * 4, 56 + ((t * 30 + j * 4) % 8), 2, 2, '#a24c30');
+      const c = colonoQualquer(60 + cam);
+      ator(c.pal, { x: x - 18, chao: y + 6, dir: 1, maoF: { x: x - 2, y: y - 4 }, maoT: { x: x - 6, y: y - 10 } }, t, 2.2);
+    }
+  }
+  // o pilão socando o anel (dois colonos do lado oposto, fora de fase)
+  for (let i = 0; i < 2; i++) {
+    const x = cx + (i ? 60 : -60), y = cy - 30 - Math.floor(f) * 9, golpe = Math.abs(Math.sin(t * 5 + i * 1.5));
+    const c = colonoQualquer(66 + i);
+    ator(c.pal, { x, chao: y, dir: i ? -1 : 1, maoF: { x: x + (i ? -6 : 6), y: y - 30 - golpe * 10 }, maoT: { x: x + (i ? -4 : 4), y: y - 22 - golpe * 10 } }, t, 2.2);
+    R(x + (i ? -8 : 4), y - 30 - golpe * 10, 4, 26, '#6b6f86'); R(x + (i ? -11 : 1), y - 6 - golpe * 10, 10, 6, '#4a4466');
+    if (golpe < 0.15) { tx.globalAlpha = 0.5; R(x - 10, y - 2, 20, 3, '#e8b48c'); tx.globalAlpha = 1; }
+  }
+  const pronto = k > 0.93;
+  return placaFund(pronto ? 'ANEL DE BASE PRONTO!' : 'SACOS DE TERRA · CAMADA ' + Math.min(N, Math.floor(f) + 1) + ' DE ' + N, t, pronto ? COR.ok : COR.ouro);
+}
+// ================================================================== ep. 12: cenas fixas com animação própria
+// O dono pediu (01/12): nada de repetir animação entre episódios. Problema "robô de carga parado", conserto da
+// DaPenha, chegada pelo rover-ônibus, plano do módulo azul (resultado SIM) e o sinal do céu (votação).
+function roboGrandeT(x, chao, t, s, o = {}) {   // o robô de carga em escala (mesmo modelo da oficina, maior)
+  tx.save(); tx.translate(Math.round(x), Math.round(chao)); tx.scale(s, s);
+  robozinhoT(0, 0, o.parado ? 0 : t, o.dir || 1, o.cor || '#ffc83d');
+  if (o.olho) { R((o.dir || 1) * 4 - 3, -22, 6, 5, '#1b1530'); R((o.dir || 1) * 4 - 1, -21, 2, 2, o.olho); }
+  if (o.caixa) { R(-10, -42, 20, 14, '#a0613f'); R(-10, -42, 20, 2, '#c98a5c'); R(-1, -42, 2, 14, '#7a3f22'); }
+  tx.restore();
+}
+function tomadaRoboTrava(t, k) {
+  // o robô vem pela trilha com uma caixa; no meio do caminho a roda engasga, solta faísca e ele para de vez
+  ceuT(0.05, 0.1); dunasLonge(t, 0.5, ['#d18a5c', '#b8603c']);
+  const chao = TH * 0.7;
+  R(0, chao, TW, TH - chao, '#a24c30');
+  for (let i = 0; i < 14; i++) R(((i * 41) % TW), chao + 8 + (i % 4) * 14, 6, 2, '#8f4129');
+  const anda = clamp(k / 0.45), x = lerp(-30, TW * 0.5, saida(anda)), trava = k > 0.45;
+  if (trava) TREMOR = k < 0.62 ? 0.25 : 0;
+  const tranco = trava && k < 0.62 ? Math.sin(t * 40) * 1.5 : 0;
+  roboGrandeT(x + tranco, chao, trava ? 0 : t, 2.4, { caixa: true, olho: trava ? (Math.floor(t * 4) % 2 ? '#e04f5f' : '#1b1530') : '#8fe6ff' });
+  for (let i = 0; i < 6; i++) { const q = (t * 1.5 + i / 6) % 1; tx.globalAlpha = 0.5 * (1 - q); R(x - 30 - q * 30, chao - 4 - q * 10, 4, 4, '#e8b48c'); tx.globalAlpha = 1; }   // poeira da roda
+  if (trava && k < 0.7) for (let i = 0; i < 5; i++) {   // faíscas na roda
+    const a = hashT(Math.floor(t * 20), i) * Math.PI - Math.PI, d = 6 + hashT(i, Math.floor(t * 20)) * 16;
+    R(x - 14 + Math.cos(a) * d, chao - 8 + Math.sin(a) * d, 2, 2, i % 2 ? '#ffc83d' : '#ffffff');
+  }
+  return () => { if (trava) texto(k > 0.62 ? 'ROBÔ TRAVOU!' : 'ENGASGOU...', W / 2, 260, 60, COR.alerta, { maxW: W - 100 }); };
+}
+function tomadaRoboJunta(t, k) {
+  // close na junta da roda: a engrenagem tenta girar, os grãos de poeira presos entre os dentes, e ela trava
+  TREMOR = 0;
+  R(0, 0, TW, TH, '#1b1530');
+  const cx = TW / 2, cy = TH * 0.5, raio = 70, giro = Math.sin(t * 9) * 0.06;
+  tx.globalAlpha = 0.25; tx.fillStyle = '#e8b48c'; tx.beginPath(); tx.arc(cx, cy, raio + 40, 0, Math.PI * 2); tx.fill(); tx.globalAlpha = 1;
+  for (let i = 0; i < 16; i++) {   // dentes
+    const a = giro + (i / 16) * Math.PI * 2;
+    tx.save(); tx.translate(cx + Math.cos(a) * raio, cy + Math.sin(a) * raio); tx.rotate(a); R(-6, -8, 14, 16, '#9aa0b5'); tx.restore();
+  }
+  tx.fillStyle = '#6b6f86'; tx.beginPath(); tx.arc(cx, cy, raio - 2, 0, Math.PI * 2); tx.fill();
+  tx.fillStyle = '#4a4466'; tx.beginPath(); tx.arc(cx, cy, 22, 0, Math.PI * 2); tx.fill();
+  R(cx - 4, cy - 4, 8, 8, '#c9ced9');
+  const enche = clamp(k / 0.6);
+  for (let i = 0; i < 70 * enche; i++) {   // os grãos se acumulando nas juntas
+    const a = hashT(i, 5) * Math.PI * 2, d = raio - 8 + hashT(i, 6) * 18;
+    R(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 3, 3, i % 3 ? '#c4643c' : '#e8b48c');
+  }
+  for (let i = 0; i < 8; i++) { const q = (t * 0.7 + i / 8) % 1; R(cx - 50 + hashT(i, 9) * 100, cy + raio + q * 120, 2, 2, '#c4643c'); }   // grãos caindo
+  if (k > 0.6 && Math.floor(t * 3) % 2) { tx.strokeStyle = COR.alerta; tx.lineWidth = 3; tx.beginPath(); tx.arc(cx, cy, raio + 20, 0, Math.PI * 2); tx.stroke(); }
+  return () => texto('POEIRA NAS JUNTAS', W / 2, 260, 52, k > 0.6 ? COR.alerta : COR.ouro, { maxW: W - 100 });
+}
+function tomadaRoboPrograma(t, k) {
+  // DaPenha agacha atrás do robô, liga o cabo do tablet na porta das costas; a barra de reinstalação enche
+  TREMOR = 0;
+  ceuT(0.05); dunasLonge(t, 0.5, ['#d18a5c', '#b8603c']);
+  const chao = TH * 0.7, rx = TW * 0.62;
+  R(0, chao, TW, TH - chao, '#a24c30');
+  const pr = clamp((k - 0.2) / 0.7), pronto = pr >= 1;
+  roboGrandeT(rx, chao, t, 2.4, { parado: true, caixa: true, dir: 1, olho: pronto ? '#4ed37a' : ['#8fe6ff', '#ffc83d', '#e04f5f'][Math.floor(t * 6) % 3] });
+  const h = heroiDaTomada(), xh = TW * 0.26;
+  const r = ator(h.pal, { x: xh, chao, dir: 1, agacha: 0.5, maoF: { x: xh + 22, y: chao - 52 }, maoT: { x: xh + 12, y: chao - 56 } }, t, 3.2);
+  ferramentaT('tablet', r.maoF, r.cotF, t, 3.2);
+  if (k > 0.1) {   // o cabo do tablet até a porta do robô
+    tx.strokeStyle = '#2a2140'; tx.lineWidth = 2; tx.beginPath(); tx.moveTo(r.maoF.x, r.maoF.y);
+    tx.quadraticCurveTo((r.maoF.x + rx) / 2, chao + 6, rx - 30, chao - 40); tx.stroke();
+    R(rx - 33, chao - 44, 6, 8, Math.floor(t * 8) % 2 ? '#4ed37a' : '#2a2140');
+  }
+  return () => {
+    etiquetaT(h.nome, r.cab, 3.2)();
+    const y = 300;
+    ret(W / 2 - 260, y, 520, 26, '#1b1530'); ret(W / 2 - 254, y + 6, 508 * pr, 14, pronto ? COR.ok : COR.agua);
+    texto(pronto ? 'PROGRAMA REINSTALADO' : 'REINSTALANDO · ' + Math.round(pr * 100) + '%', W / 2, y - 30, 30, pronto ? COR.ok : COR.agua, { maxW: W - 100 });
+  };
+}
+function tomadaRoboSensor(t, k) {
+  // close na cabeça do robô: a tampa abre, a luva tira o sensor queimado (fumacinha) e encaixa o novo; o olho acende
+  TREMOR = 0;
+  R(0, 0, TW, TH, '#2a2140');
+  const cx = TW / 2, cy = TH * 0.52;
+  R(cx - 100, cy - 80, 200, 160, '#ffc83d'); R(cx - 100, cy - 80, 200, 8, '#fff0a0'); R(cx - 100, cy + 72, 200, 8, '#c99a20');
+  R(cx - 60, cy - 50, 120, 90, '#1b1530');                                            // o buraco do painel
+  const tampa = saida(clamp(k / 0.15));
+  tx.save(); tx.translate(cx - 60, cy - 50); tx.rotate(-tampa * 1.9); R(0, -4, 120, 6, '#c99a20'); R(0, 0, 120, 90 * (1 - tampa * 0.85), '#e0b030'); tx.restore();
+  const h = heroiDaTomada(), tira = clamp((k - 0.18) / 0.3), poe = clamp((k - 0.55) / 0.3), novo = poe > 0;
+  const sx = cx, syBase = cy;
+  const sy = novo ? lerp(TH + 30, syBase, saida(poe)) : lerp(syBase, -40, suave(tira));
+  R(sx - 16, sy - 12, 32, 24, novo ? '#3fd0c9' : '#2a2a2a'); R(sx - 10, sy - 6, 20, 12, novo ? '#bff8ff' : '#4a3a30');
+  if (!novo) for (let i = 0; i < 6; i++) { const q = (t * 1.2 + i / 6) % 1; tx.globalAlpha = 0.5 * (1 - q); R(sx - 8 + Math.sin(q * 6 + i) * 6, sy - 16 - q * 50, 6, 6, '#6b6f86'); tx.globalAlpha = 1; }
+  if (k > 0.18 && k < 0.88) seg({ x: novo ? sx + 10 : sx + 10, y: sy + (novo ? 18 : -10) }, { x: TW + 30, y: novo ? TH + 30 : -30 }, 18, h.pal.roupa);   // o braço
+  if (k > 0.18 && k < 0.88) R(sx + 2, sy + (novo ? 8 : -20), 22, 18, '#c9ced9');      // a luva
+  const ok = poe >= 1;
+  if (ok) { tx.globalAlpha = 0.4 + 0.3 * Math.sin(t * 8); tx.fillStyle = '#4ed37a'; tx.beginPath(); tx.arc(sx, syBase, 34, 0, Math.PI * 2); tx.fill(); tx.globalAlpha = 1; }
+  return () => texto(ok ? 'SENSOR NOVO!' : (novo ? 'ENCAIXANDO O NOVO' : 'SENSOR QUEIMADO'), W / 2, 200, 52, ok ? COR.ok : (novo ? COR.agua : COR.alerta), { maxW: W - 100 });
+}
+function tomadaRoboVolta(t, k) {
+  // o robô pega a caixa de novo e sai rolando para o canteiro; DaPenha acena de joia
+  TREMOR = 0;
+  ceuT(0.05); dunasLonge(t, 0.5, ['#d18a5c', '#b8603c']);
+  const chao = TH * 0.7;
+  R(0, chao, TW, TH - chao, '#a24c30');
+  const x = lerp(TW * 0.5, TW + 60, suave(clamp((k - 0.15) / 0.8)));
+  roboGrandeT(x, chao, t, 2.4, { caixa: true, olho: '#4ed37a' });
+  for (let i = 0; i < 6; i++) { const q = (t * 1.5 + i / 6) % 1; tx.globalAlpha = 0.5 * (1 - q); R(x - 30 - q * 30, chao - 4 - q * 10, 4, 4, '#e8b48c'); tx.globalAlpha = 1; }
+  const h = heroiDaTomada(), xh = TW * 0.22;
+  const r = ator(h.pal, { x: xh, chao, dir: 1, alegre: true, maoF: { x: xh + 14, y: chao - 96 + Math.sin(t * 8) * 4 } }, t, 3.2);
+  return () => { etiquetaT(h.nome, r.cab, 3.2)(); texto('DE VOLTA AO TRABALHO!', W / 2, 260, 48, COR.ok, { maxW: W - 100 }); };
+}
+function tomadaBoasVindasRover(t, k, cena) {
+  // o rover-ônibus chega pelas dunas no fim da tarde, a rampa desce e cada novo colono desce com a mala;
+  // o nome e o cargo dele aparecem grandes na hora em que pisa na areia. Vega espera acenando.
+  TREMOR = 0;
+  ceuT(0.25, 0.05); dunasLonge(t, 0.5, ['#c4643c', '#8f4129']);
+  const chao = TH * 0.72;
+  R(0, chao, TW, TH - chao, '#a24c30');
+  const chega = saida(clamp(k / 0.16)), bx = lerp(-200, 20, chega);
+  R(bx, chao - 66, 150, 50, '#eef0f8'); R(bx, chao - 66, 150, 6, '#c9ced9'); R(bx, chao - 30, 150, 6, '#e2603b');
+  for (let i = 0; i < 5; i++) R(bx + 10 + i * 24, chao - 56, 16, 14, '#3a5fa0');
+  for (const wx of [bx + 22, bx + 60, bx + 128]) { tx.fillStyle = '#2a2140'; tx.beginPath(); tx.arc(wx, chao - 12, 11, 0, Math.PI * 2); tx.fill(); R(wx - 2, chao - 14, 4, 4, '#9aa0b5'); }
+  const rampa = clamp((k - 0.16) / 0.06), px = bx + 150;
+  if (rampa > 0) seg({ x: px, y: chao - 30 }, { x: px + 30 * rampa, y: chao - 30 + 28 * rampa }, 3, '#6b6f86');
+  const novos = (cena.colonos || []).map((c) => colonoPorCodigo.get(c)).filter(Boolean).slice(0, 4);
+  if (!novos.length) novos.push(EP.mundo.colonos[0]);
+  const passo = 0.74 / novos.length;
+  let atual = null;
+  novos.forEach((c, i) => {
+    const q = clamp((k - 0.22 - i * passo) / passo);
+    if (q <= 0) return;
+    const p = pessoaT(c), xf = TW * 0.5 + (novos.length - 1 - i) * 22;
+    const x = lerp(px, xf, suave(q));
+    ator(p.pal, { x, chao, dir: 1, anda: q < 1 ? t * 11 : null, alegre: q >= 1 }, t, 2.6);
+    if (q < 1) { R(x - 12, chao - 22, 9, 10, '#7a3f22'); R(x - 10, chao - 25, 5, 3, '#4a2a18'); }   // a mala
+    atual = c;
+  });
+  const xv = TW - 26;
+  ator(FUNDADOR_PAL.vega, { x: xv, chao, dir: -1, alegre: true, maoF: { x: xv - 14, y: chao - 70 + Math.sin(t * 9) * 5 } }, t, 2.6);
+  return () => {
+    texto('CHEGOU GENTE NOVA!', W / 2, 200, 40, COR.ouro, { maxW: W - 120 });
+    if (atual) { texto(atual.nome, W / 2, 290, 52, '#ffffff', { maxW: W - 100 }); if (atual.cargo_nome) texto(atual.cargo_nome.toUpperCase(), W / 2, 350, 26, COR.agua, { maxW: W - 120 }); }
+  };
+}
+function moduloPousoT(x, chao, escala, azul = 0, t = 0) {   // o módulo de pouso: casco cônico, pernas, riscos de poeira
+  const s = escala, w = 70 * s, h = 64 * s;
+  for (const dx of [-1, 1]) seg({ x: x + dx * w * 0.32, y: chao - h * 0.25 }, { x: x + dx * w * 0.62, y: chao }, 2 * s, '#6b6f86');
+  tx.fillStyle = '#c9ced9'; tx.beginPath(); tx.moveTo(x - w / 2, chao - h * 0.25); tx.lineTo(x + w / 2, chao - h * 0.25); tx.lineTo(x + w * 0.3, chao - h); tx.lineTo(x - w * 0.3, chao - h); tx.fill();
+  for (let i = 0; i < 9; i++) R(x - w * 0.4 + hashT(i, 61) * w * 0.8, chao - h * 0.3 - hashT(i, 62) * h * 0.6, 3 * s + hashT(i, 63) * 6 * s, 1 * s, '#9a6a50');   // riscos
+  if (azul > 0) {   // faixas azuis (no plano: holograma piscando)
+    tx.globalAlpha = azul * (0.55 + 0.25 * Math.sin(t * 6));
+    for (let j = 0; j < 2; j++) { const y = chao - h * (0.45 + j * 0.25); R(x - w * (0.42 - j * 0.06), y, w * (0.84 - j * 0.12), 6 * s, '#2c6bff'); }
+    tx.globalAlpha = 1;
+  }
+  R(x - 6 * s, chao - h * 0.7, 12 * s, 10 * s, '#22357a');
+}
+function tomadaModuloPlano(t, k) {
+  // resultado SIM do "pintar o módulo": Vega projeta no tablet o módulo com as faixas azuis, Lia testa a cor
+  // numa plaquinha com a lata de tinta; a obra só vem depois que a Oficina ficar pronta
+  TREMOR = 0;
+  ceuT(0.1); dunasLonge(t, 0.5, ['#d18a5c', '#b8603c']);
+  const chao = TH * 0.74;
+  R(0, chao, TW, TH - chao, '#a24c30');
+  const azul = clamp((k - 0.15) / 0.4);
+  moduloPousoT(TW * 0.5, chao, 2.4, azul, t);
+  const xv = TW * 0.16, xl = TW * 0.84;
+  const rv = ator(FUNDADOR_PAL.vega, { x: xv, chao, dir: 1, maoF: { x: xv + 18, y: chao - 64 } }, t, 2.8);
+  ferramentaT('tablet', rv.maoF, rv.cotF, t, 2.8);
+  const pinta = clamp((k - 0.5) / 0.35);
+  ator(FUNDADOR_PAL.lia, { x: xl, chao, dir: -1, maoF: { x: xl - 18, y: chao - 50 - Math.sin(t * 7) * 4 * (pinta > 0 && pinta < 1 ? 1 : 0) }, maoT: { x: xl - 8, y: chao - 30 } }, t, 2.8);
+  R(xl - 14, chao - 36, 10, 12, '#9aa0b5'); R(xl - 14, chao - 36, 10, 3, '#2c6bff');   // a lata de tinta
+  R(xl - 40, chao - 70, 18, 24, '#c9ced9'); R(xl - 40, chao - 70, 18 * pinta, 24, '#2c6bff');   // a plaquinha de teste
+  return () => {
+    texto('PLANO: MÓDULO AZUL', W / 2, 200, 48, '#5b8cff', { maxW: W - 100 });
+    texto('DEPOIS DA OFICINA', W / 2, 264, 30, COR.ouro, { maxW: W - 120 });
+  };
+}
+function tomadaSinalCeu(t, k, cena) {
+  // em cima: a antena de prato à noite recebendo anéis que descem do céu; embaixo: a operadora de rádio de fone,
+  // a onda repetindo a mesma sequência no visor. No fim a pergunta da votação
+  TREMOR = 0;
+  R(0, 0, TW, TH, '#0b0a1e');
+  for (let i = 0; i < 50; i++) { const b = hashT(i, 71) > 0.5 && Math.floor(t * 2 + i) % 7 ? 1 : 0.5; tx.globalAlpha = b; R(hashT(i, 72) * TW, hashT(i, 73) * TH * 0.45, 1 + (i % 3 === 0), 1 + (i % 3 === 0), '#ffffff'); }
+  tx.globalAlpha = 1;
+  const meio = TH * 0.5;
+  R(0, meio - 30, TW, 30, '#3a1a14');
+  const dx = TW * 0.62, dy = meio - 70;
+  seg({ x: dx, y: meio - 30 }, { x: dx, y: dy + 10 }, 4, '#6b6f86');
+  tx.fillStyle = '#c9ced9'; tx.beginPath(); tx.ellipse(dx, dy, 34, 14, -0.5, Math.PI, 0); tx.fill();
+  R(dx - 2, dy - 26, 4, 18, '#9aa0b5');
+  const fx = TW * 0.2, fy = 30;   // o ponto no céu
+  R(fx - 2, fy - 2, 4, 4, Math.floor(t * 3) % 2 ? '#ffffff' : '#8fe6ff');
+  for (let i = 0; i < 4; i++) {   // os anéis do sinal descendo até o prato
+    const q = (t * 0.5 + i / 4) % 1, x = lerp(fx, dx, q), y = lerp(fy, dy - 20, q);
+    tx.globalAlpha = 0.8 * (1 - q); tx.strokeStyle = '#8fe6ff'; tx.lineWidth = 2; tx.beginPath(); tx.arc(x, y, 4 + q * 16, 0, Math.PI * 2); tx.stroke();
+  }
+  tx.globalAlpha = 1;
+  // embaixo: a sala do rádio
+  R(0, meio, TW, TH - meio, '#1c1830');
+  const chao = TH * 0.86;
+  R(0, chao, TW, TH - chao, '#2a2140');
+  const vx = 120, vy = meio + 30, vw = 130, vh = 60;
+  R(vx - 4, vy - 4, vw + 8, vh + 8, '#4a4466'); R(vx, vy, vw, vh, '#0a1a14');
+  const padrao = [1, 1, 0, 3, 0, 1, 1, 0, 3, 0, 0];   // ponto, ponto, traço... e repete
+  for (let i = 0; i < vw; i++) {
+    const s = padrao[Math.floor((i + t * 30) / 6) % padrao.length];
+    const h = s === 1 ? 12 : s === 3 ? 22 : 2;
+    R(vx + i, vy + vh / 2 - h / 2, 1, h, '#4ed37a');
+  }
+  const radio = EP.mundo.colonos.filter((c) => !c.ausente && /r[aá]dio/i.test(c.cargo_nome || ''));
+  const op = radio[radio.length - 1];   // a operadora mais nova (quem acabou de chegar ao rádio)
+  const p = op ? pessoaT(op) : colonoQualquer(3), xo = vx - 34;
+  const r = ator(p.pal, { x: xo, chao, dir: 1, maoF: { x: vx - 6, y: vy + vh + 6 }, maoT: { x: vx + 4, y: vy + vh + 10 }, cabeca: -2 }, t, 3);
+  R(r.cab.x - 9, r.cab.y - 8, 18, 3, '#2a2140'); R(r.cab.x - 10, r.cab.y - 6, 4, 8, '#2a2140'); R(r.cab.x + 6, r.cab.y - 6, 4, 8, '#2a2140');   // fone
+  const v = cena.votacao || {}, pergunta = k > 0.55;
+  return () => {
+    etiquetaT(p.nome, r.cab, 3)();
+    texto('SINAL REPETINDO', W / 2, (meio + 14) * TE, 26, '#4ed37a', { maxW: W - 120 });
+    if (pergunta) { texto(v.tela || 'VOTAÇÃO DA COLÔNIA', W / 2, 260, 44, '#ffffff', { maxW: W - 100 }); texto('COMENTA SIM OU NÃO!', W / 2, 330, 32, COR.ouro, { maxW: W - 120 }); }
+  };
+}
 // ---- ep. 10: resultado SIM da "expedição pro norte": o rover puxa o reboque da equipe pelas dunas seguindo as marcas
 // estranhas (zigue-zague, não são do nosso pneu) até o vento apagar a trilha → acampamento com barraca inflável à noite
 function tomadaExpTravessia(t, k) {
@@ -2770,8 +3113,12 @@ function prepararTomadas() {
   const add = (ini, fim, tipo, cena) => { if (fim - ini > 0.8) TOMADAS.push({ ini, fim, tipo, cena }); };
   const prob = EP.cenas.find((c) => c.tipo === 'problema'), sol = EP.cenas.find((c) => c.tipo === 'solucao');
   const redemoinho = EP.problema && EP.problema.id === 'redemoinho';
+  const roboCarga = EP.problema && EP.problema.id === 'robo-carga-parado';
   if (prob && redemoinho) add(prob.fala_inicio + 0.9, prob.fim - 0.2, 'redemoinho', prob);
-  else if (prob) {
+  else if (prob && roboCarga) {   // "Um dos robôs de carga travou no meio do caminho. Poeira dentro das juntas das rodas."
+    const po = palavraEm(prob, /^poeira/i) ?? prob.fala_inicio + (prob.fim - prob.fala_inicio) * 0.6;
+    add(prob.fala_inicio + 0.3, po - 0.05, 'roboTrava', prob); add(po - 0.05, prob.fim - 0.2, 'roboJunta', prob);
+  } else if (prob) {
     const a = prob.fala_inicio + 1.4, d = prob.fim - a;
     add(a, a + d * 0.45, 'monitor', prob); add(a + d * 0.45, prob.fim - 0.25, ehVentania() ? 'ventania' : 'alarme', prob);
   }
@@ -2783,6 +3130,11 @@ function prepararTomadas() {
     const depois = palavraEm(sol, /^depois/i, espera) ?? espera + (sol.fim - espera) * 0.5;
     add(a, todo - 0.1, 'alertaHeroi', sol); add(todo - 0.1, espera, 'corrida', sol);
     add(espera, depois - 0.05, 'abrigo', sol); add(depois - 0.05, sol.fim - 0.2, 'conserto', sol);
+  } else if (sol && roboCarga) {   // "...reinstala o programa do robô e troca um sensor queimado. De volta ao trabalho."
+    const a = palavraEm(sol, /^reinstala/i) ?? sol.fala_inicio + (sol.fim - sol.fala_inicio) * 0.45;
+    const tr = palavraEm(sol, /^troca/i, a) ?? a + (sol.fim - a) * 0.4;
+    const dv = palavraEm(sol, /^volta/i, tr) ?? tr + (sol.fim - tr) * 0.6;
+    add(a - 1.2, tr - 0.05, 'roboPrograma', sol); add(tr - 0.05, dv - 0.4, 'roboSensor', sol); add(dv - 0.4, sol.fim - 0.2, 'roboVolta', sol);
   } else if (sol && ehVentania()) {   // "amarra as lonas com cabo de aço e fecha as persianas de metal"
     const a = palavraEm(sol, /^amarra/i) ?? sol.fala_inicio + (sol.fim - sol.fala_inicio) * 0.3;
     const f = palavraEm(sol, /^fecha/i, a) ?? a + (sol.fim - a) * 0.55;
@@ -2817,7 +3169,8 @@ function prepararTomadas() {
   } else if (FUND) add(FUND.ini, FUND.fim, 'fundacao', FUND.c);
   // refino (ep. 8): chegada de quem entrou, batismo da cratera, resultado do telescópio, inauguração e assembleia
   const bv = EP.cenas.find((c) => c.tipo === 'boas_vindas');
-  if (bv) add(bv.fala_inicio + 0.2, (palavraEm(bv, /^casa/i, bv.fala_inicio + 1) ?? bv.fim) - 0.35, 'boasVindas', bv);
+  const BV_DO_EP = { 12: 'boasVindasRover' };
+  if (bv) add(bv.fala_inicio + 0.2, (palavraEm(bv, /^procur/i, bv.fala_inicio + 1) ?? palavraEm(bv, /^casa/i, bv.fala_inicio + 1) ?? bv.fim) - 0.35, BV_DO_EP[EP.numero] || 'boasVindas', bv);
   const cr = EP.cenas.find((c) => c.tipo === 'cratera');
   if (cr) { const f = (cr.focos || []).find((x) => x.alvo.startsWith('cratera:')); add(cr.fala_inicio + 0.3, (f ? f.t : cr.fim) - 0.1, 'cratera', cr); }
   const res = EP.cenas.find((c) => c.tipo === 'resultado' && c.votacao && c.votacao.id === 'telescopio' && c.votacao.resultado === 'sim');
@@ -2826,6 +3179,8 @@ function prepararTomadas() {
     const entao = palavraEm(res, /^ent[aã]o/i, teto) ?? teto + (res.fim - teto) * 0.4;
     add(teto - 0.6, entao - 0.05, 'telescopioTeto', res); add(entao - 0.05, res.fim - 0.2, 'plantaComando', res);
   }
+  const mod = EP.cenas.find((c) => c.tipo === 'resultado' && c.votacao && c.votacao.id === 'pintar-modulo' && c.votacao.resultado === 'sim');
+  if (mod) add((palavraEm(mod, /^assim/i) ?? mod.fala_inicio + 1.5) - 0.2, mod.fim - 0.2, 'moduloPlano', mod);
   // falas da missão que contam uma ação ganham a animação dela (não só o boneco andando no mapa)
   for (const m of EP.cenas.filter((c) => c.tipo === 'missao' && c.acao !== 'ligar')) {
     if (/amostra/i.test(m.fala) && !TOMADAS.some((x) => x.cena === m)) add(m.fala_inicio + 0.2, m.fim - 0.2, 'amostra', m);
@@ -2834,7 +3189,8 @@ function prepararTomadas() {
   if (lig && (lig.tomadas || []).length) for (const [ini, fim, tipo] of trechosDasEtapas(lig)) add(ini, fim, tipo, lig);
   else if (lig) add(lig.fala_inicio + 0.1, lig.fim - 0.2, 'inauguracao', lig);
   const vt = EP.cenas.find((c) => c.tipo === 'votacao');
-  if (vt) add(vt.fala_inicio + 0.3, (palavraEm(vt, /^escreve/i, vt.fala_inicio + 2) ?? vt.fim) - 0.2, 'assembleia', vt);
+  if (vt && vt.votacao && vt.votacao.id === 'sinal-nave') add(vt.fala_inicio + 0.2, vt.fim - 0.2, 'sinalCeu', vt);
+  else if (vt) add(vt.fala_inicio + 0.3, (palavraEm(vt, /^escreve/i, vt.fala_inicio + 2) ?? vt.fim) - 0.2, 'assembleia', vt);
   // Correio da colônia: uma tomada só do primeiro ao último comentário respondido (o estúdio não corta no meio)
   const correio = EP.cenas.filter((c) => c.tipo === 'correio');
   if (correio.length) add(correio[0].inicio + 0.25, correio[correio.length - 1].fim - 0.15, 'correio', correio[0]);
@@ -2871,6 +3227,9 @@ function desenharTomada(tm, t) {
                   oxiFiltro: tomadaOxiFiltro, oxiValvula: tomadaOxiValvula, oxiPrimeiroAr: tomadaOxiPrimeiroAr,
                   oficRodo: tomadaOficRodo, oficEstacas: tomadaOficEstacas,
                   oficParedes: tomadaOficParedes, oficTelhado: tomadaOficTelhado, oficPonte: tomadaOficPonte, oficTorque: tomadaOficTorque,
+                  oficPrograma: tomadaOficPrograma, oficPortao: tomadaOficPortao, cantAspirador: tomadaCantAspirador, cantSacos: tomadaCantSacos,
+                  roboTrava: tomadaRoboTrava, roboJunta: tomadaRoboJunta, roboPrograma: tomadaRoboPrograma, roboSensor: tomadaRoboSensor, roboVolta: tomadaRoboVolta,
+                  boasVindasRover: tomadaBoasVindasRover, moduloPlano: tomadaModuloPlano, sinalCeu: tomadaSinalCeu,
                   rosto: tomadaRosto,
                   expTravessia: tomadaExpTravessia, expAcampamento: tomadaExpAcampamento,
                   voltaRover: tomadaVoltaRover, voltaMensagem: tomadaVoltaMensagem };
