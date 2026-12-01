@@ -345,6 +345,45 @@ function camara(t, o = {}) {
   for (let i = 0; i < 30; i++) { const q = (t * 0.03 + hash(i, 92)) % 1; A(0.35, () => R(hash(i, 93) * PW + Math.sin(t * 0.5 + i) * 6, PH - q * PH, 1, 1, '#9ff5e2')); }
 }
 
+// ---------------------------------------------------------------- peças da Parte 4
+// a trinca no visor do parceiro com as voltas de fita prateada (e, se tiver, a ponta solta, o gelo e a bolsinha)
+function trincaFita(x, y, e, t, o = {}) {
+  const s = (v) => v * e;
+  const pts = [[8, -22], [2, -10], [7, -2], [-4, 9], [0, 17]];
+  for (let i = 1; i < pts.length; i++) seg({ x: x + s(pts[i - 1][0]), y: y + s(pts[i - 1][1]) }, { x: x + s(pts[i][0]), y: y + s(pts[i][1]) }, Math.max(1, s(0.6)), '#eef0f8');
+  for (let v = 0; v < 3; v++) {
+    const solta = o.solta && v === 1, lev = solta ? 0.5 + Math.sin(t * 18) * 0.25 : o.assenta && v === 1 ? 0.5 * (1 - clamp(o.assenta * 1.5)) : 0;
+    g.save(); g.translate(x + s(2), y + s(-8 + v * 9)); g.rotate(-0.25 + v * 0.12);
+    R(s(-16), s(-2), s(16), s(4), '#aeb4c4'); R(s(-16), s(-2), s(16), s(0.8), '#e4e6f0');
+    g.rotate(-lev); R(0, s(-2), s(16), s(4), '#aeb4c4'); R(0, s(-2), s(16), s(0.8), '#e4e6f0');
+    g.restore();
+  }
+  if (o.solta) for (let i = 0; i < 16; i++) { const q = (t * 2.2 + i / 16) % 1, a = -0.9 + hash(i, 61) * 0.8; A(1 - q, () => R(x + s(10) + Math.cos(a) * q * s(40), y + Math.sin(a) * q * s(40), Math.max(1, s(0.8)), Math.max(1, s(0.8)), '#ffffff')); }
+  if (o.gelo) for (let i = 0; i < 40; i++) A(0.5 * (1 - (o.assenta || 0)), () => R(x + (hash(i, 62) - 0.5) * s(36), y + (hash(i, 63) - 0.5) * s(46), Math.max(1, s(0.7)), Math.max(1, s(0.7)), '#e8f8ff'));
+  if (o.bolsa) { R(x - s(7), y - s(9), s(14), s(10), '#ff8a3d'); R(x - s(7), y - s(9), s(14), s(1.2), '#ffc27a'); brilho(x, y - s(4), s(16), '#ff8a3d', 0.35 + 0.15 * Math.sin(t * 3)); }
+}
+// os fios do jardim crescendo na parede sempre alguns metros à frente (fixos em profundidade, mesmo com vocês andando)
+function fiosNaFrente(V, t, t0) {
+  for (let i = 0; i < 26; i++) {
+    const z = 2.4 + hash(i, 71) * 2.4, s = V.sc(z), lado = i % 2 ? 1 : -1, a = lado > 0 ? 0.2 + hash(i, 72) * 0.7 : Math.PI - 0.2 - hash(i, 72) * 0.7;
+    const bx = V.vx + Math.cos(a) * 225 * s, by = V.vy + 95 * s - Math.sin(a) * 205 * s;
+    const nx = -Math.cos(a), ny = Math.sin(a), h = (10 + hash(i, 73) * 14) * s * 0.5, on = 0.35 + 0.65 * onda7(t, t0 + hash(i, 74) * 0.8);
+    let pa = { x: bx, y: by };
+    for (let j = 1; j <= 6; j++) { const u = j / 6, pb = { x: bx + nx * h * u + Math.sin(t + i + u * 3) * s, y: by + ny * h * u - u * h * 0.4 }; A(on, () => seg(pa, pb, Math.max(1, s * 0.5), i % 3 ? '#38e0bd' : '#a77dff')); pa = pb; }
+    brilho(pa.x, pa.y, 5 * s, '#38e0bd', on * 0.6);
+  }
+}
+// gelo no tubo: crosta branca nas paredes perto e pingentes no arco
+function geloTubo(V, t) {
+  for (let i = 0; i < 70; i++) {
+    const z = 0.3 + hash(i, 81) * 5, s = V.sc(z), a = hash(i, 82) * Math.PI;
+    const x = V.vx + Math.cos(a) * 228 * s, y = V.vy + 95 * s - Math.sin(a) * 208 * s;
+    A(0.55 * (1 - z / 6), () => R(x, y, 3 * s, 1.5 * s, '#cfeeff'));
+    if (a > 1.1 && a < 2.0 && hash(i, 83) > 0.4) A(0.7 * (1 - z / 6), () => seg({ x, y }, { x, y: y + (4 + hash(i, 84) * 8) * s }, Math.max(1, s * 0.6), '#e8f8ff'));
+  }
+  luz(() => A(0.06, () => R(0, 0, PW, PH, '#4a7ab0')));
+}
+
 // ---------------------------------------------------------------- cenários (t = tempo, k = 0..1 no plano, p = parâmetros, kf = 0..1 na fala)
 const CENAS = {
   radio(t, k, p, kf) {
@@ -498,8 +537,14 @@ const CENAS = {
     R(200, 170, 80, 60, '#8a4a2a'); R(196, 166, 88, 8, '#a85a32'); R(206, 172, 68, 6, '#3a2418');
     A(0.25, () => { g.fillStyle = '#bff8ff'; g.beginPath(); g.ellipse(240, 166, 46, 70, 0, Math.PI, 0); g.fill(); });
     g.strokeStyle = '#bff8ff'; g.lineWidth = 1; g.beginPath(); g.ellipse(240, 166, 46, 70, 0, Math.PI, 0); g.stroke();
-    const cresce = p.broto ? saida(kf * 1.4) : 0;
-    if (cresce > 0) { seg({ x: 240, y: 172 }, { x: 240 + Math.sin(t) * 2, y: 172 - 34 * cresce }, 2, COR.ok); if (cresce > 0.6) { R(232, 172 - 34 * cresce, 7, 4, '#6be08a'); R(242, 168 - 34 * cresce, 7, 4, '#6be08a'); } }
+    const cresce = p.virado ? 1 : p.broto ? saida(kf * 1.4) : 0, lean = p.virado ? 8 + Math.sin(t * 0.5) : 0;
+    if (cresce > 0) {
+      const meio = { x: 240 + lean * 0.3 + Math.sin(t) * 1, y: 172 - 17 * cresce }, ponta = { x: 240 + lean + Math.sin(t) * 2, y: 172 - 34 * cresce };
+      seg({ x: 240, y: 172 }, meio, 2, COR.ok); seg(meio, ponta, 2, COR.ok);
+      if (cresce > 0.6) { R(ponta.x - 8, ponta.y, 7, 4, '#6be08a'); R(ponta.x + 2, ponta.y - 4, 7, 4, '#6be08a'); }
+      if (p.gelo) brilho(ponta.x, ponta.y, 16, '#6be08a', 0.2 + 0.3 * onda7(t));
+    }
+    if (p.gelo) for (let i = 0; i < 70; i++) { const a = Math.PI + hash(i, 72) * Math.PI, r = 0.92 + hash(i, 73) * 0.1; A(0.5 + 0.3 * hash(i, 74), () => R(240 + Math.cos(a) * 46 * r, 166 + Math.sin(a) * 70 * r, 2, 2, '#e8f8ff')); }
     else R(236, 170, 8, 4, '#c9a24a');
     if (p.gota) { const q = (t * 0.7) % 1; R(240, 96 + q * 70, 2, 4, '#8fe6ff'); }
     rotulo('SEMENTE DE BATATA · LACRADA', 240, 40, '#c9ced9', 20);
@@ -554,6 +599,36 @@ const CENAS = {
       g.fillStyle = '#6e4430'; g.beginPath(); g.ellipse(240, 104, 50, 10, 0, 0, Math.PI * 2); g.fill();
       for (let i = 0; i < 7; i++) if (kf * 9 > i) circ(150 + i * 30 + hash(i, 77) * 10, 150 + hash(i, 78) * 40, 4, '#05040a');
       rotulo('ARSIA MONS · 7 CLARABOIAS', 240, 40, COR.ouro, 20); rotulo('MARS ODYSSEY · NASA · 2007', 240, 236, '#c9ced9', 16);
+    } else if (f === 'gelotubo') {   // tubo de lava em corte: o sol para na superfície, lá embaixo o gelo fica
+      R(0, 0, PW, 80, '#2a1a14'); circ(60, 30, 16, '#ffe58a');
+      for (let i = 0; i < 6; i++) { const x = 110 + i * 56; A(0.6, () => seg({ x: x - 24, y: 8 }, { x, y: 76 }, 1, '#ffe58a')); R(x - 3, 76, 6, 2, COR.alerta); }
+      R(0, 80, PW, PH, '#4a2c24'); for (let i = 0; i < 80; i++) R(hash(i, 3) * PW, 84 + hash(i, 4) * 180, 3, 2, '#3a2018');
+      g.fillStyle = '#0a0810'; g.beginPath(); g.ellipse(240, 176, 170, 50, 0, 0, Math.PI * 2); g.fill();
+      R(80, 196, 320 * saida(kf * 1.5), 20, '#9fd8ff'); A(0.5, () => R(80, 196, 320 * saida(kf * 1.5), 3, '#ffffff'));
+      for (let i = 0; i < 14; i++) { const x = 110 + i * 20, h = 6 + hash(i, 8) * 12; if (kf * 2 > i / 14) seg({ x, y: 130 + hash(i, 9) * 6 }, { x, y: 130 + h }, 2, '#cfeeff'); }
+      rotulo('O SOL NÃO ENTRA', 300, 100, COR.ouro, 16); rotulo('TERRA · SÉCULOS   MARTE · MUITO MAIS', 240, 250, '#bff8ff', 14);
+    } else if (f === 'fitafrio') {   // a mesma fita no calor e no frio
+      R(0, 0, PW / 2, PH, '#1c1410'); R(PW / 2, 0, PW / 2, PH, '#0c1420');
+      R(40, 130, 160, 30, '#6b6f86'); R(50, 138, 140, 12, '#aeb4c4'); rotulo('+20 °C · GRUDA', 120, 210, '#ffc27a', 18);
+      R(280, 130, 160, 30, '#6b6f86'); const lev = saida(kf * 1.6) * 0.6;
+      g.save(); g.translate(300, 144); g.rotate(-lev); R(0, -6, 130, 12, '#aeb4c4'); g.restore();
+      for (let i = 0; i < 30; i++) A(0.7, () => R(280 + hash(i, 5) * 160, 120 + hash(i, 6) * 50, 2, 2, '#e8f8ff'));
+      rotulo('−30 °C · NÃO GRUDA', 360, 210, '#8fe6ff', 18); rotulo('A COLA VIRA PLÁSTICO DURO', 240, 40, COR.ouro, 18);
+    } else if (f === 'apollo') {   // a mangueira de emergência das Apollo 15-17, ligando as mochilas de dois astronautas
+      R(0, 0, PW, PH, '#0a0a12'); for (let i = 0; i < 60; i++) R(hash(i, 1) * PW, hash(i, 2) * 150, 1, 1, '#c9ced9');
+      R(0, 200, PW, PH, '#6a6a72'); for (let i = 0; i < 30; i++) circ(hash(i, 3) * PW, 210 + hash(i, 4) * 50, 2 + hash(i, 5) * 5, '#55555c');
+      astronauta(170, 200, t, { esc: 1.6 }); astronauta(310, 200, t, { esc: 1.6, dir: -1 });
+      g.strokeStyle = '#e4e6f0'; g.lineWidth = 3; g.beginPath(); g.moveTo(156, 170); g.bezierCurveTo(200, 236, 280, 236, 324, 170); g.stroke();
+      for (let i = 0; i < 5; i++) { const u = ((t * 0.4 + i / 5) % 1), x = lerp(156, 324, u), y = 170 + Math.sin(u * Math.PI) * 50; R(x - 1, y - 1, 3, 3, '#8fe6ff'); }
+      rotulo('APOLLO 15 · 16 · 17 · NASA', 240, 36, COR.ouro, 20); rotulo('MANGUEIRA DE EMERGÊNCIA ENTRE DOIS TRAJES', 240, 252, '#c9ced9', 14);
+    } else if (f === 'perclorato') {   // água pura congela; água com perclorato segue líquida perto de -70 °C
+      R(0, 0, PW, PH, '#0b0d16');
+      const pote = (x, cor) => { R(x - 50, 90, 100, 110, '#1a2030'); R(x - 46, 94, 92, 102, '#0b0d16'); R(x - 46, 120, 92, 76, cor); };
+      pote(140, '#bfe6ff'); for (let i = 0; i < 8; i++) seg({ x: 100 + i * 11, y: 124 }, { x: 108 + i * 11, y: 190 }, 1, '#ffffff');
+      pote(340, '#1e4a8a'); for (let i = 0; i < 4; i++) A(0.6, () => R(300 + ((t * 20 + i * 23) % 80), 122 + Math.sin(t * 3 + i) * 2, 10, 1, '#8fe6ff'));
+      rotulo('ÁGUA PURA', 140, 66, '#c9ced9', 16); rotulo('CONGELA A 0 °C', 140, 222, '#bfe6ff', 16);
+      rotulo('COM PERCLORATO', 340, 66, '#c9ced9', 16); rotulo('LÍQUIDA ATÉ ~−70 °C', 340, 222, COR.ouro, 16);
+      rotulo('PHOENIX · NASA · 2008', 240, 254, '#9aa0b5', 14);
     } else if (f === 'armstrong') { // o limite de Armstrong: abaixo de ~62 hPa a água do corpo ferve a 37 °C
       R(120, 40, 40, 180, '#1a1424'); R(320, 40, 40, 180, '#1a1424');
       R(120, 214, 40, 6, COR.alerta); R(320, 220 - 180 * saida(kf * 1.5) * 0.62, 40, 180 * saida(kf * 1.5) * 0.62, '#5ef2d0');
@@ -598,6 +673,7 @@ const CENAS = {
     const f = Math.floor(t * 24);
     for (let i = 0; i < 900; i++) R(72 + hash(i, f) * 336, 42 + hash(i + 900, f) * 186, 2, 1, hash(i, f + 1) > 0.5 ? '#5a5a66' : '#2a2a33');
     if (p.fantasma && Math.floor(t * 1.3) % 3 === 0) rotulo('...BATA...', 240, 135, 'rgba(143,230,255,0.55)', 30);
+    if (p.texto && hash(Math.floor(t * 8), 5) > 0.25) rotulo(p.texto, 240 + (hash(f, 6) - 0.5) * 4, 135, 'rgba(143,230,255,0.75)', 18);
   },
   mapa(t, k, p, kf) {
     R(0, 0, PW, PH, '#1a120e');
@@ -731,10 +807,13 @@ const CENAS = {
   dupla(t, k, p, kf) {
     // plano médio: os dois capacetes frente a frente (você à esquerda)
     const noite = !!p.noite;
-    ceu(noite, 0.1, t); dunas(PH * 0.62, t, noite ? [COR.duna2, COR.duna] : ['#8a5a3a', '#6e4430']);
-    const pula = p.riso ? Math.abs(Math.sin(t * 9)) * 3 : 0;
-    capacete(150, 150, 2.1, PESSOA.voce.faixa, 1, t, { respira: true });
+    if (p.caverna) { tunel(t, { acende: 0.55, vx: 240, vy: 92 }); A(0.45, () => R(0, 0, PW, PH, '#04030a')); }
+    else { ceu(noite, 0.1, t); dunas(PH * 0.62, t, noite ? [COR.duna2, COR.duna] : ['#8a5a3a', '#6e4430']); }
+    const pula = p.riso ? Math.abs(Math.sin(t * 9)) * 3 : 0, pulaVc = p.risoVoce ? Math.abs(Math.sin(t * 9)) * 3 : 0;
+    capacete(150, 150 - pulaVc, 2.1, PESSOA.voce.faixa, 1, t, { respira: true });
     capacete(330, 150 - pula, 2.1, PESSOA.vinny.faixa, -1, t + 1.3, { respira: true });
+    if (p.trinca) trincaFita(313, 154 - pula, 1.0, t, { bolsa: p.fita2 });
+    if (p.caverna) { brilho(182, 112 - pulaVc, 12, '#fff4c2', 0.7); brilho(298, 112 - pula, 12, '#fff4c2', 0.7); }
     if (noite) A(0.45, () => R(0, 0, PW, PH, '#05040a'));
   },
   recarga(t, k, p, kf) {
@@ -977,6 +1056,8 @@ const CENAS = {
         feixe(C.lamp.x, C.lamp.y, ang, 260, 0.16, p.apaga ? 0.42 : 0.26);
       }
     }
+    if (p.gelo) geloTubo(V, t);
+    if (p.fios) fiosNaFrente(V, t, c.plano_ini);
     pedrasFrente(t);
   },
   jardim(t, k, p, kf, c) {
@@ -1133,6 +1214,214 @@ const CENAS = {
     // a borda do seu capacete (você está deitado de costas)
     A(0.9, () => { g.fillStyle = '#05040a'; g.beginPath(); g.rect(0, 0, PW, PH); g.ellipse(cx, cy + 10, 250, 150, 0, 0, Math.PI * 2); g.fill('evenodd'); });
   },
+  // ---------------------------------------------------------------- Parte 4 (o túnel, o lago e a claraboia)
+  ligados(t, k, p, kf, c) {
+    // de lado: você (com o cilindro nas costas) e o parceiro, ligados pela mangueira; o relógio do ar no alto
+    tunel(t, { acende: 0.45, vx: 240, vy: 84, t0: c.plano_ini }); A(0.5, () => R(0, 0, PW, PH, '#04030a'));
+    R(0, 238, PW, PH, '#07050d');
+    const V = colono(150, 250, t, { quem: 'voce', esc: 2.6, pose: 'parado' }), B = colono(330, 250, t, { quem: 'vinny', esc: 2.6, dir: -1, pose: 'parado', fase: 1.3 });
+    const cx = 116, cy = 186;   // o cilindro preso na mochila
+    R(cx - 9, cy - 34, 18, 52, '#e4e6f0'); R(cx - 9, cy - 34, 18, 3, '#ffffff'); R(cx - 4, cy - 42, 8, 8, '#6b6f86'); R(cx - 9, cy - 10, 18, 6, COR.ciano);
+    g.strokeStyle = '#1b1530'; g.lineWidth = 4; g.beginPath(); g.moveTo(cx, cy - 42); g.bezierCurveTo(200, 110, 270, 250, 322, 196); g.stroke();
+    g.strokeStyle = '#3a3352'; g.lineWidth = 2; g.stroke();
+    for (let i = 0; i < 6; i++) {
+      const u = ((t * 0.5 + i / 6) % 1), a = 1 - u;
+      const x = a * a * a * cx + 3 * a * a * u * 200 + 3 * a * u * u * 270 + u * u * u * 322, y = a * a * a * (cy - 42) + 3 * a * a * u * 110 + 3 * a * u * u * 250 + u * u * u * 196;
+      R(x - 1, y - 1, 3, 3, '#8fe6ff');
+    }
+    feixe(V.lamp.x, V.lamp.y, 0, 160, 0.18, 0.2); feixe(B.lamp.x, B.lamp.y, Math.PI, 160, 0.18, 0.2);
+    const troca = p.para && kf > 0.45, txt = 'AR ATÉ ' + (troca ? p.para : p.ate);
+    painel(170, 18, 140, 34, '#07060f'); rotulo(txt, 240, 40, troca ? (Math.floor(t * 4) % 2 ? COR.alerta : '#ffffff') : '#5ef2d0', 16);
+    if (troca) rotulo('−11 MIN', 240, 66, COR.alerta, 16);
+  },
+  fita(t, k, p, kf, c) {
+    // close no capacete do parceiro: a trinca, as voltas de fita, o gelo, a luva por cima e a bolsinha térmica
+    R(0, 0, PW, PH, '#04030a'); brilho(400, 60, 180, '#38e0bd', 0.12 + 0.12 * onda7(t, c.plano_ini));
+    capacete(250, 120, 4.4, PESSOA.vinny.faixa, -1, t);
+    trincaFita(215, 129, 2.1, t, { solta: p.solta, bolsa: p.bolsa, assenta: p.assenta ? kf : 0, gelo: p.gelo });
+    if (p.mao) {   // a sua luva tapando a trinca
+      const yy = 118 + Math.sin(t * 3) * 1.5;
+      seg({ x: PW + 20, y: 250 }, { x: 290, y: yy + 30 }, 26, '#c9ced9'); seg({ x: PW + 20, y: 246 }, { x: 292, y: yy + 26 }, 20, '#e4e6f0');
+      R(296, yy + 18, 30, 6, PESSOA.voce.faixa);
+      g.fillStyle = '#9aa0b5'; g.beginPath(); g.ellipse(232, yy + 10, 42, 30, -0.3, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#b8bccb'; g.beginPath(); g.ellipse(228, yy + 6, 36, 24, -0.3, 0, Math.PI * 2); g.fill();
+      for (let i = 0; i < 4; i++) R(196 + i * 14, yy - 14 + i * 3, 10, 4, '#8a8fa4');
+    }
+  },
+  inventario(t, k, p, kf, c) {
+    // o que sobrou, no chão do túnel, sob a sua lanterna; os itens entram um a um
+    R(0, 0, PW, PH, '#05040a'); brilho(240, 40, 220, '#38e0bd', 0.06 + 0.08 * onda7(t, c.plano_ini));
+    g.fillStyle = '#120e1a'; g.fillRect(0, 110, PW, PH);
+    for (let j = 0; j < 12; j++) { const y = 110 + j * j * 1.2; A(0.5, () => R(0, y, PW, 1, '#1a1424')); }
+    for (let i = 0; i < 120; i++) A(0.5, () => R(hash(i, 11) * PW, 112 + hash(i, 12) * 158, 3, 1, '#241d2e'));
+    luz(() => { const gr = g.createRadialGradient(240, 190, 10, 240, 190, 230); gr.addColorStop(0, 'rgba(255,244,200,0.28)'); gr.addColorStop(1, 'rgba(255,244,200,0)'); g.fillStyle = gr; g.fillRect(0, 0, PW, PH); });
+    const ITENS = ['LANTERNA', 'LANTERNA', '30 M DE CABO', '1/3 DE FITA', 'CADERNO', 'SEMENTE'];
+    const n = p.n || 6, de = p.de || 0;
+    for (let i = 0; i < n; i++) {
+      const sur = i < de ? 1 : clamp(kf * (n - de) * 1.3 - (i - de)), x = 60 + i * 72, y = 176 - (1 - saida(sur)) * 12;
+      if (sur <= 0) continue;
+      A(sur, () => {
+        g.save(); g.translate(x, y); g.scale(1.9, 1.9); g.translate(-x, -y);
+        if (i < 2) { R(x - 14, y - 8, 28, 12, '#4a4e64'); R(x + 14, y - 10, 6, 16, '#9aa0b5'); brilho(x + 20, y - 2, 14, '#fff4c2', 0.6); }
+        if (i === 2) for (let r = 6; r < 20; r += 4) { g.strokeStyle = '#e2603b'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y - 2, r, r * 0.55, 0, 0, Math.PI * 2); g.stroke(); }
+        if (i === 3) { g.strokeStyle = '#aeb4c4'; g.lineWidth = 5; g.beginPath(); g.ellipse(x, y - 2, 10, 6, 0, 0, Math.PI * 2); g.stroke(); }
+        if (i === 4) { R(x - 14, y - 12, 28, 20, '#8a6a42'); R(x - 14, y - 12, 4, 20, '#5a4024'); R(x - 8, y - 6, 18, 1, '#c9a24a'); }
+        if (i === 5) { R(x - 10, y - 6, 20, 14, '#8a4a2a'); A(0.35, () => { g.fillStyle = '#bff8ff'; g.beginPath(); g.ellipse(x, y - 6, 11, 14, 0, Math.PI, 0); g.fill(); }); R(x - 12, y + 6, 24, 5, '#ff8a3d'); brilho(x, y + 8, 12, '#ff8a3d', 0.35); }
+        g.restore();
+        rotulo(ITENS[i], x, 226, i === 5 ? COR.ouro : '#c9ced9', 13);
+      });
+    }
+  },
+  escuro(t, k, p, kf, c) {
+    // só a sua lanterna e o pulso da parede: a cada 7 s o túnel aparece inteiro e some de novo
+    // na fala das sombras, o pulso vem logo depois de "no pulso seguinte" (e não quando o ciclo quiser)
+    const pul = p.sombras ? Math.max(onda7(t, c.plano_ini), t > c.inicio + 1.4 ? Math.exp(-(t - c.inicio - 1.4) * 0.5) : 0) : onda7(t, c.plano_ini);
+    tunel(t, { acende: 0.1 + 0.9 * pul, t0: c.plano_ini, vx: 260, vy: 104 });
+    A(clamp(0.88 - pul * 0.7), () => R(0, 0, PW, PH, '#010003'));
+    const ligada = p.apaga ? (kf < 0.55 ? Math.floor(t * 9) % 4 !== 0 : kf < 0.7 && Math.floor(t * 14) % 2 === 0) : false;
+    const V = colono(150, 252, t, { quem: 'voce', esc: 2.0, pose: 'parado' }), B = colono(200, 254, t, { quem: 'vinny', esc: 2.0, pose: 'parado', fase: 1 });
+    if (p.sombras) {   // no pulso, três sombras na parede da direita: as duas de vocês e uma terceira, mais alta, atrás
+      const forte = clamp(pul * 1.6) * clamp((t - c.inicio) / 0.8);
+      A(forte * 0.9, () => { const gr = g.createRadialGradient(376, 120, 10, 376, 120, 120); gr.addColorStop(0, '#5a8a80'); gr.addColorStop(1, 'rgba(20,40,40,0)'); g.fillStyle = gr; g.fillRect(250, 0, 240, 240); });
+      const sombra = (x, h, inc) => A(forte * 0.85, () => { g.fillStyle = '#020104'; g.beginPath(); g.ellipse(x, 160 - h * 0.55, 9, 12, inc, 0, Math.PI * 2); g.fill(); g.fillRect(x - 11, 160 - h * 0.45, 22, h * 0.75); });
+      sombra(330, 90, 0); sombra(372, 92, 0); sombra(420, 122, 0.15);
+      A(forte * 0.5, () => R(410, 40, 22, 3, '#020104'));
+    }
+    const angV = p.vira ? lerp(-0.12, Math.PI + 0.2, suave(clamp(kf * 2.5))) : -0.12 + Math.sin(t * 0.6) * 0.25;
+    feixe(V.lamp.x, V.lamp.y, angV, 280, 0.16, 0.34);
+    if (ligada) feixe(B.lamp.x, B.lamp.y, -0.05, 260, 0.16, 0.3);
+    pedrasFrente(t);
+  },
+  lago(t, k, p, kf, c) {
+    // a câmara do lago: teto em arco, parede do fundo com veios, o lago preto que espelha tudo, as luzes 4·1·7 por baixo
+    const t0 = c.plano_ini, pul = onda7(t, t0);
+    R(0, 0, PW, PH, '#030207');
+    g.fillStyle = '#0e0a16'; g.beginPath(); g.ellipse(240, 150, 300, 150, 0, Math.PI, 0); g.fill();
+    for (let i = 0; i < 9; i++) { const a = 0.25 + i * 0.33, x = 240 + Math.cos(a) * 280, y = 150 - Math.sin(a) * 140; A(0.25 + 0.6 * pul, () => seg({ x, y }, { x: x + Math.sin(i) * 20, y: 150 }, 1.5, i % 3 ? '#38e0bd' : '#a77dff')); }
+    for (let i = 0; i < 18; i++) {   // pingentes de pedra e gelo pendurados no teto, espelhados no lago
+      const x = 20 + i * 26 + hash(i, 27) * 10, top = 150 - Math.sqrt(Math.max(0, 1 - Math.pow((x - 240) / 300, 2))) * 150, h = 10 + hash(i, 28) * 26;
+      g.fillStyle = i % 3 ? '#1a1424' : '#2a3a4a'; g.beginPath(); g.moveTo(x - 4, top - 2); g.lineTo(x + 4, top - 2); g.lineTo(x, top + h); g.fill();
+      if (i % 3 === 0) A(0.3 + 0.4 * pul, () => R(x, top + h - 2, 1, 2, '#cfeeff'));
+    }
+    R(0, 128, PW, 22, '#120e1a'); for (let i = 0; i < 40; i++) A(0.5, () => R(hash(i, 21) * PW, 130 + hash(i, 22) * 18, 4, 1, '#241d2e'));
+    // a luz que cai lá do outro lado (a claraboia)
+    luz(() => { const gr = g.createLinearGradient(0, 0, 0, 150); gr.addColorStop(0, 'rgba(190,210,255,0)'); gr.addColorStop(1, 'rgba(190,210,255,0.18)'); g.fillStyle = gr; g.beginPath(); g.moveTo(392, 0); g.lineTo(408, 0); g.lineTo(426, 148); g.lineTo(380, 148); g.fill(); });
+    // o lago: espelho com ondulação lenta
+    g.fillStyle = '#020106'; g.fillRect(0, 150, PW, 92);
+    for (let y = 152; y < 240; y += 3) { const d = (y - 150) / 90, off = Math.sin(t * 0.8 + y * 0.3) * 3 * d; A(0.25 * (1 - d) + 0.05, () => R(off, y, PW, 1, '#0c1020')); }
+    for (let i = 0; i < 9; i++) { const a = 0.25 + i * 0.33, x = 240 + Math.cos(a) * 280; A((0.1 + 0.3 * pul) * 0.8, () => R(x + Math.sin(t + i) * 2, 154, 2, 40, i % 3 ? '#38e0bd' : '#a77dff')); }
+    A(0.14, () => R(392, 152, 26, 60, '#bed2ff'));
+    if (p.luzes) {   // 4 · 1 · 7 luzes debaixo da água, acendendo em grupos
+      const q = ((t - t0) % 7 + 7) % 7, grupos = [[4, 150, 0], [1, 240, 1.6], [7, 330, 2.6]];
+      const vem = p.vem ? suave(clamp((kf - 0.45) * 1.8)) : 0;   // quando a lanterna aponta, as luzes nadam até a margem
+      for (const [n, gx, ini] of grupos) {
+        const on = q > ini ? Math.exp(-(q - ini) * 0.9) : 0;
+        for (let j = 0; j < n; j++) { const x = lerp(gx + (j - (n - 1) / 2) * 12, 140 + gx * 0.25 + j * 8, vem), y = lerp(196 + Math.sin(j * 2.1) * 6, 228, vem) + Math.sin(t * 3 + j) * vem * 2; brilho(x, y, 16, '#38e0bd', 0.15 + on * 0.75); A(0.4 + on * 0.6, () => R(x - 1, y - 1, 3, 2, '#9ff5e2')); }
+      }
+    }
+    // a margem perto de vocês e as marcas entrando na água
+    g.fillStyle = '#0d0a14'; g.beginPath(); g.moveTo(0, PH); g.lineTo(0, 236); g.quadraticCurveTo(240, 226, PW, 240); g.lineTo(PW, PH); g.fill();
+    if (p.marcas) {
+      for (let y = 266; y > 232; y -= 3) { const w = ((y / 6) % 2 + 2) % 2, dz = w < 1 ? w : 2 - w; R(250 + dz * 8, y, 2, 1, '#4f8a9a'); R(268 + dz * 8, y, 2, 1, '#4f8a9a'); }
+      for (let y = 148; y > 132; y -= 2) { const w = ((y / 4) % 2 + 2) % 2, dz = w < 1 ? w : 2 - w; A(0.8, () => { R(372 + dz * 4, y, 1, 1, '#4f8a9a'); R(380 + dz * 4, y, 1, 1, '#4f8a9a'); }); }
+      for (let i = 0; i < 3; i++) { const q = ((t * 0.3 + i / 3) % 1); A((1 - q) * 0.5, () => { g.strokeStyle = '#4f8a9a'; g.lineWidth = 1; g.beginPath(); g.ellipse(262, 236, 8 + q * 40, 2 + q * 6, 0, 0, Math.PI * 2); g.stroke(); }); }
+    }
+    const V = colono(90, 262, t, { quem: 'voce', esc: 1.5, pose: 'parado' });
+    colono(126, 264, t, { quem: 'vinny', esc: 1.5, pose: 'parado', fase: 1 });
+    feixe(V.lamp.x, V.lamp.y, -0.18, 260, 0.14, 0.24);
+    for (let i = 0; i < 20; i++) { const q = (t * 0.05 + hash(i, 25)) % 1; A(0.35, () => R(hash(i, 26) * PW, 150 - q * 140, 1, 1, '#9ff5e2')); }
+  },
+  pedras(t, k, p, kf, c) {
+    // a travessia: 12 pedras chatas sobre o lago, o pulso passando por elas; você na 7ª, o parceiro na 5ª
+    const t0 = c.plano_ini, q = ((t - t0) % 7 + 7) % 7;
+    R(0, 0, PW, PH, '#030207');
+    luz(() => { const gr = g.createLinearGradient(0, 0, 0, 160); gr.addColorStop(0, 'rgba(190,210,255,0.02)'); gr.addColorStop(1, 'rgba(190,210,255,0.2)'); g.fillStyle = gr; g.beginPath(); g.moveTo(436, 0); g.lineTo(452, 0); g.lineTo(470, 150); g.lineTo(420, 150); g.fill(); });
+    R(0, 110, PW, 40, '#0e0a16'); g.fillStyle = '#020106'; g.fillRect(0, 140, PW, PH);
+    for (let y = 142; y < PH; y += 3) A(0.18, () => R(Math.sin(t * 0.7 + y * 0.2) * 3, y, PW, 1, '#0c1020'));
+    const P = (i) => { const u = i / 11; return { x: lerp(40, 432, u), y: lerp(250, 156, u), s: lerp(1.6, 0.6, u) }; };
+    const afunda = p.afunda || p.puxa;
+    for (let i = 11; i >= 0; i--) {
+      const S = P(i), on = Math.exp(-Math.pow((q * 1.8 - i * 0.3), 2) * 3), baixa = (1 - on) * 2 * S.s + (afunda && i === 7 ? 5 : 0);
+      g.fillStyle = '#2a2236'; g.beginPath(); g.ellipse(S.x, S.y + baixa, 20 * S.s, 6 * S.s, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#3a3248'; g.beginPath(); g.ellipse(S.x, S.y - 1 * S.s + baixa, 18 * S.s, 5 * S.s, 0, 0, Math.PI * 2); g.fill();
+      A(0.2 + on * 0.8, () => { g.strokeStyle = '#38e0bd'; g.lineWidth = 1; g.beginPath(); g.ellipse(S.x, S.y - 1 * S.s + baixa, 14 * S.s, 3.5 * S.s, 0, 0, Math.PI * 2); g.stroke(); });
+      brilho(S.x, S.y + baixa, 18 * S.s, '#38e0bd', on * 0.45);
+      A(0.25, () => R(S.x - 18 * S.s, S.y + 10 * S.s, 36 * S.s, 1, '#38e0bd'));
+    }
+    // onde cada um está
+    let iv = 7, ib = 5, pulo = 0;
+    if (p.pulam && !p.erra) { const u = (t - c.inicio) / 0.9; iv = Math.min(6, 2 + Math.floor(u)); ib = iv - 2; pulo = Math.sin((u % 1) * Math.PI); }
+    if (p.salvo) { iv = 8; ib = 6; }
+    const SV = P(iv), SB = P(ib), sink = afunda ? 6 : 0;
+    colono(SB.x, SB.y - 2 * SB.s, t, { quem: 'vinny', esc: 1.5 * SB.s, pose: p.puxa ? 'estende' : p.pulam ? 'anda' : 'parado', mao: p.puxa ? { x: SB.x - 6 + Math.sin(t * 8) * 2, y: SB.y - 22 * SB.s } : null });
+    const pose = p.erra ? 'parado' : afunda ? 'estende' : p.pulam ? 'anda' : p.salvo ? 'agacha' : 'parado';
+    const V = colono(SV.x, SV.y - 2 * SV.s - pulo * 14 + sink, t, { quem: 'voce', esc: 1.5 * SV.s, pose, dir: p.erra ? -1 : 1, mao: afunda ? { x: SV.x - 14, y: SV.y - 24 * SV.s + sink } : p.salvo ? { x: SV.x + 6, y: SV.y - 4 } : null });
+    feixe(V.lamp.x, V.lamp.y, p.erra ? Math.PI : -0.25, 160, 0.14, 0.2);
+    if (afunda || p.salvo) {   // o cabo de você até ele
+      const folga = p.puxa ? Math.sin(t * 8) * 2 : 8;
+      g.strokeStyle = '#e2603b'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(SB.x + 4, SB.y - 14 * SB.s); g.quadraticCurveTo((SB.x + SV.x) / 2, (SB.y + SV.y) / 2 - 8 + folga, SV.x - 4, SV.y - 12 * SV.s + sink); g.stroke();
+    }
+    if (afunda) {   // o líquido na canela e o gelo subindo pela bota
+      for (let i = 0; i < 3; i++) { const qq = ((t * 0.8 + i / 3) % 1); A((1 - qq) * 0.6, () => { g.strokeStyle = '#9ff5e2'; g.lineWidth = 1; g.beginPath(); g.ellipse(SV.x, SV.y + 2, 6 + qq * 16, 2 + qq * 4, 0, 0, Math.PI * 2); g.stroke(); }); }
+      for (let i = 0; i < 14; i++) A(0.8, () => R(SV.x - 6 + hash(i, 31) * 12, SV.y - 4 - hash(i, 32) * 6 * kf, 2, 2, '#e8f8ff'));
+    }
+    if (p.salvo) for (let i = 0; i < 10; i++) A(0.7, () => R(SV.x - 5 + hash(i, 33) * 10, SV.y - 3 - hash(i, 34) * 4, 2, 2, '#e8f8ff'));
+  },
+  claraboia(t, k, p, kf, c) {
+    // o poço de luz: 80 m até as estrelas, degraus em espiral nas paredes, o cilindro em pé no chão; lá em cima, a luz
+    if (p.perto) {   // close do cilindro: a etiqueta da colônia, o número de série e o ponteiro
+      R(0, 0, PW, PH, '#06050c'); luz(() => { const gr = g.createLinearGradient(0, 0, 0, PH); gr.addColorStop(0, 'rgba(200,215,255,0.25)'); gr.addColorStop(1, 'rgba(200,215,255,0.05)'); g.fillStyle = gr; g.fillRect(120, 0, 240, PH); });
+      R(150, 40, 180, 240, '#d8dbe6'); R(150, 40, 14, 240, '#eef0f8'); R(312, 40, 18, 240, '#a4a9bc'); R(150, 130, 180, 14, COR.ciano);
+      R(170, 70, 140, 50, '#f6f7fb'); rotulo('NOVA MARTE · O2', 240, 88, '#1e2440', 14); rotulo('SÉRIE C-02', 240, 108, COR.alerta, 14);
+      for (let i = 0; i < 20; i++) A(0.6, () => R(150 + hash(i, 41) * 180, 150 + hash(i, 42) * 110, 3, 1, '#9aa0b5'));
+      const gx = 300, gy = 210; circ(gx, gy, 32, '#3a3352'); circ(gx, gy, 28, '#f6f7fb');
+      g.strokeStyle = COR.alerta; g.lineWidth = 3; g.beginPath(); g.arc(gx, gy, 24, -Math.PI * 0.95, -Math.PI * 0.75); g.stroke();
+      g.strokeStyle = COR.ok; g.beginPath(); g.arc(gx, gy, 24, -Math.PI * 0.25, -Math.PI * 0.05); g.stroke();
+      const ang = p.cheio ? lerp(-Math.PI * 0.9, -Math.PI * 0.12, saida(kf * 2)) + Math.sin(t * 20) * 0.01 : -Math.PI * 0.9;
+      seg({ x: gx, y: gy }, { x: gx + Math.cos(ang) * 22, y: gy + Math.sin(ang) * 22 }, 2, '#1e2440'); circ(gx, gy, 3, '#1e2440');
+      if (p.cheio) rotulo('CHEIO', gx + 20, gy - 38, COR.ok, 12);
+      if (p.bilhete) {   // uma volta de fita prateada com a hora escrita à mão (a letra do Batata)
+        const ap = saida(clamp(kf * 2));
+        R(150, 160, 180, 26, '#aeb4c4'); R(150, 160, 180, 3, '#e4e6f0');
+        g.save(); g.beginPath(); g.rect(150, 160, 180 * ap, 26); g.clip();
+        g.fillStyle = '#1a1424'; g.font = 'italic bold 20px serif'; g.textAlign = 'center'; g.save(); g.translate(236, 181); g.rotate(-0.04); g.fillText('23:31', 0, 0); g.restore();
+        g.restore();
+      }
+      return;
+    }
+    R(0, 0, PW, PH, '#05040a');
+    // as paredes do poço, que sobem estreitando até o círculo do céu
+    g.fillStyle = '#100c18'; g.beginPath(); g.moveTo(60, PH); g.lineTo(200, 0); g.lineTo(280, 0); g.lineTo(420, PH); g.fill();
+    for (let j = 0; j < 30; j++) { const u = j / 30, y = PH - u * PH, xl = lerp(60, 200, u), xr = lerp(420, 280, u); A(0.5, () => R(xl, y, xr - xl, 1, '#1a1424')); }
+    // degraus entalhados em espiral (zigue-zague subindo pelas paredes)
+    for (let j = 0; j < 22; j++) {
+      const u = j / 22, y = PH - 30 - u * (PH - 40), xl = lerp(70, 205, u), xr = lerp(410, 275, u), w = lerp(26, 6, u);
+      const x = j % 2 ? xl + w * 0.2 : xr - w * 1.2;
+      R(x, y, w, Math.max(1, 4 * (1 - u)), '#2e2540'); A(0.6, () => R(x, y, w, 1, '#4a3e5c'));
+    }
+    // o céu
+    circ(240, 4, 34, '#0a0d22'); for (let i = 0; i < 30; i++) { const a = hash(i, 51) * Math.PI, d = hash(i, 52) * 32; R(240 + Math.cos(a) * d, 4 + Math.sin(a) * d * 0.5, 1, 1, '#e4e6f0'); }
+    // a coluna de luz
+    luz(() => { const gr = g.createLinearGradient(0, 0, 0, PH); gr.addColorStop(0, 'rgba(200,215,255,0.32)'); gr.addColorStop(1, 'rgba(200,215,255,0.1)'); g.fillStyle = gr; g.beginPath(); g.moveTo(214, 0); g.lineTo(266, 0); g.lineTo(300, 236); g.lineTo(180, 236); g.fill(); });
+    for (let i = 0; i < 40; i++) { const q = (t * 0.04 + hash(i, 53)) % 1; A(0.5, () => R(lerp(214, 180, q) + hash(i, 54) * lerp(52, 120, q), q * 236, 1, 1, '#dfe8ff')); }
+    R(0, 236, PW, PH, '#0b0812'); A(0.35, () => { g.fillStyle = '#c8d7ff'; g.beginPath(); g.ellipse(240, 240, 66, 8, 0, 0, Math.PI * 2); g.fill(); });
+    // as batidas lá no alto (mesmo desenho do som) e a luz que acende
+    let bate = 0;
+    if (p.bate) { let tk = c.fim_voz + 0.3; for (const n of [4, 1, 7]) { for (let i = 0; i < n; i++) { if (t >= tk) bate = Math.max(bate, Math.exp(-(t - tk) * 9)); tk += 0.32; } tk += 0.9; } }
+    if (p.bate || p.luz) for (let i = 0; i < 24; i++) { const q = ((t * 0.5 + hash(i, 55)) % 1); A((1 - q) * 0.5, () => R(232 + hash(i, 56) * 16, q * 220, 1, 3, '#8a7a6a')); }
+    if (bate > 0.02) brilho(240, 6, 40, '#ffc83d', bate * 0.5);
+    if (p.luz) {
+      const a = clamp((t - c.inicio) / 1.2) * (0.85 + 0.15 * Math.sin(t * 2.2));
+      brilho(250, 10, 34, '#fff1c8', a); A(a, () => circ(250, 10, 3, '#ffffff'));
+      luz(() => { const gr = g.createLinearGradient(250, 10, 170, 220); gr.addColorStop(0, `rgba(255,241,200,${0.3 * a})`); gr.addColorStop(1, 'rgba(255,241,200,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(250, 10); g.lineTo(110, 236); g.lineTo(180, 236); g.fill(); });
+    }
+    if (p.cilindro) { const cx = 248, cy = 236; R(cx - 6, cy - 30, 12, 30, '#e4e6f0'); R(cx - 6, cy - 30, 12, 2, '#ffffff'); R(cx - 3, cy - 36, 6, 6, '#6b6f86'); R(cx - 6, cy - 14, 12, 4, COR.ciano); brilho(cx, cy - 16, 22, '#c8d7ff', 0.25); }
+    const olha = p.luz || p.bate ? 'cima' : null;
+    const V = colono(150, 250, t, { quem: 'voce', esc: 1.6, pose: 'parado', olha });
+    colono(118, 252, t, { quem: 'vinny', esc: 1.6, pose: 'parado', fase: 1, olha });
+    feixe(V.lamp.x, V.lamp.y, olha ? -1.0 : -0.2, 140, 0.14, 0.18);
+    pedrasFrente(t);
+  },
   pergunta(t, k, p, kf, c) {
     R(0, 0, PW, PH, '#07060c');
     const fimFala = c.palavras.length ? c.palavras[c.palavras.length - 1].f : c.inicio + 3;
@@ -1199,7 +1488,7 @@ function legenda(c, t) {
 // visor do capacete (você está de traje): borda escura arredondada, reflexo que corre devagar e o vapor da
 // respiração que embaça a parte de baixo a cada expiração
 const VISOR = new Set(['frente', 'dunas', 'caminhada', 'topo', 'partindo', 'marcas', 'traje', 'trilha', 'crista', 'porDoSol', 'medida', 'luzes',
-  'abrindo', 'descida', 'tubo', 'jardim', 'anel', 'tampa']);
+  'abrindo', 'descida', 'tubo', 'jardim', 'anel', 'tampa', 'fita', 'inventario', 'escuro', 'lago', 'pedras', 'claraboia']);
 function visor(t, c) {
   ctx.save();
   ctx.fillStyle = 'rgba(4,3,8,0.92)';
@@ -1270,6 +1559,14 @@ const FOCOS = {
   anel: { geral: [240, 135, 1], dentes: [240, 60, 2.0, 'dente', 'gira', 'tic', 'sete', 'segundos', 'contrário'], centro: [240, 124, 2.3, 'quatro', 'um', 'código', 'brilha', 'riscos'], voce: [120, 205, 2.2, 'você', 'luva', 'encosta'] },
   desenho: { geral: [240, 135, 1], domos: [180, 180, 2.4, 'domos', 'colônia', 'base', 'casa', 'círculos'], linha: [300, 100, 2.0, 'linha', 'norte', 'trilha', 'rota'], ponto: [368, 60, 3.0, 'ponto', 'vocês', 'dois', 'aqui'] },
   tampa: { geral: [240, 135, 1], boca: [240, 135, 2.0, 'tampa', 'fecha', 'estrelas', 'escotilha', 'batidas', 'bate'] },
+  // Parte 4
+  ligados: { geral: [240, 135, 1], cilindro: [125, 160, 2.2, 'cilindro', 'costas'], mangueira: [230, 170, 1.7, 'mangueira', 'traje'], relogio: [240, 46, 2.6, 'ar', 'minutos', 'onze', 'vinte'], dupla: [240, 170, 1.4, 'dois', 'vocês'] },
+  fita: { geral: [240, 135, 1], trinca: [215, 129, 2.0, 'trinca', 'fita', 'cola', 'bolsinha', 'assobio'], batata: [250, 125, 1.3, 'batata', 'ele', 'mão', 'luva'] },
+  inventario: { geral: [240, 135, 1], vaso: [420, 190, 2.2, 'vasinho', 'semente', 'bolsinha'], lanternas: [96, 190, 2.0, 'lanternas'], cabo: [204, 190, 2.0, 'cabo', 'fita'] },
+  escuro: { geral: [240, 135, 1], sombras: [372, 130, 1.7, 'sombras', 'dois'], voces: [175, 210, 2.0, 'batata', 'lanterna', 'apaga'], fundo: [270, 120, 1.6, 'parede', 'pulso', 'sete'] },
+  lago: { geral: [240, 135, 1], agua: [240, 196, 1.7, 'preto', 'liso', 'parado', 'água'], fundoLago: [240, 196, 2.1, 'luzes', 'grupos', 'quatro', 'sete'], marcas: [262, 240, 2.4, 'marcas', 'entram'], outro: [380, 140, 2.4, 'outro', 'lado', 'saem'], voces: [108, 230, 2.4, 'vocês'] },
+  pedras: { geral: [240, 135, 1], luzLonge: [440, 110, 2.2, 'luz', 'cima', 'fraca'], pedra: [200, 220, 2.0, 'pedra', 'pedras', 'acende', 'afunda'], dupla: [250, 195, 1.8, 'batata', 'pula', 'cabo', 'puxa'], voce: [288, 178, 2.4, 'você', 'olha', 'sétima'], bota: [288, 190, 3.2, 'bota', 'canela', 'congela', 'solta'] },
+  claraboia: { geral: [240, 135, 1], bilhete: [240, 172, 2.4, 'fita', 'escrito', 'mão', 'hora'], etiqueta: [240, 96, 2.0, 'etiqueta', 'série', 'número', 'nova'], ceu: [240, 36, 2.4, 'estrelas', 'alto', 'luz', 'bate', 'cima'], degraus: [130, 130, 1.8, 'degraus', 'espiral', 'parede'], cilindro: [244, 214, 2.8, 'cilindro', 'oxigênio', 'chão'], ponteiro: [300, 200, 2.6, 'ponteiro', 'cheio'], voces: [134, 222, 2.4, 'vocês', 'batata'] },
 };
 const FOCO_PADRAO = { geral: [240, 135, 1], esq: [165, 135, 1.6], dir: [315, 135, 1.6], centro: [240, 135, 2.0] };
 const TENSO = /^(urgent|tense|scared|breathless|shaky|panicked|alarmed|shouting|firm)/i;

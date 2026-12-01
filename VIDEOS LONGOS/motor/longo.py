@@ -78,17 +78,23 @@ AMBIENTE = {
     # Parte 3 (debaixo da escotilha): o zumbido grave da caverna, com eco
     "abrindo": ("vento", 0.35), "descida": ("caverna", 0.7), "tubo": ("caverna", 1.0), "jardim": ("caverna", 0.8),
     "sensor": ("caverna", 0.6), "anel": ("caverna", 0.9), "desenho": ("caverna", 0.7), "tampa": ("caverna", 0.8),
+    # Parte 4 (o túnel gelado, o lago e a claraboia)
+    "ligados": ("caverna", 0.7), "fita": ("caverna", 0.6), "inventario": ("caverna", 0.6), "escuro": ("caverna", 1.0),
+    "lago": ("caverna", 1.0), "pedras": ("caverna", 0.9), "claraboia": ("caverna", 0.7),
 }
 
 
 # camadas extras por cenário: passos, ventilação do traje (dentro do capacete), respiração ofegante nas crises
 DENTRO_TRAJE = {"frente", "dunas", "caminhada", "topo", "partindo", "marcas", "traje", "trilha", "crista", "porDoSol",
                 "medida", "luzes", "embacado", "recarga", "escotilha", "noite", "dupla", "baliza", "treno", "redemoinho",
-                "abrindo", "descida", "tubo", "jardim", "sensor", "anel", "desenho", "tampa"}
+                "abrindo", "descida", "tubo", "jardim", "sensor", "anel", "desenho", "tampa",
+                "ligados", "fita", "inventario", "escuro", "lago", "pedras", "claraboia"}
 AMBIENTE2 = {"caminhada": [("passos", 0.7)], "dunas": [("passos", 0.3)], "trilha": [("passos", 0.6), ("areia", 0.5)],
              "crista": [("respira", 1.3), ("areia", 0.7)], "embacado": [("respira", 1.1)], "traje": [("respira", 1.0)],
              "medida": [("areia", 0.35)], "noite": [("gelo", 0.6)], "escotilha": [("gelo", 0.4)], "luzes": [("gelo", 0.4)],
-             "descida": [("respira", 0.8)], "jardim": [("gelo", 0.5)], "tampa": [("respira", 0.9)]}
+             "descida": [("respira", 0.8)], "jardim": [("gelo", 0.5)], "tampa": [("respira", 0.9)],
+             "fita": [("respira", 1.1)], "escuro": [("respira", 0.9)], "lago": [("gelo", 0.6)], "pedras": [("respira", 1.2)],
+             "claraboia": [("vento", 0.2)]}
 
 # ------------------------------------------------------------------ util
 def ler_env() -> None:
@@ -336,7 +342,8 @@ def transicoes(cenas: list[dict]) -> list[dict]:
 TENSAO = {"urgent", "tense", "scared", "breathless", "shaky", "panicked", "alarmed", "shouting", "firm", "serious"}
 CALMA = {"calm", "quietly", "softly", "tired", "warm", "gentle", "chuckles", "relieved", "hopeful", "sighs"}
 MISTERIO = {"uneasy", "whispers", "mysterious", "hushed", "nervous"}
-CENA_MISTERIO = {"pulsos", "estatica", "chao", "marcas", "planeta", "mapa", "tubo", "jardim", "anel", "desenho", "tampa"}
+CENA_MISTERIO = {"pulsos", "estatica", "chao", "marcas", "planeta", "mapa", "tubo", "jardim", "anel", "desenho", "tampa",
+                 "escuro", "lago", "claraboia"}
 
 
 def humor(cs: list[dict]) -> str:

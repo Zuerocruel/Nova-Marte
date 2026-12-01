@@ -1,0 +1,1064 @@
+{
+ "parte": 4,
+ "titulo": "O lago debaixo de Marte",
+ "voce": "VinnY",
+ "parceiro": "Batata",
+ "_leia": "Mesmo formato da Parte 3 (ver o _leia de lá). Escolha do público na Parte 3: SEGUIR O TÚNEL ('Sim segue o tunel'). Você é o VinnY (parte par): faixa verde, o Batata é o laranja. Ninguém tira o traje. Orçamento de voz: ~5,2 mil caracteres livres na ElevenLabs até 18/12.",
+ "ritmo": "tenso",
+ "estabilidade": 0.0,
+ "campos": {
+  "relogio_motivo": "O ar acaba às 23:42, depois às 23:31 (o vazamento rouba 11 minutos); e o 7: o pulso dos veios a cada 7 s, as pedras do lago que acendem no pulso, as luzes 4·1·7 debaixo da água e as batidas 4·1·7 que voltam lá no alto",
+  "plantado": "As batidas 4·1·7 na tampa, que param atrás de vocês no começo (voltam no fim, na frente e no alto da claraboia). Também: os 30 m de cabo do inventário (salvam você no lago) e a bolsinha térmica da semente (vira o conserto da fita)",
+  "anomalia": "Os fios brilhantes do jardim crescem na parede sempre uns cinco metros à frente de vocês, no rumo do túnel, como se mostrassem o caminho",
+  "fatos_reais": [
+   "Tubos de lava são frios e escuros por dentro: em cavernas assim, na Terra, o gelo dura séculos, e em Marte pode durar muito mais",
+   "Fita adesiva tem temperatura mínima de uso: no frio a cola endurece e para de grudar",
+   "Nas Apollo 15, 16 e 17, os astronautas levavam uma mangueira para dividir a água de resfriamento do traje se a mochila de um falhasse",
+   "Em 2008 a sonda Phoenix (NASA) achou perclorato no solo de Marte; água com esse sal continua líquida muito abaixo de zero, perto de -70 °C"
+  ],
+  "loops": [
+   "De quem é a voz do Batata que vem do lago, com o Batata do seu lado",
+   "A terceira sombra na parede do túnel",
+   "Quem escreveu 23:31 na letra do Batata",
+   "Quem encheu o cilindro vazio que ficou na barraca e o deixou no fundo da claraboia",
+   "Quem bate 4·1·7 lá no alto e acende a luz que olha para vocês",
+   "O que são as luzes 4·1·7 debaixo do lago e quem fez as marcas que atravessam a água",
+   "A semente que brotou sem calor, no escuro",
+   "A frase da Vega no rádio: 'o segundo sinal do norte não é... da superfície'"
+  ],
+  "cruzamento": "Nenhum novo. O rover continua voltando sozinho (ep. 13 dos Shorts); a colônia ainda não decidiu o resgate",
+  "twist": "No fundo da claraboia, o cilindro vazio que ficou na barraca, 27 km atrás, cheio, com uma fita escrita à mão '23:31' (a hora exata em que o ar acaba) na letra do próprio Batata. Lá no alto alguém bate 4·1·7 e acende uma luz que olha para vocês. Vocês ligam o cilindro (3 horas de ar) e o intercom, que só alcança 10 m, traz a voz do Batata vindo do lago: 'VinnY... não sobe. Volta pelo lago.' Mas o Batata está do seu lado, de boca fechada",
+  "pergunta": "Você sobe até a luz, ou volta pelo lago atrás da voz do Batata?",
+  "referencias": "Técnicas (não histórias): The Descent (uma lanterna, algo visto de relance no escuro), Alien (a ameaça que não se vê e o alarme contando), Europa Report (luzes debaixo d'água que vêm até a sua luz), Lost (escotilha e números), Dark (pista que sugere que o tempo está errado). Fio de mistério em três degraus: a 3ª sombra, as luzes que vêm, a letra do Batata."
+ },
+ "checklist": [
+  "Primeira frase com horário exato e evento acontecendo (SOL 14 · 22:43, as batidas na tampa)",
+  "Prazo concreto até 4% (ar até 23:42 para os dois, num cilindro só)",
+  "Plantado no começo volta no fim (as batidas param atrás e voltam na frente, no alto da claraboia)",
+  "5 loops abertos; o cilindro, a luz no alto e as luzes do lago ficam para a Parte 5",
+  "4 fatos reais (gelo em tubos de lava, fita no frio, mangueira das Apollo 15-17, perclorato da Phoenix)",
+  "Virada a cada ~45-60 s (11 blocos)",
+  "Respiro: a semente do VinnY perde a bolsinha térmica e brota mesmo assim; a piada do VinnY",
+  "2ª pessoa (você é o VinnY), sem metalinguagem; ninguém tira o traje",
+  "Pergunta de duas opções no fim e na descrição (SUBIR ATÉ A LUZ ou VOLTAR PELO LAGO: caminhos opostos)",
+  "Nada do vídeo de referência",
+  "Bate com a bíblia e com os Shorts: nada muda na série principal"
+ ],
+ "blocos": [
+  {
+   "id": "gancho",
+   "nome": "AS BATIDAS PARAM",
+   "falas": [
+    {
+     "t": "[tense] Sol catorze. [short pause] Vinte e duas e quarenta e três.",
+     "c": "tampa",
+     "p": {
+      "fechada": true,
+      "bate": true
+     },
+     "r": "SOL 14 · 22:43",
+     "h": {
+      "o2": "59 MIN",
+      "temp": 4,
+      "sinal": 0
+     },
+     "pausa": 0.2,
+     "sons": [
+      {
+       "s": "batidas417",
+       "de": "fim",
+       "t": 0.4,
+       "vol": 0.9
+      }
+     ]
+    },
+    {
+     "t": "[whispers] E depois... silêncio.",
+     "c": "tampa",
+     "p": {
+      "fechada": true
+     },
+     "pausa": 0.6
+    },
+    {
+     "t": "[breathless] VinnY... [gulps] quem bateu sabe o código da base.",
+     "voz": "batata",
+     "intercom": true,
+     "c": "dupla",
+     "p": {
+      "caverna": true,
+      "trinca": true
+     },
+     "cam": [
+      "parceiro"
+     ]
+    },
+    {
+     "t": "[determined] Você pega a luva dele. [short pause] E dá as costas para a escada.",
+     "c": "tubo",
+     "p": {
+      "parado": true
+     },
+     "cam": [
+      "voces"
+     ]
+    },
+    {
+     "t": "[quietly] Vocês seguem o túnel.",
+     "c": "tubo",
+     "p": {},
+     "cam": [
+      "fundo"
+     ],
+     "pausa": 0.6
+    }
+   ]
+  },
+  {
+   "id": "prazo",
+   "nome": "UM CILINDRO PARA DOIS",
+   "falas": [
+    {
+     "t": "[serious] O cilindro nas suas costas tem ar até as vinte e três e quarenta e duas. [short pause] Para os dois.",
+     "c": "ligados",
+     "p": {
+      "ate": "23:42"
+     },
+     "cam": [
+      "cilindro",
+      "relogio"
+     ]
+    },
+    {
+     "t": "[tense] Uma mangueira sai dele... e entra no traje do Batata.",
+     "c": "ligados",
+     "p": {
+      "ate": "23:42"
+     },
+     "cam": [
+      "mangueira"
+     ]
+    },
+    {
+     "t": "[uneasy] E no visor dele, a trinca da queda. [pause] Presa com fita.",
+     "c": "fita",
+     "p": {},
+     "cam": [
+      "trinca"
+     ]
+    },
+    {
+     "t": "[whispers] Uma hora. [pause] Se nada der errado.",
+     "c": "tubo",
+     "p": {
+      "fios": true
+     },
+     "pausa": 0.5
+    }
+   ]
+  },
+  {
+   "id": "inventario",
+   "nome": "O QUE CABE NO CINTO",
+   "falas": [
+    {
+     "t": "[focused] Você faz a conta do que sobrou. [short pause] Duas lanternas.",
+     "c": "inventario",
+     "p": {
+      "n": 2
+     },
+     "pausa": 0.2
+    },
+    {
+     "t": "Trinta metros de cabo. Um terço de rolo de fita.",
+     "c": "inventario",
+     "p": {
+      "n": 4,
+      "de": 2
+     },
+     "pausa": 0.2
+    },
+    {
+     "t": "O caderno do Batata. E o seu vasinho, com a bolsinha térmica que mantém a semente viva.",
+     "c": "inventario",
+     "p": {
+      "n": 6,
+      "de": 4
+     },
+     "cam": [
+      "geral",
+      "vaso"
+     ]
+    },
+    {
+     "t": "[uneasy] Aí você levanta a lanterna. [pause] E os fios do jardim estão na parede. [short pause] Na frente de vocês.",
+     "c": "tubo",
+     "p": {
+      "fios": true,
+      "parado": true
+     },
+     "revela": true,
+     "cam": [
+      "fios"
+     ]
+    },
+    {
+     "t": "[whispers] Vocês andam dez passos. [pause] Os fios já estão mais adiante. [short pause] Sempre uns cinco metros à frente.",
+     "c": "tubo",
+     "p": {
+      "fios": true
+     },
+     "cam": [
+      "fios",
+      "fundo"
+     ]
+    },
+    {
+     "t": "[scared] Como se estivessem mostrando o caminho.",
+     "c": "tubo",
+     "p": {
+      "fios": true,
+      "parado": true
+     },
+     "cam": [
+      "fundo"
+     ],
+     "pausa": 0.8
+    }
+   ]
+  },
+  {
+   "id": "gelo",
+   "nome": "O TÚNEL ESFRIA",
+   "falas": [
+    {
+     "t": "[uneasy] O chão começa a descer. [short pause] E o pulso marca a queda: quatro graus... zero... vinte abaixo de zero.",
+     "c": "sensor",
+     "p": {
+      "v": {
+       "temp": [
+        4,
+        -21,
+        "°C"
+       ],
+       "pressao": [
+        62,
+        60,
+        "hPa"
+       ]
+      }
+     },
+     "r": "SOL 14 · 22:58",
+     "h": {
+      "o2": "44 MIN",
+      "temp": -21
+     }
+    },
+    {
+     "t": "[quietly] Nas paredes, gelo.",
+     "c": "tubo",
+     "p": {
+      "gelo": true,
+      "fios": true
+     },
+     "cam": [
+      "arco"
+     ]
+    },
+    {
+     "t": "[calm] Num tubo de lava o sol nunca entra. Na Terra, cavernas assim guardam gelo por séculos. [pause] Em Marte, por muito mais.",
+     "c": "fato",
+     "p": {
+      "fato": "gelotubo"
+     }
+    },
+    {
+     "t": "[serious] Mas aqui embaixo o perigo não é o frio. [long pause] É o que o frio faz com a fita.",
+     "c": "fita",
+     "p": {
+      "gelo": true
+     },
+     "cam": [
+      "trinca"
+     ],
+     "pausa": 0.8
+    }
+   ]
+  },
+  {
+   "id": "fita",
+   "nome": "A FITA SOLTA",
+   "falas": [
+    {
+     "t": "[gasps] Um estalo no intercom. [short pause] E o assobio.",
+     "c": "fita",
+     "p": {
+      "solta": true,
+      "gelo": true
+     },
+     "revela": true,
+     "cam": [
+      "trinca"
+     ],
+     "sons": [
+      {
+       "s": "corte",
+       "de": "inicio",
+       "t": 0.1
+      },
+      {
+       "s": "assobio",
+       "de": "fim",
+       "t": -0.9,
+       "ate": "fita-2"
+      }
+     ]
+    },
+    {
+     "t": "[panicked] Tá descolando! Tá descolando!",
+     "voz": "batata",
+     "intercom": true,
+     "c": "fita",
+     "p": {
+      "solta": true,
+      "gelo": true
+     },
+     "cam": [
+      "batata"
+     ]
+    },
+    {
+     "t": "[urgent] Você cobre a trinca com a palma da luva. [short pause] O assobio para.",
+     "c": "fita",
+     "p": {
+      "mao": true,
+      "gelo": true
+     },
+     "cam": [
+      "trinca"
+     ]
+    },
+    {
+     "t": "[calm] Fita adesiva tem temperatura mínima. No frio, a cola vira plástico duro... e não gruda.",
+     "c": "fato",
+     "p": {
+      "fato": "fitafrio"
+     },
+     "cam": [
+      "geral",
+      "dir",
+      "dir"
+     ]
+    },
+    {
+     "t": "[tense] E a sua mão não pode ficar ali até o fim.",
+     "c": "fita",
+     "p": {
+      "mao": true,
+      "gelo": true
+     },
+     "cam": [
+      "batata"
+     ]
+    },
+    {
+     "t": "[determined] Então você arranca a bolsinha térmica do vasinho... [pause] e cola em cima da fita.",
+     "c": "fita",
+     "p": {
+      "bolsa": true,
+      "gelo": true
+     },
+     "cam": [
+      "trinca"
+     ],
+     "sons": [
+      {
+       "s": "ziper",
+       "de": "inicio",
+       "t": 1.6
+      }
+     ]
+    },
+    {
+     "t": "[whispers] Um minuto. [pause] A cola amolece. [short pause] A fita assenta.",
+     "c": "fita",
+     "p": {
+      "bolsa": true,
+      "assenta": true,
+      "gelo": true
+     },
+     "cam": [
+      "trinca"
+     ],
+     "pausa": 0.8
+    }
+   ]
+  },
+  {
+   "id": "preco",
+   "nome": "ONZE MINUTOS",
+   "falas": [
+    {
+     "t": "[tense] Mas o ar que fugiu saiu do mesmo cilindro.",
+     "c": "ligados",
+     "p": {
+      "ate": "23:42",
+      "para": "23:31"
+     },
+     "r": "SOL 14 · 23:04",
+     "h": {
+      "o2": "27 MIN"
+     },
+     "cam": [
+      "relogio"
+     ]
+    },
+    {
+     "t": "[quietly] Onze minutos a menos. [short pause] Para os dois.",
+     "c": "ligados",
+     "p": {
+      "ate": "23:31"
+     },
+     "cam": [
+      "relogio",
+      "dupla"
+     ]
+    },
+    {
+     "t": "[calm] Nas Apollo quinze a dezessete, os astronautas levavam uma mangueira para dividir o resfriamento do traje entre dois. [pause] Vocês dividem o ar.",
+     "c": "fato",
+     "p": {
+      "fato": "apollo"
+     },
+     "pausa": 0.6,
+     "cam": [
+      "geral",
+      "topo"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "semente",
+   "nome": "A SEMENTE",
+   "falas": [
+    {
+     "t": "[softly] Sem a bolsinha, a semente vai esfriar. [pause] Você sabe disso.",
+     "c": "semente",
+     "p": {
+      "caverna": true,
+      "gelo": true
+     }
+    },
+    {
+     "t": "[sighs] Desculpa, cara.",
+     "voz": "batata",
+     "intercom": true,
+     "c": "dupla",
+     "p": {
+      "caverna": true,
+      "trinca": true,
+      "fita2": true
+     },
+     "cam": [
+      "parceiro"
+     ]
+    },
+    {
+     "t": "[chuckles] Ela é batata, Batata. [short pause] Aguenta.",
+     "voz": "vinny",
+     "intercom": true,
+     "c": "dupla",
+     "p": {
+      "caverna": true,
+      "trinca": true,
+      "fita2": true,
+      "risoVoce": true
+     },
+     "cam": [
+      "voce"
+     ]
+    },
+    {
+     "t": "[quietly] Vocês andam. [pause] Você conta os pulsos da parede. Sete. [short pause] Sete. [short pause] Sete.",
+     "c": "tubo",
+     "p": {
+      "gelo": true,
+      "fios": true
+     },
+     "cam": [
+      "voces",
+      "fundo"
+     ]
+    },
+    {
+     "t": "[whispers] E quando olha para o vasinho de novo... [long pause] tem um broto.",
+     "c": "semente",
+     "p": {
+      "caverna": true,
+      "broto": true,
+      "gelo": true
+     },
+     "revela": true
+    },
+    {
+     "t": "[softly] Catorze sóis sem nascer. [pause] Nasceu aqui. No frio. No escuro.",
+     "c": "semente",
+     "p": {
+      "caverna": true,
+      "broto": true,
+      "virado": true,
+      "gelo": true
+     },
+     "pausa": 0.9
+    }
+   ]
+  },
+  {
+   "id": "escuro",
+   "nome": "UMA LANTERNA",
+   "falas": [
+    {
+     "t": "[tense] A lanterna do Batata pisca... [short pause] e apaga.",
+     "c": "escuro",
+     "p": {
+      "apaga": true
+     },
+     "r": "SOL 14 · 23:09",
+     "h": {
+      "o2": "22 MIN",
+      "temp": -30
+     },
+     "sons": [
+      {
+       "s": "clique",
+       "de": "fim",
+       "t": -0.3
+      }
+     ]
+    },
+    {
+     "t": "[whispers] Agora é a sua luz... [pause] e o pulso da parede, a cada sete segundos.",
+     "c": "escuro",
+     "p": {}
+    },
+    {
+     "t": "[scared] No pulso seguinte, na parede... três sombras. [long pause] Vocês são dois.",
+     "c": "escuro",
+     "p": {
+      "sombras": true
+     },
+     "revela": true,
+     "cam": [
+      "sombras",
+      "sombras",
+      "sombras"
+     ],
+     "sons": [
+      {
+       "s": "impacto",
+       "de": "fim",
+       "t": 0.2,
+       "vol": 0.4
+      }
+     ]
+    },
+    {
+     "t": "[urgent] Você vira a lanterna. [pause] Nada.",
+     "c": "escuro",
+     "p": {
+      "vira": true
+     },
+     "cam": [
+      "geral"
+     ],
+     "pausa": 0.8
+    },
+    {
+     "t": "[uneasy] E no intervalo, o rádio chia. [pause] Um rádio que não pega nada há três sóis.",
+     "c": "estatica",
+     "p": {},
+     "sons": [
+      {
+       "s": "pulso",
+       "de": "inicio",
+       "t": 0.3,
+       "vol": 0.5
+      }
+     ]
+    },
+    {
+     "t": "[distorted] ...o segundo sinal do norte não é... [short pause] ...da superfície...",
+     "voz": "vega",
+     "radio": true,
+     "c": "estatica",
+     "p": {
+      "texto": "...NÃO É... DA SUPERFÍCIE..."
+     }
+    },
+    {
+     "t": "[scared] E some.",
+     "c": "escuro",
+     "p": {},
+     "pausa": 1.0
+    }
+   ]
+  },
+  {
+   "id": "lago",
+   "nome": "O LAGO",
+   "falas": [
+    {
+     "t": "[gasps] O túnel abre. [pause] E acaba num lago.",
+     "c": "lago",
+     "p": {},
+     "revela": true,
+     "r": "SOL 14 · 23:14",
+     "h": {
+      "o2": "17 MIN",
+      "temp": -38
+     },
+     "sons": [
+      {
+       "s": "gota",
+       "de": "fim",
+       "t": 0.3,
+       "vol": 0.6
+      }
+     ]
+    },
+    {
+     "t": "[whispers] Preto. Liso. Parado.",
+     "c": "lago",
+     "p": {},
+     "cam": [
+      "agua"
+     ]
+    },
+    {
+     "t": "[calm] Água pura já teria congelado. Mas em 2008 a sonda Phoenix achou perclorato em Marte... e água com esse sal segue líquida perto dos setenta abaixo de zero.",
+     "c": "fato",
+     "p": {
+      "fato": "perclorato"
+     },
+     "cam": [
+      "esq",
+      "geral",
+      "dir"
+     ]
+    },
+    {
+     "t": "[uneasy] Debaixo da superfície, luzes. [pause] Você aponta a lanterna... e elas vêm.",
+     "c": "lago",
+     "p": {
+      "luzes": true,
+      "vem": true
+     },
+     "cam": [
+      "fundoLago"
+     ]
+    },
+    {
+     "t": "[whispers] Quatro. Uma. Sete.",
+     "c": "lago",
+     "p": {
+      "luzes": true
+     },
+     "cam": [
+      "fundoLago"
+     ],
+     "sons": [
+      {
+       "s": "pulsos417",
+       "de": "inicio",
+       "t": 0.0,
+       "vol": 0.35
+      }
+     ]
+    },
+    {
+     "t": "[tense] E as marcas em zigue-zague entram na água... [pause] e saem do outro lado.",
+     "c": "lago",
+     "p": {
+      "luzes": true,
+      "marcas": true
+     },
+     "cam": [
+      "marcas",
+      "outro"
+     ],
+     "pausa": 0.8
+    }
+   ]
+  },
+  {
+   "id": "pedras",
+   "nome": "DOZE PEDRAS",
+   "falas": [
+    {
+     "t": "[focused] Do outro lado, uma luz fraca vem de cima. [short pause] E até lá... uma fileira de pedras chatas.",
+     "c": "pedras",
+     "p": {},
+     "cam": [
+      "geral",
+      "luzLonge"
+     ]
+    },
+    {
+     "t": "[tense] Cada pedra acende quando o pulso passa. [pause] E afunda um pouco quando apaga.",
+     "c": "pedras",
+     "p": {},
+     "cam": [
+      "pedra"
+     ]
+    },
+    {
+     "t": "[breathless] Sete segundos por pedra. Doze pedras. [gulps] Oitenta e quatro segundos.",
+     "voz": "batata",
+     "intercom": true,
+     "c": "pedras",
+     "p": {},
+     "cam": [
+      "dupla"
+     ]
+    },
+    {
+     "t": "[urgent] Você pula. [short pause] Ele pula atrás.",
+     "c": "pedras",
+     "p": {
+      "pulam": true
+     },
+     "cam": [
+      "dupla"
+     ],
+     "sons": [
+      {
+       "s": "batida",
+       "de": "fim",
+       "t": -0.2,
+       "vol": 0.5
+      }
+     ]
+    },
+    {
+     "t": "[panicked] Na sétima pedra, você olha para trás... [short pause] e perde o pulso.",
+     "c": "pedras",
+     "p": {
+      "pulam": true,
+      "erra": true
+     },
+     "cam": [
+      "voce"
+     ]
+    },
+    {
+     "t": "[gasps] A pedra afunda. [pause] O líquido sobe até a canela. [short pause] E a bota começa a congelar.",
+     "c": "pedras",
+     "p": {
+      "afunda": true
+     },
+     "cam": [
+      "bota"
+     ],
+     "sons": [
+      {
+       "s": "gota",
+       "de": "inicio",
+       "t": 0.2
+      },
+      {
+       "s": "impacto",
+       "de": "inicio",
+       "t": 0.2,
+       "vol": 0.4
+      }
+     ]
+    },
+    {
+     "t": "[urgent] O Batata puxa o cabo. [short pause] Uma vez. Duas.",
+     "c": "pedras",
+     "p": {
+      "afunda": true,
+      "puxa": true
+     },
+     "cam": [
+      "dupla"
+     ]
+    },
+    {
+     "t": "[exhales] A bota solta.",
+     "c": "pedras",
+     "p": {
+      "salvo": true
+     },
+     "cam": [
+      "bota"
+     ],
+     "pausa": 0.8
+    }
+   ]
+  },
+  {
+   "id": "claraboia",
+   "nome": "A CLARABOIA",
+   "falas": [
+    {
+     "t": "[awed] A luz cai de um buraco no teto, oitenta metros acima. [short pause] Lá no alto... estrelas.",
+     "c": "claraboia",
+     "p": {},
+     "r": "SOL 14 · 23:22",
+     "h": {
+      "o2": "9 MIN",
+      "temp": -38
+     },
+     "cam": [
+      "geral",
+      "ceu"
+     ]
+    },
+    {
+     "t": "[whispers] Degraus entalhados sobem em espiral pela parede.",
+     "c": "claraboia",
+     "p": {},
+     "cam": [
+      "degraus"
+     ]
+    },
+    {
+     "t": "[quietly] E no meio da coluna de luz, em pé no chão... [long pause] um cilindro de oxigênio.",
+     "c": "claraboia",
+     "p": {
+      "cilindro": true
+     },
+     "revela": true,
+     "cam": [
+      "cilindro"
+     ]
+    },
+    {
+     "t": "[uneasy] A etiqueta da Nova Marte. [short pause] E o número de série... é o do cilindro vazio que ficou na barraca. [pause] Vinte e sete quilômetros atrás.",
+     "c": "claraboia",
+     "p": {
+      "cilindro": true,
+      "perto": true
+     },
+     "cam": [
+      "etiqueta",
+      "etiqueta",
+      "geral"
+     ]
+    },
+    {
+     "t": "[whispers] O ponteiro está no cheio.",
+     "c": "claraboia",
+     "p": {
+      "cilindro": true,
+      "perto": true,
+      "cheio": true
+     },
+     "cam": [
+      "ponteiro"
+     ]
+    },
+    {
+     "t": "[uneasy] Em volta, uma tira de fita com algo escrito à mão: vinte e três e trinta e um. [pause] A hora em que o seu ar acaba.",
+     "c": "claraboia",
+     "p": {
+      "cilindro": true,
+      "perto": true,
+      "cheio": true,
+      "bilhete": true
+     },
+     "cam": [
+      "bilhete",
+      "bilhete",
+      "geral"
+     ]
+    },
+    {
+     "t": "[shaky] VinnY... [gulps] essa letra é minha.",
+     "voz": "batata",
+     "intercom": true,
+     "c": "dupla",
+     "p": {
+      "caverna": true,
+      "trinca": true,
+      "fita2": true
+     },
+     "cam": [
+      "parceiro"
+     ],
+     "pausa": 0.9
+    }
+   ]
+  },
+  {
+   "id": "final",
+   "nome": "DUAS VOZES",
+   "falas": [
+    {
+     "t": "[gasps] E lá no alto, na boca da claraboia... [pause] alguém bate na pedra.",
+     "c": "claraboia",
+     "p": {
+      "cilindro": true,
+      "bate": true
+     },
+     "cam": [
+      "ceu"
+     ],
+     "sons": [
+      {
+       "s": "batidas417",
+       "de": "fim",
+       "t": 0.3,
+       "vol": 0.6
+      }
+     ],
+     "pausa": 0.3
+    },
+    {
+     "t": "[whispers] Quatro. Uma. Sete.",
+     "c": "claraboia",
+     "p": {
+      "cilindro": true,
+      "luz": true
+     },
+     "cam": [
+      "ceu"
+     ]
+    },
+    {
+     "t": "[tense] Uma luz se acende lá em cima. [short pause] E fica olhando para vocês.",
+     "c": "claraboia",
+     "p": {
+      "cilindro": true,
+      "luz": true
+     },
+     "cam": [
+      "ceu",
+      "geral"
+     ]
+    },
+    {
+     "t": "[tense] Nove minutos de ar. [pause] Você não pensa duas vezes: liga o cilindro no traje do Batata.",
+     "c": "ligados",
+     "p": {
+      "ate": "23:31"
+     },
+     "cam": [
+      "relogio",
+      "mangueira"
+     ],
+     "sons": [
+      {
+       "s": "clique",
+       "de": "fim",
+       "t": -0.4
+      },
+      {
+       "s": "alarme",
+       "de": "inicio",
+       "t": 0.0,
+       "vol": 0.3
+      }
+     ]
+    },
+    {
+     "t": "[relieved] O ar entra. Frio. Limpo. [pause] Mais três horas.",
+     "c": "ligados",
+     "p": {
+      "ate": "02:24"
+     },
+     "r": "SOL 14 · 23:24",
+     "h": {
+      "o2": "3 H"
+     },
+     "cam": [
+      "relogio",
+      "dupla"
+     ],
+     "pausa": 0.9
+    },
+    {
+     "t": "[uneasy] E aí o intercom chia. [pause] O intercom do traje... que só alcança dez metros.",
+     "c": "dupla",
+     "p": {
+      "caverna": true,
+      "trinca": true,
+      "fita2": true
+     },
+     "cam": [
+      "geral",
+      "voce"
+     ],
+     "sons": [
+      {
+       "s": "pulso",
+       "de": "inicio",
+       "t": 0.3,
+       "vol": 0.4
+      }
+     ]
+    },
+    {
+     "t": "[whispers] VinnY... não sobe. [pause] Volta pelo lago.",
+     "voz": "batata",
+     "radio": true,
+     "c": "lago",
+     "p": {
+      "luzes": true
+     },
+     "cam": [
+      "outro",
+      "agua"
+     ]
+    },
+    {
+     "t": "[scared] É a voz do Batata. [long pause] Mas o Batata está aqui, do seu lado... de boca fechada. Olhando para você.",
+     "c": "dupla",
+     "p": {
+      "caverna": true,
+      "trinca": true,
+      "fita2": true
+     },
+     "revela": true,
+     "cam": [
+      "parceiro",
+      "parceiro",
+      "geral"
+     ],
+     "pausa": 0.9
+    },
+    {
+     "t": "[whispers] Lá em cima, a luz bate de novo.",
+     "c": "claraboia",
+     "p": {
+      "cilindro": true,
+      "luz": true,
+      "bate": true
+     },
+     "cam": [
+      "ceu"
+     ],
+     "sons": [
+      {
+       "s": "batidas417",
+       "de": "fim",
+       "t": 0.3,
+       "vol": 0.6
+      }
+     ],
+     "pausa": 2.5
+    },
+    {
+     "t": "[serious] Você sobe até a luz... [pause] ou volta pelo lago, atrás da voz do Batata?",
+     "c": "pergunta",
+     "p": {
+      "a": "SUBIR ATÉ A LUZ",
+      "b": "VOLTAR PELO LAGO"
+     }
+    }
+   ]
+  }
+ ]
+}
