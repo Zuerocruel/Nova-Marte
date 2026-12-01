@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { db } from '@/lib/supabase';
+import { populacao } from '@/lib/populacao';
 import { codigoDaSessao } from '@/lib/sessao';
 import { COOKIE_VID } from '@/lib/origem';
 import { permitido } from '@/lib/limite';
@@ -24,11 +25,11 @@ export async function GET() {
   const desde = new Date(Date.now() - JANELA_MS).toISOString();
   const [on, total] = await Promise.all([
     db().from('presenca').select('codigo').gte('visto_em', desde).limit(5000),
-    db().from('personagens').select('id', { count: 'estimated', head: true }).eq('oculto', false),
+    populacao(),
   ]);
   const lista = on.data ?? [];
   return NextResponse.json(
-    { online: lista.length, colonos_online: lista.map((x) => x.codigo).filter(Boolean), total_colonos: total.count ?? 0 },
+    { online: lista.length, colonos_online: lista.map((x) => x.codigo).filter(Boolean), total_colonos: total.populacao },
     { headers: { 'Cache-Control': 'public, s-maxage=10, stale-while-revalidate=20' } },
   );
 }

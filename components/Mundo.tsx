@@ -183,9 +183,9 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
   const [fazendo, setFazendo] = useState('');
   const [q, setQ] = useState('');
   const [resultados, setResultados] = useState<PersonagemPublico[] | null>(null);
-  const [total, setTotal] = useState<number | null>(null);
-  // o número mostrado não conta quem está na Expedição Norte (o total do banco continua definindo os anéis do bairro)
-  const naColonia = total === null ? null : Math.max(0, total - EM_EXPEDICAO.size);
+  // o número mostrado é a população única do site e dos episódios (lib/populacao.ts: fundadores + colonos +
+  // andarilhos − expedição); o total de cadastros do banco só define os anéis do bairro (totalRef)
+  const [naColonia, setNaColonia] = useState<number | null>(null);
   const [ultimos, setUltimos] = useState<PersonagemPublico[]>([]);
   const [estado, setEstado] = useState<EstadoColonia | null>(null);
   const [telaCheia, setTelaCheia] = useState(false);
@@ -257,7 +257,7 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
   useEffect(() => {
     const resumo = () =>
       fetch('/api/mundo/resumo').then((r) => r.json()).then((j) => {
-        setTotal(j.total);
+        if (typeof j.populacao === 'number') setNaColonia(j.populacao);
         setUltimos(j.ultimos ?? []);
         if (anelMaximo(j.total) !== anelMaximo(totalRef.current)) terreno.current.clear();   // o bairro ganhou um anel
         totalRef.current = j.total;

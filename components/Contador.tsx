@@ -6,7 +6,7 @@ export default function Contador() {
   useEffect(() => {
     let vivo = true;
     const carregar = () =>
-      fetch('/api/mundo/resumo').then((r) => r.json()).then((j) => vivo && setTotal(j.total)).catch(() => {});
+      fetch('/api/mundo/resumo').then((r) => r.json()).then((j) => vivo && setTotal(j.populacao ?? null)).catch(() => {});
     carregar();
     const t = setInterval(carregar, 20_000);
     return () => { vivo = false; clearInterval(t); };
