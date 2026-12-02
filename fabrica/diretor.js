@@ -1029,6 +1029,14 @@ function discoEm(c, cx, cy, r, cor, achatado = 1) {
 const disco = (cx, cy, r, cor, ach) => discoEm(ctx, cx, cy, r, cor, ach);
 const ret = (x, y, w, h, cor) => { ctx.fillStyle = cor; ctx.fillRect(x, y, w, h); };
 
+// O módulo de pouso fica azul depois da cena 'reforma' do episódio da pintura e em todos os seguintes.
+function moduloAzul(t) {
+  const d = EP.modulo_azul_desde;
+  if (!d || EP.numero < d) return false;
+  if (EP.numero > d) return true;
+  const r = EP.cenas.find((c) => c.tipo === 'reforma');
+  return !r || t >= r.fim;
+}
 function desenharBase(t, energia) {
   const b = EP.mundo.base, { x: cx, y: cy } = centro(b);
   let alt = 0;
@@ -1054,10 +1062,11 @@ function desenharBase(t, energia) {
     }
     ctx.globalAlpha = 1;
   }
-  disco(cx, y, 23, '#6b6f86');
-  disco(cx, y, 21, '#e4e6f0');
-  disco(cx + 3, y + 4, 17, '#d2d5e2');
-  ctx.fillStyle = COR.marte;
+  const az = moduloAzul(t);   // reformado e pintado de azul (votação do ep. 11; fabrica/modulo.json)
+  disco(cx, y, 23, az ? '#1c2f78' : '#6b6f86');
+  disco(cx, y, 21, az ? '#3f7bff' : '#e4e6f0');
+  disco(cx + 3, y + 4, 17, az ? '#2f63d8' : '#d2d5e2');
+  ctx.fillStyle = az ? '#e4e6f0' : COR.marte;   // azul: a faixa de baixo vira uma faixa branca
   for (let dy = 3; dy <= 7; dy++) { const w = Math.floor(Math.sqrt(21 * 21 - dy * dy)); ctx.fillRect(cx - w, y + dy, 2 * w + 1, 1); }
   for (const dx of [-11, -3, 5]) {
     if (energia) { ctx.globalAlpha = 0.3 + 0.1 * Math.sin(t * 3 + dx); ret(cx + dx - 2, y - 10, 10, 10, '#ffd84a'); ctx.globalAlpha = 1; }

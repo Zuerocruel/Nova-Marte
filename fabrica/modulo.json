@@ -1,0 +1,20 @@
+{
+  "_leia": "Módulo de pouso (resultado SIM da votação 'pintar-modulo' do ep. 11): no episódio azul_desde_ep a Oficina dos Robôs reforma o módulo e pinta ele de azul (cena 'reforma', logo depois do resultado da votação). No vídeo, o módulo fica azul no mapa a partir do fim dessa cena e em todos os episódios seguintes; no site (lib/colonia-arte.ts) ele é sempre azul enquanto azul_desde_ep existir aqui. Tomadas: modJato (jato de areia), modPinta (braço de spray), modPronto (o módulo azul no fim da tarde).",
+  "azul_desde_ep": 13,
+  "cena_reforma": {
+    "fala": "Como vocês votaram, a Oficina reformou o módulo de pouso. Jato de areia no casco, spray azul na lateral, e no fim da tarde ele brilha como um pedaço do céu da Terra.",
+    "tomadas": [
+      {
+        "tipo": "modJato",
+        "fala_ate": "spray azul"
+      },
+      {
+        "tipo": "modPinta",
+        "fala_ate": "e no fim da tarde"
+      },
+      {
+        "tipo": "modPronto"
+      }
+    ]
+  }
+}

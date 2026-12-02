@@ -1,5 +1,6 @@
 import { gerarSprite } from '@/lib/sprite';
 import colonia from '@/fabrica/colonia.json';
+import modulo from '@/fabrica/modulo.json';
 /**
  * Desenho da colônia no site — o MESMO visual do vídeo (fabrica/diretor.js), adaptado para um mapa
  * interativo: tudo em "pixels do mundo" (1 casa = 16 px), o componente aplica a câmera com setTransform.
@@ -344,12 +345,15 @@ export function crateraBatizada(t: Ctx, px: number, py: number, r: number, id: n
 }
 
 // ------------------------------------------------------------------ módulo de pouso e obras
-export function desenharBase(c: Ctx, b: Geo, t: number, energia: boolean) {
+/** Episódio em que o módulo de pouso foi reformado e pintado de azul (fabrica/modulo.json, votação do ep. 11). */
+export const MODULO_AZUL_DESDE: number = modulo.azul_desde_ep ?? Infinity;
+
+export function desenharBase(c: Ctx, b: Geo, t: number, energia: boolean, azul = false) {
   const cx = (b.x + b.w / 2) * CASA, cy = (b.y + b.h / 2) * CASA, y = cy;
   disco(c, cx, cy + 22, 26, 'rgba(0,0,0,0.25)', 0.3);
   for (const s of [-1, 1]) { ret(c, cx + s * 17 - 1, y + 8, 3, 14, '#6b6f86'); ret(c, cx + s * 22 - 2, y + 20, 6, 3, '#4a4d60'); }
-  disco(c, cx, y, 23, '#6b6f86'); disco(c, cx, y, 21, '#e4e6f0'); disco(c, cx + 3, y + 4, 17, '#d2d5e2');
-  c.fillStyle = COR.marte;
+  disco(c, cx, y, 23, azul ? '#1c2f78' : '#6b6f86'); disco(c, cx, y, 21, azul ? '#3f7bff' : '#e4e6f0'); disco(c, cx + 3, y + 4, 17, azul ? '#2f63d8' : '#d2d5e2');
+  c.fillStyle = azul ? '#e4e6f0' : COR.marte;   // azul: a faixa de baixo vira uma faixa branca (igual ao vídeo)
   for (let dy = 3; dy <= 7; dy++) { const w = Math.floor(Math.sqrt(21 * 21 - dy * dy)); c.fillRect(cx - w, y + dy, 2 * w + 1, 1); }
   for (const dx of [-11, -3, 5]) {
     if (energia) { c.globalAlpha = 0.3 + 0.1 * Math.sin(t * 3 + dx); ret(c, cx + dx - 2, y - 10, 10, 10, '#ffd84a'); c.globalAlpha = 1; }

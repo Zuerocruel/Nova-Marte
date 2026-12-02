@@ -39,6 +39,7 @@ def montar_ep(pasta: Path) -> dict:
         "ritmo": lt.get("ritmo"),          # modo ritmo (fabricar.py --ritmo): closes, cortes secos e fim emendado no começo
         "estacao": lt.get("estacao"),      # clima/etiqueta do topo (eventos.py)
         "problema": lt.get("problema"),    # problema do dia (deixa o clima mais forte se for de clima)
+        "modulo_azul_desde": config.modulo().get("azul_desde_ep"),   # pintura azul do módulo (fabrica/modulo.json)
         "site_tela": config.SITE_TELA,
         "liderancas": config.liderancas(),   # traje e tag de quem foi nomeado (traje.js)
         "mundo": {

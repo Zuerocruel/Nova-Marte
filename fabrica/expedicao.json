@@ -10,7 +10,7 @@
   "partiu_ep": 10,
   "volta_rover_ep": 13,
   "cena_volta": {
-    "fala": "Alerta no portão norte! O rover da expedição voltou das dunas, sozinho. No reboque, só caixas de amostras e um mapa novo do norte. Do VinnY e do Batata, nenhum sinal desde ontem. No painel, o último diário de bordo, gravado antes de o rádio cair: Tempestade chegando. Perdemos a trilha. Se vocês ouvirem isso, não venham pelas dunas. É perigoso demais.",
+    "fala": "Alerta no portão norte! O rover voltou sozinho, com amostras e um mapa novo. Do VinnY e do Batata, nenhum sinal. No painel, o último diário: Tempestade chegando. Perdemos a trilha. Não venham pelas dunas!",
     "tomadas": [
       {
         "tipo": "voltaRover",

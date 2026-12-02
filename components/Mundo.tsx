@@ -6,7 +6,7 @@ import {
   type PersonagemPublico,
 } from '@/lib/mundo';
 import {
-  BLOCO, CASA, COR, TRILHA_DUNAS_DESDE, blocoDeTerreno, crateraBatizada, desenharBase, desenharClima, desenharObra, desenharPraca,
+  BLOCO, CASA, COR, MODULO_AZUL_DESDE, TRILHA_DUNAS_DESDE, blocoDeTerreno, crateraBatizada, desenharBase, desenharClima, desenharObra, desenharPraca,
   desenharTrilha, desenharTrilhaDunas, fontePixel,
   desenharBandeira, desenharCapsulaGrande, desenharComercio, desenharFoguete, desenharOutdoor, desenharRover,
   disco, iconeDoProduto, spriteContornado, spriteEstatua, spriteMapa,
@@ -431,7 +431,7 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
           if (o.status === 'planejada' && o !== obraAtual) continue;
           desenharObra(ctx, o, { p: o.status === 'concluida' ? 1 : o.progresso / 100, dem: true, energia: o.status === 'concluida' }, e.base, t);
         }
-        desenharBase(ctx, e.base, t, energia);
+        desenharBase(ctx, e.base, t, energia, (e.episodio?.numero ?? 0) >= MODULO_AZUL_DESDE);   // pintado de azul (ep. 13)
       }
 
       // casas visíveis (por quarteirão) + quem mora nelas

@@ -3046,6 +3046,7 @@ function closeDaCena(c, j, t) {
     case 'votacao': return { quem: quemFundador(alt('vega', 'lia')), expr: 'pensa', fundo: 'base', olha: alt(-1, 1) };
     case 'gancho': return { quem: quemFundador(alt('lia', 'vega')), expr: 'feliz', fundo: 'noite' };
     case 'expedicao': return { quem: quemFundador('vega'), expr: 'susto', fundo: 'base' };
+    case 'reforma': return { quem: quemFundador(alt('lia', 'vega')), expr: 'feliz', fundo: 'base' };
     default: return { quem: { ...colonoQualquer(80 + j), mostra: true }, expr: 'feliz', fundo: 'marte' };
   }
 }
@@ -3098,6 +3099,346 @@ window.estatisticaRitmo = () => {
 };
 
 // trechos de tempo de cada etapa dentro da fala da missão (frac = fração do texto; a fala é quase linear)
+// ================================================================== ep. 13: reforma + pintura azul do módulo de pouso
+// Votação do ep. 11 (SIM). Exclusivo: jato de areia dos robôs da Oficina arrancando os riscos, braço de spray subindo
+// pela lateral e o módulo azul brilhando no fim da tarde. fabrica/modulo.json → cena 'reforma'.
+function moduloLadoT(x, chao, s, o = {}) {   // o módulo de lado; o.riscos (0–1), o.azul (0–1: altura pintada, de baixo p/ cima)
+  const w = 70 * s, h = 64 * s, topo = chao - h, base = chao - h * 0.25;
+  for (const dx of [-1, 1]) seg({ x: x + dx * w * 0.32, y: base }, { x: x + dx * w * 0.62, y: chao }, 2 * s, '#6b6f86');
+  const casco = (cor) => { tx.fillStyle = cor; tx.beginPath(); tx.moveTo(x - w / 2, base); tx.lineTo(x + w / 2, base); tx.lineTo(x + w * 0.3, topo); tx.lineTo(x - w * 0.3, topo); tx.fill(); };
+  casco(o.lixado ? '#dde1ea' : '#c9ced9');
+  const nR = Math.round(14 * (o.riscos ?? 1));
+  for (let i = 0; i < nR; i++) R(x - w * 0.36 + hashT(i, 81) * w * 0.72, topo + 6 + hashT(i, 82) * (base - topo - 10), 3 * s + hashT(i, 83) * 7 * s, Math.max(1, s * 0.8), i % 3 ? '#9a6a50' : '#b8603c');
+  const az = o.azul || 0;
+  if (az > 0) {
+    const yc = base - (base - topo) * az;
+    tx.save(); tx.beginPath(); tx.rect(x - w, yc, w * 2, base - yc + 1); tx.clip();
+    casco('#3f7bff');
+    tx.fillStyle = '#2f63d8'; tx.beginPath(); tx.moveTo(x + w * 0.18, base); tx.lineTo(x + w / 2, base); tx.lineTo(x + w * 0.3, topo); tx.lineTo(x + w * 0.1, topo); tx.fill();   // sombra
+    R(x - w / 2, base - 5 * s, w, 3 * s, '#e4e6f0');   // a faixa branca de baixo
+    tx.restore();
+  }
+  R(x - 6 * s, chao - h * 0.7, 12 * s, 10 * s, az > 0.6 ? '#e4e6f0' : '#22357a');   // escotilha
+  R(x - 4 * s, chao - h * 0.68, 8 * s, 6 * s, '#1b1530');
+  R(x - 1, topo - 10 * s, 2, 10 * s, '#9aa0b5');                                    // antena
+  return { topo, base, w };
+}
+function tomadaModJato(t, k) {
+  // dois robôs da Oficina, um de cada lado, com a mangueira de jato: a nuvem de areia bate no casco e cada risco
+  // vermelho da viagem some; o metal por baixo aparece claro
+  TREMOR = 0.06;
+  ceuT(0.08); dunasLonge(t, 0.52, ['#d18a5c', '#b8603c']);
+  const chao = TH * 0.6, mx = TW / 2;
+  R(0, chao, TW, TH - chao, '#a24c30');
+  const chega = saida(clamp(k / 0.18));
+  const m = moduloLadoT(mx, chao, 2.4, { riscos: 1 - clamp((k - 0.15) / 0.75), lixado: k > 0.5 });
+  for (const lado of [-1, 1]) {
+    const rx = mx + lado * lerp(TW * 0.62, TW * 0.36, chega), dir = -lado;
+    roboGrandeT(rx, chao, k < 0.18 ? t : 0, 1.5, { dir, olho: '#8fe6ff' });
+    // o alvo do jato varre o casco de cima a baixo
+    const alvoY = lerp(m.topo + 14, m.base - 6, (Math.sin(t * 2.4 + lado) + 1) / 2), alvoX = mx + lado * 32;
+    const bico = { x: rx + dir * 14, y: chao - 34 };
+    seg({ x: rx, y: chao - 30 }, bico, 3, '#4a4466');
+    if (k > 0.15) for (let i = 0; i < 14; i++) {   // os grãos do jato (claros) indo do bico ao casco
+      const q = (t * 3 + i / 14) % 1, sp = (hashT(i, Math.floor(t * 10)) - 0.5) * 10 * q;
+      R(lerp(bico.x, alvoX, q), lerp(bico.y, alvoY, q) + sp, 3, 3, i % 3 ? '#f4d6b0' : '#ffffff');
+    }
+    if (k > 0.15) for (let i = 0; i < 6; i++) {   // a poeira vermelha que sai do casco
+      const q = (t * 1.2 + i / 6 + (lado > 0 ? 0.5 : 0)) % 1;
+      tx.globalAlpha = 0.5 * (1 - q); R(alvoX - lado * 4 + lado * q * 30, alvoY - q * 30, 6 + q * 10, 5 + q * 8, '#b8603c'); tx.globalAlpha = 1;
+    }
+  }
+  return () => {
+    texto('OFICINA EM AÇÃO', W / 2, 200, 40, COR.agua, { maxW: W - 120 });
+    texto(k > 0.85 ? 'CASCO LIMPO!' : 'JATO DE AREIA', W / 2, 270, 56, k > 0.85 ? COR.ok : '#ffffff', { maxW: W - 100 });
+  };
+}
+function tomadaModPinta(t, k) {
+  // close na lateral do módulo: um trilho vertical com o braço de spray subindo; o leque de tinta azul cobre o metal
+  // por faixas e a Lia acompanha de baixo, no tablet
+  TREMOR = 0;
+  ceuT(0.15); dunasLonge(t, 0.56, ['#d18a5c', '#b8603c']);
+  const chao = TH * 0.82, mx = TW * 0.42;
+  R(0, chao, TW, TH - chao, '#a24c30');
+  const sobe = clamp((k - 0.08) / 0.82);
+  const m = moduloLadoT(mx, chao + 70, 4.2, { riscos: 0, lixado: true, azul: sobe });
+  const yb = lerp(m.base - 6, m.topo + 6, sobe);                         // altura do braço
+  const trilhoX = TW - 52;
+  R(trilhoX, 40, 6, chao - 40, '#6b6f86'); for (let y = 44; y < chao; y += 10) R(trilhoX, y, 6, 2, '#4a4466');
+  R(trilhoX - 6, yb - 8, 18, 16, '#ffc83d'); R(trilhoX - 6, yb - 8, 18, 3, '#fff0a0');   // o carrinho amarelo da Oficina
+  const ponta = { x: trilhoX - 38, y: yb };
+  seg({ x: trilhoX - 4, y: yb }, ponta, 4, '#9aa0b5'); R(ponta.x - 6, yb - 3, 6, 6, '#4a4466');
+  if (sobe > 0 && sobe < 1) {   // o leque de tinta
+    tx.globalAlpha = 0.45; tx.fillStyle = '#5b8cff'; tx.beginPath();
+    tx.moveTo(ponta.x - 6, yb); tx.lineTo(ponta.x - 46, yb - 16); tx.lineTo(ponta.x - 46, yb + 16); tx.fill(); tx.globalAlpha = 1;
+    for (let i = 0; i < 10; i++) { const q = (t * 4 + i / 10) % 1; R(ponta.x - 6 - q * 40, yb + (hashT(i, Math.floor(t * 8)) - 0.5) * 30 * q, 2, 2, '#8fb0ff'); }
+  }
+  const xl = TW * 0.2;
+  const rl = ator(FUNDADOR_PAL.lia, { x: xl, chao, dir: 1, maoF: { x: xl + 16, y: chao - 60 }, alegre: k > 0.9 }, t, 2.8);
+  ferramentaT('tablet', rl.maoF, rl.cotF, t, 2.8);
+  return () => {
+    texto(k > 0.9 ? 'AZUL!' : 'PINTANDO DE AZUL', W / 2, 220, k > 0.9 ? 90 : 52, '#5b8cff', { maxW: W - 100 });
+    texto(Math.round(sobe * 100) + '%', W / 2, 330, 60, COR.ouro);
+  };
+}
+function tomadaModPronto(t, k) {
+  // fim da tarde, plano aberto: o módulo azul no meio do vermelho, um brilho de sol escorrendo pelo casco,
+  // colonos chegando para ver e a Vega apontando para o céu (o céu da Terra)
+  TREMOR = 0;
+  ceuT(0.3, 0.05);
+  tx.globalAlpha = 0.5; tx.fillStyle = '#ffd9a0'; tx.beginPath(); tx.arc(TW * 0.8, TH * 0.36, 16, 0, Math.PI * 2); tx.fill(); tx.globalAlpha = 1;   // o sol baixo
+  dunasLonge(t, 0.5, ['#b8603c', '#8f4129']);
+  const chao = TH * 0.72, mx = TW / 2;
+  R(0, chao, TW, TH - chao, '#8f4129');
+  tx.globalAlpha = 0.35; R(mx - 80, chao + 2, 160, 8, '#1c2f78'); tx.globalAlpha = 1;   // sombra azulada no chão
+  const m = moduloLadoT(mx, chao, 2.6, { riscos: 0, lixado: true, azul: 1 });
+  const g = (k * 1.4) % 1;   // o brilho do sol descendo em diagonal pelo casco
+  tx.save(); tx.beginPath(); tx.moveTo(mx - m.w / 2, m.base); tx.lineTo(mx + m.w / 2, m.base); tx.lineTo(mx + m.w * 0.3, m.topo); tx.lineTo(mx - m.w * 0.3, m.topo); tx.clip();
+  tx.globalAlpha = 0.6; tx.fillStyle = '#cfe0ff'; tx.beginPath();
+  const gx = lerp(mx - m.w, mx + m.w, g); tx.moveTo(gx, m.topo); tx.lineTo(gx + 14, m.topo); tx.lineTo(gx - 26, m.base); tx.lineTo(gx - 40, m.base); tx.fill();
+  tx.restore(); tx.globalAlpha = 1;
+  for (let i = 0; i < 5; i++) {   // colonos chegando para ver
+    const c = colonoQualquer(90 + i), lado = i % 2 ? 1 : -1, xf = mx + lado * (70 + i * 12);
+    const anda = clamp((k - i * 0.08) / 0.4), x = lerp(lado > 0 ? TW + 20 : -20, xf, saida(anda)), festa = k > 0.6;
+    ator(c.pal, { x, chao: chao + 26 + (i % 3) * 6, dir: -lado, anda: anda < 1 ? t * 7 : null, alegre: festa, pulo: festa && i % 2 ? Math.abs(Math.sin(t * 5 + i)) * 5 : 0 }, t, 2.2);
+  }
+  const xv = mx - 104;
+  ator(FUNDADOR_PAL.vega, { x: xv, chao: chao + 30, dir: 1, alegre: true, maoF: k > 0.45 ? { x: xv + 12, y: chao - 40 } : null }, t, 2.4);
+  return () => { if (k > 0.2) texto('MÓDULO AZUL!', W / 2, 230, 70, '#5b8cff', { maxW: W - 100 }); if (k > 0.5) texto('UM PEDAÇO DO CÉU DA TERRA', W / 2, 320, 30, '#ffffff', { maxW: W - 120 }); };
+}
+
+// ================================================================== etapas da Cantina Comunitária (ep. 13)
+// Exclusivas: prensa de tijolos de terra, teto que nasce como balão e vira casca com o canhão de areia, robô subindo
+// a chaminé anel por anel e o primeiro fogo no fogão de indução.
+function tomadaCantTijolos(t, k, cena) {
+  // à esquerda, a prensa: o pistão desce, esmaga a terra molhada e o tijolo sai pela rampa; à direita a parede sobe
+  // fiada por fiada em cima do anel de sacos, com um colono assentando cada tijolo
+  TREMOR = 0;
+  ceuT(0.06); dunasLonge(t, 0.36, ['#d18a5c', '#b8603c']);
+  const chao = TH * 0.6;
+  R(0, chao, TW, TH - chao, '#a24c30');
+  const px = 52, ciclo = (t * 0.9) % 1, desce = ciclo < 0.35 ? saida(ciclo / 0.35) : ciclo < 0.5 ? 1 : 1 - (ciclo - 0.5) / 0.5;
+  R(px - 26, chao - 120, 6, 120, '#6b6f86'); R(px + 20, chao - 120, 6, 120, '#6b6f86'); R(px - 28, chao - 126, 56, 10, '#4a4466');   // pórtico
+  R(px - 4, chao - 116, 8, 30 + desce * 40, '#c9ced9');                                    // o pistão
+  R(px - 16, chao - 86 + desce * 40, 32, 8, '#9aa0b5');                                    // o carimbo
+  R(px - 18, chao - 36, 36, 20, '#4a4466'); R(px - 14, chao - 34 + desce * 6, 28, 14 - desce * 6, '#b86a44');   // a forma com a terra
+  if (ciclo > 0.35 && ciclo < 0.45) { TREMOR = 0.15; for (let i = 0; i < 6; i++) R(px - 20 + i * 8, chao - 40 - hashT(i, Math.floor(t * 10)) * 8, 2, 2, '#e8b48c'); }
+  seg({ x: px + 18, y: chao - 18 }, { x: px + 54, y: chao - 4 }, 3, '#9aa0b5');            // a rampa
+  const sai = clamp((ciclo - 0.5) / 0.5); R(lerp(px + 16, px + 48, sai), lerp(chao - 26, chao - 12, sai), 14, 7, '#c98a5c');
+  // a parede: o anel de sacos embaixo e as fiadas de tijolo
+  const wx0 = 120, wx1 = TW - 14, fiadas = 9, feitas = clamp(k / 0.9) * fiadas;
+  for (let x = wx0; x < wx1; x += 12) R(x, chao - 12, 12, 12, (x / 12) % 2 ? '#e8d6b0' : '#dcc79c');
+  for (let f = 0; f < Math.ceil(feitas); f++) {
+    const y = chao - 12 - (f + 1) * 9, n = Math.floor((wx1 - wx0) / 16), dx = f % 2 ? 8 : 0;
+    const ate = f < Math.floor(feitas) ? n : Math.floor((feitas - f) * n);
+    for (let i = 0; i < ate; i++) { R(wx0 + dx + i * 16, y, 15, 8, (i + f) % 3 ? '#c98a5c' : '#b8784c'); R(wx0 + dx + i * 16, y + 8, 15, 1, '#7a4a30'); }
+  }
+  const fy = chao - 12 - Math.min(fiadas, Math.ceil(feitas)) * 9, c = colonoQualquer(33), xc = wx0 + 20 + ((Math.floor(feitas * 4) * 37) % (wx1 - wx0 - 40));
+  ator(c.pal, { x: xc, chao, dir: -1, maoF: { x: xc - 8, y: Math.max(fy, chao - 80) }, maoT: { x: xc - 2, y: Math.max(fy, chao - 80) + 4 } }, t, 2.4);
+  return placaEtapa(k > 0.9 ? 'PAREDES DE PÉ!' : 'TIJOLO DE TERRA MARCIANA', cena, t, 200);
+}
+function tomadaCantBalao(t, k, cena) {
+  // o balão branco enche por cima das paredes (o compressor bufando); depois o canhão de areia joga um arco
+  // vermelho e a casca vai cobrindo o balão de um lado ao outro, até ficar dura
+  TREMOR = 0.03;
+  ceuT(0.08, 0.05); dunasLonge(t, 0.36, ['#d18a5c', '#b8603c']);
+  const chao = TH * 0.62, cx = TW * 0.46, pw = 180;
+  R(0, chao, TW, TH - chao, '#a24c30');
+  const enche = saida(clamp(k / 0.45)), ry = lerp(8, 78, enche), topoP = chao - 50;
+  R(cx - pw / 2, topoP, pw, 50, '#c98a5c'); for (let y = topoP; y < chao; y += 9) R(cx - pw / 2, y + 8, pw, 1, '#7a4a30');   // as paredes de tijolo
+  const balao = (cor) => { tx.fillStyle = cor; tx.beginPath(); tx.ellipse(cx, topoP, pw / 2, ry, 0, Math.PI, 0); tx.fill(); };
+  balao('#f4f6fb');
+  tx.fillStyle = '#ffffff'; tx.beginPath(); tx.ellipse(cx - pw * 0.18, topoP - ry * 0.6, pw * 0.1, ry * 0.14, -0.3, 0, Math.PI * 2); tx.fill();
+  const cobre = clamp((k - 0.45) / 0.5), xc = cx - pw / 2 + pw * cobre;   // a casca de areia avança da esquerda para a direita
+  if (cobre > 0) { tx.save(); tx.beginPath(); tx.rect(0, 0, xc, chao); tx.clip(); balao('#b86a44'); for (let i = 0; i < 30; i++) R(cx - pw / 2 + hashT(i, 91) * pw, topoP - hashT(i, 92) * ry * 0.9, 3, 2, '#8f4129'); tx.restore(); }
+  R(cx - pw / 2, topoP - 2, pw, 4, '#8a7a5c');
+  // compressor (só enchendo) e canhão de areia (depois)
+  R(14, chao - 22, 34, 22, '#4a4466'); R(18, chao - 18, 10, 5, enche < 1 ? (Math.floor(t * 6) % 2 ? '#4ed37a' : '#2a2140') : '#2a2140');
+  seg({ x: 48, y: chao - 12 }, { x: cx - pw / 2 + 4, y: chao - 8 }, 2, '#2a2140');
+  if (k > 0.42) {
+    const kx = TW - 34; R(kx - 18, chao - 20, 34, 20, '#e2603b'); seg({ x: kx - 6, y: chao - 18 }, { x: kx - 26, y: chao - 46 }, 6, '#6b6f86');
+    if (cobre < 1) for (let i = 0; i < 16; i++) {   // o arco de areia
+      const q = (t * 2.5 + i / 16) % 1, ax = lerp(kx - 28, xc, q), ay = lerp(chao - 48, topoP - ry * 0.7, q) - Math.sin(q * Math.PI) * 50;
+      R(ax, ay, 3, 3, i % 2 ? '#b8603c' : '#e8b48c');
+    }
+  }
+  return placaEtapa(cobre >= 1 ? 'CASCA DURA!' : k > 0.45 ? 'CANHÃO DE AREIA' : 'TETO DE BALÃO', cena, t, 200);
+}
+function tomadaCantChamine(t, k, cena) {
+  // de lado do domo: um robô de carga sobe por um trilho com o anel da vez nas costas, encaixa em cima do último
+  // (clang: faísca) e desce para buscar o próximo; 5 anéis
+  TREMOR = 0;
+  ceuT(0.1); dunasLonge(t, 0.5, ['#d18a5c', '#b8603c']);
+  const chao = TH * 0.66;
+  R(0, chao, TW, TH - chao, '#a24c30');
+  tx.fillStyle = '#5a2a1a'; tx.beginPath(); tx.ellipse(TW * 0.3, chao, 104, 84, 0, Math.PI, 0); tx.fill();   // o domo já coberto (contorno)
+  tx.fillStyle = '#e0a47a'; tx.beginPath(); tx.ellipse(TW * 0.3, chao, 100, 80, 0, Math.PI, 0); tx.fill();
+  tx.fillStyle = '#f0c49c'; tx.beginPath(); tx.ellipse(TW * 0.22, chao - 52, 30, 10, -0.3, 0, Math.PI * 2); tx.fill();
+  R(TW * 0.3 - 12, chao - 30, 24, 30, '#4a2a20'); R(TW * 0.3 - 9, chao - 27, 18, 24, '#ffd08a');   // a porta, luz acesa
+  const chx = TW * 0.62, anel = 22, N = 5, f = clamp(k / 0.95) * N, prontos = Math.floor(f), q = f - prontos;
+  const baseY = chao - 40;
+  R(chx - 10, baseY, 20, 40, '#9aa0b5');
+  for (let i = 0; i < Math.min(N, prontos); i++) { const y = baseY - (i + 1) * anel; R(chx - 10, y, 20, anel - 2, '#c9ced9'); R(chx - 12, y + anel - 4, 24, 3, '#6b6f86'); }
+  R(chx + 18, 60, 4, chao - 60, '#6b6f86');   // o trilho
+  if (prontos < N) {
+    const alvo = baseY - (prontos + 1) * anel, sobe = q < 0.6 ? suave(q / 0.6) : q < 0.75 ? 1 : 1 - (q - 0.75) / 0.25;
+    const ry = lerp(chao, alvo + anel, sobe);
+    tx.save(); tx.translate(chx + 34, ry); tx.rotate(-Math.PI / 2); robozinhoT(0, 0, t, 1, '#ffc83d'); tx.restore();
+    if (q < 0.75) { R(chx - 10, ry - anel - 4 + (sobe >= 1 ? 0 : 0), 20, anel - 2, '#c9ced9'); }
+    if (q > 0.58 && q < 0.68) { TREMOR = 0.2; for (let i = 0; i < 6; i++) R(chx - 12 + hashT(i, Math.floor(t * 20)) * 24, alvo + anel - 4 - hashT(i, 5) * 6, 2, 2, i % 2 ? '#ffc83d' : '#ffffff'); }
+  } else {   // pronta: chapéu da chaminé
+    const y = baseY - N * anel; R(chx - 16, y - 6, 32, 6, '#6b6f86');
+  }
+  const c = colonoQualquer(57), xc = TW - 30;
+  ator(c.pal, { x: xc, chao, dir: -1, alegre: prontos >= N, maoF: { x: xc - 6, y: chao - 70 } }, t, 2.4);
+  return placaEtapa(prontos >= N ? 'CHAMINÉ PRONTA!' : 'ANEL ' + Math.min(N, prontos + 1) + ' DE ' + N, cena, t, 200);
+}
+function tomadaCantFogao(t, k, cena) {
+  // dentro da cantina, luz quente: a Lia aperta o botão do fogão de indução, os anéis acendem do escuro ao laranja,
+  // a panela grande começa a borbulhar e o vapor sobe para a coifa; no fundo, colonos na mesa esticam o pescoço
+  TREMOR = 0;
+  R(0, 0, TW, TH, '#3a2430');
+  for (let y = 70; y < TH * 0.62; y += 24) { R(0, y, TW, 1, '#4a3040'); for (let x = (y / 24) % 2 ? 0 : 12; x < TW; x += 24) R(x, y - 23, 1, 23, '#4a3040'); }   // tijolos de dentro
+  const piso = TH * 0.62;
+  R(0, piso, TW, TH - piso, '#5a3a2a'); for (let x = 0; x < TW; x += 30) R(x, piso, 1, TH - piso, '#4a2e22');
+  R(TW * 0.15, 0, 3, 60, '#2a2140'); R(TW * 0.15 - 8, 60, 19, 6, '#ffe58a');   // a lâmpada
+  tx.globalAlpha = 0.16; tx.fillStyle = '#ffd08a'; tx.beginPath(); tx.arc(TW * 0.15 + 1, 66, 60, 0, Math.PI * 2); tx.fill(); tx.globalAlpha = 1;
+  // a mesa comprida ao fundo, à esquerda, com três colonos
+  const mesaY = TH * 0.5;
+  for (let i = 0; i < 3; i++) {
+    const c = colonoQualquer(110 + i), x = 22 + i * 26;
+    ator(c.pal, { x, chao: mesaY + 10, dir: 1, alegre: k > 0.7, pulo: k > 0.7 ? Math.abs(Math.sin(t * 4 + i)) * 3 : 0 }, t, 1.8);
+  }
+  R(8, mesaY - 2, 96, 5, '#7a4a30'); R(14, mesaY + 3, 4, 16, '#5a3420'); R(94, mesaY + 3, 4, 16, '#5a3420');
+  // o fogão: bancada de inox com dois anéis, a panela grande em cima, a coifa por cima
+  const fx = TW * 0.6, bancY = TH * 0.47;
+  R(fx - 56, bancY, 112, piso - bancY, '#6b6f86'); R(fx - 56, bancY, 112, 6, '#c9ced9'); R(fx - 50, bancY + 14, 100, 2, '#4a4466');
+  const liga = clamp((k - 0.15) / 0.3);
+  for (const dx of [-26, 26]) { tx.fillStyle = liga > 0 ? `rgba(255,${Math.round(140 - 60 * liga)},40,${0.3 + 0.7 * liga})` : '#2a2140'; tx.beginPath(); tx.ellipse(fx + dx, bancY + 2, 18, 4, 0, 0, Math.PI * 2); tx.fill(); }
+  R(fx + 38, bancY + 20, 10, 8, '#2a2140'); R(fx + 40, bancY + 22, 6, 4, liga > 0 ? '#4ed37a' : '#e04f5f');   // o botão
+  const px = fx - 26;
+  R(px - 22, bancY - 36, 44, 36, '#9aa0b5'); R(px - 22, bancY - 36, 6, 36, '#c9ced9'); R(px - 25, bancY - 39, 50, 5, '#c9ced9');
+  R(px - 29, bancY - 28, 7, 4, '#6b6f86'); R(px + 22, bancY - 28, 7, 4, '#6b6f86');   // as alças
+  const ferve = clamp((k - 0.45) / 0.3);
+  for (let i = 0; i < 6; i++) if (ferve > hashT(i, 7) * 0.8) { const b = (t * 2 + i / 6) % 1; R(px - 18 + i * 7, bancY - 40 - b * 6, 4, 4, '#e8f0ff'); }
+  const coifaY = TH * 0.2;
+  R(px - 34, coifaY, 68, 10, '#4a4466'); R(px - 26, coifaY + 10, 52, 4, '#2a2140'); R(px - 8, 0, 16, coifaY, '#4a4466');   // a coifa e o tubo da chaminé
+  for (let i = 0; i < 8; i++) {   // vapor subindo para a coifa
+    const q = (t * 0.7 + i / 8) % 1, sobe = bancY - 44 - coifaY - 14;
+    tx.globalAlpha = 0.5 * ferve * (1 - q); R(px - 14 + Math.sin(q * 6 + i) * 6 + i * 2, bancY - 44 - q * sobe, 8 + q * 10, 6 + q * 6, '#f4f6fb'); tx.globalAlpha = 1;
+  }
+  ator(FUNDADOR_PAL.lia, { x: fx + 74, chao: piso, dir: -1, alegre: ferve > 0.6, maoF: { x: fx + 44, y: liga > 0 ? bancY + 26 : bancY + 18 } }, t, 3);
+  return placaEtapa(ferve > 0.6 ? 'PRIMEIRA PANELA FERVENDO!' : liga > 0 ? 'FOGÃO LIGADO' : 'FOGÃO DE INDUÇÃO', cena, t, 200);
+}
+function besouroT(x, y, t, i, dir = 1, s = 1) {   // besourinho de ferrugem: casco laranja-escuro, patas mexendo
+  const p = Math.floor(t * 14 + i) % 2;
+  R(x - 3 * s, y - 2 * s, 6 * s, 4 * s, '#8a3a1c'); R(x - 2 * s, y - 2 * s, 4 * s, 1 * s, '#c8642c');
+  R(x + dir * 3 * s, y - 1 * s, 2 * s, 2 * s, '#2a1410');
+  R(x - 3 * s, y + (p ? 1 : 2) * s, 1 * s, 1 * s, '#2a1410'); R(x + 2 * s, y + (p ? 2 : 1) * s, 1 * s, 1 * s, '#2a1410');
+}
+function tomadaBesRadar(t, k) {
+  // a tela redonda do radar: a varredura gira e aparecem cada vez mais pontinhos vindo das dunas para o centro
+  TREMOR = 0;
+  R(0, 0, TW, TH, '#120f22');
+  const cx = TW / 2, cy = TH * 0.56, r = 110;
+  tx.fillStyle = '#0c2a1c'; tx.beginPath(); tx.arc(cx, cy, r, 0, Math.PI * 2); tx.fill();
+  tx.strokeStyle = '#1f6b44'; tx.lineWidth = 1;
+  for (const rr of [r * 0.33, r * 0.66, r]) { tx.beginPath(); tx.arc(cx, cy, rr, 0, Math.PI * 2); tx.stroke(); }
+  R(cx - r, cy, r * 2, 1, '#1f6b44'); R(cx, cy - r, 1, r * 2, '#1f6b44');
+  R(cx - 4, cy - 4, 8, 8, '#c9ced9');   // a colônia no centro
+  const ang = t * 3;
+  tx.globalAlpha = 0.35; tx.fillStyle = '#4ed37a'; tx.beginPath(); tx.moveTo(cx, cy); tx.arc(cx, cy, r, ang - 0.5, ang); tx.fill(); tx.globalAlpha = 1;
+  const n = Math.floor(10 + k * 120);
+  for (let i = 0; i < n; i++) {
+    const a = -0.6 + hashT(i, 31) * 2.2, d = r * (0.98 - clamp(k * 0.55 + hashT(i, 32) * 0.2) * 0.7);
+    const x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d;
+    const desde = ((ang - a) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+    tx.globalAlpha = 0.35 + 0.65 * (1 - desde / (Math.PI * 2)); R(x, y, 2, 2, '#ff7a3d'); tx.globalAlpha = 1;
+  }
+  if (Math.floor(t * 4) % 2) R(cx - r, cy - r - 24, r * 2, 14, '#e04f5f');
+  const pisca = Math.floor(t * 4) % 2;
+  return () => { if (pisca) texto('ALERTA: ENXAME!', W / 2, (cy - r - 17) * (W / TW), 40, '#ffffff', { maxW: W - 160 }); texto('RADAR · SETOR LESTE', W / 2, 200, 34, COR.agua, { maxW: W - 120 }); texto(Math.floor(10 + k * 120) * 37 + ' ALVOS', W / 2, 1700, 60, COR.alerta, { maxW: W - 100 }); };
+}
+function tomadaBesCabo(t, k) {
+  // close no chão: o cabo de energia grosso atravessa a tela; os besouros (grandes, de perto) chegam dos dois lados,
+  // sobem no cabo e roem: o revestimento descasca, o cobre aparece e faísca
+  TREMOR = 0.04;
+  R(0, 0, TW, TH, '#a24c30');
+  for (let i = 0; i < 30; i++) R(hashT(i, 41) * TW, hashT(i, 42) * TH * 0.62, 4 + (i % 3) * 2, 3, '#8f4129');
+  const cy = TH * 0.4;
+  R(0, cy - 14, TW, 28, '#2a2140'); R(0, cy - 14, TW, 5, '#4a4466'); R(0, cy + 10, TW, 4, '#1a1428');
+  const roido = clamp(k * 1.3);
+  for (let i = 0; i < 4; i++) { const x = 26 + i * 64; R(x, cy - 7, 26 * roido, 14, '#e08a3c'); R(x + 2, cy - 5, 22 * roido, 3, '#ffc07a'); }   // o cobre aparecendo
+  const n = Math.floor(10 + k * 26);
+  for (let i = 0; i < n; i++) {
+    const vem = clamp(k * 2.2 - hashT(i, 43) * 1.2), x0 = 14 + hashT(i, 44) * (TW - 28), cima = hashT(i, 45) > 0.5;
+    const yAlvo = cy - 12 + hashT(i, 46) * 24, yIni = cima ? -12 : TH * 0.66;
+    const x = x0 + Math.sin(t * 3 + i) * 2, y = lerp(yIni, yAlvo, saida(vem));
+    besouroT(x, y, t, i, hashT(i, 47) > 0.5 ? 1 : -1, 3);
+  }
+  if (k > 0.35) for (let i = 0; i < 6; i++) { const x = 30 + ((i * 97 + Math.floor(t * 6) * 31) % (TW - 60)); R(x, cy - 18 - hashT(i, Math.floor(t * 9)) * 14, 3, 3, i % 2 ? '#ffc83d' : '#ffffff'); }
+  return () => texto(k > 0.5 ? 'ROENDO OS CABOS!' : 'ALERTA NOS CABOS', W / 2, 220, 56, COR.alerta, { maxW: W - 100 });
+}
+function tomadaBesCerca(t, k) {
+  // o guarda da colônia (capacete e colete) puxa a alavanca da caixa: os postes acendem em fila e um fio azul de
+  // faíscas corre de um ao outro, protegendo os cabos
+  TREMOR = 0;
+  ceuT(0.12); dunasLonge(t, 0.34, ['#d18a5c', '#b8603c']);
+  const chao = TH * 0.58;
+  R(0, chao, TW, TH - chao, '#a24c30');
+  R(0, chao + 10, TW, 7, '#2a2140');   // os cabos da colônia no chão
+  const h = heroiDaTomada(), puxa = clamp((k - 0.2) / 0.15), N = 5;
+  const bx = 30;
+  R(bx - 14, chao - 40, 28, 40, '#6b6f86'); R(bx - 10, chao - 34, 8, 6, puxa >= 1 ? '#4ed37a' : '#e04f5f'); R(bx + 2, chao - 34, 8, 6, '#ffc83d');
+  const al = lerp(-0.9, 0.9, puxa), ponta = { x: bx + 8 + Math.sin(al) * 20, y: chao - 24 - Math.cos(al) * 20 };
+  seg({ x: bx + 8, y: chao - 24 }, ponta, 4, '#c9ced9'); R(ponta.x - 3, ponta.y - 3, 6, 6, '#e04f5f');
+  const gx = bx + 40;
+  ator(h.pal, { x: gx, chao, dir: -1, maoF: ponta, alegre: k > 0.8 }, t, 3.2);
+  // capacete e colete da guarda por cima do boneco
+  R(gx - 8, chao - 74, 16, 6, '#2f63d8'); R(gx - 9, chao - 70, 18, 3, '#1c2f78');
+  R(gx - 7, chao - 52, 14, 14, '#ffc83d'); R(gx - 7, chao - 46, 14, 2, '#e4e6f0');
+  for (let i = 0; i < N; i++) {
+    const x = 96 + i * ((TW - 110) / (N - 1)), aceso = clamp((k - 0.38 - i * 0.07) / 0.05);
+    R(x - 2, chao - 52, 5, 60, '#9aa0b5'); R(x - 5, chao - 58, 11, 7, aceso > 0 ? '#8fe6ff' : '#4a4466');
+    if (aceso > 0) { tx.globalAlpha = 0.3; tx.fillStyle = '#8fe6ff'; tx.beginPath(); tx.arc(x, chao - 55, 12, 0, Math.PI * 2); tx.fill(); tx.globalAlpha = 1; }
+    if (aceso > 0 && i < N - 1) {
+      const x2 = 96 + (i + 1) * ((TW - 110) / (N - 1));
+      for (const fy of [chao - 44, chao - 26, chao - 8]) for (let s = 0; s < 8; s++) {
+        const q = s / 8, yy = fy + (hashT(s + i * 9, Math.floor(t * 20)) - 0.5) * 4;
+        R(lerp(x, x2, q), yy, (x2 - x) / 8, 2, s % 2 ? '#8fe6ff' : '#ffffff');
+      }
+    }
+  }
+  return () => {
+    texto(puxa >= 1 ? 'CERCA LIGADA!' : 'GUARDA DA COLÔNIA', W / 2, 200, 56, puxa >= 1 ? COR.agua : '#ffffff', { maxW: W - 100 });
+    texto(h.nome.toUpperCase(), W / 2, 290, 34, COR.ouro, { maxW: W - 120 });
+  };
+}
+function tomadaBesVolta(t, k) {
+  // de lado, rente ao chão: os besouros chegam marchando da direita, encostam no fio da cerca, levam um choquinho
+  // (pulam com faísca), viram e fogem de volta para as dunas; atrás da cerca, os cabos ficam a salvo
+  TREMOR = 0;
+  ceuT(0.1); dunasLonge(t, 0.36, ['#d18a5c', '#b8603c']);
+  const chao = TH * 0.58;
+  R(0, chao, TW, TH - chao, '#a24c30');
+  R(0, chao - 6, TW * 0.3, 7, '#2a2140'); R(0, chao - 6, TW * 0.3, 2, '#4a4466');   // os cabos, protegidos à esquerda
+  const fx = TW * 0.36;
+  R(fx - 2, chao - 62, 5, 64, '#9aa0b5'); R(fx - 5, chao - 68, 11, 7, '#8fe6ff');   // o poste da cerca
+  for (const fy of [chao - 50, chao - 30, chao - 10]) for (let s = 0; s < 10; s++)
+    R(fx + (hashT(s, Math.floor(t * 20) + fy) - 0.5) * 3, fy - 3 + s * 0.6, 2, 2, s % 2 ? '#8fe6ff' : '#ffffff');
+  R(fx - 1, chao - 52, 2, 50, '#8fe6ff');   // a cortina de fios vista de lado
+  for (let i = 0; i < 12; i++) {
+    const prof = hashT(i, 51), y = chao - 2 + prof * 26, s = 2.6 + prof * 1.4;
+    const ph = clamp(k * 1.5 - hashT(i, 52) * 0.5);
+    let x, dir;
+    if (ph < 0.35) { x = lerp(TW + 14, fx + 10, ph / 0.35); dir = -1; }
+    else { x = lerp(fx + 10, TW + 30, suave((ph - 0.35) / 0.65)); dir = 1; }
+    const zap = ph >= 0.33 && ph < 0.45, pulo = zap ? 12 * Math.sin((ph - 0.33) / 0.12 * Math.PI) : 0;
+    besouroT(x, y - pulo, t, i, dir, s);
+    if (zap) { for (let q = 0; q < 4; q++) R(x - 8 + q * 5, y - pulo - 10 - (q % 2) * 4, 2, 2, q % 2 ? '#ffffff' : '#8fe6ff'); R(fx - 4, y - pulo - 6, 8, 2, '#ffffff'); }
+  }
+  return () => { if (k > 0.3) texto('MEIA-VOLTA!', W / 2, 220, 70, COR.ok, { maxW: W - 100 }); };
+}
 function trechosDasEtapas(m, inteiro = false) {
   const ws = m.palavras || [], fi = ws.length ? ws[0].i : m.fala_inicio, ff = ws.length ? ws[ws.length - 1].f : m.fim;
   return (m.tomadas || []).map((e, j, arr) => [
@@ -3114,7 +3455,11 @@ function prepararTomadas() {
   const prob = EP.cenas.find((c) => c.tipo === 'problema'), sol = EP.cenas.find((c) => c.tipo === 'solucao');
   const redemoinho = EP.problema && EP.problema.id === 'redemoinho';
   const roboCarga = EP.problema && EP.problema.id === 'robo-carga-parado';
-  if (prob && redemoinho) add(prob.fala_inicio + 0.9, prob.fim - 0.2, 'redemoinho', prob);
+  const besCerca = EP.problema && EP.problema.id === 'besouros-ferrugem' && sol && /cerca/i.test(sol.fala);   // ep. 13
+  if (prob && besCerca) {   // "Os sensores mostram milhares de pontinhos se mexendo: besouros-de-ferrugem, famintos por metal."
+    const bs = palavraEm(prob, /^besouros/i) ?? prob.fala_inicio + (prob.fim - prob.fala_inicio) * 0.6;
+    add(prob.fala_inicio + 0.3, bs - 0.05, 'besRadar', prob); add(bs - 0.05, prob.fim - 0.2, 'besCabo', prob);
+  } else if (prob && redemoinho) add(prob.fala_inicio + 0.9, prob.fim - 0.2, 'redemoinho', prob);
   else if (prob && roboCarga) {   // "Um dos robôs de carga travou no meio do caminho. Poeira dentro das juntas das rodas."
     const po = palavraEm(prob, /^poeira/i) ?? prob.fala_inicio + (prob.fim - prob.fala_inicio) * 0.6;
     add(prob.fala_inicio + 0.3, po - 0.05, 'roboTrava', prob); add(po - 0.05, prob.fim - 0.2, 'roboJunta', prob);
@@ -3135,6 +3480,10 @@ function prepararTomadas() {
     const tr = palavraEm(sol, /^troca/i, a) ?? a + (sol.fim - a) * 0.4;
     const dv = palavraEm(sol, /^volta/i, tr) ?? tr + (sol.fim - tr) * 0.6;
     add(a - 1.2, tr - 0.05, 'roboPrograma', sol); add(tr - 0.05, dv - 0.4, 'roboSensor', sol); add(dv - 0.4, sol.fim - 0.2, 'roboVolta', sol);
+  } else if (sol && besCerca) {   // "{heroi} liga uma cerca de baixa voltagem em volta dos cabos. Os besouros dão meia-volta."
+    const a = palavraEm(sol, /^liga/i) ?? sol.fala_inicio + (sol.fim - sol.fala_inicio) * 0.45;
+    const os = palavraEm(sol, /^besouros/i, a) ?? a + (sol.fim - a) * 0.6;
+    add(a - 1.0, os - 0.3, 'besCerca', sol); add(os - 0.3, sol.fim - 0.2, 'besVolta', sol);
   } else if (sol && ehVentania()) {   // "amarra as lonas com cabo de aço e fecha as persianas de metal"
     const a = palavraEm(sol, /^amarra/i) ?? sol.fala_inicio + (sol.fim - sol.fala_inicio) * 0.3;
     const f = palavraEm(sol, /^fecha/i, a) ?? a + (sol.fim - a) * 0.55;
@@ -3155,6 +3504,9 @@ function prepararTomadas() {
   // Expedição Norte: o rover volta sozinho (cena 'expedicao', ep. 13): portão → gravação no painel
   const volta = EP.cenas.find((c) => c.tipo === 'expedicao' && (c.tomadas || []).length);
   if (volta) for (const [ini, fim, tipo] of trechosDasEtapas(volta)) add(ini, fim, tipo, volta);
+  // reforma do módulo de pouso (votação 'pintar-modulo' = SIM, ep. 13): jato de areia → spray azul → módulo pronto
+  const reforma = EP.cenas.find((c) => c.tipo === 'reforma' && (c.tomadas || []).length);
+  if (reforma) for (const [ini, fim, tipo] of trechosDasEtapas(reforma)) add(ini, fim, tipo, reforma);
   // resultado SIM da expedição pro norte: travessia seguindo as marcas → acampamento ("Eles montaram acampamento")
   const exp = EP.cenas.find((c) => c.tipo === 'resultado' && c.votacao && c.votacao.id === 'expedicao-norte' && c.votacao.resultado === 'sim');
   if (exp) {
@@ -3232,7 +3584,10 @@ function desenharTomada(tm, t) {
                   boasVindasRover: tomadaBoasVindasRover, moduloPlano: tomadaModuloPlano, sinalCeu: tomadaSinalCeu,
                   rosto: tomadaRosto,
                   expTravessia: tomadaExpTravessia, expAcampamento: tomadaExpAcampamento,
-                  voltaRover: tomadaVoltaRover, voltaMensagem: tomadaVoltaMensagem };
+                  voltaRover: tomadaVoltaRover, voltaMensagem: tomadaVoltaMensagem,
+                  modJato: tomadaModJato, modPinta: tomadaModPinta, modPronto: tomadaModPronto,
+                  besRadar: tomadaBesRadar, besCabo: tomadaBesCabo, besCerca: tomadaBesCerca, besVolta: tomadaBesVolta,
+                  cantTijolos: tomadaCantTijolos, cantBalao: tomadaCantBalao, cantChamine: tomadaCantChamine, cantFogao: tomadaCantFogao };
   const fn = tm.tipo.startsWith('cctv:') ? comCCTV(extraFn[tm.tipo.slice(5)], 'CAM 03 · CANTEIRO') : extraFn[tm.tipo];
   const extra = fn(t, k, tm.cena, tm);
   tx.globalAlpha = 1;

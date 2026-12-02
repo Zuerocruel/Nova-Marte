@@ -54,7 +54,8 @@ ROTULO_CENA = {"abertura": "Abertura", "populacao": "População", "boas_vindas"
                "problema": "Alerta: problema do dia", "solucao": "Problema resolvido", "gancho": "Próximo episódio",
                "votacao": "Votação: SIM ou NÃO?", "resultado": "A colônia decidiu",
                "fundacao": "Fundação da próxima obra", "correio": "Correio da colônia",
-               "pedido": "Pedido do dia", "andarilhos": "Chegaram pelos comentários"}
+               "pedido": "Pedido do dia", "andarilhos": "Chegaram pelos comentários",
+               "expedicao": "Expedição Norte", "reforma": "Módulo pintado de azul"}
 
 
 def capitulos(lt: dict) -> list[str]:

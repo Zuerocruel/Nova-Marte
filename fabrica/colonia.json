@@ -966,7 +966,33 @@
             }
           ],
           "fecha": "Fim do dia: anel de base pronto, {pct} por cento!"
-        }
+        },
+        "etapas": [
+          {
+            "de": 0.15,
+            "ate": 0.35,
+            "tomada": "cantTijolos",
+            "fala": "Sobre o anel de sacos, a prensa faz tijolos de terra marciana, e as paredes sobem."
+          },
+          {
+            "de": 0.35,
+            "ate": 0.6,
+            "tomada": "cantBalao",
+            "fala": "O teto enche como um balão gigante, e um canhão de areia deixa ele duro."
+          },
+          {
+            "de": 0.6,
+            "ate": 0.8,
+            "tomada": "cantChamine",
+            "fala": "Um robô sobe pelo trilho e encaixa a chaminé, anel por anel."
+          },
+          {
+            "de": 0.8,
+            "ate": 1.0,
+            "tomada": "cantFogao",
+            "fala": "Lá dentro, Doutora Lia liga o fogão pela primeira vez, e a panela ferve."
+          }
+        ]
       }
     },
     {

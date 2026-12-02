@@ -27,7 +27,7 @@
       "id": "sinal-nave",
       "tela": "RESPONDER O SINAL DO CÉU?",
       "fala": "O rádio captou um sinal estranho vindo do céu, repetindo a mesma sequência. A colônia responde? Comenta SIM ou NÃO.",
-      "sim": "Vocês decidiram: SIM. O rádio mandou a resposta... e o sinal parou. Ninguém sabe se isso é bom ou ruim.",
+      "sim": "Vocês decidiram: SIM. O rádio mandou a resposta... e o sinal parou. Bom sinal, ou mau sinal?",
       "nao": "Vocês decidiram: NÃO. O rádio ficou em silêncio, mas o sinal continua lá, toda noite, no mesmo horário."
     },
     {

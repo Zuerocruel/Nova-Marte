@@ -219,7 +219,7 @@ FUNDACAO_FALAS = [
 ABERTURAS = [
     "Operação Marte Zero, episódio {n}. Mais um dia no planeta vermelho.",
     "Diário da Operação Marte Zero, episódio {n}. O sol nasce de novo sobre a poeira vermelha.",
-    "Episódio {n} da Operação Marte Zero. A tempestade passou, e a colônia acordou cedo.",
+    "Episódio {n} da Operação Marte Zero.",
     "Operação Marte Zero, episódio {n}. Bom dia, colonos.",
 ]
 BOAS_VINDAS_1 = ["Boas-vindas a {nome}! Tem casa nova na colônia.",
@@ -227,17 +227,17 @@ BOAS_VINDAS_1 = ["Boas-vindas a {nome}! Tem casa nova na colônia.",
 BOAS_VINDAS_N = ["Bem-vindos, ", "Chegaram à colônia: "]
 # Episódio 1 tem gancho próprio. Do 2 em diante a série é diária: "amanhã tem episódio novo".
 GANCHOS = [   # fim de TODO episódio: chamada para o site + "concorre a líder da colônia" (cargos de liderança)
-    "Quer aparecer no próximo episódio? Entre em {site} e vire colono premium: quem entra pelo site concorre a líder da colônia! Amanhã: {proxima}.",
-    "Entre em {site}, vire colono premium e procure seu nome no mapa. Quem entra pelo site concorre a líder da colônia! Amanhã: {proxima}.",
-    "A colônia precisa de líderes. Entre em {site} e vire colono premium: quem entra pelo site concorre a líder da colônia! Amanhã: {proxima}.",
+    "Quer aparecer no próximo episódio? Vire colono premium em {site} e concorra a líder da colônia! Amanhã: {proxima}.",
+    "Vire colono premium em {site}, procure seu nome no mapa e concorra a líder da colônia! Amanhã: {proxima}.",
+    "A colônia precisa de líderes: vire colono premium em {site} e concorra! Amanhã: {proxima}.",
 ]
 
 # Missão do Dia quando a obra NÃO termina e/ou NÃO começa no episódio (a obra leva vários dias)
 RETOMAR = ["Missão do Dia: continuar a obra {da} {obra}. Ontem paramos em {p0} por cento.",
            "De volta ao canteiro: {a} {obra} está em {p0} por cento. Hora de trabalhar."]
 # {pop} = o MESMO número da cena da população (com andarilhos, sem a expedição): o ep. 10 disse 25 e depois 27
-MAO_DE_OBRA_IGUAL = ["Hoje são {pop} na obra. Cada colono é mais uma mão trabalhando.",
-                     "A equipe segue com {pop}. Quanto mais gente, mais rápido a obra anda."]
+MAO_DE_OBRA_IGUAL = ["Hoje são {pop} na obra.",
+                     "A equipe segue com {pop}."]
 MAO_DE_OBRA_MAIS = ["Hoje a obra ganhou reforço: são {pop} trabalhando, {novos} a mais que ontem.",
                     "Com {novos} recém-chegados, a equipe da obra cresceu para {pop}."]
 CONSTRUIR = ["Viga por viga, {a} {obra} vai tomando forma.",
@@ -246,8 +246,8 @@ CONSTRUIR = ["Viga por viga, {a} {obra} vai tomando forma.",
 AVANCO_CURTO = "Fim do turno: {p1} por cento."   # depois da fala de uma etapa (a obra já foi dita)
 AVANCO = ["Fim do turno: {a} {obra} chegou a {p1} por cento.",
           "Hoje a obra avançou {ganho} por cento. Já são {p1} por cento {da} {obra}."]
-FIM_DO_DIA = ["O sol se põe em Marte. Amanhã a obra continua, e cada novo colono deixa a construção mais rápida.",
-              "Ferramentas guardadas. Quando {a} {obra} fica {pronta}? Depende de você: quanto mais colonos, mais rápido {ela} sai."]
+FIM_DO_DIA = ["O sol se põe em Marte. Amanhã a obra continua.",
+              "Ferramentas guardadas. Quanto mais colonos, mais rápido {ela} sai."]
 
 
 
@@ -342,6 +342,16 @@ def avanco_da_obra(d: dict, obra: dict, n: int) -> tuple[int, int]:
     pontos = mao_de_obra(d)[0] * float(ritmo.get("pontos_por_pessoa", 1))
     ganho = max(1, round(100 * pontos / float(trabalho)))
     return p0, min(100, p0 + ganho)
+
+
+def tomadas_da_fala(texto: str, lista: list[dict]) -> list[dict]:
+    """Cena fixa com animação própria: cada tomada vai até o trecho "fala_ate" (a última, até o fim da fala)."""
+    tms, pos = [], 0.0
+    for tm in lista:
+        ate = texto.find(tm["fala_ate"]) / len(texto) if tm.get("fala_ate") and tm["fala_ate"] in texto else 1.0
+        tms.append({"tipo": tm["tipo"], "frac": [round(pos, 3), round(ate, 3)]})
+        pos = ate
+    return tms
 
 
 def cenas_da_missao(d: dict, obra: dict, missao: dict, p0: int, p1: int, rnd: random.Random) -> list[dict]:
@@ -471,20 +481,21 @@ def montar(d: dict, ritmo: bool = False) -> dict:
     exp = config.expedicao()
     if exp.get("ativa") and n == exp.get("volta_rover_ep") and exp.get("cena_volta"):
         cv = exp["cena_volta"]
-        texto = cv["fala"]
-        tms, pos = [], 0.0
-        for i, tm in enumerate(cv.get("tomadas", [])):
-            ate = texto.find(tm["fala_ate"]) / len(texto) if tm.get("fala_ate") and tm["fala_ate"] in texto else 1.0
-            tms.append({"tipo": tm["tipo"], "frac": [round(pos, 3), round(ate, 3)]})
-            pos = ate
-        cenas.append(cena("expedicao", "expedicao", Fala().add(texto), camera={"alvo": "dunas", "zoom": 3.2},
-                          expedicao=exp["id"], tomadas=tms))
+        cenas.append(cena("expedicao", "expedicao", Fala().add(cv["fala"]), camera={"alvo": "dunas", "zoom": 3.2},
+                          expedicao=exp["id"], tomadas=tomadas_da_fala(cv["fala"], cv.get("tomadas", []))))
 
     # 2b. resultado da votação do episódio anterior (quem comentou decidiu)
     res = resultado_da_votacao(n)
     if res:
         cenas.append(cena("resultado", "resultado", Fala().add(res["fala"]), camera=res.get("camera") or {"alvo": "colonia", "zoom": 3.4},
                           votacao={k: res[k] for k in ("id", "tela", "resultado")}, placar=res.get("placar")))
+
+    # 2b'. reforma do módulo de pouso (votação 'pintar-modulo' = SIM): a Oficina pinta o módulo de azul
+    mod = config.modulo()
+    if n == mod.get("azul_desde_ep") and mod.get("cena_reforma"):
+        cr = mod["cena_reforma"]
+        cenas.append(cena("reforma", "reforma", Fala().add(cr["fala"]), camera={"alvo": "base", "zoom": 4.5},
+                          tomadas=tomadas_da_fala(cr["fala"], cr.get("tomadas", []))))
 
     # 2c. Correio da colônia: o narrador lê o comentário e a Vega ou a Lia responde, com a voz dela/dele
     #     (correio.py grava saida/epNNN/correio.json na coleta; sem ele, o episódio segue sem o quadro)
@@ -622,7 +633,7 @@ def montar(d: dict, ritmo: bool = False) -> dict:
 
     # 5b. problema RESOLVIDO (quem resolve é um colono de verdade, chamado pelo nome)
     if problema:
-        f = fala_com_heroi("Antes de começar a obra, vamos resolver o problema do dia! " + problema["solucao"], problema["heroi"], **campos)
+        f = fala_com_heroi("Agora, o problema do dia! " + problema["solucao"], problema["heroi"], **campos)
         cenas.append(cena("solucao", "solucao", f, camera=camera_do_problema(problema["alvo"]),
                           problema={k: problema[k] for k in ("id", "categoria", "titulo", "rotulo")}
                           | ({"furia": problema["furia"]["nome"]} if problema.get("furia") else {}),

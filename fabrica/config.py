@@ -121,6 +121,12 @@ def expedicao() -> dict:
     return ler_json(arq) if arq.exists() else {}
 
 
+def modulo() -> dict:
+    """Módulo de pouso (fabrica/modulo.json): episódio da reforma e da pintura azul."""
+    arq = FABRICA / "modulo.json"
+    return ler_json(arq) if arq.exists() else {}
+
+
 def ausentes(n: int) -> set[str]:
     """Códigos dos colonos que estão FORA da colônia no episódio n (partiram num episódio anterior)."""
     e = expedicao()

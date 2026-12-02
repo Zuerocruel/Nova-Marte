@@ -18,7 +18,7 @@
       "frases": [
         "O gelo seco dos polos começa a derreter, e o vento acorda com ele.",
         "Primavera em Marte não tem flor: tem redemoinho de poeira do tamanho de um prédio.",
-        "Os dias ficam mais longos, mas a poeira não dá trégua."
+        "Dias mais longos, e a poeira não dá trégua."
       ]
     },
     {
@@ -300,6 +300,7 @@
       "id": "besouros-ferrugem",
       "categoria": "ataque",
       "titulo": "Enxame de besouros-de-ferrugem",
+      "cargos": ["guarda"],
       "alvo": "colonia",
       "peso": {
         "primavera": 2,
