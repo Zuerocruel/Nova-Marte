@@ -1,4 +1,7 @@
-"""Publica uma Parte da série longa no YouTube (vídeo normal 16:9, NÃO Shorts) pelo mesmo fluxo do n8n.
+"""ATENÇÃO (2/12): o dono quer as Partes em 1080p, então o padrão agora é subir pelo YouTube Studio
+(o dono arrasta o arquivo, o Claude preenche título/descrição/thumb/playlist). Este script (540p) é só reserva.
+
+Publica uma Parte da série longa no YouTube (vídeo normal 16:9, NÃO Shorts) pelo mesmo fluxo do n8n.
 
     python motor/publicar_yt.py --parte 1 --ensaio     # compacta e mostra o que iria, sem enviar
     python motor/publicar_yt.py --parte 1              # envia e agenda para daqui a 30 min

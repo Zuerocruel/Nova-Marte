@@ -60,6 +60,7 @@ CORRIDA = ("urgent", "panick", "breathless", "shouting", "desperate")
 PAUSA = 0.45          # silêncio padrão depois de cada fala (s); a fala pode pedir mais ("pausa")
 ABERTURA = 0.8        # respiro antes da primeira fala
 FIM = 4.0             # tela final depois da pergunta
+VELOCIDADE = 1.25     # pedido do dono (2/12): toda parte sai acelerada 1,25x; o original fica em parteNN_1x.mp4
 TAG = re.compile(r"\[[^\]]*\]\s*")
 
 # ambiente de cada cenário: (tipo, volume)
@@ -746,9 +747,14 @@ def montar(n: int, sem_voz: bool) -> Path:
        "[0]asplit=2[v][sc];[2][sc]sidechaincompress=threshold=0.03:ratio=7:attack=30:release=900[a];"
        "[v][1][a]amix=3:normalize=0:weights=1 0.9 0.75,loudnorm=I=-15:TP=-1.5:LRA=13[o]", "-map", "[o]", "-ar", 44100, mix)
     final = saida / (f"parte{n:02d}" + ("_previa_sem_voz" if sem_voz else "") + ".mp4")
+    normal = final.with_name(final.stem + "_1x.mp4") if VELOCIDADE != 1 else final
     ff("-framerate", FPS, "-i", saida / "quadros" / "%06d.jpg", "-i", mix, "-c:v", "libx264", "-preset", "medium", "-crf", 18,
-       "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", final)
+       "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", normal)
     shutil.rmtree(saida / "quadros", ignore_errors=True)
+    if VELOCIDADE != 1:   # 1080p, 1,25x (vídeo e voz juntos)
+        ff("-i", normal, "-filter_complex", f"[0:v]setpts=PTS/{VELOCIDADE}[v];[0:a]atempo={VELOCIDADE}[a]", "-map", "[v]", "-map", "[a]",
+           "-r", FPS, "-c:v", "libx264", "-preset", "medium", "-crf", 18, "-tune", "animation", "-pix_fmt", "yuv420p",
+           "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", final)
     return final
 
 
@@ -793,9 +799,9 @@ def main() -> None:
         lt = linha_do_tempo(rot, falas, ler_json(saida / "voz.json"))
         gravar_json(saida / "linha_do_tempo.json", lt)
         escrever_md(n, rot, lt)
-        (saida / "capitulos.txt").write_text("\n".join(f"{mmss(c['t'])} {c['nome']}" for c in lt["capitulos"]) + "\n",
+        (saida / "capitulos.txt").write_text("\n".join(f"{mmss(c['t'] / VELOCIDADE)} {c['nome']}" for c in lt["capitulos"]) + "\n",
                                              encoding="utf-8")
-        print(f"  duração: {mmss(lt['duracao'])} · {len(lt['cenas'])} falas · {len(lt['sfx'])} efeitos · {len(lt['capitulos'])} capítulos")
+        print(f"  duração: {mmss(lt['duracao'] / VELOCIDADE)} (já em {VELOCIDADE}x) · {len(lt['cenas'])} falas · {len(lt['sfx'])} efeitos · {len(lt['capitulos'])} capítulos")
     if faz("filmagem"):
         print("3/4 filmagem")
         asyncio.run(_filmar(n, a.abas))
