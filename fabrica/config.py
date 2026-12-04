@@ -65,6 +65,22 @@ ELEVEN_AJUSTES = {             # narrador grave, firme e claro
     "speed": 1.0,
 }
 
+# ---------- Google AI Studio (Gemini TTS): voz reserva enquanto a ElevenLabs está sem créditos ----------
+# Chave: GEMINI_API_KEY no .env.local (aistudio.google.com/apikey). Escolha do motor: fabricar.py --voz gemini
+# ou VOZ_MOTOR=gemini no .env.local. O Gemini não devolve tempos por palavra: a legenda sai do texto,
+# encaixada nas pausas reais do áudio (voz.tempos_por_pausas).
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta"
+GEMINI_MODELO = "gemini-3.8-flash-tts"
+GEMINI_VOZ = "Charon"            # narrador: a mais parecida com o Mark entre 13 vozes masculinas testadas
+# o dono preferiu a Charon crua (testes t_puro/t_rapido/teste_gemini) ao filtro que imitava o Mark
+# (pitch 0.92 + treble -6 dB): só iguala o volume ao do Mark (-26,8 LUFS)
+GEMINI_FILTRO = "loudnorm=I=-26.8:TP=-2:LRA=11"
+GEMINI_VOZES_PERSONAGENS = {"vega": "Fenrir", "lia": "Aoede"}
+# instrução de estilo junto do texto deixa a fala lenta (19 s contra 8 s no teste) ou é lida em voz alta;
+# este modelo não aceita systemInstruction: vai só o texto
+GEMINI_ESTILO = ""
+GEMINI_ESTILO_PERSONAGEM = ""
+
 # ---------- vozes dos fundadores (Correio da colônia: respondem os comentários) ----------
 # Vozes padrão da ElevenLabs (qualquer plano), no mesmo modelo do narrador; mais "style" e menos
 # "stability" = fala mais animada e expressiva.

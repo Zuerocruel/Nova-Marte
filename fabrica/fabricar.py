@@ -34,6 +34,8 @@ def main() -> None:
     ap.add_argument("--episodio", type=int, required=True)
     ap.add_argument("--so-fundadores", action="store_true", help="ignora colonos e compras do banco (Episódio 1)")
     ap.add_argument("--sem-voz", action="store_true", help="tempos estimados, sem narração (não gasta créditos)")
+    ap.add_argument("--voz", choices=["elevenlabs", "gemini"],
+                    help="motor da narração (padrão: VOZ_MOTOR do .env.local, senão elevenlabs)")
     ap.add_argument("--a-partir-de", choices=ETAPAS, default="coleta")
     ap.add_argument("--abas", type=int, default=4, help="abas do navegador filmando em paralelo")
     ap.add_argument("--manter-quadros", action="store_true")
@@ -72,8 +74,8 @@ def main() -> None:
     r = config.ler_json(pasta / "roteiro.json")
 
     if faz("voz"):
-        print("3/7 voz (ElevenLabs)")
-        config.gravar_json(pasta / "voz.json", voz.gerar_falas(r, a.sem_voz))
+        print(f"3/7 voz ({'Google Gemini' if voz.motor_de_voz(a.voz) == 'gemini' else 'ElevenLabs'})")
+        config.gravar_json(pasta / "voz.json", voz.gerar_falas(r, a.sem_voz, a.voz))
     falas = config.ler_json(pasta / "voz.json")
 
     if faz("tempo"):

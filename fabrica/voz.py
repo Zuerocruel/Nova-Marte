@@ -18,7 +18,9 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import re
 import subprocess
+import time
 
 import requests
 
@@ -122,6 +124,131 @@ class ElevenLabs:
                          timeout=180)
 
 
+class Gemini:
+    """Google AI Studio (Gemini TTS): voz reserva quando a ElevenLabs está sem créditos.
+
+    Devolve só o áudio (PCM 24 kHz); os tempos da legenda saem de tempos_por_pausas()."""
+
+    def __init__(self) -> None:
+        chave = config.env("GEMINI_API_KEY", obrigatoria=False)
+        if not chave:
+            raise ErroVoz("Falta GEMINI_API_KEY no .env.local. Crie a chave em aistudio.google.com/apikey "
+                          "(Get API key → Create API key) e cole no .env.local como GEMINI_API_KEY=...")
+        self.s = requests.Session()
+        self.s.headers.update({"x-goog-api-key": chave, "Content-Type": "application/json",
+                               "User-Agent": config.USER_AGENT})
+
+    def sintetizar(self, voz: str, texto: str, estilo: str) -> tuple[bytes, int]:
+        """(PCM 16 bits mono, taxa) da fala. Espera e tenta de novo no limite por minuto."""
+        corpo = {"contents": [{"parts": [{"text": f"{estilo}:\n{texto}" if estilo else texto}]}],
+                 "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
+                     "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voz}}}}}
+        url = f"{config.GEMINI_URL}/models/{config.GEMINI_MODELO}:generateContent"
+        for tentativa in range(8):
+            try:
+                r = self.s.post(url, json=corpo, timeout=240)
+            except requests.RequestException as e:
+                print(f"    rede: {type(e).__name__}; tentando de novo…")
+                time.sleep(10)
+                continue
+            if r.status_code == 429:
+                # o Google diz quanto esperar (retryDelay); espera curta = limite por minuto, senão é a cota do dia
+                m = re.search(r'"retryDelay":\s*"(\d+)', r.text)
+                espera = int(m.group(1)) + 2 if m else None
+                if espera is None or espera > 120:
+                    raise ErroVoz("Gemini: cota do AI Studio esgotada por hoje. As falas já geradas ficam no cache; "
+                                  "rode de novo depois (ou ative o faturamento no AI Studio).\n" + r.text[:600])
+                print(f"    limite por minuto do Gemini: esperando {espera}s…")
+                time.sleep(espera)
+                continue
+            if r.status_code >= 500:
+                time.sleep(10)
+                continue
+            if r.status_code != 200:
+                raise ErroVoz(f"Gemini recusou ({r.status_code}): {r.text[:500]}")
+            partes = ((r.json().get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
+            dado = next((p["inlineData"] for p in partes if "inlineData" in p), None)
+            if not dado:   # às vezes o modelo devolve texto em vez de áudio: tenta de novo
+                time.sleep(3)
+                continue
+            m = re.search(r"rate=(\d+)", dado.get("mimeType", ""))
+            return base64.b64decode(dado["data"]), int(m.group(1)) if m else 24000
+        raise ErroVoz("Gemini: não consegui gerar o áudio depois de várias tentativas.")
+
+
+def pcm_para_mp3(pcm: bytes, taxa: int, destino) -> None:
+    """PCM → MP3 44,1 kHz, sem o silêncio do começo e do fim."""
+    corta = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", str(taxa), "-ac", "1", "-i", "pipe:0",
+                    "-af", f"{corta},areverse,{corta},areverse,{config.GEMINI_FILTRO}", "-ar", "44100", "-b:a", "128k", str(destino)],
+                   input=pcm, check=True)
+
+
+def silencios(caminho, minimo: float = 0.16) -> list[tuple[float, float]]:
+    out = subprocess.run(["ffmpeg", "-v", "info", "-i", str(caminho), "-af",
+                          f"silencedetect=noise=-36dB:d={minimo}", "-f", "null", "-"],
+                         capture_output=True, text=True).stderr
+    ini = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", out)]
+    fim = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", out)]
+    return list(zip(ini, fim))
+
+
+def tempos_por_pausas(texto: str, duracao: float, pausas: list[tuple[float, float]]) -> tuple[list, list]:
+    """Tempo de cada caractere sem alinhamento da API. Cada pausa real do áudio cai num espaço entre
+    palavras (de preferência depois de pontuação): o casamento é feito de uma vez para a fala toda,
+    na ordem, pela posição esperada. Entre duas âncoras os caracteres dividem o tempo pelo tamanho."""
+    peso = [0.0 if ch == " " else 0.4 if not ch.isalnum() else 1.0 for ch in texto]
+    pausas = [(a, b) for a, b in pausas if 0.05 < a and b < duracao - 0.05]
+    fala_total = (duracao - sum(b - a for a, b in pausas)) or duracao
+    total = sum(peso) or 1
+    # espaços entre palavras: (índice, fração do texto antes, custo extra se não há pontuação)
+    cand, acum = [], 0.0
+    for k, ch in enumerate(texto):
+        acum += peso[k]
+        if ch == " " and k > 0:
+            cand.append((k, acum / total, 0.0 if texto[k - 1] in ",.!?:;…" else 0.03))
+    fracs, usado, antes = [], 0.0, 0.0
+    for a, b in pausas:
+        antes += a - usado
+        usado = b
+        fracs.append(antes / fala_total)
+    # programação dinâmica: pausa i → espaço j (crescente); pular uma pausa custa 0.08
+    P, C, INF = len(fracs), len(cand), float("inf")
+    melhor = [[INF] * (C + 1) for _ in range(P + 1)]   # melhor[i][j]: i pausas resolvidas, próximos espaços a partir de j
+    escolha = [[None] * (C + 1) for _ in range(P + 1)]
+    for j in range(C + 1):
+        melhor[P][j] = 0.0
+    for i in range(P - 1, -1, -1):
+        for j in range(C, -1, -1):
+            op = (0.08 + melhor[i + 1][j], ("pula", j))
+            if j < C:
+                op = min(op, (melhor[i][j + 1], ("avanca", j + 1)))
+                custo = abs(cand[j][1] - fracs[i]) + cand[j][2] + melhor[i + 1][j + 1]
+                op = min(op, (custo, ("casa", j)))
+            melhor[i][j], escolha[i][j] = op
+    ancoras, i, j = [(0, 0.0)], 0, 0
+    while i < P:
+        acao, x = escolha[i][j]
+        if acao == "avanca":
+            j = x
+            continue
+        if acao == "casa":
+            k = cand[x][0]
+            ancoras += [(k, pausas[i][0]), (k + 1, pausas[i][1])]   # o espaço ocupa a pausa
+            j = x + 1
+        i += 1
+    ancoras.append((len(texto), duracao))
+    inicios, fins = [0.0] * len(texto), [0.0] * len(texto)
+    for (c0, t0), (c1, t1) in zip(ancoras, ancoras[1:]):
+        soma = sum(peso[c0:c1])
+        t = t0
+        for k in range(c0, c1):
+            inicios[k] = t
+            t += (t1 - t0) * (peso[k] / soma if soma else 1 / (c1 - c0))
+            fins[k] = t
+    return [round(x, 3) for x in inicios], [round(x, 3) for x in fins]
+
+
 # ---------------------------------------------------------------- tempos
 def palavras_de(caracteres: list[str], inicios: list[float], fins: list[float]) -> list[dict]:
     """Agrupa os tempos por caractere em palavras (separadas por espaço)."""
@@ -178,11 +305,17 @@ def falar(api: "ElevenLabs", voz: dict, texto: str, modelo: str, ajustes: dict) 
     return {"audio": str(mp3), "duracao": config.ler_json(meta)["duracao"], "gerado": gerado}
 
 
-def gerar_falas(roteiro: dict, sem_voz: bool = False) -> dict:
+def motor_de_voz(motor: str | None = None) -> str:
+    return (motor or config.env("VOZ_MOTOR", obrigatoria=False) or "elevenlabs").lower()
+
+
+def gerar_falas(roteiro: dict, sem_voz: bool = False, motor: str | None = None) -> dict:
     """Devolve {id_da_cena: {duracao, palavras, inicio_caracteres, audio}}."""
     if sem_voz:
         print("  modo sem voz: tempos estimados, sem áudio de narração")
         return {c["id"]: estimar(c["fala"]) for c in roteiro["cenas"]}
+    if motor_de_voz(motor) == "gemini":
+        return gerar_falas_gemini(roteiro)
 
     config.CACHE_VOZ.mkdir(exist_ok=True)
     api = ElevenLabs()
@@ -237,11 +370,43 @@ def gerar_falas(roteiro: dict, sem_voz: bool = False) -> dict:
     return falas
 
 
+def gerar_falas_gemini(roteiro: dict) -> dict:
+    """Mesmo formato do gerar_falas da ElevenLabs, com a voz do Google AI Studio."""
+    config.CACHE_VOZ.mkdir(exist_ok=True)
+    api = None
+    print(f"  voz: Gemini {config.GEMINI_MODELO} ({config.GEMINI_VOZ})")
+    falas = {}
+    for c in roteiro["cenas"]:
+        personagem = config.GEMINI_VOZES_PERSONAGENS.get(c.get("voz") or "")
+        nome = personagem or config.GEMINI_VOZ
+        estilo = config.GEMINI_ESTILO_PERSONAGEM if personagem else config.GEMINI_ESTILO
+        h = chave_cache(f"gemini:{nome}", c["fala"], config.GEMINI_MODELO, {"estilo": estilo, "filtro": config.GEMINI_FILTRO})
+        mp3, meta = config.CACHE_VOZ / f"{h}.mp3", config.CACHE_VOZ / f"{h}.json"
+        if meta.exists() and mp3.exists():
+            print(f"  [{c['id']}] cache")
+        else:
+            print(f"  [{c['id']}] gerando no Gemini ({len(c['fala'])} caracteres)…")
+            api = api or Gemini()
+            pcm, taxa = api.sintetizar(nome, c["fala"], estilo)
+            pcm_para_mp3(pcm, taxa, mp3)
+            dur = round(duracao_mp3(mp3), 3)
+            ini, fim = tempos_por_pausas(c["fala"], dur, silencios(mp3))
+            config.gravar_json(meta, {"texto": c["fala"], "voz": {"voice_id": f"gemini:{nome}", "nome": nome},
+                                      "motor": "gemini", "duracao": dur, "caracteres": list(c["fala"]),
+                                      "inicio_caracteres": ini, "fim_caracteres": fim})
+        m = config.ler_json(meta)
+        falas[c["id"]] = {"duracao": m["duracao"], "audio": str(mp3), "inicio_caracteres": m["inicio_caracteres"],
+                          "total_caracteres": len(c["fala"]),
+                          "palavras": palavras_de(m["caracteres"], m["inicio_caracteres"], m["fim_caracteres"])}
+    return falas
+
+
 if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--episodio", type=int, required=True)
     ap.add_argument("--sem-voz", action="store_true")
+    ap.add_argument("--voz", choices=["elevenlabs", "gemini"])
     a = ap.parse_args()
     pasta = config.pasta_episodio(a.episodio)
-    config.gravar_json(pasta / "voz.json", gerar_falas(config.ler_json(pasta / "roteiro.json"), a.sem_voz))
+    config.gravar_json(pasta / "voz.json", gerar_falas(config.ler_json(pasta / "roteiro.json"), a.sem_voz, a.voz))
