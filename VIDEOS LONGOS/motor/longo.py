@@ -10,7 +10,8 @@ Separado da fábrica dos Shorts: lê partes/parteNN/roteiro.json e gera saida/pa
 
 Etapas: voz → tempo → filmagem → montagem. A voz fica em cache (motor/cache_voz/): mudar uma fala só regenera ela.
 
-Voz: modelo eleven_v3 (emoção pelas [marcas] em inglês no começo/meio da fala, que não aparecem na legenda).
+Voz: --voz gemini (Google AI Studio, voz reserva desde a Parte 5; ou "voz_motor": "gemini" no roteiro.json) ou
+modelo eleven_v3 (emoção pelas [marcas] em inglês no começo/meio da fala, que não aparecem na legenda).
 Som: cada fala pode agendar efeitos ("sons"); cada cenário tem um ambiente próprio (vento, tempestade, barraca,
 estática, espaço, respiração no capacete). Regra do dono: o som é dito uma vez e depois age sozinho, na pausa.
 """
@@ -82,6 +83,9 @@ AMBIENTE = {
     # Parte 4 (o túnel gelado, o lago e a claraboia)
     "ligados": ("caverna", 0.7), "fita": ("caverna", 0.6), "inventario": ("caverna", 0.6), "escuro": ("caverna", 1.0),
     "lago": ("caverna", 1.0), "pedras": ("caverna", 0.9), "claraboia": ("caverna", 0.7),
+    # Parte 5 (a subida pela claraboia e a superfície de noite)
+    "escada": ("caverna", 0.6), "degrau": ("caverna", 0.5), "caderno": ("caverna", 0.5), "borda": ("vento", 0.75), "trajeVazio": ("vento", 0.55),
+    "poco": ("caverna", 0.9), "saida": ("vento", 0.8),
 }
 
 
@@ -89,13 +93,15 @@ AMBIENTE = {
 DENTRO_TRAJE = {"frente", "dunas", "caminhada", "topo", "partindo", "marcas", "traje", "trilha", "crista", "porDoSol",
                 "medida", "luzes", "embacado", "recarga", "escotilha", "noite", "dupla", "baliza", "treno", "redemoinho",
                 "abrindo", "descida", "tubo", "jardim", "sensor", "anel", "desenho", "tampa",
-                "ligados", "fita", "inventario", "escuro", "lago", "pedras", "claraboia"}
+                "ligados", "fita", "inventario", "escuro", "lago", "pedras", "claraboia",
+                "escada", "degrau", "borda", "trajeVazio", "caderno"}
 AMBIENTE2 = {"caminhada": [("passos", 0.7)], "dunas": [("passos", 0.3)], "trilha": [("passos", 0.6), ("areia", 0.5)],
              "crista": [("respira", 1.3), ("areia", 0.7)], "embacado": [("respira", 1.1)], "traje": [("respira", 1.0)],
              "medida": [("areia", 0.35)], "noite": [("gelo", 0.6)], "escotilha": [("gelo", 0.4)], "luzes": [("gelo", 0.4)],
              "descida": [("respira", 0.8)], "jardim": [("gelo", 0.5)], "tampa": [("respira", 0.9)],
              "fita": [("respira", 1.1)], "escuro": [("respira", 0.9)], "lago": [("gelo", 0.6)], "pedras": [("respira", 1.2)],
-             "claraboia": [("vento", 0.2)]}
+             "claraboia": [("vento", 0.2)], "escada": [("respira", 1.0), ("vento", 0.15)], "degrau": [("respira", 0.7)],
+             "borda": [("gelo", 0.3)], "trajeVazio": [("gelo", 0.3)]}
 
 # ------------------------------------------------------------------ util
 def ler_env() -> None:
@@ -158,6 +164,12 @@ def falas_planas(rot: dict) -> list[dict]:
             hud = {**hud, **f.get("h", {})}
             tags = re.findall(r"\[([^\]]+)\]", f["t"])
             pausa, tempo = ritmo_tenso(f, tags, fi == len(b["falas"]) - 1) if tenso else (f.get("pausa", PAUSA), 1.0)
+            # a parte pode pedir a voz mais lenta e silêncios maiores (o Gemini fala mais rápido que a ElevenLabs)
+            if tempo != 1.0:
+                tempo = round(tempo * rot.get("tempo_mult", 1.0), 3)
+            if rot.get("sem_esticar"):
+                tempo = 1.0
+            pausa = round(min(pausa * rot.get("pausa_mult", 1.0), 5.5), 2)
             out.append({"id": f"{bi:02d}-{fi:02d}", "ref": f"{b['id']}-{fi}", "bloco": b["id"], "bloco_nome": b["nome"],
                         "primeira_do_bloco": fi == 0, "texto": f["t"], "legenda": limpo(f["t"]), "cena": f["c"],
                         "p": f.get("p", {}), "relogio": relogio, "hud": dict(hud), "pausa": pausa, "tempo": tempo, "ajustes": ajustes,
@@ -219,10 +231,13 @@ def creditos(s) -> tuple[int, int] | None:
         return None
 
 
-def gerar_voz(falas: list[dict], sem_voz: bool) -> dict:
+def gerar_voz(falas: list[dict], sem_voz: bool, motor: str = "elevenlabs") -> dict:
     if sem_voz:
         print("  sem voz: tempos estimados")
         return {f["id"]: estimar(f) for f in falas}
+    if motor == "gemini":
+        ler_env()
+        return gerar_voz_gemini(falas)
     import requests
     ler_env()
     chave_api = os.environ.get("ELEVENLABS_API_KEY", "")
@@ -255,6 +270,338 @@ def gerar_voz(falas: list[dict], sem_voz: bool) -> dict:
         m = ler_json(meta)
         out[f["id"]] = {"duracao": m["duracao"], "palavras": m["palavras"], "audio": str(mp3)}
     return out
+
+
+# ------------------------------------------------------------------ voz reserva: Google AI Studio (Gemini TTS)
+# Desde a Parte 5 (créditos da ElevenLabs no fim): mesma configuração da voz dos Shorts (voz crua, só o volume
+# igualado), cada personagem com a sua voz. O modelo não aceita instrução de estilo (fica lento ou lê em voz alta):
+# vai só o texto, com as [marcas] trocadas por pontuação. A cota grátis é de poucos pedidos por dia, então as falas
+# de uma mesma voz vão juntas num pedido só e o áudio é cortado de volta nas pausas entre elas.
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta"
+GEMINI_MODELO = "gemini-3.8-flash-tts"
+GEMINI_VOZES = {"narrador": "Charon", "batata": "Puck", "vinny": "Iapetus", "vega": "Kore"}
+GEMINI_FILTRO = "loudnorm=I=-17:TP=-2:LRA=11"   # o nível do narrador das Partes 1–4 (ElevenLabs, ~-17 LUFS)
+# juntar falas num pedido só (economiza a cota grátis, mas o corte nas pausas às vezes erra a fala): só com GEMINI_JUNTAR=1
+GEMINI_JUNTAR = os.environ.get("GEMINI_JUNTAR") == "1"
+ESTILO_COLONOS = ""     # "estilo_colonos": a mesma etiqueta em todas as falas dos colonos (voz constante de uma fala para a outra)
+SEM_ESTICAR = False      # "sem_esticar": nada de rubberband na voz (o Gemini esticado soa estranho)
+EMOCAO_COLONOS = False   # "emocao_colonos" do roteiro.json: etiqueta de emoção nas falas dos colonos (Gemini)
+MIX_LIMPO = False        # "mix_limpo": sem ventilação do traje, sem whoosh nas trocas, respiração baixa, ambiente sem "bombear"
+ALIEN = False            # "alien": cama de som alienígena (drones, gemidos distantes, sinos no pulso de 7 s)
+ALONGA = 1.0          # "alonga_pausas" do roteiro.json: quanto os silêncios de dentro das falas do Gemini crescem
+GEMINI_LOTE = 1500                              # caracteres por pedido (~1,5 min de áudio)
+PAUSAS_GEMINI = {"short pause": ",", "pause": "...", "long pause": "... ..."}
+
+
+def motor_voz(rot: dict, pedido: str | None = None) -> str:
+    ler_env()
+    return (pedido or rot.get("voz_motor") or "elevenlabs").lower()
+
+
+def texto_gemini(texto: str, emocao: bool = False) -> str:
+    """Texto para o Gemini: [pausas] viram pontuação. Com emocao=True (vozes dos colonos), a primeira marca de emoção
+    vai na frente como etiqueta em inglês ("[scared whisper] ..."): o modelo interpreta e não lê em voz alta."""
+    if emocao and ESTILO_COLONOS:
+        return f"[{ESTILO_COLONOS}] {texto_gemini(texto)}"
+    if emocao:
+        tags = [t for t in re.findall(r"\[([^\]]*)\]", texto) if t.strip().lower() not in PAUSAS_GEMINI]
+        base = texto_gemini(texto)
+        return f"[{tags[0].strip()}] {base}" if tags else base
+    def troca(m):
+        return " " + PAUSAS_GEMINI.get(m.group(1).strip().lower(), "") + " "
+    s = re.sub(r"\[([^\]]*)\]", troca, texto)
+    s = re.sub(r"\s+([,.!?…])", r"\1", re.sub(r"\s+", " ", s)).strip()
+    s = re.sub(r"^[,. ]+", "", s)
+    s = re.sub(r"([.!?…,])\s*,", r"\1", s)
+    s = re.sub(r"[.…](?:\s*\.){3,}", "...", s)          # "olha... [long pause]" não vira uma fila de pontos
+    s = re.sub(r"([!?]|[^.]\.)\s*\.\.\.", r"\1", s)     # depois de ponto final, a pausa já existe
+    s = re.sub(r",\s*\.\.\.", "...", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def emocao_gemini(f: dict) -> bool:
+    return (EMOCAO_COLONOS or bool(ESTILO_COLONOS)) and f["voz"].split("_")[0] != "narrador"
+
+
+def chave_gemini(f: dict) -> str:
+    v = GEMINI_VOZES[f["voz"].split("_")[0]]
+    extra = ["pt-BR"] if emocao_gemini(f) else []   # falas novas dos colonos: idioma fixo (o cache antigo não tinha)
+    return hashlib.sha1(json.dumps(["gemini", v, GEMINI_MODELO, GEMINI_FILTRO, texto_gemini(f["texto"], emocao_gemini(f)), *extra],
+                                   ensure_ascii=False).encode()).hexdigest()[:20]
+
+
+def chave_de(f: dict, motor: str) -> str:
+    return chave_gemini(f) if motor == "gemini" else chave(f)
+
+
+def gemini_sintetizar(s, voz: str, texto: str) -> tuple[bytes, int]:
+    import requests
+    corpo = {"contents": [{"parts": [{"text": texto}]}],
+             "generationConfig": {"responseModalities": ["AUDIO"],
+                                  "speechConfig": {"languageCode": "pt-BR", "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voz}}}}}
+    for _ in range(8):
+        try:
+            r = s.post(f"{GEMINI_URL}/models/{GEMINI_MODELO}:generateContent", json=corpo, timeout=400)
+        except requests.RequestException as e:
+            print(f"    rede: {type(e).__name__}; tentando de novo…")
+            time.sleep(10)
+            continue
+        if r.status_code == 429:
+            m = re.search(r'"retryDelay":\s*"(\d+)', r.text)
+            espera = int(m.group(1)) + 2 if m else None
+            if espera is None or espera > 120:
+                raise SystemExit("Gemini: cota do AI Studio esgotada por hoje. As falas já geradas ficam no cache "
+                                 "(motor/cache_voz); rode de novo amanhã ou ative o faturamento.\n" + r.text[:400])
+            print(f"    limite por minuto do Gemini: esperando {espera}s…")
+            time.sleep(espera)
+            continue
+        if r.status_code >= 500:
+            time.sleep(10)
+            continue
+        if r.status_code != 200:
+            raise SystemExit(f"Gemini recusou ({r.status_code}): {r.text[:500]}")
+        partes = ((r.json().get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
+        dado = next((p["inlineData"] for p in partes if "inlineData" in p), None)
+        if not dado:
+            time.sleep(3)
+            continue
+        m = re.search(r"rate=(\d+)", dado.get("mimeType", ""))
+        return base64.b64decode(dado["data"]), int(m.group(1)) if m else 24000
+    raise SystemExit("Gemini: não consegui gerar o áudio depois de várias tentativas.")
+
+
+def silencios(arq: Path, minimo: float = 0.12, ruido: str = "-36dB") -> list[tuple[float, float]]:
+    out = subprocess.run(["ffmpeg", "-v", "info", "-i", str(arq), "-af", f"silencedetect=noise={ruido}:d={minimo}", "-f", "null", "-"],
+                         capture_output=True, text=True).stderr
+    ini = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", out)]
+    fim = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", out)]
+    return list(zip(ini, fim))
+
+
+def cortes_do_lote(textos: list[str], dur: float, sil: list[tuple[float, float]]) -> list[float] | None:
+    """Onde cortar o áudio de um lote em len(textos) falas: escolhe, em ordem, as pausas reais que caem mais perto
+    da posição esperada (pelo tamanho do texto) e que são mais longas (a quebra entre falas pausa mais)."""
+    n = len(textos)
+    if n == 1:
+        return []
+    peso = [len(x) + 6 for x in textos]
+    esperado, ac = [], 0
+    for p in peso[:-1]:
+        ac += p
+        esperado.append(ac / sum(peso))
+    cand = [((a + b) / 2, b - a) for a, b in sil if 0.3 < a and b < dur - 0.3]
+    if len(cand) < n - 1:
+        return None
+    INF = float("inf")
+    custo = lambda i, j: abs(cand[j][0] / dur - esperado[i]) * 6 - min(cand[j][1], 1.4)
+    melhor = [[INF] * len(cand) for _ in range(n - 1)]
+    de = [[-1] * len(cand) for _ in range(n - 1)]
+    for j in range(len(cand)):
+        melhor[0][j] = custo(0, j)
+    for i in range(1, n - 1):
+        mel, arg = INF, -1
+        for j in range(len(cand)):
+            if j - 1 >= 0 and melhor[i - 1][j - 1] < mel:
+                mel, arg = melhor[i - 1][j - 1], j - 1
+            if mel < INF:
+                melhor[i][j], de[i][j] = mel + custo(i, j), arg
+    j = min(range(len(cand)), key=lambda q: melhor[n - 2][q])
+    if melhor[n - 2][j] == INF:
+        return None
+    esc = []
+    for i in range(n - 2, -1, -1):
+        esc.append(cand[j][0])
+        j = de[i][j]
+    return esc[::-1]
+
+
+def tempos_por_pausas(texto: str, dur: float, pausas: list[tuple[float, float]]) -> tuple[list, list]:
+    """Tempo de cada caractere sem alinhamento da API (cópia do método da fábrica dos Shorts): cada pausa real do
+    áudio cai num espaço entre palavras, de preferência depois de pontuação; entre âncoras, divide pelo tamanho."""
+    peso = [0.0 if ch == " " else 0.4 if not ch.isalnum() else 1.0 for ch in texto]
+    pausas = [(a, b) for a, b in pausas if 0.05 < a and b < dur - 0.05]
+    fala_total = (dur - sum(b - a for a, b in pausas)) or dur
+    total = sum(peso) or 1
+    cand, acum = [], 0.0
+    for k, ch in enumerate(texto):
+        acum += peso[k]
+        if ch == " " and k > 0:
+            cand.append((k, acum / total, 0.0 if texto[k - 1] in ",.!?:;…" else 0.03))
+    fracs, usado, antes = [], 0.0, 0.0
+    for a, b in pausas:
+        antes += a - usado
+        usado = b
+        fracs.append(antes / fala_total)
+    P, C, INF = len(fracs), len(cand), float("inf")
+    melhor = [[INF] * (C + 1) for _ in range(P + 1)]
+    escolha = [[None] * (C + 1) for _ in range(P + 1)]
+    for j in range(C + 1):
+        melhor[P][j] = 0.0
+    for i in range(P - 1, -1, -1):
+        for j in range(C, -1, -1):
+            op = (0.08 + melhor[i + 1][j], ("pula", j))
+            if j < C:
+                op = min(op, (melhor[i][j + 1], ("avanca", j + 1)))
+                op = min(op, (abs(cand[j][1] - fracs[i]) + cand[j][2] + melhor[i + 1][j + 1], ("casa", j)))
+            melhor[i][j], escolha[i][j] = op
+    ancoras, i, j = [(0, 0.0)], 0, 0
+    while i < P:
+        acao, x = escolha[i][j]
+        if acao == "avanca":
+            j = x
+            continue
+        if acao == "casa":
+            k = cand[x][0]
+            ancoras += [(k, pausas[i][0]), (k + 1, pausas[i][1])]
+            j = x + 1
+        i += 1
+    ancoras.append((len(texto), dur))
+    ini, fim = [0.0] * len(texto), [0.0] * len(texto)
+    for (c0, t0), (c1, t1) in zip(ancoras, ancoras[1:]):
+        soma = sum(peso[c0:c1])
+        t = t0
+        for k in range(c0, c1):
+            ini[k] = t
+            t += (t1 - t0) * (peso[k] / soma if soma else 1 / max(1, c1 - c0))
+            fim[k] = t
+    return ini, fim
+
+
+def gerar_voz_gemini(falas: list[dict]) -> dict:
+    import requests
+    chave_api = os.environ.get("GEMINI_API_KEY", "")
+    if not chave_api:
+        raise SystemExit("Falta GEMINI_API_KEY no .env.local da raiz.")
+    CACHE.mkdir(exist_ok=True)
+    s = requests.Session()
+    s.headers.update({"x-goog-api-key": chave_api, "Content-Type": "application/json"})
+    pend = [f for f in falas if not (CACHE / f"{chave_gemini(f)}.json").exists()]
+    lotes = []   # por voz, na ordem do roteiro, até GEMINI_LOTE caracteres
+    for voz in GEMINI_VOZES:
+        fs = [f for f in pend if f["voz"].split("_")[0] == voz]
+        atual = []
+        for f in fs:
+            if atual and (not GEMINI_JUNTAR or sum(len(texto_gemini(x["texto"])) for x in atual) + len(texto_gemini(f["texto"])) > GEMINI_LOTE or len(atual) >= 30):
+                lotes.append((voz, atual))
+                atual = []
+            atual.append(f)
+        if atual:
+            lotes.append((voz, atual))
+    print(f"  voz: Gemini {GEMINI_MODELO} · {len(pend)} falas novas em {len(lotes)} pedidos "
+          f"({', '.join(f'{v}={GEMINI_VOZES[v]}' for v in GEMINI_VOZES)})")
+    tmp = CACHE / "_lote"
+    tmp.mkdir(exist_ok=True)
+    for n_lote, (voz, fs) in enumerate(lotes, 1):
+        textos = [texto_gemini(f["texto"], emocao_gemini(f)) for f in fs]
+        print(f"  [lote {n_lote}/{len(lotes)}] {voz}: {len(fs)} falas, {sum(map(len, textos))} caracteres…")
+        pcm, taxa = gemini_sintetizar(s, GEMINI_VOZES[voz], "\n\n".join(textos))
+        bruto = tmp / f"lote{n_lote:02d}.wav"
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", str(taxa), "-ac", "1", "-i", "pipe:0", str(bruto)], input=pcm, check=True)
+        dur = duracao(bruto)
+        cortes = None
+        for minimo, ruido in ((0.18, "-36dB"), (0.12, "-36dB"), (0.08, "-32dB")):
+            cortes = cortes_do_lote(textos, dur, silencios(bruto, minimo, ruido))
+            if cortes is not None:
+                break
+        if cortes is None:
+            raise SystemExit(f"  lote {n_lote}: não achei as pausas entre as falas ({bruto})")
+        limites = [0.0] + cortes + [dur]
+        for f, txt, a, b in zip(fs, textos, limites, limites[1:]):
+            h = chave_gemini(f)
+            mp3 = CACHE / f"{h}.mp3"
+            corta = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04"
+            ff("-ss", f"{a:.3f}", "-to", f"{b:.3f}", "-i", bruto, "-af", f"{corta},areverse,{corta},areverse,{GEMINI_FILTRO}",
+               "-ar", 44100, "-b:a", "128k", mp3)
+            d = duracao(mp3)
+            leg = limpo(f["texto"])
+            ini, fim = tempos_por_pausas(leg, d, silencios(mp3, 0.16))
+            ps = [{"p": w["p"], "i": round(w["i"], 3), "f": round(w["f"], 3)} for w in palavras_de(list(leg), ini, fim)]
+            ritmo = len(txt) / max(0.1, d)
+            gravar_json(CACHE / f"{h}.json", {"texto": f["texto"], "texto_gemini": txt, "voz": f["voz"], "motor": "gemini",
+                                              "voz_gemini": GEMINI_VOZES[voz], "duracao": d, "palavras": ps})
+            alerta = "  ⚠ ritmo fora do normal: conferir o corte" if not (7 <= ritmo <= 24) else ""
+            print(f"    [{f['id']}] {d:5.2f}s · {ritmo:4.1f} car/s · {leg[:60]}{alerta}")
+    out = {}
+    for f in falas:
+        h = chave_gemini(f)
+        if ALONGA > 1 or MIX_LIMPO:
+            m = alongar_pausas(h, ALONGA)
+            out[f["id"]] = {"duracao": m["duracao"], "palavras": m["palavras"], "audio": m["audio"]}
+            continue
+        m = ler_json(CACHE / f"{h}.json")
+        out[f["id"]] = {"duracao": m["duracao"], "palavras": m["palavras"], "audio": str(CACHE / f"{h}.mp3")}
+    return out
+
+
+def sem_ruido_final(pcm: bytes, taxa: int) -> bytes:
+    """O Gemini fecha toda fala com ~0,16 s de ruído (um chiado mais alto que a voz) depois de um silêncio. Corta tudo
+    depois do último silêncio (>= 50 ms) quando o que sobra depois dele tem até 0,3 s, com um fade curto."""
+    import array
+    a = array.array("h", pcm)
+    q = taxa // 100   # quadros de 10 ms
+    n = len(a) // q
+    nivel = []
+    for i in range(n):
+        bloco = a[i * q:(i + 1) * q]
+        nivel.append((sum(x * x for x in bloco) / len(bloco)) ** 0.5 / 32768)
+    quieto = [v < 0.0126 for v in nivel]   # -38 dB (antes do ruído às vezes sobra um resto de respiração)
+    ini_busca = max(0, n - 45)
+    corte, i = None, n - 1
+    while i >= ini_busca:   # o último trecho de >= 50 ms em silêncio que começa nos 0,45 s finais
+        if quieto[i]:
+            j = i
+            while j - 1 >= 0 and quieto[j - 1]:
+                j -= 1
+            if i - j + 1 >= 5 and i < n - 1 and n - 1 - i <= 30:   # o ruído final dura ~0,16 s; fala de verdade é maior
+                corte = j + 6
+                break
+            i = j - 1
+        else:
+            i -= 1
+    if corte is None:
+        return pcm
+    fim = min(len(a), corte * q)
+    f = int(taxa * 0.02)
+    for k in range(f):
+        idx = fim - f + k
+        if 0 <= idx < len(a):
+            a[idx] = int(a[idx] * (1 - k / f))
+    return a[:fim].tobytes()
+
+
+def alongar_pausas(h: str, fator: float) -> dict:
+    """Silêncios de dentro da fala mais longos (o Gemini fala corrido, sem respirar nas [pausas]): cada silêncio
+    de 0,12 s ou mais cresce (fator - 1) vezes, até +0,9 s. Cópia {h}_p{fator}.mp3 ao lado do cache; as palavras
+    andam junto para a legenda continuar casada."""
+    meta = ler_json(CACHE / f"{h}.json")
+    dest = CACHE / f"{h}_r{fator:g}.mp3"
+    dj = dest.with_suffix(".json")
+    if dj.exists() and dest.exists():
+        return ler_json(dj)
+    mp3, d, taxa = CACHE / f"{h}.mp3", meta["duracao"], 44100
+    ps = meta["palavras"]
+    def depois_de_pontuacao(a, b):   # o silêncio cai entre duas palavras e a de antes termina em pontuação
+        m = (a + b) / 2
+        return any(p0["f"] - 0.15 <= m <= p1["i"] + 0.15 and re.search(r"[.,!?…:;]$", p0["p"]) for p0, p1 in zip(ps, ps[1:]))
+    extras = [(a, b, min(0.7, (b - a) * (fator - 1) + 0.05)) for a, b in silencios(mp3, 0.2)
+              if 0.05 < a and b < d - 0.05 and depois_de_pontuacao(a, b)] if fator > 1 else []
+    pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", str(mp3), "-f", "s16le", "-ac", "1", "-ar", str(taxa), "-"],
+                         capture_output=True, check=True).stdout
+    pcm = sem_ruido_final(pcm, taxa)
+    out, pos = bytearray(), 0
+    for a, b, e in extras:
+        meio = int((a + b) / 2 * taxa) * 2
+        out += pcm[pos:meio] + bytes(int(e * taxa) * 2)
+        pos = meio
+    out += pcm[pos:]
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", str(taxa), "-ac", "1", "-i", "pipe:0", "-b:a", "128k", str(dest)],
+                   input=bytes(out), check=True)
+    mover = lambda t: t + sum(e for a, b, e in extras if (a + b) / 2 < t)
+    dur = duracao(dest)
+    res = {"duracao": dur, "audio": str(dest), "extra": round(sum(e for *_, e in extras), 2),
+           "palavras": [{**w, "i": round(min(mover(w["i"]), dur - 0.05), 3), "f": round(min(mover(w["f"]), dur), 3)} for w in meta["palavras"]]}
+    gravar_json(dj, res)
+    return res
 
 
 def duracao(arq: Path) -> float:
@@ -329,13 +676,16 @@ def efeitos(cenas: list[dict]) -> list[dict]:
     return sfx
 
 
+CAVERNA_ALIEN = {"poco", "escada", "degrau", "caderno", "lago", "claraboia", "semente", "ligados", "fita", "pedras", "tubo", "escuro"}
+
+
 def transicoes(cenas: list[dict]) -> list[dict]:
     """Whoosh curto chegando em cada troca de cenário; impacto grave no começo de cada bloco (capítulo)."""
     out = []
     for i, c in enumerate(cenas[1:], 1):
         if c["bloco"] != cenas[i - 1]["bloco"]:
             out.append({"tipo": "impacto", "t": round(c["inicio"] - 0.05, 3), "vol": 0.8})
-        elif c["cena"] != cenas[i - 1]["cena"]:
+        elif c["cena"] != cenas[i - 1]["cena"] and not MIX_LIMPO:
             out.append({"tipo": "whoosh", "t": round(max(0, c["inicio"] - 0.5), 3), "vol": 0.55})
     return out
 
@@ -344,7 +694,7 @@ TENSAO = {"urgent", "tense", "scared", "breathless", "shaky", "panicked", "alarm
 CALMA = {"calm", "quietly", "softly", "tired", "warm", "gentle", "chuckles", "relieved", "hopeful", "sighs"}
 MISTERIO = {"uneasy", "whispers", "mysterious", "hushed", "nervous"}
 CENA_MISTERIO = {"pulsos", "estatica", "chao", "marcas", "planeta", "mapa", "tubo", "jardim", "anel", "desenho", "tampa",
-                 "escuro", "lago", "claraboia"}
+                 "escuro", "lago", "claraboia", "degrau", "borda", "trajeVazio", "caderno"}
 
 
 def humor(cs: list[dict]) -> str:
@@ -394,8 +744,13 @@ def ambientes(cenas: list[dict]) -> list[dict]:
             vol = 0.35 + 0.65 * c["p"].get("tempestade", 0.5)
         out.append({"tipo": tipo, "t": c["plano_ini"], "dur": round(c["plano_fim"] - c["plano_ini"], 3), "vol": vol})
         camadas = list(AMBIENTE2.get(c["cena"], []))
-        if c["cena"] in DENTRO_TRAJE:
+        if c["cena"] in DENTRO_TRAJE and not MIX_LIMPO:
             camadas.append(("suporte", 1.5))
+        if MIX_LIMPO:   # a respiração vira um fundo baixo, não um chiado que sobe quando a voz para
+            camadas = [(t2, v2 * 0.3 if t2 == "gelo" else v2) for t2, v2 in camadas if t2 not in ("respira", "areia", "suporte")]
+        if ALIEN:
+            embaixo = c["cena"] in CAVERNA_ALIEN or (c["cena"] == "dupla" and c["p"].get("caverna"))
+            camadas.append(("alien", 1.0 if embaixo else 0.45))
         for t2, v2 in camadas:   # camadas extras (passos, areia, ventilação do traje...)
             out.append({"tipo": t2, "t": c["plano_ini"], "dur": round(c["plano_fim"] - c["plano_ini"], 3), "vol": v2})
     return out
@@ -606,6 +961,12 @@ AMB = {
     "areia": "anoisesrc=color=white:amplitude=0.4:d={d}[a];[a]highpass=f=2500,lowpass=f=7000,volume='0.35+0.3*abs(sin(t*1.7)*sin(t*0.9))':eval=frame",
     # frio da noite: estalos de gelo esparsos
     "gelo": "anoisesrc=color=white:amplitude=0.9:d={d}[a];[a]highpass=f=3000,volume='gt(random(0)\\,0.985)*0.9':eval=frame,aecho=0.6:0.5:45:0.3",
+    # drone grave que bate devagar, gemidos distantes (FM lenta, eco longo) e sinos de vidro no pulso de 7 s
+    "alien": "sine=f=49:d={d}[a];sine=f=49.6:d={d}[b];"
+             "aevalsrc='0.3*sin(2*PI*330*t+5*sin(2*PI*t/9))*pow(max(0\\,sin(2*PI*t/17))\\,8)':s=44100:d={d}[c];"
+             "aevalsrc='0.22*sin(2*PI*1244*t)*exp(-2.2*mod(t\\,7))+0.16*sin(2*PI*1866*t)*exp(-3*mod(t\\,7))+0.1*sin(2*PI*2797*t)*exp(-4*mod(t\\,7))':s=44100:d={d}[e];"
+             "[a][b]amix=2:normalize=0,volume=0.35,lowpass=f=200[ab];[c]aecho=0.8:0.85:900|1700:0.45|0.3,lowpass=f=1800[c2];"
+             "[e]aecho=0.8:0.8:500|1100:0.4|0.25,volume=0.55[e2];[ab][c2][e2]amix=3:normalize=0",
     "caverna": "sine=f=38:d={d}[a];sine=f=57.3:d={d}[b];anoisesrc=color=brown:amplitude=0.5:d={d}[c];"
                "[a]volume='0.35+0.2*sin(2*PI*t/7)':eval=frame[a2];[b]volume='0.18+0.12*sin(2*PI*t/7+1)':eval=frame[b2];"
                "[c]lowpass=f=220,volume=0.4,aecho=0.8:0.7:240|520:0.4|0.25[c2];[a2][b2][c2]amix=3:normalize=0",
@@ -743,9 +1104,18 @@ def montar(n: int, sem_voz: bool) -> Path:
     mixar(efeitos, fx_wav)
     mixar(amb, amb_wav)
     # ambiente abaixa quando a voz entra (sidechain); efeitos ficam por cima, sem abaixar
-    ff("-i", voz_wav, "-i", fx_wav, "-i", amb_wav, "-filter_complex",
-       "[0]asplit=2[v][sc];[2][sc]sidechaincompress=threshold=0.03:ratio=7:attack=30:release=900[a];"
-       "[v][1][a]amix=3:normalize=0:weights=1 0.9 0.75,loudnorm=I=-15:TP=-1.5:LRA=13[o]", "-map", "[o]", "-ar", 44100, mix)
+    if MIX_LIMPO:   # ambiente constante (nada sobe quando a voz para) e volume final igualado sem compressão dinâmica
+        cru = saida / "mix_cru.wav"
+        ff("-i", voz_wav, "-i", fx_wav, "-i", amb_wav, "-filter_complex", "[0][1][2]amix=3:normalize=0:weights=1 0.9 0.6[o]",
+           "-map", "[o]", "-ar", 44100, cru)
+        med = subprocess.run(["ffmpeg", "-v", "info", "-i", str(cru), "-af", "ebur128=peak=true", "-f", "null", "-"],
+                             capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
+        lufs = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", med)[-1])
+        ff("-i", cru, "-af", f"volume={-15 - lufs:.2f}dB,alimiter=limit=0.84:attack=5:release=60:level=false", "-ar", 44100, mix)
+    else:
+        ff("-i", voz_wav, "-i", fx_wav, "-i", amb_wav, "-filter_complex",
+           "[0]asplit=2[v][sc];[2][sc]sidechaincompress=threshold=0.03:ratio=7:attack=30:release=900[a];"
+           "[v][1][a]amix=3:normalize=0:weights=1 0.9 0.75,loudnorm=I=-15:TP=-1.5:LRA=13[o]", "-map", "[o]", "-ar", 44100, mix)
     final = saida / (f"parte{n:02d}" + ("_previa_sem_voz" if sem_voz else "") + ".mp4")
     normal = final.with_name(final.stem + "_1x.mp4") if VELOCIDADE != 1 else final
     ff("-framerate", FPS, "-i", saida / "quadros" / "%06d.jpg", "-i", mix, "-c:v", "libx264", "-preset", "medium", "-crf", 18,
@@ -770,17 +1140,26 @@ def main() -> None:
     ap.add_argument("--previa", type=float, nargs="+")
     ap.add_argument("--a-partir-de", choices=ETAPAS, default="voz")
     ap.add_argument("--abas", type=int, default=4)
+    ap.add_argument("--voz", choices=["elevenlabs", "gemini"], help="motor da voz (padrão: voz_motor do roteiro.json, senão elevenlabs)")
     ap.add_argument("--thumb", nargs=2, metavar=("SEGUNDO", "FRASE"), help='thumb do YouTube: --thumb 562 "36 HORAS"')
     a = ap.parse_args()
     n = a.parte
     rot = ler_json(pasta_parte(n) / "roteiro.json")
+    global VELOCIDADE, ALONGA
+    global EMOCAO_COLONOS, MIX_LIMPO, ALIEN
+    EMOCAO_COLONOS, MIX_LIMPO, ALIEN = bool(rot.get("emocao_colonos")), bool(rot.get("mix_limpo")), bool(rot.get("alien"))
+    global ESTILO_COLONOS
+    ESTILO_COLONOS = rot.get("estilo_colonos", "")
+    VELOCIDADE = rot.get("velocidade", VELOCIDADE)   # a parte pode sair sem acelerar (voz do Gemini já é rápida)
+    ALONGA = rot.get("alonga_pausas", ALONGA)
     falas = falas_planas(rot)
     saida = pasta_saida(n)
     faz = lambda e: ETAPAS.index(e) >= ETAPAS.index(a.a_partir_de)
+    motor = motor_voz(rot, a.voz)
 
     if a.md:
-        com_voz = all((CACHE / f"{chave(f)}.json").exists() for f in falas)
-        vozes = {f["id"]: ({**ler_json(CACHE / f"{chave(f)}.json"), "audio": "cache"} if com_voz else estimar(f)) for f in falas}
+        com_voz = all((CACHE / f"{chave_de(f, motor)}.json").exists() for f in falas)
+        vozes = {f["id"]: ({**ler_json(CACHE / f"{chave_de(f, motor)}.json"), "audio": "cache"} if com_voz else estimar(f)) for f in falas}
         print(escrever_md(n, rot, linha_do_tempo(rot, falas, vozes)))
         return
     if a.thumb:
@@ -792,8 +1171,8 @@ def main() -> None:
         return
     t0 = time.time()
     if faz("voz"):
-        print("1/4 voz")
-        gravar_json(saida / "voz.json", gerar_voz(falas, a.sem_voz))
+        print(f"1/4 voz ({'Google Gemini' if motor == 'gemini' else 'ElevenLabs'})")
+        gravar_json(saida / "voz.json", gerar_voz(falas, a.sem_voz, motor))
     if faz("tempo"):
         print("2/4 linha do tempo")
         lt = linha_do_tempo(rot, falas, ler_json(saida / "voz.json"))

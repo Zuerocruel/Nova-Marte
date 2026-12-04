@@ -1,0 +1,1599 @@
+{
+  "parte": 5,
+  "titulo": "A escada de oitenta metros",
+  "voce": "Batata",
+  "parceiro": "VinnY",
+  "_leia": "Mesmo formato das Partes 3 e 4. Escolha do público na Parte 4: SUBIR ATÉ A LUZ (dita pelo dono em 3/12). Você é o Batata (parte ímpar): faixa laranja, o VinnY é o verde. Ninguém tira o traje. Voz: Google AI Studio (Gemini), voz crua + só o volume igualado: narrador Charon, Batata Puck, VinnY Iapetus. As [marcas] continuam aqui porque guiam o ritmo, a trilha e a câmera; para o Gemini viram pontuação. Feedback do dono (3/12) sobre a 1ª versão: voz rápida demais, sem tensão, animação bugada e o nome é OPERAÇÃO MARTE ZERO (nunca o nome antigo). Sai sem acelerar (velocidade 1.0), silêncios de dentro das falas 1,5x maiores (alonga_pausas). Entrou a teoria do Batata (comentário da Parte 4): hipóxia + síndrome do terceiro homem, ele dá parte do ar para o VinnY, e luz no caminho de onde vieram.",
+  "ritmo": "tenso",
+  "estabilidade": 0.0,
+  "voz_motor": "gemini",
+  "campos": {
+    "relogio_motivo": "O ar que acabava às 02:24 e que a subida encurta para 01:40; a profundidade contando de -80 m até 0; e no fim, a mesma hora 02:24 parada no pulso do traje vazio",
+    "plantado": "A voz do lago que pediu 'não sobe' (é a voz do próprio Batata; volta no meio da subida com a tosse dele e no fim pedindo 'desce'). A faca do kit no cinto (o Batata quase corta o cabo e escolhe não cortar). A bolsinha térmica da semente no seu visor (o VinnY te deu). O caderno, onde o Batata escreve para as coisas pararem de fugir: a página de trás já diz 'não toca no ombro dele'",
+    "anomalia": "No 40º degrau, uma pegada descendo com o mesmo tamanho e o mesmo talho em V na ponta da sua bota. Você nunca desceu ali",
+    "fatos_reais": [
+      "Subindo escada, o corpo gasta umas cinco vezes mais oxigênio do que parado",
+      "Em 2022 o microfone do Perseverance (NASA) mostrou que em Marte o som anda mais devagar e some em poucos metros no ar fino; pela rocha, a batida viaja longe",
+      "Fototropismo: a planta entorta para a luz porque o lado na sombra cresce mais rápido"
+    ],
+    "loops": [
+      "De quem é a pegada com o talho da sua bota descendo a escada",
+      "Por que a voz que vem do lago é a sua, com a sua tosse",
+      "Quem escreveu, com a sua letra e a sua tinta, 'não toca no ombro dele'",
+      "O traje vazio com o nome do VinnY, sem pegadas em volta, com gelo de respiração recente",
+      "Por que o relógio dele parou às 02:24",
+      "A luz que pisca a cada 7 s no fim das marcas; 'ainda dá tempo' de quê",
+      "A terceira sombra, o 23:31 na letra do Batata e o cilindro cheio (da Parte 4) seguem sem resposta"
+    ],
+    "cruzamento": "Nenhum novo. O rover já voltou sozinho para a base (ep. 13 dos Shorts); a colônia ainda não decidiu o resgate",
+    "twist": "Lá em cima, quem batia 4·1·7 era um traje da Operação Marte Zero sentado na borda, imóvel, com uma chave inglesa e a lanterna virada para vocês. Em volta dele, nenhuma pegada. Você desobedece o caderno, toca o ombro e o traje tomba: vazio, com gelo de respiração recente por dentro do visor, a faixa verde e o nome VINNY no peito (o VinnY vivo confere a própria plaquinha). O relógio parado em 02:24. Dele saem marcas frescas para uma luz que pisca no norte, e do fundo a voz do Batata pede: 'desce, ainda dá tempo'",
+    "pergunta": "Você segue as marcas até a luz do norte, ou desce de volta para o lago?",
+    "referencias": "Técnicas (não histórias): Dark (o objeto que é seu e não podia estar ali; a hora que se repete), The Descent (a escalada no escuro com o cabo como única segurança), Alien (o que está esperando no alto e não se vê até o último degrau). Fio de mistério em três degraus: a sua pegada, a sua voz, o traje com o nome dele."
+  },
+  "checklist": [
+    "Primeira frase com horário exato e evento acontecendo (SOL 14 · 23:24, as batidas lá no alto)",
+    "Prazo concreto até 4% (ar até 02:24, 80 metros de escada); dívida emocional plantada (a bolsinha da semente no seu visor)",
+    "Plantado no começo volta no fim (a voz que pede para não subir; a faca; o caderno)",
+    "7 loops abertos; o traje vazio, a hora 02:24 e a luz do norte ficam para a Parte 6",
+    "3 fatos reais (oxigênio no esforço, o som em Marte pelo Perseverance, fototropismo)",
+    "Virada a cada ~45-60 s (11 blocos); clímax físico com escolha moral (cortar ou não o cabo)",
+    "Respiro: três minutos na laje, o broto entortado para a luz, a piada do VinnY e o 'obrigado por não cortar'",
+    "2ª pessoa (você é o Batata), sem metalinguagem; ninguém tira o traje; sem morte (o traje está vazio)",
+    "Pergunta de duas opções no fim e na descrição (SEGUIR A LUZ DO NORTE ou DESCER PARA O LAGO)",
+    "Nada do vídeo de referência",
+    "Bate com a bíblia e com os Shorts: nada muda na série principal"
+  ],
+  "blocos": [
+    {
+      "id": "gancho",
+      "nome": "A VOZ PEDIU PARA NÃO SUBIR",
+      "falas": [
+        {
+          "t": "[tense] Sol catorze. [short pause] Vinte e três e vinte e quatro.",
+          "c": "claraboia",
+          "p": {
+            "luz": true,
+            "bate": true
+          },
+          "r": "SOL 14 · 23:24",
+          "h": {
+            "o2": "3 H",
+            "temp": -38,
+            "sinal": 0
+          },
+          "cam": [
+            "ceu"
+          ],
+          "pausa": 0.2,
+          "sons": [
+            {
+              "s": "batidas417",
+              "de": "fim",
+              "t": 0.3,
+              "vol": 0.7
+            }
+          ]
+        },
+        {
+          "t": "[whispers] Oitenta metros acima, alguém bate na pedra. [pause] Quatro. Uma. Sete.",
+          "c": "claraboia",
+          "p": {
+            "luz": true
+          },
+          "cam": [
+            "ceu",
+            "geral"
+          ]
+        },
+        {
+          "t": "[uneasy] E três minutos atrás, do fundo do lago, a voz do Batata pediu: [pause] não sobe.",
+          "c": "lago",
+          "p": {
+            "luzes": true,
+            "semVoces": true
+          },
+          "cam": [
+            "agua",
+            "outro"
+          ]
+        },
+        {
+          "t": "[quietly] Só que o Batata é você.",
+          "c": "dupla",
+          "p": {
+            "caverna": true,
+            "trincaVoce": true
+          },
+          "revela": true,
+          "cam": [
+            "voce"
+          ],
+          "pausa": 0.8
+        },
+        {
+          "t": "[serious] Você olha o seu visor por dentro. [short pause] A trinca da queda, presa com fita.",
+          "c": "fita",
+          "p": {
+            "sua": true
+          },
+          "cam": [
+            "trinca"
+          ]
+        },
+        {
+          "t": "[quietly] E em cima da fita, a bolsinha térmica da semente do VinnY.",
+          "c": "fita",
+          "p": {
+            "sua": true,
+            "bolsa": true
+          },
+          "cam": [
+            "trinca"
+          ]
+        },
+        {
+          "t": "[softly] Era o que mantinha a semente viva. [pause] Ele te deu mesmo assim.",
+          "c": "semente",
+          "p": {
+            "caverna": true,
+            "broto": true,
+            "virado": true
+          },
+          "cam": [
+            "vaso"
+          ]
+        },
+        {
+          "t": "[chuckles] Oitenta metros de escada, Batata. [short pause] Agora a gente descobre se você malhou.",
+          "c": "escada",
+          "p": {
+            "alt": 0,
+            "parado": true
+          },
+          "cam": [
+            "vinny"
+          ],
+          "voz": "vinny",
+          "intercom": true
+        },
+        {
+          "t": "[determined] Você não ri. [pause] Você sobe.",
+          "c": "escada",
+          "p": {
+            "alt": 0,
+            "ate": 0.02
+          },
+          "cam": [
+            "geral",
+            "voce"
+          ],
+          "pausa": 0.6
+        }
+      ]
+    },
+    {
+      "id": "cabo",
+      "nome": "O CABO E A FACA",
+      "falas": [
+        {
+          "t": "[focused] Antes do primeiro degrau, você amarra uma ponta do cabo no seu cinto. [short pause] A outra, no cinto dele.",
+          "c": "degrau",
+          "p": {
+            "cabo": true
+          },
+          "cam": [
+            "geral",
+            "cabo"
+          ],
+          "sons": []
+        },
+        {
+          "t": "[quietly] Trinta metros de cabo entre os dois.",
+          "c": "escada",
+          "p": {
+            "alt": 0.02,
+            "cabo": true
+          },
+          "cam": [
+            "vinny"
+          ],
+          "sons": [
+            {
+              "s": "ziper",
+              "de": "fim",
+              "t": -0.6,
+              "vol": 0.5
+            }
+          ]
+        },
+        {
+          "t": "[serious] Do lado do nó, presa no cinto, a faca do kit. [pause] Para cortar o cabo numa emergência.",
+          "c": "degrau",
+          "p": {
+            "faca": true
+          },
+          "cam": [
+            "faca"
+          ]
+        },
+        {
+          "t": "[whispers] Você torce para nunca precisar dela.",
+          "c": "degrau",
+          "p": {
+            "faca": true
+          },
+          "cam": [
+            "faca"
+          ],
+          "pausa": 0.7
+        },
+        {
+          "t": "[quietly] Oitenta metros. [short pause] Um prédio de vinte e seis andares. [pause] No escuro, de traje, numa escada sem corrimão.",
+          "c": "escada",
+          "p": {
+            "alt": 0.02,
+            "ate": 0.06,
+            "cabo": true
+          },
+          "cam": [
+            "prof",
+            "ceu"
+          ]
+        },
+        {
+          "t": "[tense] O cilindro novo dá ar até as duas e vinte e quatro. [short pause] Se vocês forem devagar.",
+          "c": "ligados",
+          "p": {
+            "ate": "02:24"
+          },
+          "cam": [
+            "relogio",
+            "dupla"
+          ]
+        },
+        {
+          "t": "[whispers] Vocês não vão devagar.",
+          "c": "escada",
+          "p": {
+            "alt": 0.06,
+            "ate": 0.1,
+            "cabo": true
+          },
+          "cam": [
+            "ceu"
+          ],
+          "pausa": 0.7
+        }
+      ]
+    },
+    {
+      "id": "pegada",
+      "nome": "O TALHO NA SOLA",
+      "falas": [
+        {
+          "t": "[quietly] Cada degrau é uma laje entalhada na parede, larga como uma mesa. [pause] Lisa demais para ter sido feita pela lava.",
+          "c": "escada",
+          "p": {
+            "alt": 0.1,
+            "ate": 0.2,
+            "cabo": true
+          },
+          "r": "SOL 14 · 23:31",
+          "cam": [
+            "parede",
+            "geral"
+          ]
+        },
+        {
+          "t": "[focused] Você conta em voz baixa. Você sempre conta. [pause] Dez. [short pause] Vinte. [short pause] Trinta.",
+          "c": "escada",
+          "p": {
+            "alt": 0.2,
+            "ate": 0.3,
+            "cabo": true
+          },
+          "cam": [
+            "voce",
+            "prof"
+          ]
+        },
+        {
+          "t": "[uneasy] No quadragésimo, a lanterna varre a poeira da laje. [pause] E para.",
+          "c": "degrau",
+          "p": {},
+          "cam": [
+            "geral"
+          ]
+        },
+        {
+          "t": "[whispers] Uma pegada. [short pause] Sola de traje da colônia. [short pause] O logo da Operação Marte Zero no calcanhar.",
+          "c": "degrau",
+          "p": {
+            "pegada": true,
+            "perto": true
+          },
+          "cam": [
+            "pegada"
+          ]
+        },
+        {
+          "t": "[tense] E na ponta, um talho em V. [long pause] O talho que a sua bota ganhou numa pedra da duna, três sóis atrás.",
+          "c": "degrau",
+          "p": {
+            "pegada": true,
+            "perto": true
+          },
+          "cam": [
+            "pegada"
+          ]
+        },
+        {
+          "t": "[scared] Você encosta a sua bota do lado. [long pause] Mesmo tamanho. Mesmo talho. [pause] A ponta virada para baixo.",
+          "c": "degrau",
+          "p": {
+            "pegada": true,
+            "bota": true
+          },
+          "revela": true,
+          "cam": [
+            "bota",
+            "pegada"
+          ]
+        },
+        {
+          "t": "[whispers] É a sua pegada. [pause] Descendo uma escada que você está subindo pela primeira vez.",
+          "c": "degrau",
+          "p": {
+            "pegada": true,
+            "bota": true
+          },
+          "cam": [
+            "pegada"
+          ]
+        },
+        {
+          "t": "[uneasy] Alguém da base pode ter vindo antes, Batata. [short pause] Antes da gente.",
+          "c": "escada",
+          "p": {
+            "alt": 0.3,
+            "parado": true,
+            "cabo": true
+          },
+          "cam": [
+            "vinny"
+          ],
+          "voz": "vinny",
+          "intercom": true
+        },
+        {
+          "t": "[tense] Eu tenho a lista de todo mundo da colônia no caderno, VinnY. [pause] Ninguém veio para o norte. Só nós dois.",
+          "c": "escada",
+          "p": {
+            "alt": 0.3,
+            "parado": true,
+            "cabo": true
+          },
+          "cam": [
+            "voce"
+          ],
+          "voz": "batata",
+          "intercom": true
+        },
+        {
+          "t": "[quietly] Você odeia não saber. [long pause] E agora você não sabe nem de quem é o seu pé.",
+          "c": "escada",
+          "p": {
+            "alt": 0.3,
+            "ate": 0.34,
+            "cabo": true
+          },
+          "cam": [
+            "voce"
+          ],
+          "pausa": 0.8
+        }
+      ]
+    },
+    {
+      "id": "oxigenio",
+      "nome": "CINCO VEZES MAIS",
+      "falas": [
+        {
+          "t": "[tense] No degrau setenta, o alarme do traje apita.",
+          "c": "ligados",
+          "p": {
+            "ate": "02:24",
+            "para": "01:40"
+          },
+          "r": "SOL 14 · 23:47",
+          "cam": [
+            "relogio"
+          ],
+          "sons": [
+            {
+              "s": "alarme",
+              "de": "inicio",
+              "t": 0.5,
+              "vol": 0.5
+            },
+            {
+              "s": "alarme",
+              "de": "fim",
+              "t": 0.2,
+              "vol": 0.35
+            }
+          ]
+        },
+        {
+          "t": "[calm] Parado, o corpo gasta pouco oxigênio. [pause] Subindo escada, gasta umas cinco vezes mais.",
+          "c": "fato",
+          "p": {
+            "fato": "oxigenio"
+          },
+          "cam": [
+            "geral",
+            "geral",
+            "geral",
+            "geral",
+            "geral"
+          ]
+        },
+        {
+          "t": "[serious] Você refaz a conta. [short pause] O ar não vai mais até as duas e vinte e quatro. [pause] Vai até a uma e quarenta.",
+          "c": "ligados",
+          "p": {
+            "ate": "01:40"
+          },
+          "h": {
+            "o2": "1 H 53"
+          },
+          "cam": [
+            "relogio",
+            "cilindro"
+          ]
+        },
+        {
+          "t": "[breathless] E cada respiração funda embaça o seu visor. [short pause] Por dentro. [pause] A trinca fica branca. Você sobe meio cego.",
+          "c": "fita",
+          "p": {
+            "sua": true,
+            "bolsa": true,
+            "embaca": true
+          },
+          "cam": [
+            "trinca",
+            "trinca"
+          ]
+        },
+        {
+          "t": "[chuckles] Então se a gente sobe devagar, chega sem ar. [short pause] E se sobe rápido... chega sem ar.",
+          "c": "escada",
+          "p": {
+            "alt": 0.42,
+            "parado": true,
+            "cabo": true
+          },
+          "cam": [
+            "vinny"
+          ],
+          "voz": "vinny",
+          "intercom": true
+        },
+        {
+          "t": "[focused] Vocês combinam um ritmo. [short pause] Dez degraus. Uma respiração longa. [pause] Dez degraus. Uma respiração longa.",
+          "c": "escada",
+          "p": {
+            "alt": 0.42,
+            "ate": 0.5,
+            "cabo": true
+          },
+          "cam": [
+            "voce",
+            "vinny"
+          ]
+        },
+        {
+          "t": "[quietly] Então o perigo não é a altura. [long pause] É a pressa.",
+          "c": "ligados",
+          "p": {
+            "ate": "01:40"
+          },
+          "cam": [
+            "relogio",
+            "dupla"
+          ],
+          "pausa": 0.8
+        }
+      ]
+    },
+    {
+      "id": "queda",
+      "nome": "CORTA, BATATA",
+      "falas": [
+        {
+          "t": "[tense] Degrau cento e dez. [short pause] O VinnY pisa. [pause] E a laje estala.",
+          "c": "degrau",
+          "p": {
+            "quebra": true
+          },
+          "r": "SOL 14 · 23:52",
+          "cam": [
+            "trinca"
+          ],
+          "sons": [
+            {
+              "s": "batida",
+              "de": "fim",
+              "t": -0.5,
+              "vol": 0.8
+            }
+          ]
+        },
+        {
+          "t": "[panicked] Ele cai!",
+          "c": "escada",
+          "p": {
+            "alt": 0.55,
+            "cai": true
+          },
+          "cam": [
+            "geral"
+          ],
+          "sons": [
+            {
+              "s": "impacto",
+              "de": "inicio",
+              "t": 0.1,
+              "vol": 0.7
+            }
+          ],
+          "pausa": 0.2
+        },
+        {
+          "t": "[urgent] O cabo estica de uma vez. [short pause] E arranca você da laje.",
+          "c": "escada",
+          "p": {
+            "alt": 0.55,
+            "pendura": true,
+            "beira": true
+          },
+          "cam": [
+            "baixo"
+          ],
+          "sons": [
+            {
+              "s": "corte",
+              "de": "inicio",
+              "t": 0.3,
+              "vol": 0.6
+            }
+          ]
+        },
+        {
+          "t": "[panicked] Uma bota na beirada. [short pause] A outra no vazio. [short pause] As luvas raspando na pedra.",
+          "c": "escada",
+          "p": {
+            "alt": 0.55,
+            "pendura": true,
+            "beira": true
+          },
+          "cam": [
+            "voce",
+            "baixo"
+          ]
+        },
+        {
+          "t": "[breathless] Lá embaixo, a lanterna dele gira na ponta do cabo. [pause] E cada volta mostra o lago, sessenta metros abaixo.",
+          "c": "escada",
+          "p": {
+            "alt": 0.55,
+            "pendura": true,
+            "beira": true
+          },
+          "cam": [
+            "prof",
+            "baixo"
+          ]
+        },
+        {
+          "t": "[urgent] Batata... a faca. [short pause] Corta. [pause] Senão vão os dois.",
+          "c": "escada",
+          "p": {
+            "alt": 0.55,
+            "pendura": true,
+            "beira": true
+          },
+          "cam": [
+            "baixo"
+          ],
+          "voz": "vinny",
+          "intercom": true
+        },
+        {
+          "t": "[tense] A sua mão acha o cabo da faca no cinto. [long pause] A lâmina encosta no cabo esticado.",
+          "c": "degrau",
+          "p": {
+            "faca": true
+          },
+          "cam": [
+            "faca",
+            "faca"
+          ],
+          "revela": true
+        },
+        {
+          "t": "[whispers] Você conta. [short pause] Você sempre conta. [pause] Dois trajes, um cilindro, uma hora e meia de ar.",
+          "c": "degrau",
+          "p": {
+            "faca": true
+          },
+          "cam": [
+            "faca"
+          ]
+        },
+        {
+          "t": "[determined] E solta a faca.",
+          "c": "degrau",
+          "p": {
+            "faca": true,
+            "solta": true
+          },
+          "cam": [
+            "faca"
+          ],
+          "sons": [
+            {
+              "s": "metal",
+              "de": "fim",
+              "t": 0.6,
+              "vol": 0.5
+            }
+          ],
+          "pausa": 0.6
+        },
+        {
+          "t": "[breathless] Eu não sei fazer conta sem você nela.",
+          "c": "escada",
+          "p": {
+            "alt": 0.55,
+            "pendura": true,
+            "beira": true
+          },
+          "cam": [
+            "voce"
+          ],
+          "voz": "batata",
+          "intercom": true
+        },
+        {
+          "t": "[urgent] Você crava as duas botas. [short pause] Os ombros queimam. [pause] Um palmo de cabo. [short pause] Outro. [short pause] Outro.",
+          "c": "escada",
+          "p": {
+            "alt": 0.55,
+            "puxa": true
+          },
+          "cam": [
+            "baixo",
+            "voce"
+          ]
+        },
+        {
+          "t": "[breathless] Doze palmos. [pause] A luva dele agarra a beirada. [short pause] Ele sobe.",
+          "c": "escada",
+          "p": {
+            "alt": 0.55,
+            "cabo": true
+          },
+          "cam": [
+            "vinny"
+          ],
+          "pausa": 0.9
+        }
+      ]
+    },
+    {
+      "id": "broto",
+      "nome": "TRÊS MINUTOS",
+      "falas": [
+        {
+          "t": "[softly] Vocês caem sentados na mesma laje. [pause] Ninguém fala. [short pause] Três minutos só de respiração.",
+          "c": "escada",
+          "p": {
+            "alt": 0.56,
+            "senta": true
+          },
+          "r": "SOL 14 · 23:58",
+          "cam": [
+            "geral",
+            "voce"
+          ]
+        },
+        {
+          "t": "[quietly] O VinnY solta o vasinho do cinto. [pause] Confere se não rachou na queda.",
+          "c": "semente",
+          "p": {
+            "caverna": true,
+            "broto": true,
+            "virado": true
+          },
+          "cam": [
+            "vaso"
+          ]
+        },
+        {
+          "t": "[softly] Não rachou. [short pause] Mas o broto entortou. [pause] Está apontando para cima. Para a luz.",
+          "c": "semente",
+          "p": {
+            "caverna": true,
+            "aponta": true
+          },
+          "cam": [
+            "broto"
+          ]
+        },
+        {
+          "t": "[calm] O lado da planta que fica na sombra cresce mais rápido. Por isso o caule entorta na direção da luz. [short pause] Chama fototropismo.",
+          "c": "fato",
+          "p": {
+            "fato": "fototropismo"
+          },
+          "cam": [
+            "geral",
+            "geral",
+            "geral",
+            "geral",
+            "geral"
+          ]
+        },
+        {
+          "t": "[chuckles] Até a batata quer sair daqui.",
+          "c": "dupla",
+          "p": {
+            "caverna": true,
+            "riso": true,
+            "trincaVoce": true
+          },
+          "cam": [
+            "parceiro"
+          ],
+          "voz": "vinny",
+          "intercom": true
+        },
+        {
+          "t": "[warmly] Pela primeira vez desde o rádio cair... [short pause] você ri.",
+          "c": "dupla",
+          "p": {
+            "caverna": true,
+            "risoVoce": true,
+            "trincaVoce": true
+          },
+          "cam": [
+            "voce",
+            "geral"
+          ]
+        },
+        {
+          "t": "[softly] Batata. [pause] Obrigado por não cortar.",
+          "c": "dupla",
+          "p": {
+            "caverna": true,
+            "trincaVoce": true
+          },
+          "cam": [
+            "parceiro"
+          ],
+          "voz": "vinny",
+          "intercom": true
+        },
+        {
+          "t": "[quietly] Eu fiz a conta, VinnY. [short pause] Não fechava.",
+          "c": "dupla",
+          "p": {
+            "caverna": true,
+            "trincaVoce": true
+          },
+          "cam": [
+            "voce"
+          ],
+          "pausa": 0.9,
+          "voz": "batata",
+          "intercom": true
+        },
+        {
+          "c": "ligados",
+          "p": {
+            "ate": "01:40"
+          },
+          "cam": [
+            "relogio",
+            "dupla"
+          ],
+          "sons": [
+            {
+              "s": "alarme",
+              "de": "inicio",
+              "t": 0.4,
+              "vol": 0.4
+            }
+          ],
+          "t": "[tense] Aí o alarme do VinnY apita. [pause] Pendurado, ele gastou mais ar do que você subindo."
+        },
+        {
+          "c": "dupla",
+          "p": {
+            "caverna": true,
+            "trincaVoce": true
+          },
+          "cam": [
+            "voce"
+          ],
+          "voz": "batata",
+          "intercom": true,
+          "t": "[quietly] Não tem ar para nós dois nesse ritmo, VinnY. [pause] Então eu respiro mais devagar."
+        },
+        {
+          "c": "ligados",
+          "p": {
+            "ate": "01:40",
+            "para": "01:28",
+            "alerta": "VOCÊ · −12 MIN"
+          },
+          "cam": [
+            "mangueira",
+            "relogio"
+          ],
+          "pausa": 0.9,
+          "t": "[serious] Você gira a válvula do cilindro para o lado dele. [pause] Um pouco do seu ar passa pela mangueira. [long pause] Você fica com menos."
+        }
+      ]
+    },
+    {
+      "id": "voz",
+      "nome": "A TOSSE NO INTERCOM",
+      "falas": [
+        {
+          "t": "[quietly] Meia-noite. [short pause] Sol quinze. [pause] Vocês voltam a subir.",
+          "c": "escada",
+          "p": {
+            "alt": 0.6,
+            "ate": 0.68,
+            "cabo": true
+          },
+          "r": "SOL 15 · 00:00",
+          "h": {
+            "o2": "1 H 40"
+          },
+          "cam": [
+            "ceu",
+            "voce"
+          ]
+        },
+        {
+          "t": "[uneasy] No degrau cento e quarenta, o intercom chia.",
+          "c": "escada",
+          "p": {
+            "alt": 0.68,
+            "cabo": true
+          },
+          "cam": [
+            "voce"
+          ],
+          "sons": [
+            {
+              "s": "pulso",
+              "de": "inicio",
+              "t": 0.3,
+              "vol": 0.5
+            }
+          ]
+        },
+        {
+          "t": "[whispers] Batata... [pause] volta. Não sobe.",
+          "c": "lago",
+          "p": {
+            "luzes": true,
+            "semVoces": true
+          },
+          "cam": [
+            "agua"
+          ],
+          "voz": "batata",
+          "radio": true
+        },
+        {
+          "t": "[scared] É a sua voz. [long pause] E você está de boca fechada.",
+          "c": "dupla",
+          "p": {
+            "caverna": true,
+            "trincaVoce": true
+          },
+          "revela": true,
+          "cam": [
+            "voce",
+            "voce"
+          ]
+        },
+        {
+          "t": "[uneasy] Aí a voz tosse. [pause] Uma tosse curta, seca. [long pause] A tosse que você tem quando o traje esfria.",
+          "c": "dupla",
+          "p": {
+            "caverna": true,
+            "trincaVoce": true
+          },
+          "cam": [
+            "voce"
+          ]
+        },
+        {
+          "t": "[uneasy] O intercom do traje só alcança dez metros. [pause] E o lago está sessenta metros lá embaixo.",
+          "c": "escada",
+          "p": {
+            "alt": 0.7,
+            "cabo": true
+          },
+          "cam": [
+            "prof"
+          ]
+        },
+        {
+          "t": "[shaky] Batata... [gulps] foi você?",
+          "c": "escada",
+          "p": {
+            "alt": 0.7,
+            "parado": true,
+            "cabo": true
+          },
+          "cam": [
+            "vinny"
+          ],
+          "voz": "vinny",
+          "intercom": true
+        },
+        {
+          "t": "[quietly] Você não responde. [pause] Você sobe mais rápido.",
+          "c": "escada",
+          "p": {
+            "alt": 0.72,
+            "ate": 0.78,
+            "cabo": true
+          },
+          "cam": [
+            "voce",
+            "ceu"
+          ],
+          "pausa": 0.8
+        }
+      ]
+    },
+    {
+      "id": "caderno",
+      "nome": "A PÁGINA DE TRÁS",
+      "falas": [
+        {
+          "t": "[focused] No degrau cento e sessenta, você para e abre o caderno. [pause] Quando você não entende alguma coisa, você escreve. Escrito, para de fugir.",
+          "c": "caderno",
+          "p": {
+            "linhas": [
+              "SOL 15 · 00:08"
+            ]
+          },
+          "r": "SOL 15 · 00:08",
+          "h": {
+            "o2": "1 H 32"
+          },
+          "cam": [
+            "geral",
+            "pagina"
+          ]
+        },
+        {
+          "t": "[quietly] Zero hora e oito. [short pause] A pegada: de quem? [short pause] A voz: a minha. [short pause] O ar: até a uma e quarenta.",
+          "c": "caderno",
+          "p": {
+            "linhas": [
+              "SOL 15 · 00:08",
+              "PEGADA · DE QUEM?",
+              "A VOZ: A MINHA",
+              "AR ATÉ 01:40"
+            ]
+          },
+          "cam": [
+            "pagina"
+          ]
+        },
+        {
+          "t": "[uneasy] Aí você vira a página. [long pause] E a página de trás... já está escrita.",
+          "c": "caderno",
+          "p": {
+            "linhas": [
+              "SOL 15 · 00:08",
+              "PEGADA · DE QUEM?",
+              "A VOZ: A MINHA",
+              "AR ATÉ 01:40"
+            ],
+            "vira": true,
+            "aviso": "NÃO TOCA NO OMBRO DELE"
+          },
+          "revela": true,
+          "cam": [
+            "pagina",
+            "aviso"
+          ]
+        },
+        {
+          "t": "[whispers] Na mesma tinta azul da caneta que está na sua mão. [pause] Com o til torto que só você faz. [long pause] Não toca no ombro dele.",
+          "c": "caderno",
+          "p": {
+            "vira": true,
+            "aviso": "NÃO TOCA NO OMBRO DELE",
+            "letra": true
+          },
+          "cam": [
+            "aviso",
+            "aviso"
+          ]
+        },
+        {
+          "t": "[shaky] Ombro de quem, Batata?",
+          "c": "dupla",
+          "p": {
+            "caverna": true,
+            "trincaVoce": true
+          },
+          "cam": [
+            "parceiro"
+          ],
+          "voz": "vinny",
+          "intercom": true
+        },
+        {
+          "c": "dupla",
+          "p": {
+            "caverna": true,
+            "trincaVoce": true
+          },
+          "cam": [
+            "voce"
+          ],
+          "voz": "batata",
+          "intercom": true,
+          "t": "[quietly] Isso tem nome, VinnY. [pause] Hipóxia. [short pause] Com pouco ar, o cérebro começa a inventar coisas."
+        },
+        {
+          "c": "dupla",
+          "p": {
+            "caverna": true,
+            "trincaVoce": true
+          },
+          "cam": [
+            "voce",
+            "parceiro"
+          ],
+          "voz": "batata",
+          "intercom": true,
+          "t": "[serious] E com o isolamento, a mente cria mais um. [short pause] Um terceiro. [pause] Chama síndrome do terceiro homem."
+        },
+        {
+          "c": "fato",
+          "p": {
+            "fato": "terceiro"
+          },
+          "t": "[calm] Em 1916, cruzando uma ilha gelada perto da Antártida, o explorador Ernest Shackleton jurou que eram quatro, e não três. [pause] No Everest, em 1933, Frank Smythe ofereceu comida a um companheiro que não estava lá.",
+          "cam": [
+            "geral",
+            "geral",
+            "geral",
+            "geral",
+            "geral"
+          ]
+        },
+        {
+          "c": "caderno",
+          "p": {
+            "linhas": [
+              "SOL 15 · 00:08",
+              "PEGADA · DE QUEM?",
+              "A VOZ: A MINHA",
+              "AR ATÉ 01:40",
+              "HIPÓXIA?",
+              "3º HOMEM?"
+            ]
+          },
+          "cam": [
+            "pagina"
+          ],
+          "revela": true,
+          "t": "[quietly] Você anota embaixo: hipóxia. Terceiro homem. [pause] A voz, a pegada, as batidas... tudo tem explicação. [long pause] Menos a letra da página de trás."
+        },
+        {
+          "t": "[quietly] Você fecha o caderno. [pause] Pela primeira vez na vida, o caderno te dá medo.",
+          "c": "escada",
+          "p": {
+            "alt": 0.8,
+            "ate": 0.83,
+            "cabo": true
+          },
+          "cam": [
+            "voce"
+          ],
+          "pausa": 0.8
+        }
+      ]
+    },
+    {
+      "id": "pedra",
+      "nome": "O SOM NA PEDRA",
+      "falas": [
+        {
+          "t": "[tense] Lá em cima, as batidas recomeçam.",
+          "c": "claraboia",
+          "p": {
+            "luz": true,
+            "bate": true
+          },
+          "r": "SOL 15 · 00:14",
+          "h": {
+            "o2": "1 H 26"
+          },
+          "cam": [
+            "ceu"
+          ],
+          "sons": [
+            {
+              "s": "batidas417",
+              "de": "fim",
+              "t": 0.2,
+              "vol": 0.5
+            }
+          ]
+        },
+        {
+          "t": "[uneasy] Mas você não ouve pelo ar. [pause] Você sente na luva, apoiada na parede. [short pause] Quatro. Uma. Sete.",
+          "c": "degrau",
+          "p": {
+            "luva": true,
+            "vibra": true
+          },
+          "cam": [
+            "luva"
+          ],
+          "sons": [
+            {
+              "s": "batidas417",
+              "de": "inicio",
+              "t": 0.4,
+              "vol": 0.35
+            }
+          ]
+        },
+        {
+          "t": "[calm] O ar de Marte é tão fino que um grito some em poucos metros. Em 2022, o microfone do Perseverance mostrou que lá o som anda mais devagar. [pause] Mas pela rocha, uma batida vai longe.",
+          "c": "fato",
+          "p": {
+            "fato": "som"
+          },
+          "cam": [
+            "geral",
+            "geral",
+            "geral",
+            "geral",
+            "geral"
+          ]
+        },
+        {
+          "t": "[whispers] Quem está batendo... [pause] está encostado na mesma pedra que você.",
+          "c": "escada",
+          "p": {
+            "alt": 0.85,
+            "ate": 0.9,
+            "cabo": true
+          },
+          "revela": true,
+          "cam": [
+            "ceu",
+            "voce"
+          ]
+        },
+        {
+          "t": "[quietly] Os últimos vinte degraus, vocês sobem em silêncio. [pause] Você conta só com a boca, sem som.",
+          "c": "escada",
+          "p": {
+            "alt": 0.9,
+            "ate": 0.97,
+            "cabo": true
+          },
+          "cam": [
+            "voce",
+            "ceu"
+          ],
+          "pausa": 0.8
+        }
+      ]
+    },
+    {
+      "id": "borda",
+      "nome": "NENHUMA PEGADA",
+      "falas": [
+        {
+          "t": "[breathless] Duzentos e dez. [short pause] Último degrau.",
+          "c": "escada",
+          "p": {
+            "alt": 0.97,
+            "ate": 1,
+            "cabo": true
+          },
+          "r": "SOL 15 · 00:31",
+          "h": {
+            "o2": "1 H 09",
+            "temp": -38
+          },
+          "cam": [
+            "ceu"
+          ]
+        },
+        {
+          "t": "[awed] Você põe a cabeça para fora... e é Marte de novo. [pause] Vento. Estrelas. [short pause] Oitenta graus abaixo de zero.",
+          "c": "borda",
+          "p": {
+            "chega": true,
+            "luz": true
+          },
+          "h": {
+            "temp": -80
+          },
+          "cam": [
+            "buraco",
+            "ceu"
+          ]
+        },
+        {
+          "t": "[tense] E no frio, a fita do seu visor estala. [short pause] Uma vez. [pause] Mais uma.",
+          "c": "fita",
+          "p": {
+            "sua": true,
+            "bolsa": true,
+            "gelo": true,
+            "estala": true
+          },
+          "cam": [
+            "trinca"
+          ],
+          "sons": [
+            {
+              "s": "clique",
+              "de": "inicio",
+              "t": 1.6,
+              "vol": 0.6
+            },
+            {
+              "s": "clique",
+              "de": "inicio",
+              "t": 2.8,
+              "vol": 0.6
+            }
+          ]
+        },
+        {
+          "t": "[relieved] A gente saiu, Batata. [short pause] A gente saiu.",
+          "c": "dupla",
+          "p": {
+            "noite": true,
+            "trincaVoce": true
+          },
+          "cam": [
+            "parceiro"
+          ],
+          "voz": "vinny",
+          "intercom": true
+        },
+        {
+          "t": "[quietly] E as batidas param. [pause] No segundo exato em que vocês saem.",
+          "c": "borda",
+          "p": {
+            "luz": true
+          },
+          "cam": [
+            "geral"
+          ],
+          "pausa": 0.6
+        },
+        {
+          "t": "[tense] A luz está a dez passos. [pause] É a lanterna de um capacete. [short pause] Virada para vocês.",
+          "c": "borda",
+          "p": {
+            "traje": true
+          },
+          "cam": [
+            "geral",
+            "traje"
+          ]
+        },
+        {
+          "t": "[whispers] Um traje da Operação Marte Zero, sentado na beira da claraboia. [short pause] De lado. Imóvel. [short pause] Uma chave inglesa encostada na luva.",
+          "c": "borda",
+          "p": {
+            "traje": true
+          },
+          "cam": [
+            "traje",
+            "geral",
+            "traje"
+          ]
+        },
+        {
+          "t": "[tense] Ei! [short pause] Ei! Quem é você?",
+          "c": "dupla",
+          "p": {
+            "noite": true,
+            "trincaVoce": true
+          },
+          "cam": [
+            "parceiro"
+          ],
+          "voz": "vinny",
+          "intercom": true
+        },
+        {
+          "t": "[uneasy] Nada no intercom. [pause] E a dez passos, qualquer intercom da colônia ouviria.",
+          "c": "borda",
+          "p": {
+            "traje": true
+          },
+          "cam": [
+            "traje",
+            "geral"
+          ]
+        },
+        {
+          "t": "[scared] Você chega perto. [pause] As suas pegadas vêm da boca do buraco. [long pause] Em volta do traje, a poeira está lisa. Nenhuma pegada.",
+          "c": "borda",
+          "p": {
+            "traje": true,
+            "semPegadas": true
+          },
+          "revela": true,
+          "cam": [
+            "geral",
+            "traje",
+            "traje",
+            "traje"
+          ]
+        },
+        {
+          "t": "[whispers] Como se ele não tivesse chegado andando.",
+          "c": "borda",
+          "p": {
+            "traje": true,
+            "semPegadas": true
+          },
+          "cam": [
+            "traje",
+            "traje"
+          ]
+        },
+        {
+          "t": "[uneasy] Você lembra da página de trás. [long pause] Você sempre confiou no caderno. [pause] E toca o ombro dele mesmo assim.",
+          "c": "borda",
+          "p": {
+            "traje": true
+          },
+          "cam": [
+            "traje",
+            "buraco",
+            "traje"
+          ]
+        },
+        {
+          "t": "[scared] O traje tomba. [short pause] Leve. [pause] Vazio.",
+          "c": "trajeVazio",
+          "p": {
+            "tomba": true
+          },
+          "revela": true,
+          "cam": [
+            "geral",
+            "visor"
+          ],
+          "sons": [
+            {
+              "s": "batida",
+              "de": "inicio",
+              "t": 1.2,
+              "vol": 0.6
+            }
+          ],
+          "pausa": 0.9
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "nome": "O NOME NO PEITO",
+      "falas": [
+        {
+          "t": "[whispers] A sua lanterna entra no visor. [short pause] Não tem ninguém. [long pause] Mas por dentro do vidro tem gelo. Gelo de respiração.",
+          "c": "trajeVazio",
+          "p": {
+            "visor": true,
+            "gelo": true
+          },
+          "cam": [
+            "visor",
+            "visor"
+          ]
+        },
+        {
+          "t": "[uneasy] Alguém respirou aqui dentro. [pause] Pouco tempo atrás.",
+          "c": "trajeVazio",
+          "p": {
+            "visor": true,
+            "gelo": true
+          },
+          "cam": [
+            "visor"
+          ]
+        },
+        {
+          "t": "[tense] No peito, a faixa verde. [pause] E na plaquinha, o nome... [long pause] VinnY.",
+          "c": "trajeVazio",
+          "p": {
+            "nome": true
+          },
+          "revela": true,
+          "cam": [
+            "nome",
+            "nome"
+          ]
+        },
+        {
+          "t": "[scared] Do seu lado, o VinnY leva a luva até o próprio peito. [pause] Até a própria plaquinha. [short pause] Como quem confere se ainda está ali.",
+          "c": "dupla",
+          "p": {
+            "noite": true,
+            "trincaVoce": true
+          },
+          "cam": [
+            "parceiro"
+          ]
+        },
+        {
+          "t": "[tense] O relógio do traje vazio ainda funciona. [pause] Parado numa hora só: [short pause] duas e vinte e quatro.",
+          "c": "trajeVazio",
+          "p": {
+            "nome": true,
+            "hora": true
+          },
+          "cam": [
+            "pulso",
+            "nome",
+            "pulso",
+            "pulso"
+          ]
+        },
+        {
+          "t": "[shaky] Batata... [gulps] é a hora que o nosso ar acabava.",
+          "c": "dupla",
+          "p": {
+            "noite": true,
+            "trincaVoce": true
+          },
+          "cam": [
+            "parceiro"
+          ],
+          "voz": "vinny",
+          "intercom": true
+        },
+        {
+          "t": "[whispers] Você abre o caderno na página de trás. [pause] O aviso continua lá. [short pause] E você não obedeceu.",
+          "c": "caderno",
+          "p": {
+            "vira": true,
+            "aviso": "NÃO TOCA NO OMBRO DELE"
+          },
+          "cam": [
+            "aviso"
+          ]
+        },
+        {
+          "t": "[quietly] Do traje vazio saem as marcas em zigue-zague. [pause] Frescas. Rumo ao norte.",
+          "c": "borda",
+          "p": {
+            "marcas": true,
+            "luzNorte": true
+          },
+          "cam": [
+            "marcas"
+          ]
+        },
+        {
+          "t": "[whispers] No horizonte, uma luz pisca. [short pause] A cada sete segundos.",
+          "c": "borda",
+          "p": {
+            "marcas": true,
+            "luzNorte": true
+          },
+          "cam": [
+            "norte"
+          ]
+        },
+        {
+          "t": "[uneasy] E lá do fundo da claraboia, o intercom chia de novo.",
+          "c": "dupla",
+          "p": {
+            "noite": true,
+            "trincaVoce": true
+          },
+          "cam": [
+            "voce"
+          ],
+          "sons": [
+            {
+              "s": "pulso",
+              "de": "inicio",
+              "t": 0.3,
+              "vol": 0.5
+            }
+          ]
+        },
+        {
+          "t": "[whispers] Batata... desce. [pause] Ainda dá tempo.",
+          "c": "lago",
+          "p": {
+            "luzes": true,
+            "semVoces": true
+          },
+          "cam": [
+            "agua"
+          ],
+          "voz": "batata",
+          "radio": true
+        },
+        {
+          "t": "[shaky] Tempo de quê, Batata?",
+          "c": "dupla",
+          "p": {
+            "noite": true,
+            "trincaVoce": true
+          },
+          "cam": [
+            "parceiro"
+          ],
+          "pausa": 2.0,
+          "voz": "vinny",
+          "intercom": true
+        },
+        {
+          "c": "borda",
+          "p": {
+            "buracoLuz": true,
+            "marcas": true,
+            "luzNorte": true
+          },
+          "cam": [
+            "buraco",
+            "buraco",
+            "buraco",
+            "buraco",
+            "buraco",
+            "buraco"
+          ],
+          "revela": true,
+          "pausa": 1.2,
+          "t": "[uneasy] Você olha para trás. Para a boca da claraboia. [pause] Lá embaixo, onde só tinha escuro... [long pause] agora tem luz. No caminho de onde vocês acabaram de vir."
+        },
+        {
+          "t": "[serious] Você segue as marcas até a luz do norte... [pause] ou desce de volta para o lago?",
+          "c": "pergunta",
+          "p": {
+            "a": "SEGUIR A LUZ DO NORTE",
+            "b": "DESCER PARA O LAGO"
+          }
+        }
+      ]
+    }
+  ],
+  "velocidade": 1.1,
+  "tempo_mult": 1.0,
+  "pausa_mult": 1.0,
+  "alonga_pausas": 1.5
+}
