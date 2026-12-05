@@ -54,7 +54,12 @@ EVIDENCIAS = pub.DADOS / "celular"
 APPS = {
     "instagram": ["com.instagram.android"],
     "tiktok": ["com.zhiliaoapp.musically", "com.ss.android.ugc.trill"],
+    "youtube": ["com.google.android.youtube"],
 }
+# YouTube pelo celular (desde 05/12/2026, no lugar do n8n): o Compartilhar abre o editor de Shorts
+YT_UPLOAD = "com.google.android.youtube/com.google.android.apps.youtube.app.application.Shell_UploadActivity"
+YT_SEGUNDO_CAPA = 3.0    # quadro do vídeo usado como miniatura (o app só deixa escolher um quadro): título do episódio
+YT_MAX_S = 178.0         # Shorts: até 3 min
 CLIPPER = "ca.zgrs.clipper"
 
 # ------------------------------------------------------------------ textos da tela (pt-BR e inglês)
@@ -69,10 +74,11 @@ COMPARTILHAR = {
     "instagram": {"preferir": rx(r"\.ShareHandlerActivity$", r"clips"),
                   "evitar": rx(r"\.direct\.", r"Direct", r"Story", r"ReelShareHandler")},
     "tiktok": {"preferir": rx(r"share", r"system"), "evitar": None},
+    "youtube": {"preferir": rx(r"Shell_UploadActivity"), "evitar": None},
 }
 
 
-FINAL_RID = rx(r"share_button", r"publish", r"post_button", r"btn_post", r"submit", r"done_button")
+FINAL_RID = rx(r"share_button", r"publish", r"(?<!shorts_)post_button", r"btn_post", r"submit", r"done_button", r"upload_bottom_button")
 # tela de PUBLICAÇÃO (para as travas de tela): só o botão final de verdade. O "Seu Story" do TikTok
 # (rid tv_quick_publish) fica no editor: nunca é tocado (FINAL_RID), mas não quer dizer que já é a tela final.
 TELA_FINAL_RID = rx(r"share_button", r"post_button", r"btn_post")
@@ -106,6 +112,17 @@ TT = {
     "final": rx(r"^publicar$", r"^post$", r"^postar$"),
     "sucesso": rx(r"publicad", r"\bposted\b", r"foi postado", r"has been posted"),
     "enviando": rx(r"enviando", r"uploading", r"publicando", r"posting", r"\d{1,3}\s?%"),
+}
+
+
+YT = {
+    "popups": rx(r"^$a"),   # nenhum conhecido
+    "campo": rx(r"legende seu shorts", r"caption your short", r"adicione um título", r"create a title"),
+    "final": rx(r"^enviar shorts$", r"^upload short$", r"^enviar$", r"^upload$"),
+    "sucesso": rx(r"upload conclu", r"envio conclu", r"\benviado\b", r"uploaded", r"seu short", r"your short",
+                  r"processando", r"processing", r"publicad"),
+    "enviando": rx(r"enviando", r"uploading", r"\d{1,3}\s?%"),
+    "descartar": rx(r"^descartar alterações\?$", r"^excluir edições\?$", r"^discard", r"^delete edits"),
 }
 
 
@@ -402,7 +419,8 @@ class Celular:
             raise Falha(f"trava: tentativa de tocar em '{rotulo}'")
         if rede == "tiktok" and STORY.search(rotulo):
             raise Falha(f"trava: nunca tocar em '{rotulo}' no TikTok")
-        if not final and (IG["final"].search(rotulo) or TT["final"].search(rotulo) or FINAL_RID.search(no.rid or "")):
+        if not final and (IG["final"].search(rotulo) or TT["final"].search(rotulo) or YT["final"].search(rotulo)
+                          or FINAL_RID.search(no.rid or "")):
             raise Falha(f"trava: '{rotulo}' ({no.rid}) é o botão final e só pode ser tocado na etapa final")
         if final and self.ensaio:
             raise Falha("trava: ENSAIO nunca toca no botão final")
@@ -419,7 +437,8 @@ class Celular:
         agora = self.tela()
         no_ponto = [n for n in agora if n.ativo and n.caixa[0] <= x <= n.caixa[2] and n.caixa[1] <= y <= n.caixa[3]]
         for n in no_ponto:
-            if IG["final"].search(n.rotulo) or TT["final"].search(n.rotulo) or FINAL_RID.search(n.rid or "") \
+            if IG["final"].search(n.rotulo) or TT["final"].search(n.rotulo) or YT["final"].search(n.rotulo) \
+                    or FINAL_RID.search(n.rid or "") \
                     or PROIBIDO.search(n.rotulo) or (rede == "tiktok" and STORY.search(n.rotulo)):
                 raise Falha(f"trava: no ponto ({x},{y}) agora está '{n.rotulo}' ({n.rid}) — não toco")
         if not any(n.rotulo == no.rotulo and n.rid == no.rid for n in no_ponto):
@@ -435,6 +454,12 @@ class Celular:
             destino.write_bytes(r.stdout)
             return destino
         return None
+
+
+def duracao_video(video: Path) -> float:
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(video)],
+                       capture_output=True, text=True)
+    return float(r.stdout.strip() or 0)
 
 
 def achar(nos: list[No], padrao: re.Pattern, so_clicavel: bool = False) -> No | None:
@@ -484,13 +509,14 @@ class Postagem:
     def __init__(self, cel: Celular, rede: str, numero: int, legenda: str, ensaio: bool, log=print,
                  capa: Path | None = None, chave: int | str | None = None) -> None:
         self.cel, self.rede, self.n, self.legenda, self.ensaio, self.log = cel, rede, numero, legenda, ensaio, log
-        pub.exigir_sem_link(rede, legenda)   # Instagram/TikTok NUNCA com link: recusa antes de abrir o app
+        if rede != "youtube":
+            pub.exigir_sem_link(rede, legenda)   # Instagram/TikTok NUNCA com link: recusa antes de abrir o app
         # onde o status é gravado: o episódio (3) ou o vídeo extra ("3-pov_colonia"). Antes de 21/11 o extra
         # gravava o "tocou no botão final" no episódio por engano.
         self.chave = numero if chave is None else chave
         self.carrossel = False   # True: post de imagens no feed (rodar_carrossel)
         self.capa, self.capa_feita = capa, False
-        self.t = IG if rede == "instagram" else TT
+        self.t = IG if rede == "instagram" else YT if rede == "youtube" else TT
         self.tocou_final = False
         self.na_publicacao = False   # já viu a tela de publicação (campo de legenda / botão final)
         self.stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -523,6 +549,138 @@ class Postagem:
             raise Falha(f"o {pub.ROTULOS[rede]} fechou o Compartilhar sem abrir o vídeo (em frente: {frente}). "
                         "Ele tem permissão de Fotos e vídeos? Rode celular.py --checar")
         return self._navegar()
+
+    # ---------------------------------------------------------------- YouTube (Shorts pelo app)
+    def _yt_esperar(self, achou, segundos: float = 20, o_que: str = "") -> list[No]:
+        fim = time.time() + segundos
+        while time.time() < fim:
+            nos = self.cel.tela()
+            if achou(nos):
+                return nos
+            time.sleep(1.0)
+        raise Falha(f"YouTube: não apareceu {o_que}")
+
+    def _yt_voltar_ao_app(self, pacote: str) -> None:
+        """O Clipper leva para a tela inicial: o ícone do YouTube volta para a tela em que o envio parou."""
+        self.cel.sh(f"monkey -p {pacote} -c android.intent.category.LAUNCHER 1")
+        time.sleep(3)
+
+    def rodar_youtube(self, video: Path, titulo: str, descricao: str) -> str:
+        """O celular fica deitado no cabo: com o giro automático ligado o app abre em paisagem e as linhas da tela
+        de detalhes somem. Trava em pé durante o envio e devolve a configuração de antes."""
+        cel = self.cel
+        antes = cel.sh("settings get system accelerometer_rotation").strip()
+        cel.sh("settings put system accelerometer_rotation 0")
+        cel.sh("settings put system user_rotation 0")
+        time.sleep(1.5)
+        try:
+            return self._rodar_youtube(video, titulo, descricao)
+        finally:
+            if antes in ("0", "1"):
+                cel.sh(f"settings put system accelerometer_rotation {antes}")
+
+    def _rodar_youtube(self, video: Path, titulo: str, descricao: str) -> str:
+        cel = self.cel
+        pacote = cel.pacote_de("youtube")
+        if not pacote:
+            raise Falha("YouTube não está instalado no celular")
+        if (seg := duracao_video(video)) > YT_MAX_S:
+            raise Falha(f"o vídeo tem {seg:.0f} s: passa do limite do Shorts ({YT_MAX_S:.0f} s)")
+        cel.acordar()
+        # sem esta permissão o app fecha ao receber o vídeo (SecurityException no Shell_UploadActivity)
+        cel.sh(f"pm grant {pacote} android.permission.READ_EXTERNAL_STORAGE")
+        self.log(f"[YouTube] enviando o vídeo para a galeria ({video.stat().st_size // 1024 // 1024} MB)…")
+        caminho, uri = cel.enviar_video(video)
+        self.log(f"  na galeria: {caminho}")
+        self.log("  copiando a descrição…")
+        cel.copiar_texto(descricao)
+        cel.compartilhar(uri, YT_UPLOAD, pacote)
+        tem = lambda rid: (lambda nos: any(n.rid.endswith(rid) for n in nos))
+        # 1) editor de Shorts → Avançar
+        nos = self._yt_esperar(tem("shorts_post_bottom_button"), 30, "o editor de Shorts (o app abriu o vídeo?)")
+        cel.tocar(next(n for n in nos if n.rid.endswith("shorts_post_bottom_button")), "youtube")
+        # 2) Adicionar detalhes: canal certo? (o nome aparece só na imagem: confere no texto da tela inteira)
+        nos = self._yt_esperar(tem("upload_bottom_button"), 30, "a tela 'Adicionar detalhes'")
+        self.na_publicacao = True
+        self.evidencia("detalhes")
+        # 3) descrição: "Mostrar mais" abre as linhas; a descrição é a 3ª linha larga depois do canal
+        if (mm := next((n for n in nos if n.desc.lower() == "mostrar mais"), None)):
+            cel.tocar(mm, "youtube")
+            time.sleep(2)
+        linhas = sorted((n for n in cel.tela() if n.clicavel and n.caixa[0] == 0 and (n.caixa[2] - n.caixa[0]) > 900
+                         and 120 < (n.caixa[3] - n.caixa[1]) < 260 and not n.text and not n.desc),
+                        key=lambda n: n.caixa[1])
+        self.log(f"  linhas: {[n.caixa for n in linhas][:5]}")
+        if len(linhas) < 3:
+            raise Falha(f"YouTube: não achei a linha da descrição ({len(linhas)} linhas)")
+        cel.tocar(linhas[2], "youtube")
+        time.sleep(2.5)
+        campo = self._yt_esperar(lambda ns: any(n.desc == "Voltar" for n in ns), 10, "o editor da descrição")
+        alvo_d = assinatura_legenda(descricao).lower()
+        vazio = sorted((n for n in campo if n.clicavel and n.caixa[1] > 200 and not n.desc), key=lambda n: n.caixa[1])
+        if not vazio:
+            raise Falha("YouTube: não achei o campo da descrição")
+        cel.sh(f"input tap {vazio[0].centro[0]} {vazio[0].centro[1]}")
+        time.sleep(1.5)
+        cel.sh("input keyevent 279")
+        for _ in range(8):
+            time.sleep(0.8)
+            if alvo_d in simplificar(texto_da_tela(cel.tela())).lower():
+                break
+        else:
+            raise Falha("YouTube: a descrição não colou")
+        self.log("  descrição colada e conferida")
+        if cel.teclado_aberto():
+            cel.sh("input keyevent KEYCODE_BACK"); time.sleep(1.2)
+        cel.tocar(next(n for n in cel.tela() if n.desc == "Voltar"), "youtube")
+        self._yt_esperar(tem("upload_bottom_button"), 10, "a volta para 'Adicionar detalhes'")
+        # 4) título: copia (o Clipper sai do app) e volta pelo ícone
+        self.log("  copiando o título…")
+        cel.copiar_texto(titulo)
+        self._yt_voltar_ao_app(pacote)
+        nos = self._yt_esperar(lambda ns: any(t.search(n.text or "") for n in ns for t in (YT["campo"],)), 15,
+                               "o campo do título (o app voltou para outra tela?)")
+        cel.tocar(next(n for n in nos if YT["campo"].search(n.text or "")), "youtube")
+        time.sleep(1.5)
+        cel.sh("input keyevent 279")
+        alvo_t = simplificar(titulo).lower()[:40]
+        for _ in range(8):
+            time.sleep(0.8)
+            if alvo_t in simplificar(texto_da_tela(cel.tela())).lower():
+                break
+        else:
+            raise Falha("YouTube: o título não colou")
+        self.log("  título colado e conferido")
+        if cel.teclado_aberto():
+            cel.sh("input keyevent KEYCODE_BACK"); time.sleep(1.2)
+        # 5) miniatura: o app só deixa escolher um quadro → o do título do episódio
+        try:
+            m = next(n for n in cel.tela() if n.desc == "Editar miniatura")
+            cel.sh(f"input tap {m.centro[0]} {m.centro[1] + 90}")
+            nos = self._yt_esperar(tem("edit_thumbnail_done"), 12, "o editor de miniatura")
+            ph = next(n for n in nos if "Playhead" in n.desc)
+            fs = next(n for n in nos if "Filmstrip" in n.desc)
+            total = duracao_video(video)
+            x0 = ph.centro[0]
+            x1 = int(x0 + (YT_SEGUNDO_CAPA / total) * (fs.caixa[2] - fs.caixa[0]))
+            cel.sh(f"input swipe {x0} {ph.centro[1]} {x1 + 2} {ph.centro[1]} 800")
+            time.sleep(2)
+            ph = next(n for n in cel.tela() if "Playhead" in n.desc)
+            self.log(f"  miniatura: {ph.desc.replace('O objeto Playhead foi selecionado em ', '')}")
+            cel.tocar(next(n for n in cel.tela() if n.rid.endswith("edit_thumbnail_done")), "youtube")
+            self._yt_esperar(tem("upload_bottom_button"), 10, "a volta da miniatura")
+        except Exception as e:  # noqa: BLE001  (miniatura é enfeite: não trava o envio)
+            self.log(f"  ⚠ miniatura não trocada ({e}); segue com a automática")
+            for _ in range(3):
+                if any(n.rid.endswith("upload_bottom_button") for n in cel.tela()):
+                    break
+                cel.sh("input keyevent KEYCODE_BACK"); time.sleep(1.5)
+        # 6) confere título e descrição na tela antes do botão final
+        nos = cel.tela()
+        if alvo_t not in simplificar(texto_da_tela(nos)).lower():
+            raise Falha("YouTube: o título sumiu antes do envio")
+        final = next(n for n in nos if n.rid.endswith("upload_bottom_button"))
+        return self._final(final)
 
     def rodar_carrossel(self, imagens: list[Path]) -> str:
         """Carrossel do Instagram (post no feed com várias imagens), pelo próprio app: Criar → POST →
@@ -877,6 +1035,20 @@ class Postagem:
         raise Falha("não vi a confirmação de publicação" + (" (ainda enviando)" if viu_envio else ""))
 
     def _sair_sem_publicar(self) -> None:
+        if self.rede == "youtube":
+            for _ in range(10):
+                nos = self.cel.tela()
+                if self.cel.app_em_frente() != "com.google.android.youtube":
+                    break
+                tela = texto_da_tela(nos)
+                if YT["descartar"].search(tela) and (b := next((n for n in nos if n.rid.endswith("android:id/button1")), None)):
+                    self.cel.tocar(b, self.rede); time.sleep(1.5); continue
+                if any(n.text in ("Fazer upload da galeria",) or n.desc == "Fechar" for n in nos) and \
+                        not any(n.rid.endswith(("upload_bottom_button", "shorts_post_bottom_button")) for n in nos):
+                    break
+                self.cel.sh("input keyevent KEYCODE_BACK"); time.sleep(1.5)
+            self.cel.sh("input keyevent KEYCODE_HOME")
+            return
         for _ in range(8):
             nos = self.cel.tela()
             if (d := achar(nos, DESCARTAR)):
@@ -911,7 +1083,7 @@ def checar(serial: str | None = None) -> list[tuple[str, bool, str]]:
     itens.append(("Tela", ok, motivo))
     toques = cel.toques_liberados()
     itens.append(("Toques pelo PC", toques, "liberados" if toques else BLOQUEIO_TOQUE))
-    for rede in ("instagram", "tiktok"):
+    for rede in ("instagram", "tiktok", "youtube"):
         p = cel.pacote_de(rede)
         itens.append((pub.ROTULOS[rede], bool(p), p or "não instalado"))
         if p:
@@ -945,7 +1117,7 @@ def postar(numero: int, redes: list[str], ensaio: bool, serial: str | None = Non
                 log(f"[{rot}] não executado: {e}")
                 tudo_ok = False
                 continue
-            legenda = lib["copy"]["legenda"]
+            legenda = lib["copy"].get("legenda") or lib["copy"].get("descricao", "")
             capa = config.pasta_episodio(numero) / "imagens" / "capa_vertical.png"
             if extra and extra.startswith("construcao_"):   # vídeo de construção tem capa própria
                 capa = pub.pasta_extra(numero, extra) / "capa_vertical.png"
@@ -953,8 +1125,15 @@ def postar(numero: int, redes: list[str], ensaio: bool, serial: str | None = Non
                          capa=capa if (com_capa and (not extra or extra.startswith("construcao_")) and capa.exists()) else None,
                          chave=chave)
             try:
-                resultado = (p.rodar_carrossel(lib["imagens"]) if extra in ("carrossel", "apresentacao")
-                             else p.rodar(lib["video"]))
+                if rede == "youtube":
+                    import youtube as yt_mod   # título com #Shorts, descrição limpa (mesmas regras do envio pelo n8n)
+                    if extra:
+                        lib["copy"] = yt_mod.copy_extra(numero, extra, lib["copy"].get("legenda") or lib["copy"].get("descricao", ""))
+                    campos = yt_mod.montar(numero, lib["copy"], lib["video"], 30, item=extra or "")
+                    resultado = p.rodar_youtube(lib["video"], campos["titulo"], campos["descricao"])
+                else:
+                    resultado = (p.rodar_carrossel(lib["imagens"]) if extra in ("carrossel", "apresentacao")
+                                 else p.rodar(lib["video"]))
                 if ensaio:
                     pub.anotar(chave, rede, ultimo_ensaio=pub.agora(), ultimo_ensaio_resultado=resultado)
                     log(f"[{rot}] {resultado}")
@@ -1015,7 +1194,8 @@ def atualizar_link_comentar(cel: Celular, log=print, salvar: bool = True) -> str
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--episodio", type=int)
-    ap.add_argument("--so", choices=["instagram", "tiktok"])
+    ap.add_argument("--so", choices=["instagram", "tiktok", "youtube"])
+    ap.add_argument("--redes", nargs="+", choices=["instagram", "tiktok", "youtube"], help="várias redes (padrão: as 3)")
     ap.add_argument("--ensaio", action="store_true", help="faz tudo menos o toque final de publicar")
     ap.add_argument("--checar", action="store_true", help="só confere ADB, celular e apps")
     ap.add_argument("--serial", help="serial do aparelho (se tiver mais de um)")
@@ -1048,7 +1228,7 @@ def main() -> int:
         return 0 if atualizar_link_comentar(cel) else 1
     if a.episodio is None or (a.episodio == 0 and not (a.extra or "").startswith("construcao_")):
         ap.error("informe --episodio N (ou use --checar); 0 só com --extra construcao_<obra>")
-    redes = [a.so] if a.so else ["instagram", "tiktok"]
+    redes = [a.so] if a.so else (a.redes or ["instagram", "tiktok", "youtube"])
     try:
         ok = postar(a.episodio, redes, a.ensaio, a.serial, extra=a.extra, com_capa=not a.sem_capa)
     except (Falha, pub.Recusado) as e:

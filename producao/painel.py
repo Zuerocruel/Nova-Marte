@@ -1031,7 +1031,7 @@ def acao_adiar_agendamento(d: dict):
     return {"msg": f"Agora posta {alvo:%d/%m às %H:%M}"}
 
 
-ANTECEDENCIA_YT = 30   # minutos: o YouTube sobe antes e já fica agendado para o horário (o n8n exige ≥ 20)
+ANTECEDENCIA_YT = 0    # desde 05/12/2026 o YouTube sobe pelo celular junto com Instagram e TikTok (n8n abandonado)
 
 
 def agenda_automatica() -> None:
@@ -1057,16 +1057,9 @@ def agenda_automatica() -> None:
                 if not ESTADO.ler()["episodios"].get(str(n), {}).get("publicado_em"):
                     _registrar(job, n)
                 falhas = []
-                minutos = max(20, int((alvo - datetime.now().astimezone()).total_seconds() // 60))
-                job.log(f"YouTube: envio agora, agendado para {alvo:%H:%M} (daqui a {minutos} min)")
-                try:
-                    rodar(job, [sys.executable, "youtube.py", "--episodio", str(n), "--minutos", str(minutos)], PRODUCAO)
-                except RuntimeError:
-                    falhas.append("youtube")
-                SINAL.mudou()
                 espera = (alvo - datetime.now().astimezone()).total_seconds()
                 if espera > 0:
-                    job.log(f"esperando {alvo:%H:%M} para postar no Instagram e no TikTok…")
+                    job.log(f"esperando {alvo:%H:%M} para postar no Instagram, TikTok e YouTube…")
                     time.sleep(espera)
                 try:
                     rodar(job, [sys.executable, "celular.py", "--episodio", str(n)], PRODUCAO)
@@ -1133,7 +1126,7 @@ def _registrar(job: Job, n: int) -> None:
 
 
 def acao_postar_redes(d: dict):
-    """📤 Publicar nas redes: celular.py (Instagram/TikTok) e youtube.py (n8n), com log ao vivo."""
+    """📤 Publicar nas redes: tudo pelo celular (celular.py: Instagram, TikTok e YouTube), com log ao vivo."""
     n = _ep(d)
     ensaio = bool(d.get("ensaio"))
     redes = [r for r in d.get("redes", []) if r in pub.REDES]
@@ -1153,7 +1146,7 @@ def acao_postar_redes(d: dict):
         s = pub.status(n, r)["status"]
         if s in pub.TRAVADOS and not ensaio:
             raise ValueError(f"{pub.ROTULOS[r]} está '{s}': nada é reenviado sozinho. Confira no app e use Liberar se precisar.")
-    cel = [r for r in redes if r in ("instagram", "tiktok")]
+    cel = [r for r in redes if r in ("instagram", "tiktok", "youtube")]
 
     def fn(job):
         if not ensaio and not ESTADO.ler()["episodios"].get(str(n), {}).get("publicado_em"):
@@ -1162,10 +1155,8 @@ def acao_postar_redes(d: dict):
         falhas = []
         etapas = []
         if cel:
-            etapas.append(("celular", [sys.executable, "celular.py", "--episodio", str(n)]
-                           + (["--so", cel[0]] if len(cel) == 1 else []) + (["--ensaio"] if ensaio else [])))
-        if "youtube" in redes:
-            etapas.append(("youtube", [sys.executable, "youtube.py", "--episodio", str(n)] + (["--ensaio"] if ensaio else [])))
+            etapas.append(("celular", [sys.executable, "celular.py", "--episodio", str(n), "--redes", *cel]
+                           + (["--ensaio"] if ensaio else [])))
         for nome, cmd in etapas:
             try:
                 rodar(job, cmd, PRODUCAO)
