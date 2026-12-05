@@ -271,6 +271,8 @@ def juntar_andarilhos(d: dict, do_correio: list[dict]) -> list[dict]:
     novos = [andarilho_publico(a, novo=True) for a in do_correio
              if (a["rede"], a["handle"].lower()) not in ja and a["handle"].lower() not in colonos]
     d["andarilhos"] = d.get("andarilhos", []) + novos
+    # quem chega hoje já conta na população de hoje (o anterior fica igual): "33 → 34" na cena da população
+    d["populacao"] = d.get("populacao", 0) + len(novos)
     return novos
 
 

@@ -938,7 +938,8 @@
             "progresso": [
               0.6,
               1
-            ]
+            ],
+            "tomada": "cantSalada"
           },
           {
             "fala": "Mesa posta! O primeiro almoço de Marte tem cheiro de casa.",
@@ -950,7 +951,8 @@
             "progresso": [
               1,
               1
-            ]
+            ],
+            "tomada": "cantMesa"
           }
         ],
         "fundacao": {
@@ -992,7 +994,11 @@
             "tomada": "cantFogao",
             "fala": "Lá dentro, Doutora Lia liga o fogão pela primeira vez, e a panela ferve."
           }
-        ]
+        ],
+        "acabamento": {
+          "tomada": "cantPlaca",
+          "fala": "Últimos retoques: a placa da Cantina sobe na porta, e as luzes lá de dentro acendem."
+        }
       }
     },
     {
@@ -1088,7 +1094,21 @@
               1
             ]
           }
-        ]
+        ],
+        "fundacao": {
+          "abre": "Com a obra pronta, ninguém foi descansar: a colônia já começou a Enfermaria.",
+          "etapas": [
+            {
+              "tomada": "enfIma",
+              "fala": "Primeiro, um robô com um rolo de ímãs varre o terreno e puxa a poeira de ferro, que atrapalha os aparelhos médicos."
+            },
+            {
+              "tomada": "enfBasalto",
+              "fala": "Depois, um forno de espelhos derrete basalto, e as placas de pedra lisa viram o piso."
+            }
+          ],
+          "fecha": "Fim do dia: piso de basalto pronto, {pct} por cento!"
+        }
       }
     },
     {

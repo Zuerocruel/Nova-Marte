@@ -176,8 +176,45 @@ class Gemini:
         raise ErroVoz("Gemini: não consegui gerar o áudio depois de várias tentativas.")
 
 
+def sem_ruido_final(pcm: bytes, taxa: int) -> bytes:
+    """O Gemini fecha toda fala com ~0,16 s de ruído (um chiado mais alto que a voz) depois de um silêncio: o dono
+    ouviu isso como "chiado de rádio no fim de cada fala" (Expedição Norte, 2026-12-04). Corta tudo depois do último
+    silêncio (>= 50 ms) quando o que sobra depois dele tem até 0,3 s, com um fade curto. (Cópia da regra do motor
+    dos vídeos longos: a fábrica não importa nada de VIDEOS LONGOS.)"""
+    import array
+    a = array.array("h", pcm[: len(pcm) - len(pcm) % 2])
+    q = taxa // 100   # quadros de 10 ms
+    n = len(a) // q
+    nivel = []
+    for i in range(n):
+        bloco = a[i * q:(i + 1) * q]
+        nivel.append((sum(x * x for x in bloco) / len(bloco)) ** 0.5 / 32768)
+    quieto = [v < 0.0126 for v in nivel]   # -38 dB
+    corte, i = None, n - 1
+    while i >= max(0, n - 45):
+        if quieto[i]:
+            j = i
+            while j - 1 >= 0 and quieto[j - 1]:
+                j -= 1
+            if i - j + 1 >= 5 and i < n - 1 and n - 1 - i <= 30:
+                corte = j + 6
+                break
+            i = j - 1
+        else:
+            i -= 1
+    if corte is None:
+        return pcm
+    fim, f = min(len(a), corte * q), int(taxa * 0.02)
+    for k in range(f):
+        idx = fim - f + k
+        if 0 <= idx < len(a):
+            a[idx] = int(a[idx] * (1 - k / f))
+    return a[:fim].tobytes()
+
+
 def pcm_para_mp3(pcm: bytes, taxa: int, destino) -> None:
-    """PCM → MP3 44,1 kHz, sem o silêncio do começo e do fim."""
+    """PCM → MP3 44,1 kHz, sem o silêncio do começo e do fim (e sem o ruído que o Gemini põe no fim)."""
+    pcm = sem_ruido_final(pcm, taxa)
     corta = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", str(taxa), "-ac", "1", "-i", "pipe:0",
                     "-af", f"{corta},areverse,{corta},areverse,{config.GEMINI_FILTRO}", "-ar", "44100", "-b:a", "128k", str(destino)],
@@ -380,7 +417,7 @@ def gerar_falas_gemini(roteiro: dict) -> dict:
         personagem = config.GEMINI_VOZES_PERSONAGENS.get(c.get("voz") or "")
         nome = personagem or config.GEMINI_VOZ
         estilo = config.GEMINI_ESTILO_PERSONAGEM if personagem else config.GEMINI_ESTILO
-        h = chave_cache(f"gemini:{nome}", c["fala"], config.GEMINI_MODELO, {"estilo": estilo, "filtro": config.GEMINI_FILTRO})
+        h = chave_cache(f"gemini:{nome}", c["fala"], config.GEMINI_MODELO, {"estilo": estilo, "filtro": config.GEMINI_FILTRO, "fim": "sem_ruido"})
         mp3, meta = config.CACHE_VOZ / f"{h}.mp3", config.CACHE_VOZ / f"{h}.json"
         if meta.exists() and mp3.exists():
             print(f"  [{c['id']}] cache")

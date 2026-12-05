@@ -2623,7 +2623,7 @@ function cartao(cena, t, cam) {
   } else if (cena.tipo === 'andarilhos') {   // entraram pelos comentários (ainda sem casa)
     const nAnd = Math.min(3, cena.focos.filter((f) => t >= f.t).length);
     caixa(70, 230 - sobe, W - 140, 130 + Math.max(1, nAnd) * 92, 0.9, COR.agua);
-    texto('CHEGARAM PELOS', W / 2, 270 - sobe, 30, COR.agua, { contorno: false });
+    texto(cena.focos.length === 1 ? 'CHEGOU PELOS' : 'CHEGARAM PELOS', W / 2, 270 - sobe, 30, COR.agua, { contorno: false });
     texto('COMENTÁRIOS!', W / 2, 318 - sobe, 44, COR.ouro);
     const ativos = cena.focos.filter((f) => t >= f.t);
     ativos.slice(-3).forEach((f, i) => {

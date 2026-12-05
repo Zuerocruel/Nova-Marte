@@ -175,7 +175,9 @@ def nome_falado(nome: str) -> str:
 
 def handle_falado(handle: str) -> str:
     """"@bombeira_ana" → "bombeira ana" (a voz não lê _ . nem números soltos)."""
-    t = re.sub(r"[_.\-]+", " ", handle.lstrip("@"))
+    # o YouTube põe um sufixo automático no @ ("CamilaSantos-m5y"): a voz fala só o nome
+    t = re.sub(r"-[a-z0-9]{3,4}$", "", handle.lstrip("@")) if re.search(r"-(?=[a-z0-9]*\d)[a-z0-9]{3,4}$", handle) else handle.lstrip("@")
+    t = re.sub(r"[_.\-]+", " ", t)
     t = re.sub(r"\d+", " ", t)
     return nome_falado(re.sub(r"\s+", " ", t).strip()) or handle
 
@@ -240,6 +242,8 @@ MAO_DE_OBRA_IGUAL = ["Hoje são {pop} na obra.",
                      "A equipe segue com {pop}."]
 MAO_DE_OBRA_MAIS = ["Hoje a obra ganhou reforço: são {pop} trabalhando, {novos} a mais que ontem.",
                     "Com {novos} recém-chegados, a equipe da obra cresceu para {pop}."]
+MAO_DE_OBRA_UM = ["Hoje a obra ganhou reforço: são {pop} trabalhando, um a mais que ontem.",
+                  "Com quem chegou hoje, a equipe da obra cresceu para {pop}."]
 CONSTRUIR = ["Viga por viga, {a} {obra} vai tomando forma.",
              "Os robôs de carga trazem material do módulo de pouso, e a estrutura sobe mais um pouco.",
              "Solda, encaixe, aperto. {A} {obra} está cada vez mais perto de ficar {pronta}."]
@@ -269,7 +273,10 @@ def escolher_votacao(n: int, d: dict) -> dict | None:
             if v:
                 recentes.add(v["id"])
     prontas = {o["slug"] for o in d.get("obras", []) if o.get("status") == "concluida"}
-    ok = [v for v in banco["votacoes"] if (not v.get("requer") or v["requer"] in prontas)]
+    forcada = next((v for v in banco["votacoes"] if v["id"] == banco.get("forcar", {}).get(str(n))), None)
+    if forcada:   # o dono escolheu a pergunta deste episódio
+        return forcada
+    ok = [v for v in banco["votacoes"] if (not v.get("requer") or v["requer"] in prontas) and not v.get("pausada")]
     opcoes = [v for v in ok if v["id"] not in recentes] or ok
     # a votação conversa com o pedido do dia (ex.: alguém pediu para explorar o norte → "Expedição pro norte?")
     ped = (ler_correio(n).get("pedido") or {}).get("fala", "").lower()
@@ -409,7 +416,16 @@ def cenas_da_missao(d: dict, obra: dict, missao: dict, p0: int, p1: int, rnd: ra
             g["tomadas"] = tms
         return g
 
-    mao = gen(MAO_DE_OBRA_MAIS if pop > antes else MAO_DE_OBRA_IGUAL)
+    def acabar(de, ate):
+        # dia da conclusão: as etapas que faltam; se não sobrou nenhuma (a última começou ontem), o acabamento
+        # exclusivo da obra (missao.acabamento), em vez da fala genérica "Solda, encaixe, aperto" (ep. 14)
+        g = construir(de, ate, gen(CONSTRUIR), ate_etapas=1.0)
+        ac = missao.get("acabamento")
+        if not g.get("tomadas") and ac:
+            g["fala"], g["tomadas"] = ac["fala"], [{"tipo": ac["tomada"], "frac": [0.0, 1.0]}]
+        return g
+
+    mao = gen(MAO_DE_OBRA_UM if pop - antes == 1 else MAO_DE_OBRA_MAIS if pop > antes else MAO_DE_OBRA_IGUAL)
     if p0 == 0 and p1 >= 100:          # colônia grande: a obra inteira num dia (cenas originais)
         return [original(i) for i in range(5)]
     if p0 == 0:                        # primeiro dia da obra, ela continua amanhã
@@ -419,8 +435,7 @@ def cenas_da_missao(d: dict, obra: dict, missao: dict, p0: int, p1: int, rnd: ra
     if p1 >= 100:                      # dia da conclusão: fecha com as cenas originais (ligar)
         return [generica(gen(RETOMAR), "apresentar", "obra", 4.5, [a, a]),
                 generica(mao, "construir", "obra", 5, [a, a]),
-                construir(a, meio, gen(CONSTRUIR), ate_etapas=1.0),
-                original(3, [meio, 1]), original(4, [1, 1])]
+                acabar(a, meio), original(3, [meio, 1]), original(4, [1, 1])]
     return [generica(gen(RETOMAR), "apresentar", "obra", 4.5, [a, a]),   # dia do meio
             generica(mao, "construir", "obra", 5, [a, a]),
             construir(a, meio, gen(CONSTRUIR)),
@@ -490,6 +505,15 @@ def montar(d: dict, ritmo: bool = False) -> dict:
         cenas.append(cena("resultado", "resultado", Fala().add(res["fala"]), camera=res.get("camera") or {"alvo": "colonia", "zoom": 3.4},
                           votacao={k: res[k] for k in ("id", "tela", "resultado")}, placar=res.get("placar")))
 
+    # 2b''. a decisão vira ação no mesmo episódio (votacoes.json cena_sim/cena_nao; ep. 14: racionar água = SIM
+    #       e a colônia ainda acha e solda o vazamento do cano do Extrator de Gelo)
+    if res:
+        v = next((x for x in votacoes()["votacoes"] if x["id"] == res["id"]), {})
+        ca = v.get(f"cena_{res['resultado']}")
+        if ca:
+            cenas.append(cena("decisao", "decisao", Fala().add(ca["fala"]), camera=ca.get("camera") or {"alvo": "base", "zoom": 4.5},
+                              tomadas=tomadas_da_fala(ca["fala"], ca.get("tomadas", []))))
+
     # 2b'. reforma do módulo de pouso (votação 'pintar-modulo' = SIM): a Oficina pinta o módulo de azul
     mod = config.modulo()
     if n == mod.get("azul_desde_ep") and mod.get("cena_reforma"):
@@ -539,11 +563,20 @@ def montar(d: dict, ritmo: bool = False) -> dict:
     novos_and = [a for a in d.get("andarilhos", []) if a.get("novo")][:6]
     if novos_and:
         cargos = config.cargos()
-        f = Fala().add(rnd.choice(["Chegaram pelos comentários: ", "Entraram pela votação: "]))
+        um = len(novos_and) == 1
+        f = Fala().add(rnd.choice(["Chegou pelos comentários: ", "Entrou pelos comentários: "] if um else
+                                  ["Chegaram pelos comentários: ", "Entraram pela votação: "]))
         f.lista([(handle_falado(a["handle"]) + (f" {cargos[a['cargo']]['equipe']}" if a.get("cargo") in cargos else ""),
                   f"andarilho:{a['handle']}") for a in novos_and])
-        f.add(rnd.choice(["! Por enquanto andam de mochila pela colônia: quem se cadastrar no site ganha a casa.",
-                          "! Ainda sem casa, de mochila nas costas: o cadastro no site dá a casinha e o cargo."]))
+        # agradece o comentário (dono, ep. 14) e convida para o site sem repetir "ainda sem casa"
+        f.add(rnd.choice(["! Obrigado pelo comentário: a partir de hoje, você faz parte da colônia. "
+                          "Quer uma cápsula só sua e um cargo? É só se cadastrar no site.",
+                          "! Valeu demais pelo comentário! O crachá e o capacete já estão te esperando. "
+                          "A cápsula e o cargo saem com o cadastro no site."] if um else
+                         ["! Obrigado pelos comentários: a partir de hoje, vocês fazem parte da colônia. "
+                          "Quem se cadastrar no site ganha uma cápsula e um cargo.",
+                          "! Valeu demais pelos comentários! Os crachás e os capacetes já estão separados. "
+                          "A cápsula e o cargo saem com o cadastro no site."]))
         cenas.append(cena("andarilhos", "andarilhos", f, camera={"alvo": "colonia", "zoom": 4.5}))
 
     # 4. compras pagas (o item aparece na casa de quem comprou)

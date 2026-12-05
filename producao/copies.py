@@ -55,7 +55,8 @@ ROTULO_CENA = {"abertura": "Abertura", "populacao": "População", "boas_vindas"
                "votacao": "Votação: SIM ou NÃO?", "resultado": "A colônia decidiu",
                "fundacao": "Fundação da próxima obra", "correio": "Correio da colônia",
                "pedido": "Pedido do dia", "andarilhos": "Chegaram pelos comentários",
-               "expedicao": "Expedição Norte", "reforma": "Módulo pintado de azul"}
+               "expedicao": "Expedição Norte", "reforma": "Módulo pintado de azul",
+               "decisao": "A decisão em ação"}
 
 
 def capitulos(lt: dict) -> list[str]:
@@ -101,7 +102,8 @@ def chegadas(d: dict, rede: str) -> list[str]:
             out.append(f"…e mais {resto}!")
     novos_and = [a for a in d.get("andarilhos", []) if a.get("novo")]
     if novos_and:
-        out.append("🎒 Entraram pelos comentários (ainda sem casa):")
+        out.append("🎒 Entrou pelos comentários (valeu pelo comentário!):" if len(novos_and) == 1 else
+                   "🎒 Entraram pelos comentários (valeu pelos comentários!):")
         out += [linha(a.get("cargo"), _quem(a["handle"], a["handle"], a["rede"], rede)) for a in novos_and[:8]]
     return out
 
@@ -249,7 +251,7 @@ def montar(n: int, r: dict, lt: dict | None, linhas_pauta: list[str], g: dict, t
           "Quer virar personagem? Link na bio 👆 Cadastre-se e procure seu nome no mapa.", "", tags]
 
     chegou_tt = ", ".join(x for x in (chegadas(d, "tiktok") if d else []) if x[:1] not in ("C", "…", "🎒"))
-    tt = (f"{titulo} 🚀 Ep. {n} da {NOME}. " + (f"Chegaram: {chegou_tt}. " if chegou_tt else "") + f"{g['historia']} "
+    tt = (f"{titulo} 🚀 Ep. {n} da {NOME}. " + (f"{'Chegou' if chegou_tt.count(',') == 0 else 'Chegaram'}: {chegou_tt}. Valeu pelo comentário! " if chegou_tt else "") + f"{g['historia']} "
           + (f"🎬 O final está no episódio completo no YouTube: Operação Marte Zero! {g['seguir']} "
              f"Também no Insta @operacaomartezero! " if corte else
              f"{g['comentar']} {g.get('correio', '')} {g['seguir']} Também no Insta @operacaomartezero e no YouTube! ")

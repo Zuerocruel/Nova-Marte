@@ -1,5 +1,5 @@
 {
-  "_leia": "Votação do fim do episódio (roteiro.py → cena 'votacao'): a colônia pergunta SIM ou NÃO e quem comenta decide. O dono marca o resultado no painel (card do episódio → Votação) e o episódio SEGUINTE começa com a decisão (cena 'resultado', fala 'sim' ou 'nao'). Sem resultado marcado, o episódio seguinte não fala da votação. 'tela' = pergunta curta que aparece no vídeo (até ~30 letras). 'fala' = narração (termina pedindo SIM ou NÃO). 'requer' (opcional) = obra que precisa estar concluída. A mesma pergunta não volta antes de 'sem_repetir' episódios. A decisão só muda a história contada, nunca o andamento das obras. 'camera' (opcional): para onde a câmera vai na pergunta e no resultado (ex.: {\"alvo\": \"dunas\"}). 'palavras' (opcional): se o pedido do dia (comentário escolhido pelo correio) falar de uma delas, essa votação tem prioridade, para a pergunta do fim conversar com o pedido.",
+  "_leia": "Votação do fim do episódio (roteiro.py → cena 'votacao'): a colônia pergunta SIM ou NÃO e quem comenta decide. O dono marca o resultado no painel (card do episódio → Votação) e o episódio SEGUINTE começa com a decisão (cena 'resultado', fala 'sim' ou 'nao'). Sem resultado marcado, o episódio seguinte não fala da votação. 'tela' = pergunta curta que aparece no vídeo (até ~30 letras). 'fala' = narração (termina pedindo SIM ou NÃO). 'requer' (opcional) = obra que precisa estar concluída. A mesma pergunta não volta antes de 'sem_repetir' episódios. A decisão só muda a história contada, nunca o andamento das obras. 'camera' (opcional): para onde a câmera vai na pergunta e no resultado (ex.: {\"alvo\": \"dunas\"}). 'palavras' (opcional): se o pedido do dia (comentário escolhido pelo correio) falar de uma delas, essa votação tem prioridade, para a pergunta do fim conversar com o pedido. 'pausada' = fica fora do sorteio. 'forcar' = {episódio: id} escolhe a pergunta daquele episódio (pedido do dono).",
   "sem_repetir": 12,
   "votacoes": [
     {
@@ -7,14 +7,31 @@
       "tela": "ADOTAR O LAGARTO-DE-DUNA?",
       "fala": "Um lagarto-de-duna anda rondando a colônia toda noite. Ele vira o mascote oficial? Comenta SIM ou NÃO.",
       "sim": "Vocês decidiram: SIM! O lagarto-de-duna agora é o mascote oficial da colônia, e já ganhou um cantinho perto do módulo.",
-      "nao": "Vocês decidiram: NÃO. A guarda levou o lagarto de volta para as dunas, bem longe das casas."
+      "nao": "Vocês decidiram: NÃO. A guarda levou o lagarto de volta para as dunas, bem longe das casas.",
+      "pausada": "dono (2026-12-04): por enquanto não tem nada a ver com a história"
     },
     {
       "id": "racionar-agua",
       "tela": "RACIONAR ÁGUA ESTA SEMANA?",
       "fala": "O reservatório está mais baixo do que deveria. A colônia raciona água esta semana? Comenta SIM ou NÃO.",
-      "sim": "Vocês decidiram: SIM. Banho de dois minutos para todo mundo, e o reservatório já começou a subir.",
-      "nao": "Vocês decidiram: NÃO. A equipe de Geologia vai cavar mais fundo atrás de gelo para encher o reservatório."
+      "sim": "Vocês decidiram: SIM. Banho de dois minutos e água contada para todo mundo, até descobrirem por que o reservatório está baixando.",
+      "nao": "Vocês decidiram: NÃO. A equipe de Geologia vai cavar mais fundo atrás de gelo para encher o reservatório.",
+      "cena_sim": {
+        "fala": "Enquanto a colônia economiza, a equipe segue o cano do Extrator de Gelo, metro por metro. No meio do caminho, uma rachadura congelada: era por ali que a água fugia. Solda na hora, e o reservatório volta a encher.",
+        "tomadas": [
+          {
+            "tipo": "aguaCano",
+            "fala_ate": "Solda na hora"
+          },
+          {
+            "tipo": "aguaSolda",
+            "fala_ate": "volta a encher"
+          },
+          {
+            "tipo": "aguaNivel"
+          }
+        ]
+      }
     },
     {
       "id": "festa-praca",
@@ -140,6 +157,16 @@
         "dunas",
         "explorar"
       ]
+    },
+    {
+      "id": "enfermaria-isolamento",
+      "tela": "QUARTO DE ISOLAMENTO?",
+      "fala": "A Enfermaria pode ganhar um quarto de isolamento, para uma doença não se espalhar pela colônia. Mas a obra fica mais demorada. Vale a pena? Comenta SIM ou NÃO.",
+      "sim": "Vocês decidiram: SIM. A Enfermaria vai ganhar um quarto de isolamento, com porta selada e ar separado. A obra demora mais, mas a colônia fica mais segura.",
+      "nao": "Vocês decidiram: NÃO. Sem quarto extra: a Enfermaria segue no ritmo, e quem ficar doente descansa em casa."
     }
-  ]
+  ],
+  "forcar": {
+    "14": "enfermaria-isolamento"
+  }
 }

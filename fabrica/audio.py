@@ -108,26 +108,41 @@ def gerar_efeitos(destino: Path, cortes: list[float], duracao: float) -> bool:
     return True
 
 
-def mixar(musica: Path, narracao: Path, destino: Path, tem_voz: bool, efeitos: Path | None = None) -> None:
-    if tem_voz and efeitos:
-        grafo = ("[1:a]asplit=2[voz][chave];"
-                 "[0:a]volume=0.55[m];"
-                 "[m][chave]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=400[mduck];"
-                 "[voz]volume=1.0[v];[2:a]volume=0.35[fx];"
-                 "[mduck][v][fx]amix=inputs=3:normalize=0:duration=first,"
-                 "loudnorm=I=-14:TP=-1.5:LRA=11,aformat=sample_rates=48000[out]")
-        ffmpeg("-i", musica, "-i", narracao, "-i", efeitos, "-filter_complex", grafo, "-map", "[out]", destino)
-        return
+def gerar_ambiente(destino: Path, duracao: float) -> None:
+    """Som ambiente de Marte (dono, ep. 14): vento grave e abafado em rajadas lentas + um assobio fino e distante.
+    Fica constante por baixo de tudo (sem abaixar com a voz: nada "sobe" quando o narrador para de falar)."""
+    d = f"{duracao + 1:.3f}"
+    lado = ("anoisesrc=d={d}:c=brown:a=0.9:r={sr}:seed={s1},lowpass=f=320,highpass=f=45,tremolo=f=0.11:d=0.55[g{n}];"
+            "anoisesrc=d={d}:c=pink:a=0.25:r={sr}:seed={s2},bandpass=f=900:width_type=q:w=6,tremolo=f=0.17:d=0.8[a{n}];"
+            "[g{n}][a{n}]amix=inputs=2:normalize=0[l{n}]")
+    grafo = (lado.format(d=d, sr=SR, s1=11, s2=12, n=0) + ";" + lado.format(d=d, sr=SR, s1=21, s2=22, n=1) + ";"
+             f"[l0][l1]amerge=inputs=2,atrim=0:{duracao:.3f},"
+             f"afade=t=in:d=1.5,afade=t=out:st={max(0, duracao - 2):.2f}:d=2[out]")
+    ffmpeg("-filter_complex", grafo, "-map", "[out]", destino)
+
+
+def mixar(musica: Path, narracao: Path, destino: Path, tem_voz: bool, efeitos: Path | None = None,
+          ambiente: Path | None = None) -> None:
+    entradas = ["-i", musica, "-i", narracao]
+    extras, rot = [], []
+    for arq, vol, nome in ((efeitos, 0.35, "fx"), (ambiente, 0.1, "amb")):
+        if arq:
+            k = 2 + len(extras)
+            entradas += ["-i", arq]
+            extras.append(f"[{k}:a]aformat=sample_rates={SR}:channel_layouts=stereo,volume={vol}[{nome}]")
+            rot.append(f"[{nome}]")
     if tem_voz:
         grafo = ("[1:a]asplit=2[voz][chave];"
                  "[0:a]volume=0.55[m];"
                  "[m][chave]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=400[mduck];"
-                 "[voz]volume=1.0[v];"
-                 "[mduck][v]amix=inputs=2:normalize=0:duration=first,"
+                 "[voz]volume=1.0[v];" + "".join(x + ";" for x in extras) +
+                 f"[mduck][v]{''.join(rot)}amix=inputs={2 + len(rot)}:normalize=0:duration=first,"
                  "loudnorm=I=-14:TP=-1.5:LRA=11,aformat=sample_rates=48000[out]")
     else:
-        grafo = "[0:a]volume=0.55,loudnorm=I=-18:TP=-1.5:LRA=11,aformat=sample_rates=48000[out]"
-    ffmpeg("-i", musica, "-i", narracao, "-filter_complex", grafo, "-map", "[out]", destino)
+        grafo = ("[0:a]volume=0.55[m];" + "".join(x + ";" for x in extras) +
+                 (f"[m]{''.join(rot)}amix=inputs={1 + len(rot)}:normalize=0:duration=first," if rot else "[m]") +
+                 "loudnorm=I=-18:TP=-1.5:LRA=11,aformat=sample_rates=48000[out]")
+    ffmpeg(*entradas, "-filter_complex", grafo, "-map", "[out]", destino)
 
 
 # ---------------------------------------------------------------- legendas
@@ -241,7 +256,9 @@ def montar_pasta(pasta: Path, nome_final: str, manter_quadros: bool = False) -> 
     if ritmo and arq_cortes.exists() and gerar_efeitos(pasta / "efeitos.wav", config.ler_json(arq_cortes)["cortes"], lt["duracao"]):
         efeitos = pasta / "efeitos.wav"
         print(f"  efeitos: whoosh em {len(config.ler_json(arq_cortes)['cortes'])} cortes")
-    mixar(pasta / "musica.wav", pasta / "narracao.wav", pasta / "mix.wav", tem_voz, efeitos)
+    gerar_ambiente(pasta / "ambiente.wav", lt["duracao"])
+    print("  ambiente: vento de Marte")
+    mixar(pasta / "musica.wav", pasta / "narracao.wav", pasta / "mix.wav", tem_voz, efeitos, pasta / "ambiente.wav")
     print(f"  legendas: {gerar_legendas(pasta / 'legendas.ass', lt)} eventos")
 
     final = pasta / nome_final
