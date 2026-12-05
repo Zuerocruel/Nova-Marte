@@ -3,6 +3,7 @@
     python construcao.py --obra antena                  # vídeo completo (narração ElevenLabs + música)
     python construcao.py --obra antena --sem-voz        # só música, tempos estimados (não gasta crédito)
     python construcao.py --obra antena --previa 3 12 40 # só imagens de teste (segundos)
+    python construcao.py --obra comando --voz gemini    # narração com a voz reserva do Gemini
 
 Saída em saida/construcao/<obra>/: construcao_<obra>.mp4 (1080x1920) e construcao_<obra>.txt (legenda do post).
 Os operários são colonos de verdade (do episódio mais recente) e aparecem com o nome em cima da cabeça.
@@ -234,6 +235,54 @@ ROTEIROS["oxigenio"] = {
                 "Cada seguidor vira colono na Operação Marte Zero. Link na bio 👆\n\n"
                 "#operacaomartezero #marte #pixelart #oxigenio #colonizarmarte"),
 }
+ROTEIROS["comando"] = {
+    "nome": "Módulo de Comando",
+    "planoR": 3.3,
+    # cena toda própria (construcao_comando.js), seguindo a obra contada nos eps. 8 a 10 (colonia.json → modulo-comando)
+    "etapas": [
+        {"id": "abertura", "min": 6,
+         "fala": "Como se constrói a sala de controle de uma colônia em Marte? Volta comigo para o primeiro dia do Módulo de Comando."},
+        {"id": "escavar", "etapa": 1, "sol": 1, "titulo": "TERRAPLANAGEM", "sub": "Roda de caçambas, faixa por faixa", "min": 15,
+         "fala": "Etapa um: aplainar. Uma escavadeira com uma roda de caçambas gira e come o topo do terreno, faixa por faixa. "
+                 "A terra que sai voa pela esteira e vira um muro contra o vento."},
+        {"id": "estacas", "etapa": 2, "sol": 3, "titulo": "FUNDAÇÃO", "sub": "Estacas de rosca e anel de aço", "min": 29,
+         "fala": "Etapa dois: a fundação, sem concreto. Um robô enrosca seis estacas no chão, como parafusos gigantes, "
+                 "até cada uma travar na rocha. Por cima, um anel de vigas de aço e o piso."},
+        {"id": "arcos", "etapa": 3, "sol": 5, "titulo": "ESTRUTURA", "sub": "Aranha de carga com 6 patas", "min": 21,
+         "fala": "Etapa três: a estrutura. Uma aranha de carga, de seis patas, passa por cima da obra e baixa os arcos de aço, "
+                 "um por um. Lá embaixo, cada pé de arco é parafusado no anel."},
+        {"id": "casco", "etapa": 4, "sol": 7, "titulo": "CASCO BLINDADO", "sub": "18 placas e gel nas emendas", "min": 22,
+         "fala": "Etapa quatro: o casco blindado. Placa por placa, a plataforma sobe e encaixa a blindagem, "
+                 "e um gel azul sela cada emenda. No fim, as duas paredes das pontas."},
+        {"id": "janelas", "etapa": 5, "sol": 8, "titulo": "JANELAS", "sub": "Vidro triplo, virado para a colônia", "min": 13,
+         "fala": "Etapa cinco: as janelas. Vidro triplo, com vácuo entre as camadas, porque lá fora faz sessenta graus negativos. "
+                 "Todas viradas para a colônia."},
+        {"id": "painel", "etapa": 6, "sol": 10, "titulo": "SALA DE CONTROLE", "sub": "Cabo da Fazenda Solar e as telas", "min": 16,
+         "fala": "Etapa seis: a sala de controle. O cabo chega da Fazenda Solar, a mesa liga, "
+                 "e as telas acendem uma por uma. Daqui se vigia a colônia inteira."},
+        {"id": "telescopio", "etapa": 7, "sol": 11, "titulo": "TELESCÓPIO", "sub": "A cúpula no teto", "min": 15,
+         "fala": "Etapa sete: o telescópio. A doutora Lia fecha a cúpula no teto, a fresta abre, e o tubo aponta para o céu."},
+        {"id": "terra", "sol": 11, "min": 13,
+         "fala": "À noite, tem fila na porta. Um olho na ocular, um ajuste no foco… e lá está ela. A Terra, um pontinho azul."},
+        {"id": "voo", "sol": 11, "min": 8,
+         "fala": "Módulo de Comando: do chão torto à janela para a Terra, com a mão de cada colono."},
+        {"id": "convite", "min": 6,
+         "fala": "Qual construção você quer ver sendo feita na próxima? Comenta aí. E cada seguidor vira colono em Marte."},
+    ],
+    # capa: instante da cena (s, na linha do tempo sem voz), enquadramento e título (ajustar com --previa)
+    "capa": {"t": 140.0, "plano": {"tx": 0.3, "ty": 0.0, "tz": 1.3, "zoom": 44, "pitch": 0.34},
+             "linhas": [["COMO SE CONSTRÓI", 50, "#ffffff"], ["O MÓDULO", 84, "#ffd04a"],
+                        ["DE COMANDO", 76, "#8fe6ff"], ["EM MARTE?", 84, "#ffd04a"]],
+             "thumb": {"y0": 560, "plano": {"tx": 0.0, "ty": 0.0, "tz": 1.2, "zoom": 40, "pitch": 0.34},
+                       "linhas": [["MÓDULO DE COMANDO", 60, "#8fe6ff"], ["EM MARTE", 72, "#ffd04a"]]}},
+    "legenda": ("Como se constrói o MÓDULO DE COMANDO em Marte? 🛰️🚀 Da roda de caçambas aplainando o chão até a primeira "
+                "olhada na Terra pelo telescópio, etapa por etapa: estacas de rosca, aranha de carga de seis patas, casco "
+                "blindado, janelas de vidro triplo, a sala de controle e a cúpula no teto. "
+                "Com os colonos de verdade trabalhando na obra.\n\n"
+                "Qual construção você quer ver na próxima? Comenta! 👇\n"
+                "Cada seguidor vira colono na Operação Marte Zero. Link na bio 👆\n\n"
+                "#operacaomartezero #marte #pixelart #comoefeito #colonizarmarte"),
+}
 INICIO_FALA = 0.45     # respiro entre o começo da etapa e a narração
 SOBRA = 0.9            # respiro depois da fala
 
@@ -247,9 +296,9 @@ def colonos_recentes(n: int = 5) -> list[dict]:
     return [{"nome": c["nome"], "codigo": c["codigo"]} for c in mundo[::-1][:n]] or [{"nome": "Vega"}, {"nome": "Lia"}]
 
 
-def linha_do_tempo(obra: str, sem_voz: bool) -> tuple[dict, dict]:
+def linha_do_tempo(obra: str, sem_voz: bool, motor: str | None = None) -> tuple[dict, dict]:
     rot = ROTEIROS[obra]
-    falas = elevenlabs.gerar_falas({"cenas": [{"id": e["id"], "fala": e["fala"]} for e in rot["etapas"]]}, sem_voz)
+    falas = elevenlabs.gerar_falas({"cenas": [{"id": e["id"], "fala": e["fala"]} for e in rot["etapas"]]}, sem_voz, motor)
     t, etapas = 0.0, []
     for e in rot["etapas"]:
         f = falas[e["id"]]
@@ -264,10 +313,10 @@ def linha_do_tempo(obra: str, sem_voz: bool) -> tuple[dict, dict]:
             "colonos": colonos_recentes()}, falas
 
 
-async def _gerar(obra: str, previa: list[float] | None, sem_voz: bool, abas: int = 3, capa: bool = False):
+async def _gerar(obra: str, previa: list[float] | None, sem_voz: bool, abas: int = 3, capa: bool = False, motor: str | None = None):
     destino = config.SAIDA / "construcao" / obra
     destino.mkdir(parents=True, exist_ok=True)
-    info, falas = linha_do_tempo(obra, sem_voz or bool(previa) or capa)
+    info, falas = linha_do_tempo(obra, sem_voz or bool(previa) or capa, motor)
     pastas = sorted(p for p in config.SAIDA.glob("ep[0-9][0-9][0-9]") if (p / "linha_do_tempo.json").exists())
     ep = montar_ep(pastas[-1])   # só para carregar o diretor.js (fonte, cores, texto); a cena é toda da obra
     srv, url = servidor()
@@ -363,7 +412,8 @@ if __name__ == "__main__":
     ap.add_argument("--sem-voz", action="store_true")
     ap.add_argument("--abas", type=int, default=3)
     ap.add_argument("--capa", action="store_true", help="só a capa vertical e a thumb do YouTube")
+    ap.add_argument("--voz", choices=["elevenlabs", "gemini"], help="motor da narração (padrão: VOZ_MOTOR do .env)")
     a = ap.parse_args()
-    r = asyncio.run(_gerar(a.obra, a.previa, a.sem_voz, a.abas, a.capa))
+    r = asyncio.run(_gerar(a.obra, a.previa, a.sem_voz, a.abas, a.capa, a.voz))
     for p in (r if isinstance(r, list) else [r]):
         print(p)
