@@ -390,6 +390,37 @@ function geloTubo(V, t) {
 }
 
 // ---------------------------------------------------------------- cenários (t = tempo, k = 0..1 no plano, p = parâmetros, kf = 0..1 na fala)
+// ---------------------------------------------------------------- peças da Parte 6
+// marca de bota na areia (ang = para onde aponta a ponta); o.v = talho em V na ponta (bota do Batata), o.remendo = fita na sola
+function marcaBota(x, y, ang, e, o = {}) {
+  g.save(); g.translate(x, y); g.scale(e, e * (o.plano ? 1 : 0.62)); g.rotate(ang);
+  g.fillStyle = o.cor || '#0d0806';
+  g.beginPath(); g.ellipse(4, 0, 6.5, 3.8, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(-5.5, 0, 4, 3.1, 0, 0, Math.PI * 2); g.fill(); g.fillRect(-5.5, -2.8, 10, 5.6);
+  if (!o.cor) { g.fillStyle = '#2a1812'; for (let i = -6; i <= 8; i += 2.5) g.fillRect(i, -2.6, 0.9, 5.2); }
+  if (o.v) { g.fillStyle = '#4f2a1c'; g.beginPath(); g.moveTo(11, -1.8); g.lineTo(7.5, 0); g.lineTo(11, 1.8); g.fill(); }
+  if (o.remendo) { g.fillStyle = 'rgba(174,180,196,0.55)'; g.fillRect(-2, -2.6, 4.5, 5.2); }
+  g.restore();
+}
+// a sola da sua bota vista de cima (mesmo contorno da marca), com a faixa da cor da pessoa
+function solaBota(x, y, ang, e, faixa) {
+  g.save(); g.translate(x, y); g.scale(e, e * 0.62); g.rotate(ang);
+  g.fillStyle = '#6b6f86'; g.beginPath(); g.ellipse(4, 0, 6.8, 4.1, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(-5.5, 0, 4.3, 3.4, 0, 0, Math.PI * 2); g.fill(); g.fillRect(-5.5, -3.1, 10, 6.2);
+  g.fillStyle = '#d8dbe6'; g.fillRect(-9, -3.6, 7, 7.2); g.fillStyle = faixa; g.fillRect(-11, -3.6, 2.4, 7.2);
+  g.restore();
+}
+function chaveInglesa(x, y, ang, e) {
+  g.save(); g.translate(x, y); g.rotate(ang); g.scale(e, e);
+  g.fillStyle = '#6b6f86'; g.fillRect(-16, -2, 22, 4); g.fillStyle = '#9aa0b5'; g.fillRect(-16, -2, 22, 1);
+  g.fillStyle = '#8a8fa4'; g.fillRect(5, -6, 8, 12); g.fillStyle = '#07050a'; g.fillRect(9, -2, 5, 4);
+  g.fillStyle = '#c9ced9'; g.fillRect(5, -6, 8, 1); g.fillStyle = '#4a4e64'; circ(-13, 0, 1.4, '#4a4e64');
+  g.restore();
+}
+// a baliza do norte pisca no ritmo das batidas: 4 rápidas, 1, 7 rápidas, pausa (ciclo de 10 s)
+const PISCA417 = [0, 0.35, 0.7, 1.05, 2.2, 3.4, 3.7, 4.0, 4.3, 4.6, 4.9, 5.2];
+const pisca417 = (t) => { const q = ((t % 10) + 10) % 10; return PISCA417.some((b) => q >= b && q < b + 0.16) ? 1 : 0; };
+
 const CENAS = {
   radio(t, k, p, kf) {
     R(0, 0, PW, PH, '#120f1c');
@@ -501,15 +532,20 @@ const CENAS = {
     const vx = 330, vchao = 230, cab = Math.round(Math.sin(t * 0.7) * 2);
     for (let i = 0; i < 8; i++) { const q = (t * 0.35 + hash(i, 8)) % 1; A(0.5 * (1 - q), () => R(140 + hash(i, 9) * 220, 30 + q * 200, 1, 2, '#9a7a5a')); }
     R(vx + 18, vchao - 34 + Math.round(Math.sin(t * 1.3) * 3), 10, 8, '#e4e6f0');
-    R(vx - 18, vchao - 40, 36, 40, '#d8dbe6'); R(vx - 18, vchao - 30, 36, 4, PESSOA.vinny.faixa);
+    R(vx - 18, vchao - 40, 36, 40, '#d8dbe6'); R(vx - 18, vchao - 30, 36, 4, p.flash ? '#4ed37a' : PESSOA.vinny.faixa);
     R(vx - 14 + cab, vchao - 68, 28, 28, '#e4e6f0'); R(vx - 10 + cab, vchao - 62, 20, 16, '#2a3050');
     if (luz > 0.3) { R(vx - 6, vchao - 57, 3, 3, '#ffe0c0'); R(vx + 3, vchao - 57, 3, 3, '#ffe0c0'); R(vx - 4, vchao - 51, 8, 2, p.vinny === 'serio' ? '#ffe0c0' : '#ffe0c0'); }
     if (p.vinny !== 'serio' && luz > 0.3) R(vx - 3, vchao - 50, 6, 1, '#2a3050');
-    R(60, 170, 90, 100, '#c9ced9'); R(60, 190, 90, 6, PESSOA.voce.faixa); R(70, 120, 70, 60, '#e4e6f0');
+    R(60, 170, 90, 100, '#c9ced9'); R(60, 190, 90, 6, p.flash ? '#ff8a3d' : PESSOA.voce.faixa); R(70, 120, 70, 60, '#e4e6f0');
     if (p.caderno) { R(150, 200, 60, 40, '#e8dcc0'); for (let i = 0; i < 5; i++) R(156, 206 + i * 6, 30 + hash(i) * 20, 2, '#6b4a2e'); }
     // respiração congelando no visor
     for (let i = 0; i < 3; i++) { const q = (t * 0.6 + i / 3) % 1; A((1 - q) * 0.4, () => R(vx + 10 + q * 14, vchao - 54 - q * 20, 3, 3, '#ffffff')); }
     A((1 - luz) * 0.7, () => R(0, 0, PW, PH, '#05040a'));
+    if (p.flash) {   // lembrança: amarelado, granulado, com a data
+      A(0.28, () => R(0, 0, PW, PH, '#7a5a2a'));
+      for (let i = 0; i < 160; i++) A(0.18, () => R(hash(i, Math.floor(t * 12)) * PW, hash(i + 7, Math.floor(t * 12)) * PH, 1, 1, '#ffffff'));
+      rotulo('SOL 11 · A PRIMEIRA NOITE', 240, 30, '#e8d8b0', 16);
+    }
   },
   item(t, k, p, kf) {
     R(0, 0, PW, PH, '#0f0c17');
@@ -534,6 +570,20 @@ const CENAS = {
     rotulo(p.raio || 'ALCANCE DO RÁDIO · 40 KM', 240, 36, COR.alerta, 20);
   },
   semente(t, k, p, kf) {
+    if (p.mochila) {   // Parte 6: a grade da saída de calor da mochila, o ar quente tremendo, o vasinho preso com fita
+      R(0, 0, PW, PH, '#07060c');
+      R(40, 16, 400, 250, '#b0b4c4'); R(40, 16, 400, 4, '#f6f7fb'); R(40, 16, 6, 250, '#8a8fa4');
+      brilho(240, 120, 150, '#ff8a3d', 0.22 + 0.08 * Math.sin(t * 2));
+      for (let y = 50; y < 190; y += 10) R(110, y, 260, 5, '#4a4e64');
+      for (let i = 0; i < 9; i++) A(0.25, () => { for (let y = 40; y < 200; y += 4) R(126 + i * 28 + Math.sin(t * 4 + y * 0.12 + i) * 2, y, 2, 3, '#ffb070'); });
+      R(400, 30, 8, 8, Math.floor(t * 2) % 2 ? COR.ok : '#1e5a32');
+      R(205, 172, 70, 52, '#8a4a2a'); R(201, 168, 78, 8, '#a85a32');
+      A(0.25, () => { g.fillStyle = '#bff8ff'; g.beginPath(); g.ellipse(240, 168, 40, 58, 0, Math.PI, 0); g.fill(); });
+      seg({ x: 240, y: 168 }, { x: 246 + Math.sin(t) * 1, y: 146 }, 2, COR.ok); R(240, 142, 7, 4, '#6be08a'); R(249, 139, 7, 4, '#6be08a');
+      R(186, 196, 108, 7, '#aeb4c4'); R(186, 196, 108, 2, '#e4e6f0');
+      rotulo('SAÍDA DE CALOR DA MOCHILA', 240, 40, COR.ouro, 18);
+      return;
+    }
     if (p.caverna) {   // Parte 3: o vasinho no chão do túnel, com os fios brilhando atrás
       R(0, 0, PW, PH, '#05030a'); brilho(240, 120, 220, '#1f8f7a', 0.35 + 0.2 * onda7(t));
       for (let i = 0; i < 26; i++) { const x0 = hash(i, 70) * PW, h = 60 + hash(i, 71) * 110; let a = { x: x0, y: 236 }; for (let s2 = 1; s2 <= 8; s2++) { const b = { x: x0 + Math.sin(t * 0.8 + i + s2 * 0.4) * 3 * s2 / 8, y: 236 - h * s2 / 8 }; A(0.35, () => seg(a, b, 1, i % 3 ? '#38e0bd' : '#a77dff')); a = b; } brilho(a.x, a.y, 6, '#38e0bd', 0.5); }
@@ -694,6 +744,62 @@ const CENAS = {
       rotulo('SÍNDROME DO TERCEIRO HOMEM', 240, 26, COR.ouro, 16);
       rotulo('POUCO AR + ISOLAMENTO = ALGUÉM A MAIS', 240, 48, '#c9ced9', 12);
       rotulo('SHACKLETON · 1916     SMYTHE · EVEREST · 1933', 240, 256, '#4a5270', 11);
+    } else if (f === 'bussola') {   // Parte 6: a Terra tem campo magnético e a bússola acha o norte; Marte perdeu o dele
+      const agulha = (x, y, a) => { circ(x, y, 20, '#3a3352'); circ(x, y, 17, '#0a0812'); seg({ x, y }, { x: x + Math.sin(a) * 14, y: y - Math.cos(a) * 14 }, 3, COR.alerta); seg({ x, y }, { x: x - Math.sin(a) * 12, y: y + Math.cos(a) * 12 }, 3, '#e4e6f0'); circ(x, y, 2.5, '#c9ced9'); };
+      for (let i = 1; i <= 3; i++) A(0.35 + 0.15 * Math.sin(t * 2 + i), () => { g.strokeStyle = '#8fe6ff'; g.lineWidth = 1; for (const l of [-1, 1]) { g.beginPath(); g.ellipse(130 + l * (16 + i * 12), 110, 16 + i * 12, 22 + i * 14, 0, 0, Math.PI * 2); g.stroke(); } });
+      circ(130, 110, 34, '#2c6fb8'); R(114, 98, 20, 10, '#4ed37a'); R(132, 114, 14, 8, '#4ed37a');
+      circ(350, 110, 32, '#b5562b'); circ(338, 100, 6, '#8a3a1a'); circ(360, 122, 4, '#8a3a1a');
+      agulha(130, 196, Math.sin(t * 2) * 0.05); agulha(350, 196, t * 2.6 + Math.sin(t * 1.3) * 2);
+      rotulo('TERRA · CAMPO MAGNÉTICO', 130, 234, '#8fe6ff', 13); rotulo('MARTE · PERDEU O SEU HÁ ~4 BI DE ANOS', 350, 234, COR.alerta, 12);
+      rotulo('EM MARTE, A BÚSSOLA NÃO ACHA O NORTE', 240, 30, COR.ouro, 15);
+    } else if (f === 'horizonte') {   // Parte 6: Marte é menor, o chão curva mais rápido e o horizonte fica mais perto
+      const lado = (cx, Rr, cor, txt, x0) => {
+        g.save(); g.beginPath(); g.rect(x0, 0, PW / 2, PH); g.clip();
+        const topo = 170, cy = topo + Rr, h = 12, th = Math.acos(Rr / (Rr + h));
+        g.fillStyle = cor; g.beginPath(); g.arc(cx, cy, Rr, 0, Math.PI * 2); g.fill();
+        astronauta(cx, topo, t, { esc: 0.9 });
+        const tp = { x: cx + Rr * Math.sin(th), y: cy - Rr * Math.cos(th) }, ol = { x: cx + 2, y: topo - h - 12 }, u = saida(clamp(kf * 1.6));
+        g.strokeStyle = COR.ouro; g.setLineDash([3, 3]); g.lineWidth = 1; g.beginPath(); g.moveTo(ol.x, ol.y); g.lineTo(lerp(ol.x, tp.x, u), lerp(ol.y, tp.y, u)); g.stroke(); g.setLineDash([]);
+        if (u > 0.95) { circ(tp.x, tp.y, 3, COR.ouro); brilho(tp.x, tp.y, 10, COR.ouro, 0.5); }
+        g.restore();
+        rotulo(txt, cx + 20, 228, cor === '#2c6fb8' ? '#8fe6ff' : COR.ouro, 15);
+      };
+      R(0, 0, PW, PH, '#0b0d16'); R(PW / 2, 0, 1, PH, '#2a2140');
+      lado(90, 480, '#2c6fb8', 'TERRA · ~4,7 KM', 0); lado(320, 260, '#b5562b', 'MARTE · ~3,4 KM', PW / 2);
+      rotulo('ATÉ ONDE O OLHO ALCANÇA, DE PÉ', 240, 30, '#c9ced9', 14);
+    } else if (f === 'orvalho') {   // Parte 6: a respiração quente e úmida bate no vidro gelado e vira gelo na hora
+      R(0, 0, 300, PH, '#1c1410'); R(300, 0, PW - 300, PH, '#05040c');
+      for (let i = 0; i < 60; i++) R(304 + hash(i, 274) * 176, hash(i, 275) * 150, 1, 1, '#8a8aa0');
+      g.fillStyle = '#140c0c'; g.beginPath(); g.moveTo(300, 190); g.quadraticCurveTo(390, 170, PW, 186); g.lineTo(PW, PH); g.lineTo(300, PH); g.fill();
+      vento(t, 14, 0.6, '#3a3050');
+      R(296, 30, 8, 210, '#9fd8ff'); A(0.5, () => R(296, 30, 2, 210, '#ffffff'));
+      capacete(110, 140, 2.2, PESSOA.voce.faixa, 1, t, { respira: true });
+      for (let i = 0; i < 14; i++) { const q = ((t * 0.45 + i / 14) % 1), y = 120 + hash(i, 271) * 60; A(0.8 * (1 - q * 0.3), () => R(lerp(150, 292, q), y + Math.sin(q * 6 + i) * 4, 3, 3, '#cfe8ff')); }
+      const n = Math.min(60, Math.floor((t - (p._t0 ?? 0)) * 6 + kf * 40));
+      for (let i = 0; i < n; i++) { const y = 36 + hash(i, 272) * 200, x = 290 - hash(i, 273) * 6; seg({ x: x - 3, y }, { x: x + 3, y }, 1, '#ffffff'); seg({ x, y: y - 3 }, { x, y: y + 3 }, 1, '#ffffff'); }
+      rotulo('SEU AR · QUENTE E ÚMIDO', 150, 236, '#ffc27a', 13); rotulo('VIDRO · −80 °C LÁ FORA', 390, 236, '#8fe6ff', 13);
+      if (Math.floor(t * 2) % 2) rotulo('AQUECEDOR DO VISOR · PAROU', 390, 60, COR.alerta, 12);
+      rotulo('A ÁGUA VIRA GELO NO VIDRO', 240, 24, COR.ouro, 15);
+    } else if (f === 'fobos') {   // Parte 6: Fobos dá a volta em Marte mais rápido do que Marte gira (7 h 39 min x 24 h 37 min)
+      R(0, 0, PW, PH, '#05040c'); for (let i = 0; i < 120; i++) R(hash(i, 281) * PW, hash(i, 282) * PH, 1, 1, '#6a7090');
+      const cx = 240, cy = 138, rot = t * 0.35, orb = t * 1.12;   // a lua volta ~3,2x mais rápido
+      const fob = { x: cx + Math.cos(orb) * 120, y: cy + Math.sin(orb) * 34 }, frente = Math.sin(orb) > 0;
+      const desenhaFobos = () => { g.fillStyle = '#c9b8a8'; g.beginPath(); g.ellipse(fob.x, fob.y, 7, 5, orb, 0, Math.PI * 2); g.fill(); };
+      g.strokeStyle = '#3a3352'; g.setLineDash([3, 4]); g.beginPath(); g.ellipse(cx, cy, 120, 34, 0, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+      if (!frente) desenhaFobos();
+      circ(cx, cy, 52, '#b5562b');
+      for (let i = 0; i < 5; i++) { const a = rot + i * 1.3, s2 = Math.sin(a); if (Math.cos(a) > 0) A(Math.cos(a), () => circ(cx + s2 * 44, cy - 14 + i * 7, 4, '#8a3a1a')); }
+      const mk = Math.sin(rot); if (Math.cos(rot) > 0) { R(cx + mk * 46 - 2, cy - 4, 4, 8, '#ffffff'); }   // um ponto no chão girando junto com Marte
+      if (frente) desenhaFobos();
+      rotulo('FOBOS · 1 VOLTA EM 7 H 39 MIN', 240, 28, COR.ouro, 14); rotulo('MARTE GIRA · 1 VEZ EM 24 H 37 MIN', 240, 216, '#c9ced9', 13);
+      rotulo('NASCE NO OESTE · SE PÕE NO LESTE', 240, 248, '#38e0bd', 13);
+    } else if (f === 'euforia') {   // Parte 6: com pouco oxigênio vem uma euforia perigosa (por isso pilotos treinam em câmara de altitude)
+      R(0, 0, PW, PH, '#0b0d16');
+      capacete(130, 120, 2.6, PESSOA.voce.faixa, 1, t, { respira: true });
+      const barra = (y, v, cor, txt) => { painel(250, y, 190, 20, '#07060f'); R(254, y + 4, 182 * v, 12, cor); rotulo(txt, 345, y - 12, cor, 12); };
+      barra(80, lerp(0.95, 0.62, saida(kf * 1.3)), COR.alerta, 'OXIGÊNIO NO SANGUE');
+      barra(160, lerp(0.3, 0.97, saida(kf * 1.3)), COR.ok, 'SENSAÇÃO DE QUE ESTÁ TUDO BEM');
+      rotulo('HIPÓXIA', 240, 24, COR.ouro, 18); rotulo('PILOTOS TREINAM EM CÂMARA DE ALTITUDE PARA RECONHECER', 240, 246, '#9aa0b5', 11);
     }
   },
   vazamento(t, k, p, kf) {
@@ -735,7 +841,20 @@ const CENAS = {
     if (p.fantasma && Math.floor(t * 1.3) % 3 === 0) rotulo('...BATA...', 240, 135, 'rgba(143,230,255,0.55)', 30);
     if (p.texto && hash(Math.floor(t * 8), 5) > 0.25) rotulo(p.texto, 240 + (hash(f, 6) - 0.5) * 4, 135, 'rgba(143,230,255,0.75)', 18);
   },
-  mapa(t, k, p, kf) {
+  mapa(t, k, p, kf, c) {
+    if (p.pegadasNorte) {   // Parte 6: de cima: alguém saiu da luz e andou até a beira da claraboia
+      R(0, 0, PW, PH, '#1a120e');
+      for (let i = 0; i < 12; i++) { g.strokeStyle = '#2a1c16'; g.beginPath(); g.ellipse(hash(i, 51) * PW, hash(i, 52) * PH, 60, 20, hash(i, 53), 0, Math.PI * 2); g.stroke(); }
+      const L = { x: 390, y: 48 }, Cb = { x: 120, y: 218 }, fimP = { x: 160, y: 206 };
+      brilho(L.x, L.y, 24, '#38e0bd', 0.3 + 0.7 * onda7(t, c.plano_ini)); circ(L.x, L.y, 3, '#bff8ff');
+      g.fillStyle = '#020104'; g.beginPath(); g.ellipse(Cb.x, Cb.y, 30, 12, 0, 0, Math.PI * 2); g.fill();
+      R(fimP.x + 2, fimP.y - 8, 12, 7, '#e4e6f0'); R(fimP.x + 2, fimP.y - 6, 12, 2, '#4ed37a');
+      const u = saida(clamp(kf * 1.3)), ang = Math.atan2(fimP.y - L.y, fimP.x - L.x);
+      for (let i = 0; i < 26; i++) { const q = i / 26; if (q > u) break; const nx = -Math.sin(ang), ny = Math.cos(ang), s2 = i % 2 ? 3 : -3; marcaBota(lerp(L.x, fimP.x, q) + nx * s2, lerp(L.y, fimP.y, q) + ny * s2, ang, 0.7, { cor: COR.ouro, plano: true }); }
+      rotulo('LUZ DO NORTE', L.x - 10, L.y + 26, '#38e0bd', 13); rotulo('CLARABOIA', Cb.x, Cb.y + 22, '#c9ced9', 13);
+      if (u > 0.9) rotulo('ALGUÉM VEIO DE LÁ', 250, 120, COR.ouro, 16);
+      return;
+    }
     R(0, 0, PW, PH, '#1a120e');
     for (let i = 0; i < 12; i++) { g.strokeStyle = '#2a1c16'; g.beginPath(); g.ellipse(hash(i, 51) * PW, hash(i, 52) * PH, 60, 20, hash(i, 53), 0, Math.PI * 2); g.stroke(); }
     const apaga = p.apaga ? saida(kf) : 0;
@@ -802,6 +921,18 @@ const CENAS = {
     rotulo('TRILHA: NENHUMA', 130, 46, COR.alerta, 18);
   },
   caminhada(t, k, p, kf) {
+    if (p.noite) {   // Parte 6: de noite, ligados pelo cabo, seguindo as pegadas até a luz do norte
+      ceu(true, 0.03, t); dunas(PH * 0.6, t, [COR.duna2, COR.duna], t * 8);
+      const chao = PH * 0.8; R(0, chao, PW, PH - chao, '#2e1c18');
+      for (let i = 0; i < 18; i++) { const x = ((i * 30 - t * 14) % (PW + 30) + PW + 30) % (PW + 30); marcaBota(x, chao + 8 + (i % 2 ? 3 : -2), Math.PI, 1); }
+      brilho(455, PH * 0.6 - 4, 14, '#38e0bd', 0.15 + onda7(t) * 0.85);
+      const V = colono(256, chao, t, { quem: 'voce', pose: 'anda', esc: 1.6 }), B = colono(200, chao, t, { quem: 'vinny', pose: 'anda', esc: 1.6, fase: 1.6 });
+      if (p.cabo) { g.strokeStyle = '#c9ced9'; g.lineWidth = 1; g.beginPath(); g.moveTo(247, chao - 21); g.quadraticCurveTo(228, chao - 12, 209, chao - 21); g.stroke(); }
+      feixe(V.lamp.x, V.lamp.y, 0.15, 150, 0.12, 0.15); feixe(B.lamp.x, B.lamp.y, 0.15, 130, 0.12, 0.12);
+      vento(t, 25, 0.5, '#5a4040');
+      if (p.rotulo) rotulo(p.rotulo, 240, 40, '#c9ced9', 16);
+      return;
+    }
     ceu(false, 0.05, t);
     g.fillStyle = '#8a5a3a'; g.beginPath(); g.moveTo(0, PH); g.lineTo(0, 220); g.quadraticCurveTo(300, 60, PW, 80); g.lineTo(PW, PH); g.fill();
     const y = (x) => { const q = x / PW; return (1 - q) * (1 - q) * 220 + 2 * (1 - q) * q * 60 + q * q * 80; };
@@ -855,7 +986,8 @@ const CENAS = {
     dunas(PH * 0.56, t, noite ? [COR.duna2, COR.duna] : ['#8a5a3a', '#6e4430'], anda * 0.3);
     const chao = PH * 0.8;
     R(0, chao, PW, PH - chao, noite ? '#2e1c18' : '#7a4a30');
-    marcasZig(p.fim ? 0 : 0, p.fim ? 400 : PW, chao + 10, t, noite ? '#1a0e0a' : '#3a1c12', anda);
+    if (p.pegadas) { for (let i = 0; i < 18; i++) { const x = ((i * 28 - anda) % (PW + 28) + PW + 28) % (PW + 28); marcaBota(x, chao + 9 + (i % 2 ? 3 : -2), Math.PI, 0.9); } if (noite) brilho(462, PH * 0.56 - 2, 14, '#38e0bd', 0.2 + 0.8 * onda7(t)); }
+    else marcasZig(p.fim ? 0 : 0, p.fim ? 400 : PW, chao + 10, t, noite ? '#1a0e0a' : '#3a1c12', anda);
     if (p.roverLonge) { const rx = lerp(70, 20, k); g.save(); g.translate(rx, PH * 0.6); g.scale(0.25, 0.25); rover(0, 0, t, { reboque: true, dir: -1, anda: true }); g.restore(); A(0.6, () => R(rx + 2, PH * 0.6 - 6, 18, 6, '#9a7a5a')); }
     if (p.baliza) { barracaFora(lerp(150, 40, k), chao - 2, t); if (Math.floor(t / 1) % 2 === 0) { circ(lerp(186, 76, k), chao - 34, 3, '#ffe58a'); A(0.3, () => circ(lerp(186, 76, k), chao - 34, 10, '#ffe58a')); } seg({ x: lerp(186, 76, k), y: chao }, { x: lerp(186, 76, k), y: chao - 32 }, 1, '#9aa0b5'); }
     if (p.fim) { R(392, chao + 4, 34, 10, '#6b6f86'); R(394, chao + 4, 30, 2, '#9aa0b5'); }
@@ -869,13 +1001,19 @@ const CENAS = {
     const noite = !!p.noite;
     if (p.caverna) { tunel(t, { acende: 0.55, vx: 240, vy: 92 }); A(0.45, () => R(0, 0, PW, PH, '#04030a')); }
     else { ceu(noite, 0.1, t); dunas(PH * 0.62, t, noite ? [COR.duna2, COR.duna] : ['#8a5a3a', '#6e4430']); }
-    const pula = p.riso ? Math.abs(Math.sin(t * 9)) * 3 : 0, pulaVc = p.risoVoce ? Math.abs(Math.sin(t * 9)) * 3 : 0;
+    const pula = p.riso ? Math.abs(Math.sin(t * 9)) * 3 : 0, pulaVc = p.risoVoce || p.sorri ? Math.abs(Math.sin(t * 9)) * 3 : 0;
+    if (p.deitado) { g.save(); g.translate(0, 34); }
     capacete(150, 150 - pulaVc, 2.1, PESSOA.voce.faixa, 1, t, { respira: true });
     capacete(330, 150 - pula, 2.1, PESSOA.vinny.faixa, -1, t + 1.3, { respira: true });
     if (p.trinca) trincaFita(313, 154 - pula, 1.0, t, { bolsa: p.fita2 });
     if (p.trincaVoce) trincaFita(167, 154 - pulaVc, 1.0, t, { bolsa: true });
     if (p.geloVinny) { const k2 = clamp((t - (p._t0 ?? 0)) * 0.2 + kf); for (let i = 0; i < 70; i++) { if (hash(i, 181) > k2) continue; const a = hash(i, 182) * Math.PI * 2, r = Math.sqrt(hash(i, 183)) * 15; A(0.5 + 0.4 * hash(i, 184), () => R(318 + Math.cos(a) * r, 152 - pula + Math.sin(a) * r * 1.15, 2, 2, '#e8f8ff')); } }
     if (p.caverna) { brilho(182, 112 - pulaVc, 12, '#fff4c2', 0.7); brilho(298, 112 - pula, 12, '#fff4c2', 0.7); }
+    if (p.geloVoce) { const k2 = clamp(0.25 + kf * 0.6); for (let i = 0; i < 70; i++) { if (hash(i, 185) > k2) continue; const a = hash(i, 186) * Math.PI * 2, r = 9 + Math.sqrt(hash(i, 187)) * 7; A(0.5 + 0.4 * hash(i, 188), () => R(167 + Math.cos(a) * r, 154 - pulaVc + Math.sin(a) * r * 1.15, 2, 2, '#e8f8ff')); } }
+    if (p.bolsaVoce) { R(160, 162 - pulaVc, 14, 10, '#ff8a3d'); R(160, 162 - pulaVc, 14, 1.2, '#ffc27a'); brilho(167, 167 - pulaVc, 16, '#ff8a3d', 0.35 + 0.15 * Math.sin(t * 3)); }
+    if (p.olhar) feixe(300, 114 - pula, Math.PI + 0.1, 150, 0.12, 0.2);
+    if (p.mede) { const on = onda7(t); brilho(432, 104, 12, '#38e0bd', 0.2 + 0.8 * on); R(392, 92, 16, 20, '#c9ced9'); R(397, 80, 6, 13, '#e4e6f0'); seg({ x: 330, y: 160 }, { x: 396, y: 108 }, 6, '#d8dbe6'); }
+    if (p.deitado) g.restore();
     if (noite) A(0.45, () => R(0, 0, PW, PH, '#05040a'));
   },
   recarga(t, k, p, kf) {
@@ -890,6 +1028,7 @@ const CENAS = {
       rotulo(rot, x + 30, 228, '#c9ced9', 16); rotulo(Math.round(v) + '%', x + 30, 44, v < 15 ? COR.alerta : '#ffffff', 22);
     };
     if (p.inverso) { barra(280, 'VOCÊ', 38, 9, PESSOA.voce.faixa); barra(380, 'PARCEIRO', 11, 60, PESSOA.vinny.faixa); }
+    else if (p.ambos) { barra(280, 'VOCÊ', p.de, p.ate, PESSOA.voce.faixa); barra(380, 'PARCEIRO', p.de, p.ate, PESSOA.vinny.faixa); }
     else { barra(280, 'VOCÊ', p.voce ?? 38, p.voce ?? 38, PESSOA.voce.faixa); barra(380, 'PARCEIRO', p.de ?? 11, p.ate ?? 40, PESSOA.vinny.faixa); }
   },
   baliza(t, k, p, kf) {
@@ -942,6 +1081,24 @@ const CENAS = {
   },
   embacado(t, k, p, kf) {
     // de dentro do capacete: o mundo lá fora sumindo no vapor
+    if (p.gelo !== undefined) {   // Parte 6: de noite, o gelo cresce da borda do visor para o meio; lá fora, a luz do norte
+      ceu(true, 0.04, t); dunas(PH * 0.62, t, [COR.duna2, COR.duna], t * 6); R(0, PH * 0.8, PW, PH, '#2e1c18');
+      const on = onda7(t); brilho(300, PH * 0.62 - 4, 16, '#38e0bd', 0.2 + on * 0.8);
+      if (p.luva) { const lx = lerp(60, 420, (Math.sin(t * 2.2) + 1) / 2); A(0.85, () => { g.fillStyle = '#9aa0b5'; g.beginPath(); g.ellipse(lx, 150, 70, 46, -0.3, 0, Math.PI * 2); g.fill(); }); }
+      const nv = clamp(p.gelo + kf * 0.08), buraco = p.furo ? 40 : 0;
+      for (let i = 0; i < 1100; i++) {
+        const a = hash(i, 211) * Math.PI * 2, r = Math.sqrt(hash(i, 212));
+        if (r < 1 - nv * 1.02) continue;
+        const x = 240 + Math.cos(a) * 228 * r, y = 140 + Math.sin(a) * 128 * r;
+        if (buraco && Math.hypot(x - 240, (y - 140) * 1.4) < buraco) continue;
+        A(0.32, () => circ(x, y, 6 + hash(i, 213) * 6, '#dfe9f2'));
+        if (hash(i, 214) > 0.85) { seg({ x: x - 3, y }, { x: x + 3, y }, 1, '#ffffff'); seg({ x, y: y - 3 }, { x, y: y + 3 }, 1, '#ffffff'); }
+      }
+      if (nv >= 0.98 && !buraco) A(0.75, () => R(0, 0, PW, PH, '#e6eef5'));
+      if (buraco) { g.strokeStyle = '#ffffff'; g.lineWidth = 1; g.beginPath(); g.ellipse(240, 140, buraco, buraco / 1.4, 0, 0, Math.PI * 2); g.stroke(); brilho(240, 140 + buraco / 1.4 + 6, 26, '#ff8a3d', 0.45); R(226, 140 + buraco / 1.4 + 2, 28, 10, '#ff8a3d'); }
+      g.fillStyle = '#05040a'; g.beginPath(); g.rect(0, 0, PW, PH); g.ellipse(240, 140, 225, 125, 0, 0, Math.PI * 2); g.fill('evenodd');
+      return;
+    }
     if (p.trinca) { R(0, 0, PW, PH, '#05040a'); for (let i = 0; i < 10; i++) A(0.4 + 0.4 * Math.max(0, Math.sin(t * 0.9 + i)), () => R(60 + hash(i, 79) * 360, 20 + hash(i, 80) * 120, 3, 12, '#5ef2d0')); }
     else { ceu(false, 0.05, t); dunas(PH * 0.55, t, ['#8a5a3a', '#6e4430']); R(0, PH * 0.8, PW, PH, '#7a4a30'); }
     const n = clamp((p.nivel ?? 0.4) + kf * 0.4);
@@ -1301,7 +1458,14 @@ const CENAS = {
     R(0, 0, PW, PH, '#04030a'); brilho(400, 60, 180, '#38e0bd', 0.12 + 0.12 * onda7(t, c.plano_ini));
     capacete(250, 120, 4.4, p.sua ? PESSOA.voce.faixa : PESSOA.vinny.faixa, -1, t);
     if (p.embaca) { const resp = Math.pow(Math.max(0, Math.sin(t * 2 * Math.PI * 0.55)), 2); A(0.45 + 0.45 * resp, () => { g.fillStyle = '#e6ecf2'; g.beginPath(); g.ellipse(215, 129, 58, 66, 0, 0, Math.PI * 2); g.fill(); }); }
-    trincaFita(215, 129, 2.1, t, { solta: p.solta, bolsa: p.bolsa, assenta: p.assenta ? kf : 0, gelo: p.gelo });
+    if (!p.semTrinca) trincaFita(215, 129, 2.1, t, { solta: p.solta, bolsa: p.bolsa && !p.descola, assenta: p.assenta ? kf : 0, gelo: p.gelo });
+    else if (p.gelo) for (let i = 0; i < 160; i++) { const a = hash(i, 191) * Math.PI * 2, r = 28 + Math.sqrt(hash(i, 192)) * 34; A(0.6, () => R(215 + Math.cos(a) * r, 129 + Math.sin(a) * r * 1.1, 2, 2, '#e8f8ff')); }
+    if (p.descola || (p.semTrinca && p.bolsa)) {
+      const u = saida(clamp(kf * 1.5)), dy = p.descola ? -u * 70 : -(1 - u) * 70, dx = p.descola ? u * 40 : -(1 - u) * 40;
+      A(p.descola ? 1 - u * 0.4 : 1, () => { R(200 + dx, 110 + dy, 30, 21, '#ff8a3d'); R(200 + dx, 110 + dy, 30, 3, '#ffc27a'); });
+      brilho(215 + dx, 120 + dy, 34, '#ff8a3d', 0.35);
+      if (p.semTrinca && u > 0.9) for (let v = 0; v < 2; v++) R(192, 112 + v * 14, 46, 4, '#aeb4c4');
+    }
     if (p.estala) for (let i = 0; i < 3; i++) { const q = ((t * 1.3 + i / 3) % 1); A((1 - q) * 0.9, () => seg({ x: 226 + i * 6, y: 96 + i * 20 }, { x: 226 + i * 6 + q * 14, y: 96 + i * 20 - q * 6 }, 1, '#ffffff')); }
     if (p.mao) {   // a sua luva tapando a trinca
       const yy = 118 + Math.sin(t * 3) * 1.5;
@@ -1850,7 +2014,7 @@ const CENAS = {
       g.font = 'italic bold 22px serif'; g.fillStyle = '#1f3a8a';
       const palavras = aviso.slice(0, n).split(' '), l1 = palavras.slice(0, 3).join(' '), l2 = palavras.slice(3).join(' ');
       g.fillText(l1, 156, 112 + treme); g.fillText(l2, 156, 150 + treme);
-      if (p.letra && u >= 1) { g.font = 'italic 12px serif'; g.fillStyle = '#23305a'; g.fillText('(a sua letra)', 250, 200 + treme); }
+      if (p.letra && u >= 1) { g.font = 'italic 12px serif'; g.fillStyle = '#23305a'; g.fillText(typeof p.letra === 'string' ? p.letra : '(a sua letra)', typeof p.letra === 'string' ? 214 : 250, 200 + treme); }
     }
     g.restore();
     luz(() => { const gr = g.createRadialGradient(240, 130, 10, 240, 130, 200); gr.addColorStop(0, 'rgba(255,244,200,0.1)'); gr.addColorStop(1, 'rgba(255,244,200,0)'); g.fillStyle = gr; g.fillRect(0, 0, PW, PH); });
@@ -1863,7 +2027,7 @@ const CENAS = {
     for (let i = 0; i < 50; i++) A(0.5, () => R(hash(i, 103) * PW, 165 + hash(i, 104) * 100, 3, 1, '#2a1812'));
     if (p.luzNorte) {   // lá longe, no norte: uma luz que pisca a cada 7 s
       const on = onda7(t, c.plano_ini);
-      brilho(392, 157, 18, '#38e0bd', 0.15 + on * 0.8); A(0.4 + on * 0.6, () => R(391, 156, 3, 2, '#bff8ff'));
+      brilho(392, 157, p.perto ? 44 : 18, '#38e0bd', 0.15 + on * 0.8); A(0.4 + on * 0.6, () => R(391, 156, 3, 2, '#bff8ff'));
     }
     if (p.marcas) for (let s2 = 0; s2 < 40; s2++) {   // do traje até o horizonte, as duas linhas em zigue-zague
       const u = s2 / 40, x = lerp(310, 390, Math.pow(u, 0.7)), y = lerp(232, 160, Math.pow(u, 0.7)), w = lerp(10, 1, u), dz = (s2 % 2 ? 1 : -1) * w * 0.5;
@@ -1891,7 +2055,7 @@ const CENAS = {
       rotulo('NENHUMA PEGADA', tx, ty + 26, COR.ouro, 13);
     }
     let T2 = null;
-    if (p.traje) T2 = colono(tx, ty + 6, t * 0.02, { quem: 'vinny', esc: 1.7, pose: 'agacha', dir: -1, fase: 2 });   // sentado de lado, imóvel
+    if (p.traje) T2 = colono(tx, ty + 6, t * 0.02, { quem: LT.parte % 2 ? 'vinny' : 'voce', esc: 1.7, pose: 'agacha', dir: -1, fase: 2 });   // sentado de lado, imóvel
     if (T2) { const m = { x: tx - 16, y: ty - 2 }; R(m.x - 2, m.y - 9, 3, 12, '#6b6f86'); R(m.x - 5, m.y - 11, 9, 3, '#6b6f86'); }   // a chave inglesa encostada na luva
     if (p.luz || p.traje) {
       const a = p.chega ? clamp((t - c.inicio - 1.5) / 1) : 1;
@@ -1915,7 +2079,7 @@ const CENAS = {
     g.save(); g.translate(250, 196); g.rotate(ang); g.translate(-250, -196);
     R(190, 104, 26, 72, '#b8bccb');   // mochila
     R(210, 96, 90, 100, '#e4e6f0'); R(210, 96, 90, 5, '#f6f7fb'); R(288, 96, 12, 100, '#a4a9bc');
-    R(210, 140, 90, 12, PESSOA.vinny.faixa);
+    R(210, 140, 90, 12, '#4ed37a');
     seg({ x: 296, y: 110 }, { x: 350, y: 168 }, 16, '#e4e6f0');   // o braço
     circ(255, 70, 34, '#d8dbe6'); circ(253, 68, 30, '#f6f7fb');   // o capacete
     g.fillStyle = '#0a0c1c'; g.beginPath(); g.ellipse(260, 74, 21, 23, 0, 0, Math.PI * 2); g.fill();
@@ -1932,6 +2096,180 @@ const CENAS = {
     if (p.hora) { const q = pr(356, 171); rotulo('02:24', q.x, q.y, Math.floor(t * 1.6) % 2 ? '#7a2a2a' : COR.alerta, 26); }
     vento(t, 30, 0.7, '#7a5a4a');
     feixe(30, 30, 0.55, 260, 0.2, 0.16);   // a sua lanterna
+  },
+  // ---------------------------------------------------------------- Parte 6 (você = VinnY, as pegadas que vêm do norte)
+  pegadas(t, k, p, kf, c) {
+    // close no chão de noite, sob a lanterna: a trilha sobe a tela rumo ao norte. As pegadas SEMPRE têm a ponta
+    // virada para a câmera (vieram do norte); só no 'seta: volta' isso é apontado.
+    R(0, 0, PW, PH, '#120a08');
+    for (let i = 0; i < 160; i++) A(0.7, () => R(hash(i, 201) * PW, hash(i, 202) * PH, 3, 1, i % 3 ? '#24140e' : '#2e1a12'));
+    luz(() => { const gr = g.createRadialGradient(240, 190, 10, 240, 190, 240); gr.addColorStop(0, 'rgba(255,236,190,0.3)'); gr.addColorStop(1, 'rgba(255,236,190,0)'); g.fillStyle = gr; g.fillRect(0, 0, PW, PH); });
+    const passo = (i, lado, tx) => { const u = i / 10, e = lerp(2.6, 0.6, u); return { x: 240 + tx * lerp(1, 0.3, u) + lado * 7 * e, y: lerp(196, 34, Math.pow(u, 0.85)), e }; };
+    const trilhas = p.par ? [[-80, { v: true }], [80, { remendo: true }]] : [[0, { remendo: true }]];
+    trilhas.forEach(([tx, o], j) => { for (let i = 9; i >= 0; i--) { const q = passo(i + j * 0.5, i % 2 ? 1 : -1, tx); marcaBota(q.x, q.y, Math.PI / 2, q.e, o); } });
+    const perto = passo(0, -1, p.par ? 80 : 0);
+    if (p.par) {   // a outra trilha: do seu tamanho
+      const a = clamp((t - c.inicio - 0.8) / 1.2);
+      A(a, () => { g.strokeStyle = COR.ouro; g.setLineDash([3, 2]); g.lineWidth = 1; g.strokeRect(perto.x - 20, perto.y - 22, 40, 44); g.setLineDash([]); });
+      if (a > 0.5) rotulo('DO SEU TAMANHO', perto.x, perto.y - 32, COR.ouro, 13);
+      const b = passo(0, -1, -80); rotulo('TALHO EM V', b.x, b.y - 32, '#c9ced9', 11);
+    }
+    if (p.encaixa) {   // a sua bota descendo em cima da pegada: encaixa
+      const u = saida(clamp(kf * 1.8)), esc = lerp(1.3, 1, u);
+      A(0.35 * u, () => marcaBota(perto.x + 3, perto.y + 3, Math.PI / 2, perto.e * esc, { cor: '#000000' }));
+      solaBota(perto.x, perto.y - (1 - u) * 40, Math.PI / 2, perto.e * esc, PESSOA.voce.faixa);
+      if (u > 0.97) { const f = clamp((t - c.inicio - 1.6) / 0.6); A(f * (0.6 + 0.4 * Math.sin(t * 6)), () => { g.strokeStyle = COR.ouro; g.lineWidth = 2; g.beginPath(); g.ellipse(perto.x, perto.y, 24, 30, 0, 0, Math.PI * 2); g.stroke(); }); if (f > 0.5) rotulo(p.remendo ? 'REMENDO · SOL 12' : 'ENCAIXA', perto.x + 70, perto.y - 20, COR.ouro, 15); }
+    }
+    if (p.seta === 'volta') {   // as pegadas vêm do norte: a seta corre de cima para baixo
+      const q = (t * 0.6) % 1;
+      for (let i = 0; i < 8; i++) { const u = ((i / 8 + q) % 1), y = lerp(40, 236, u); A(Math.sin(u * Math.PI), () => { R(330 - 1, y, 3, 8, COR.ouro); R(326, y + 6, 11, 2, COR.ouro); R(328, y + 8, 7, 2, COR.ouro); }); }
+      rotulo('NORTE', 330, 26, '#38e0bd', 14); rotulo('VÊM DE LÁ', 400, 140, COR.ouro, 16);
+      const a = clamp((t - c.inicio - 0.6) / 1);
+      if (a > 0) { rotulo('CALCANHAR', perto.x - 60, perto.y - 20, '#c9ced9', 12); rotulo('PONTA', perto.x - 60, perto.y + 20, '#c9ced9', 12); }
+    }
+    if (p.furo) {   // vendo pelo buraco no gelo do visor
+      g.fillStyle = '#d8e4ee'; g.beginPath(); g.rect(0, 0, PW, PH); g.arc(240, 160, 62, 0, Math.PI * 2); g.fill('evenodd');
+      for (let i = 0; i < 260; i++) { const a = hash(i, 205) * Math.PI * 2, r = 62 + hash(i, 206) * 14; A(0.7, () => R(240 + Math.cos(a) * r, 160 + Math.sin(a) * r, 2, 2, '#ffffff')); }
+      brilho(240, 228, 40, '#ff8a3d', 0.3);
+    }
+    vento(t, 18, 0.4, '#5a3a2a');
+  },
+  chave(t, k, p, kf, c) {
+    // a chave inglesa do traje vazio: você pega da luva dele; depois olha; depois entende o que ela pode ser
+    R(0, 0, PW, PH, '#07050a'); for (let i = 0; i < 60; i++) R(hash(i, 221) * PW, hash(i, 222) * 90, 1, 1, '#8a8aa0');
+    R(0, 150, PW, PH, '#1f120d'); for (let i = 0; i < 90; i++) A(0.6, () => R(hash(i, 223) * PW, 152 + hash(i, 224) * 118, 4, 1, '#2e1a12'));
+    luz(() => { const gr = g.createRadialGradient(260, 190, 10, 260, 190, 200); gr.addColorStop(0, 'rgba(255,236,190,0.28)'); gr.addColorStop(1, 'rgba(255,236,190,0)'); g.fillStyle = gr; g.fillRect(0, 0, PW, PH); });
+    const braco = (mx, my) => { seg({ x: -30, y: 300 }, { x: mx - 20, y: my + 24 }, 30, '#c9ced9'); seg({ x: -30, y: 296 }, { x: mx - 18, y: my + 20 }, 24, '#e4e6f0'); R(mx - 44, my + 10, 22, 26, PESSOA.voce.faixa); g.fillStyle = '#9aa0b5'; g.beginPath(); g.ellipse(mx, my, 26, 20, -0.3, 0, Math.PI * 2); g.fill(); g.fillStyle = '#b8bccb'; g.beginPath(); g.ellipse(mx - 2, my - 3, 21, 15, -0.3, 0, Math.PI * 2); g.fill(); };
+    if (p.bate) {   // a luva sobe e desce com a chave: o primeiro tique
+      const tb = c.fim - 0.25, d = t - tb, sob = d < 0 ? saida(clamp((t - c.inicio) / 1.5)) * (1 - clamp(-d < 0.35 ? (0.35 + d) / 0.35 : 0)) : 0;
+      const my = 170 - sob * 34;
+      if (d >= 0) { const q = clamp(d / 0.9); A(1 - q, () => { g.strokeStyle = COR.ouro; g.lineWidth = 2; g.beginPath(); g.ellipse(300, 236, 10 + q * 120, 4 + q * 30, 0, Math.PI, Math.PI * 2); g.stroke(); }); for (let i = 0; i < 8; i++) A(1 - q, () => R(300 + (hash(i, 225) - 0.5) * 60 * q, 230 - hash(i, 226) * 30 * q, 2, 2, '#9a6a4a')); rotulo('TIC', 300, 120, COR.ouro, 34); }
+      chaveInglesa(296, my + 30 + (d >= 0 ? 22 : 0), 1.25, 2.0); braco(270, my + (d >= 0 ? 22 : 0));
+      return;
+    }
+    if (p.olha) {   // a chave na sua luva, perto do visor: o brilho da lanterna correndo pelo metal
+      chaveInglesa(250, 130, -0.5 + Math.sin(t * 0.8) * 0.06, 4.2);
+      const q = (t * 0.35) % 1; luz(() => A(0.5, () => { g.save(); g.translate(250, 130); g.rotate(-0.5); R(-60 + q * 140, -8, 6, 16, '#fff4c2'); g.restore(); }));
+      braco(200, 170); return;
+    }
+    // pegando: a luva do traje vazio no chão, a chave encostada nela; a sua luva vem e leva
+    const gx = 340, gy = 206;
+    seg({ x: PW + 30, y: 150 }, { x: gx + 24, y: gy - 6 }, 26, '#d8dbe6'); R(gx + 10, gy - 22, 22, 26, '#4ed37a');
+    g.fillStyle = '#a4a9bc'; g.beginPath(); g.ellipse(gx, gy, 24, 15, 0.2, 0, Math.PI * 2); g.fill();
+    for (let i = 0; i < 4; i++) R(gx - 26 + i * 2, gy - 6 + i * 4, 10, 4, '#8a8fa4');
+    for (let i = 0; i < 26; i++) A(0.6, () => R(gx - 20 + hash(i, 227) * 40, gy - 14 + hash(i, 228) * 10, 2, 2, '#e8f8ff'));   // geada na luva dele
+    const vai = saida(clamp(kf * 2)), volta = saida(clamp((kf - 0.55) * 2.5));
+    const mx = lerp(lerp(120, 290, vai), 170, volta), my = lerp(lerp(120, 196, vai), 140, volta);
+    if (volta > 0) chaveInglesa(mx + 16, my + 8, -0.3, 2.2); else chaveInglesa(gx - 46, gy - 4, -1.2, 2.2);
+    braco(mx, my);
+  },
+  fobos(t, k, p, kf, c) {
+    // céu de Marte de noite: Fobos nasce no OESTE (esquerda) e corre para o LESTE; vocês dois andando lá embaixo
+    const gr = g.createLinearGradient(0, 0, 0, PH); gr.addColorStop(0, '#05040c'); gr.addColorStop(0.7, '#141022'); gr.addColorStop(1, '#2a1818'); g.fillStyle = gr; g.fillRect(0, 0, PW, PH);
+    for (let i = 0; i < 200; i++) R(hash(i, 231) * PW, hash(i, 232) * 190, 1, 1, i % 9 ? '#8a8aa0' : '#ffffff');
+    const u = clamp((t - c.plano_ini) * 0.022 + (p.cruza ? 0.32 : 0.06)), ang = Math.PI * (1 - u), fx = 240 + Math.cos(ang) * 210, fy = 200 - Math.sin(ang) * 150;
+    if (p.cruza) { g.strokeStyle = '#4a4466'; g.setLineDash([3, 5]); g.lineWidth = 1; g.beginPath(); g.ellipse(240, 200, 210, 150, 0, Math.PI, Math.PI * 2); g.stroke(); g.setLineDash([]); rotulo('OESTE', 40, 180, '#c9ced9', 14); rotulo('LESTE', 440, 180, '#c9ced9', 14); }
+    brilho(fx, fy, 26, '#c9b8a8', 0.25);
+    g.save(); g.translate(fx, fy); g.rotate(0.4 + u);
+    g.fillStyle = '#9a8a7a'; g.beginPath(); g.ellipse(0, 0, 11, 7, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#d8c8b8'; g.beginPath(); g.ellipse(-2, -1, 8, 5, 0, 0, Math.PI * 2); g.fill();
+    circ(3, 1, 2.2, '#8a7a6a'); circ(-4, -2, 1.2, '#8a7a6a'); g.restore();
+    rotulo('FOBOS', fx, fy + 22, '#c9ced9', 13);
+    g.fillStyle = '#140c0c'; g.beginPath(); g.moveTo(0, 214); for (let x = 0; x <= PW; x += 8) g.lineTo(x, 214 - Math.sin(x * 0.02 + 1) * 6); g.lineTo(PW, PH); g.lineTo(0, PH); g.fill();
+    for (let i = 0; i < 14; i++) { const x = ((i * 36 - t * 10) % (PW + 36) + PW + 36) % (PW + 36); marcaBota(x, 238 + (i % 2 ? 3 : -2), Math.PI, 0.8, { cor: '#070403' }); }
+    const V = colono(260, 236, t, { quem: 'voce', pose: 'anda', esc: 1.3 }), B = colono(214, 236, t, { quem: 'vinny', pose: 'anda', esc: 1.3, fase: 1.6 });
+    g.strokeStyle = '#c9ced9'; g.lineWidth = 1; g.beginPath(); g.moveTo(252, 220); g.quadraticCurveTo(237, 228, 222, 220); g.stroke();
+    feixe(V.lamp.x, V.lamp.y, 0.2, 120, 0.12, 0.14); feixe(B.lamp.x, B.lamp.y, 0.2, 120, 0.12, 0.14);
+    vento(t, 20, 0.4, '#5a4040');
+  },
+  corrida(t, k, p, kf, c) {
+    // você corre para a luz e o cabo estica: o Batata é arrastado atrás
+    ceu(true, 0.04, t); const desl = t * 90;
+    dunas(PH * 0.6, t, [COR.duna2, COR.duna], desl * 0.3);
+    const chao = PH * 0.82; R(0, chao, PW, PH - chao, '#2e1c18');
+    for (let i = 0; i < 20; i++) { const x = ((i * 28 - desl) % (PW + 28) + PW + 28) % (PW + 28); R(x, chao + 4 + (i % 3) * 6, 6, 1, '#1a0e0a'); }
+    const on = onda7(t); brilho(460, PH * 0.6 - 6, 22, '#38e0bd', 0.2 + on * 0.8);
+    const V = colono(310, chao, t * 2.1, { quem: 'voce', pose: 'anda', esc: 1.7 });
+    const B = colono(200 + Math.sin(t * 3) * 6, chao, t * 1.4, { quem: 'vinny', pose: 'anda', esc: 1.7, fase: 2 });
+    seg({ x: 300, y: chao - 22 }, { x: 212 + Math.sin(t * 3) * 6, y: chao - 22 }, 1.5, '#e4e6f0');
+    for (let i = 0; i < 10; i++) { const q = (t * 2.4 + i / 10) % 1; A(0.6 * (1 - q), () => R(300 - q * 60, chao - 2 - q * 14 + hash(i, 241) * 4, 3, 3, '#9a6a4a')); }
+    feixe(V.lamp.x, V.lamp.y, 0.05, 160, 0.12, 0.16); feixe(B.lamp.x, B.lamp.y, 0.1, 120, 0.12, 0.12);
+    vento(t, 50, 1.2, '#7a5a4a');
+  },
+  vala(t, k, p, kf, c) {
+    // corte de lado: a beira desmorona, você cai, o cabo segura; o Batata em cima, firme, te puxa de volta
+    ceu(true, 0.03, t);
+    const topo = 112, borda = 300;
+    g.fillStyle = '#2a1a14'; g.beginPath(); g.moveTo(0, topo); g.lineTo(borda, topo); g.lineTo(borda + 8, PH); g.lineTo(0, PH); g.fill();
+    g.fillStyle = '#05030a'; g.fillRect(borda + 8, topo + 6, PW, PH);
+    g.fillStyle = '#1e1310'; g.beginPath(); g.moveTo(borda + 8, topo); g.lineTo(borda + 4, PH); g.lineTo(borda + 22, PH); g.lineTo(borda + 16, topo + 30); g.fill();
+    for (let i = 0; i < 40; i++) A(0.5, () => R(hash(i, 251) * borda, topo + 4 + hash(i, 252) * 150, 4, 1, '#3a2218'));
+    const fase = p.puxa ? 'puxa' : p.pendura ? 'pendura' : 'cai';
+    const B = colono(250, topo, t, { quem: 'vinny', pose: 'agacha', esc: 1.6, dir: 1, mao: { x: 274, y: topo - 12 } });
+    let vx = 322, vy;
+    if (fase === 'cai') {
+      const q = saida(clamp((kf - 0.15) * 1.6)); vx = lerp(292, 322, q); vy = lerp(topo, 214, q);
+      for (let i = 0; i < 14; i++) { const qq = clamp(kf * 1.4 - hash(i, 253) * 0.3); A(1 - qq * 0.6, () => R(296 + hash(i, 254) * 20, topo + qq * 160 + hash(i, 255) * 10, 3, 3, '#5a3a2a')); }
+      colono(vx, vy, t, { quem: 'voce', pose: 'cai', esc: 1.6 });
+    } else {
+      vy = fase === 'puxa' ? lerp(214, 150, saida(kf)) : 214 + Math.sin(t * 1.3) * 2;
+      colono(vx + Math.sin(t * 1.1) * 2, vy, t * 0.4, { quem: 'voce', pose: fase === 'puxa' ? 'sobe' : 'cai', esc: 1.6, olha: 'cima' });
+      if (fase === 'puxa') for (let i = 0; i < 6; i++) { const q = (t * 1.5 + i / 6) % 1; A(1 - q, () => R(312 + hash(i, 256) * 16, vy - 30 + q * 50, 2, 2, '#5a3a2a')); }
+    }
+    const tenso = fase !== 'cai' || kf > 0.75;
+    g.strokeStyle = '#e4e6f0'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(274, topo - 12);
+    if (tenso) { g.lineTo(borda + 6, topo + 2); g.lineTo(vx, vy - 26); } else g.quadraticCurveTo(290, topo + 10, vx, vy - 26);
+    g.stroke();
+    if (tenso) A(0.5 + 0.5 * Math.sin(t * 20), () => R(borda + 3, topo, 6, 3, '#ffffff'));
+    feixe(B.lamp.x, B.lamp.y, 0.6, 140, 0.14, 0.16);
+  },
+  barracaNorte(t, k, p, kf, c) {
+    // a luz do norte: uma baliza piscando 4·1·7 e, do lado dela, a barraca de vocês, inteira, acesa por dentro
+    R(0, 0, PW, PH, '#05040c'); for (let i = 0; i < 180; i++) R(hash(i, 261) * PW, hash(i, 262) * 130, 1, 1, i % 9 ? '#8a8aa0' : '#ffffff');
+    const on = pisca417(t - c.plano_ini);
+    if (p.topo) {   // do alto da última duna: lá embaixo, só a luz
+      g.fillStyle = '#120a08'; g.beginPath(); g.moveTo(0, 150); g.quadraticCurveTo(240, 120, PW, 150); g.lineTo(PW, PH); g.lineTo(0, PH); g.fill();
+      g.fillStyle = '#1e120e'; g.beginPath(); g.moveTo(0, 230); g.quadraticCurveTo(160, 196, 300, 240); g.lineTo(300, PH); g.lineTo(0, PH); g.fill();
+      brilho(330, 168, 40, '#38e0bd', 0.15 + on * 0.85); A(0.3 + on * 0.7, () => R(329, 167, 3, 3, '#bff8ff'));
+      const V = colono(120, 226, t, { quem: 'voce', esc: 1.8, pose: 'parado' }); colono(170, 232, t, { quem: 'vinny', esc: 1.8, pose: 'parado', fase: 1 });
+      feixe(V.lamp.x, V.lamp.y, 0.35, 200, 0.12, 0.12); vento(t, 30, 0.6, '#5a4040'); return;
+    }
+    g.fillStyle = '#1a100c'; g.beginPath(); g.moveTo(0, 168); g.quadraticCurveTo(240, 150, PW, 170); g.lineTo(PW, PH); g.lineTo(0, PH); g.fill();
+    for (let i = 0; i < 60; i++) A(0.5, () => R(hash(i, 263) * PW, 172 + hash(i, 264) * 100, 4, 1, '#2a1812'));
+    const tx = 240, ty = 222, bx = 362, by = 218;
+    if (!p.soBaliza) {
+      const dim = p.quieto ? 0.45 + 0.1 * Math.sin(t * 2) : 1, luzDentro = 0.85 * dim;
+      brilho(tx, ty - 30, 120, '#ffcf80', 0.25 * luzDentro);
+      g.fillStyle = '#c8b694'; g.beginPath(); g.ellipse(tx, ty, 74, 58, 0, Math.PI, 0); g.fill();
+      A(luzDentro, () => { const gl = g.createRadialGradient(tx, ty - 26, 4, tx, ty - 20, 70); gl.addColorStop(0, '#ffe8b0'); gl.addColorStop(1, 'rgba(232,200,140,0)'); g.fillStyle = gl; g.beginPath(); g.ellipse(tx, ty, 74, 58, 0, Math.PI, 0); g.fill(); });
+      for (let i = 1; i < 4; i++) { g.strokeStyle = '#8a7a5e'; g.lineWidth = 1; g.beginPath(); g.ellipse(tx, ty, 74 * i / 4, 58, 0, Math.PI, 0); g.stroke(); }
+      R(tx - 70, ty - 2, 140, 3, '#6a5a44');
+      // o remendo de fita na costura do teto (o furo do sol 12)
+      for (let i = 0; i < 3; i++) R(tx - 30 - i * 2, ty - 50 + i * 3, 22 + i * 3, 3, '#9aa0b5');
+      if (p.remendo) { A(0.6 + 0.4 * Math.sin(t * 4), () => { g.strokeStyle = COR.ouro; g.setLineDash([3, 2]); g.strokeRect(tx - 40, ty - 58, 46, 20); g.setLineDash([]); }); rotulo('REMENDO · SOL 12', tx - 20, ty - 72, COR.ouro, 13); }
+      if (p.sombras) {   // duas sombras sentadas na lona, a lanterna entre elas
+        const sombra = (sx, fala, alt) => { A(0.55 * dim, () => { const bob = fala ? Math.abs(Math.sin(t * 7)) * 1.5 : 0; g.fillStyle = '#3a2418'; g.beginPath(); g.ellipse(sx, ty - 14 - alt * 0.4, 13, 16 + alt * 0.4, 0, 0, Math.PI * 2); g.fill(); circ(sx, ty - 36 - alt - bob, 9, '#3a2418'); }); };
+        const lev = p.levanta ? saida(clamp(kf * 1.4)) : 0;
+        sombra(tx - 28, p.fala === 'batata', 0);
+        sombra(lerp(tx + 30, tx + 6, lev), p.fala === 'vinny', lev * 16);
+        A(0.8 * dim, () => R(tx - 2, ty - 46, 4, 6, '#fff4c2'));
+        if (p.levanta && kf > 0.75) { const z = clamp((kf - 0.75) * 4); R(tx - 1, ty - 40 * z, 2, 40 * z, '#fff8d8'); brilho(tx, ty - 20, 18 * z, '#fff4c2', 0.6 * z); }
+      }
+      if (p.piso) { const a = clamp((t - c.inicio - 0.8) / 1); R(tx - 74, ty, 148, 6, '#3a3352'); R(tx - 74, ty, 148, 1, '#9aa0b5'); A(a, () => { g.strokeStyle = COR.ouro; g.setLineDash([3, 2]); g.strokeRect(tx - 80, ty - 4, 160, 14); g.setLineDash([]); }); if (a > 0.5) rotulo('PISO · INTEIRO', tx, ty + 26, COR.ouro, 14); }
+      if (p.surge) A(clamp(1 - (t - c.inicio - 0.6) * 0.7), () => R(0, 0, PW, PH, '#05040c'));
+    }
+    // a baliza: a mesma das duas que vocês trouxeram, piscando no ritmo das batidas
+    seg({ x: bx, y: by + 4 }, { x: bx, y: by - 36 }, 2, '#9aa0b5'); R(bx - 4, by - 42, 8, 6, '#6b6f86');
+    circ(bx, by - 44, 4, on ? '#bff8ff' : '#1e4a4a'); if (on) brilho(bx, by - 44, 40, '#38e0bd', 0.9);
+    if (p.soBaliza && !p.compara) rotulo('4 · 1 · 7', bx, by - 74, '#38e0bd', 18);
+    if (p.compara) {
+      const caixa = (x, txt, aceso, cor) => { R(x - 70, 20, 140, 70, '#0d0b16'); R(x - 70, 20, 140, 2, cor); seg({ x, y: 80 }, { x, y: 50 }, 2, '#9aa0b5'); circ(x, 46, 4, aceso ? cor : '#2a2a2a'); if (aceso) brilho(x, 46, 20, cor, 0.7); rotulo(txt, x, 108, cor, 17); };
+      caixa(120, 'SUL · A CADA 2 s', Math.floor(t) % 2 === 0, '#ffe58a'); caixa(360, 'NORTE · 4 · 1 · 7', on, '#38e0bd');
+    }
+    // vocês dois, de costas, olhando
+    const V = colono(70, 300, t, { quem: 'voce', esc: 2.4, costas: true }); colono(130, 306, t, { quem: 'vinny', esc: 2.4, costas: true, fase: 1 });
+    feixe(V.lamp.x, V.lamp.y, p.piso ? 0.2 : -0.3, 220, 0.1, p.piso ? 0.22 : 0.1);
+    vento(t, 26, 0.5, '#5a4040');
   },
   pergunta(t, k, p, kf, c) {
     R(0, 0, PW, PH, '#07060c');
@@ -2090,6 +2428,14 @@ const FOCOS = {
     ceu: [240, 70, 1.5, 'estrelas', 'vento', 'marte', 'frio'], norte: [388, 160, 2.3, 'horizonte', 'pisca', 'norte', 'sete', 'longe'], marcas: [340, 206, 1.8, 'marcas', 'zigue'] },
   poco: { geral: [240, 135, 1], duo: [276, 122, 1.4], voce: [262, 106, 1.6] },
   saida: { geral: [240, 135, 1] },
+  // Parte 6
+  pegadas: { geral: [240, 135, 1], perto: [240, 180, 1.8, 'bota', 'pegada', 'encaixa', 'calcanhar', 'remendo', 'sola', 'fita', 'desgaste'], longe: [240, 80, 1.6, 'norte', 'luz', 'longe'], trilhas: [240, 170, 1.3, 'trilhas', 'duas', 'outra', 'tamanho', 'pegadas'] },
+  chave: { geral: [240, 135, 1], chave: [270, 170, 1.8, 'chave', 'inglesa', 'luva'], mao: [220, 160, 1.5, 'bater', 'areia', 'tique', 'você'] },
+  fobos: { geral: [240, 135, 1], lua: [240, 100, 1.5, 'lua', 'fobos', 'oeste', 'torta', 'rápida', 'paradoxo'], dupla: [238, 214, 1.8, 'vocês', 'cabo', 'pegada', 'andam'] },
+  corrida: { geral: [240, 135, 1], voce: [305, 190, 1.8, 'você', 'corre', 'alegria'], cabo: [255, 200, 1.6, 'cabo', 'estica', 'batata'] },
+  vala: { geral: [240, 135, 1], voce: [318, 190, 1.7, 'você', 'pendurado', 'parede', 'chão', 'pé', 'vala'], batata: [262, 104, 1.8, 'batata', 'segura', 'braços', 'puxa', 'palmo'] },
+  barracaNorte: { geral: [240, 135, 1], barraca: [240, 188, 1.7, 'barraca', 'lona', 'sombras', 'lanterna', 'dentro', 'voz', 'zíper', 'sentadas', 'quieto'], baliza: [362, 186, 2.0, 'baliza', 'pisca', 'quatro', 'sete', 'luz'],
+    teto: [228, 176, 2.2, 'remendo', 'fita', 'costura', 'teto'], piso: [240, 228, 2.0, 'piso', 'inteiro', 'base'] },
   trajeVazio: { geral: [240, 135, 1], visor: [212, 82, 2.0, 'visor', 'ninguém', 'escuro', 'dentro', 'vazio'], nome: [227, 128, 2.2, 'peito', 'faixa', 'nome', 'verde', 'vinny'],
     pulso: [330, 124, 2.3, 'pulso', 'relógio', 'hora', 'duas', 'parado'] },
 };
@@ -2249,7 +2595,57 @@ function desenhar(t) {
   if (escuro > 0) { ctx.fillStyle = `rgba(0,0,0,${escuro})`; ctx.fillRect(0, 0, W, H); }
 }
 // thumb do YouTube: o cenário do instante t, sem legenda nem HUD, com o selo da parte e uma frase curta
+// thumbs desenhadas à mão (estilo "clique": um foco grande, contraste alto, círculo + seta, 2-3 palavras),
+// sem enganar: tudo o que aparece acontece na parte
+const THUMBS = {
+  6(frase) {
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; POS = [];
+    const gr = g.createLinearGradient(0, 0, 0, PH); gr.addColorStop(0, '#040310'); gr.addColorStop(0.62, '#1a1030'); gr.addColorStop(1, '#2a1410'); g.fillStyle = gr; g.fillRect(0, 0, PW, PH);
+    for (let i = 0; i < 220; i++) R(hash(i, 301) * PW, hash(i, 302) * 170, 1, 1, i % 7 ? '#9a9ab8' : '#ffffff');
+    g.fillStyle = '#1e120e'; g.beginPath(); g.moveTo(0, 196); g.quadraticCurveTo(260, 176, PW, 192); g.lineTo(PW, PH); g.lineTo(0, PH); g.fill();
+    // a barraca acesa por dentro, grande
+    const tx = 300, ty = 236;
+    brilho(tx, ty - 50, 210, '#ffb050', 0.55);
+    g.fillStyle = '#f0dcae'; g.beginPath(); g.ellipse(tx, ty, 118, 98, 0, Math.PI, 0); g.fill();
+    const gl = g.createRadialGradient(tx, ty - 40, 6, tx, ty - 30, 120); gl.addColorStop(0, '#fff6d8'); gl.addColorStop(1, 'rgba(240,200,130,0)');
+    g.fillStyle = gl; g.beginPath(); g.ellipse(tx, ty, 118, 98, 0, Math.PI, 0); g.fill();
+    for (let i = 1; i < 4; i++) { g.strokeStyle = '#a08860'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(tx, ty, 118 * i / 4, 98, 0, Math.PI, 0); g.stroke(); }
+    for (let i = 0; i < 3; i++) R(tx - 54 - i * 2, ty - 86 + i * 4, 30 + i * 4, 4, '#8a90a8');   // o remendo
+    R(tx - 116, ty - 2, 232, 6, '#3a3352');
+    // as sombras: uma sentada, outra DE PÉ vindo para o zíper
+    g.fillStyle = 'rgba(40,20,12,0.82)';
+    g.beginPath(); g.ellipse(tx - 52, ty - 24, 18, 24, 0, 0, Math.PI * 2); g.fill(); circ(tx - 52, ty - 56, 12, 'rgba(40,20,12,0.82)');
+    g.beginPath(); g.ellipse(tx + 14, ty - 36, 16, 33, 0, 0, Math.PI * 2); g.fill(); circ(tx + 14, ty - 76, 12, 'rgba(40,20,12,0.82)');
+    seg({ x: tx + 2, y: ty - 58 }, { x: tx - 6, y: ty - 34 }, 6, 'rgba(40,20,12,0.82)');   // o braço indo para o zíper
+    R(tx - 9, ty - 60, 2, 58, '#fffbe8'); brilho(tx - 8, ty - 30, 26, '#fff4c2', 0.8);   // o zíper abrindo
+    // a baliza 4·1·7
+    seg({ x: 440, y: ty + 4 }, { x: 440, y: ty - 46 }, 3, '#9aa0b5'); circ(440, ty - 50, 5, '#c8fff6'); brilho(440, ty - 50, 60, '#38e0bd', 1);
+    // você (VinnY) em primeiro plano: o capacete enorme, gelo na borda do visor, a barraca refletida
+    capacete(84, 186, 3.6, '#4ed37a', 1, 0);
+    for (let i = 0; i < 120; i++) { const a = hash(i, 303) * Math.PI * 2, r = 0.78 + hash(i, 304) * 0.22; A(0.85, () => R(84 + 3.6 * 8 + Math.cos(a) * 3.6 * 14 * r, 186 + 3.6 * 2 + Math.sin(a) * 3.6 * 16 * r, 2, 2, '#eaf8ff')); }
+    brilho(84 + 3.6 * 11, 186 - 6, 20, '#ffb050', 0.9); R(84 + 3.6 * 11 - 4, 186 - 8, 8, 4, '#ffe0a0');
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(px, 0, 0, PW, PH, 0, 0, W, H);
+    const vg = ctx.createRadialGradient(W * 0.6, H * 0.6, H * 0.25, W / 2, H / 2, H * 1.05);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.7)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    // círculo vermelho na sombra de pé + seta saindo do texto
+    const sx = (tx + 12) * ESC, sy = (ty - 50) * ESC;
+    ctx.save(); ctx.strokeStyle = '#ff2b3a'; ctx.lineWidth = 16; ctx.shadowColor = '#000'; ctx.shadowBlur = 18;
+    ctx.beginPath(); ctx.ellipse(sx, sy, 140, 190, -0.08, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 18; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(1560, 380); ctx.quadraticCurveTo(1500, 520, sx + 150, sy - 40); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(sx + 150, sy - 40); ctx.lineTo(sx + 200, sy - 100); ctx.moveTo(sx + 150, sy - 40); ctx.lineTo(sx + 230, sy - 20); ctx.stroke();
+    ctx.restore();
+    const linhas = (frase || 'SOMOS NÓS?!').split('|');
+    linhas.forEach((l, i) => T(l, 1420, 150 + i * 160, 140, i ? '#ffffff' : COR.ouro, { maxW: 900 }));
+    ctx.fillStyle = COR.ouro; ctx.fillRect(60, 60, 380, 110); ctx.fillStyle = '#05040a'; ctx.fillRect(70, 70, 360, 90);
+    T('PARTE 6', 250, 117, 50, COR.ouro, { borda: false });
+    T('EXPEDIÇÃO NORTE', W / 2 + 300, H - 70, 46, COR.ciano, { maxW: W * 0.6 });
+    return tela.toDataURL('image/png');
+  },
+};
 function thumb(t, parte, frase) {
+  if (THUMBS[parte]) return THUMBS[parte](frase);
   const c = cenaEm(t);
   const k = clamp((t - c.plano_ini) / Math.max(0.1, c.plano_fim - c.plano_ini)), kf = clamp((t - c.inicio) / Math.max(0.1, c.fim - c.inicio));
   POS = []; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;

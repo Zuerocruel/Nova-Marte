@@ -1,0 +1,1115 @@
+{
+ "parte": 6,
+ "titulo": "As pegadas que vêm do norte",
+ "voce": "VinnY",
+ "parceiro": "Batata",
+ "_leia": "Escolha do público na Parte 5 (comentários do YouTube, 5/12): NORTE 2 x 0 LAGO (@Eh_o_Dg 'Vamos atrás das pegadas', @batata_fofo75 'Segue as pegadas'). Entrou a teoria do @batata_fofo75 (o Batata): 'estamos presos em um paradoxo, o que estamos vivendo já aconteceu e ao mesmo tempo não aconteceu', dita pelo Batata no bloco fobos. Você é o VinnY (parte par): faixa verde; o Batata é o laranja. Ninguém tira o traje. Mesma voz e mesmos ajustes da Parte 5 rodada 4 (Gemini sem ruído final, 1,0x, colonos com etiqueta constante). Falas com 'radio': true e etiqueta [muffled] são as vozes de DENTRO da barraca (a primeira noite, Parte 1). Cenas marcadas com '_nova' em p ainda não existem no longo.js: são desenhadas só depois do roteiro aprovado.",
+ "ritmo": "tenso",
+ "estabilidade": 0.0,
+ "voz_motor": "gemini",
+ "velocidade": 1.0,
+ "tempo_mult": 1.0,
+ "pausa_mult": 1.0,
+ "alonga_pausas": 1.3,
+ "emocao_colonos": false,
+ "mix_limpo": true,
+ "alien": true,
+ "sem_esticar": true,
+ "estilo_colonos": "tense, low voice",
+ "campos": {
+  "relogio_motivo": "02:24: a hora parada no traje vazio vira, com o cilindro dele, a hora exata em que o ar de vocês acaba; o tique a cada 7 s; a baliza que pisca 4·1·7",
+  "plantado": "A chave inglesa que você pega da luva do traje vazio (no fim, você entende que pode ser o tique). O remendo de fita na sola esquerda (a pegada encaixa). A bolsinha térmica da semente, que volta para o seu visor. O caderno que já vem escrito",
+  "anomalia": "As pegadas não vão para o norte: vêm de lá. Alguém saiu da luz com as suas botas e deixou o seu traje na beira da claraboia",
+  "fatos_reais": [
+   "Marte perdeu o campo magnético global há uns 4 bilhões de anos: bússola não serve para achar o norte",
+   "Marte é menor, então o horizonte de quem está de pé fica a uns 3,4 km (na Terra, uns 4,7 km)",
+   "A respiração quente e úmida congela na hora num vidro muito frio; por isso visores de traje têm aquecimento",
+   "Fobos dá a volta em Marte em 7 h 39 min, mais rápido que o planeta gira: vista do chão, nasce no oeste e se põe no leste",
+   "Com pouco oxigênio (hipóxia), vem uma euforia perigosa; pilotos treinam em câmara de altitude para reconhecer"
+  ],
+  "loops": [
+   "Quem saiu da luz do norte com as botas do VinnY e deixou o traje dele na claraboia",
+   "Por que a barraca, que ficou 27 km ao sul e virou trenó, está inteira no norte",
+   "Quem são as duas sombras dentro da barraca, falando com as vozes da primeira noite",
+   "O tique da primeira noite: foi o VinnY, com a chave inglesa?",
+   "Quem escreveu 'NÃO ABRE A BARRACA' na letra do Batata",
+   "A baliza que pisca 4·1·7; o segundo sinal do norte da Vega; a terceira sombra; o 23:31"
+  ],
+  "cruzamento": "Nenhum novo. A colônia ainda não decidiu o resgate nos Shorts",
+  "twist": "A luz do norte é uma baliza da colônia piscando 4·1·7, do lado da barraca de vocês, inteira e com piso, como era na primeira noite. Lá dentro, duas sombras fazem o inventário da Parte 1 com as vozes do Batata e do VinnY. O VinnY percebe que a chave inglesa do traje vazio pode ser o tique que eles ouviram naquela noite. O caderno, de novo já escrito: NÃO ABRE A BARRACA. Uma sombra se levanta e vem até o zíper",
+  "pergunta": "Você abre a barraca e encara quem está lá dentro, ou obedece o caderno, ajoelha na areia e bate a cada sete segundos?",
+  "referencias": "Técnicas (não histórias): Dark e Predestination (o laço em que você causa o que te assustou), The Thing (a dúvida sobre quem é quem). Fio em três degraus: a pegada que encaixa, as pegadas que vêm do norte, as vozes da primeira noite."
+ },
+ "checklist": [
+  "Primeira frase com horário exato e evento acontecendo (SOL 15 · 00:31, o Batata te olhando e o gelo no seu visor)",
+  "Prazo concreto até 4% (cego em 20 min; ar até 01:40, que vira 02:24)",
+  "Plantado no começo volta no fim (a chave inglesa vira o tique; o caderno já escrito; a hora 02:24)",
+  "6 loops abertos; a barraca e as sombras ficam para a Parte 7",
+  "5 fatos reais (bússola, horizonte, gelo no visor, Fobos, euforia da hipóxia)",
+  "Virada a cada ~60 s (10 blocos); clímax físico (a vala, o cabo) com o perigo vindo de você mesmo",
+  "Respiro: o buraco da fechadura, o vasinho no calor da mochila, a lua que anda de ré",
+  "2ª pessoa (você é o VinnY), sem metalinguagem; ninguém tira o traje; sem morte",
+  "Pergunta de duas opções no fim e na descrição (ABRIR A BARRACA ou BATER A CADA SETE SEGUNDOS)",
+  "Nada do vídeo de referência",
+  "Bate com a bíblia: 2 balizas, barraca de 2 lugares, 3 cilindros de 2 kg, piso virou trenó na Parte 2; nada muda nos Shorts"
+ ],
+ "blocos": [
+  {
+   "id": "gancho",
+   "nome": "O GELO DO LADO DE DENTRO",
+   "falas": [
+    {
+     "t": "[tense] Sol quinze. [short pause] Meia-noite e trinta e um.",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "fita2": true,
+      "olhar": true
+     },
+     "r": "SOL 15 · 00:31",
+     "h": {
+      "o2": "1 H 09",
+      "temp": -80,
+      "sinal": 0
+     },
+     "pausa": 0.2
+    },
+    {
+     "t": "[uneasy] O Batata está te olhando. [pause] Parado. Sem piscar.",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "fita2": true,
+      "olhar": true
+     }
+    },
+    {
+     "t": "[terrified whisper] Batata... [pause] por que você tá me olhando assim?",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "fita2": true
+     },
+     "voz": "vinny",
+     "intercom": true
+    },
+    {
+     "t": "[whispers] Aí você vê. [pause] A borda do seu visor está ficando branca. [short pause] Por dentro.",
+     "c": "embacado",
+     "p": {
+      "gelo": 0.2
+     },
+     "revela": true
+    },
+    {
+     "t": "[tense] Gelo. [pause] O mesmo gelo do traje vazio.",
+     "c": "trajeVazio",
+     "p": {
+      "visor": true,
+      "gelo": true
+     }
+    },
+    {
+     "t": "[urgent] A sua respiração está congelando no vidro. [short pause] Em vinte minutos, você não enxerga mais nada.",
+     "c": "embacado",
+     "p": {
+      "gelo": 0.35
+     }
+    },
+    {
+     "t": "[quietly] E o ar dos dois trajes acaba à uma e quarenta. [pause] Uma hora e nove minutos.",
+     "c": "item",
+     "p": {
+      "item": "cilindro",
+      "n": 2,
+      "rotulo": "AR ATÉ 01:40"
+     }
+    },
+    {
+     "t": "[uneasy] No horizonte, a luz do norte pisca. [short pause] A cada sete segundos.",
+     "c": "borda",
+     "p": {
+      "marcas": true,
+      "luzNorte": true
+     }
+    },
+    {
+     "t": "[tense] E do traje vazio saem duas trilhas de pegadas. [pause] Uma tem o talho em V da bota do Batata.",
+     "c": "borda",
+     "p": {
+      "marcas": true,
+      "luzNorte": true,
+      "pegadaV": true
+     }
+    },
+    {
+     "t": "[whispers] A outra... [long pause] é do tamanho da sua.",
+     "c": "pegadas",
+     "p": {
+      "par": true
+     },
+     "pausa": 0.6
+    }
+   ]
+  },
+  {
+   "id": "cilindro",
+   "nome": "O AR DO TRAJE VAZIO",
+   "falas": [
+    {
+     "t": "[tense, low voice] Uma hora e nove de ar, VinnY. [pause] A luz está longe. A gente não chega.",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "fita2": true
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[quietly] Você olha para o traje vazio, caído de lado na poeira. [pause] Nas costas dele, um cilindro.",
+     "c": "trajeVazio",
+     "p": {
+      "tomba": true
+     }
+    },
+    {
+     "t": "[tense] O ponteiro está no meio. [short pause] Quase uma hora de ar.",
+     "c": "item",
+     "p": {
+      "item": "cilindro",
+      "n": 1,
+      "rotulo": "O2 · MEIO"
+     }
+    },
+    {
+     "t": "[uneasy] É o ar de um traje com o seu nome. [pause] Para continuar respirando, você vai ter que pegar.",
+     "c": "trajeVazio",
+     "p": {
+      "nome": true
+     }
+    },
+    {
+     "t": "[calm] O Batata divide a mangueira. Metade para cada traje. [short pause] E vocês esperam o ponteiro subir.",
+     "c": "recarga",
+     "p": {
+      "ambos": true,
+      "de": 20,
+      "ate": 38
+     }
+    },
+    {
+     "t": "[focused] Ele refaz a conta no caderno.",
+     "c": "caderno",
+     "p": {
+      "linhas": [
+       "SOL 15 · 00:38",
+       "AR: + CILINDRO DELE"
+      ]
+     },
+     "r": "SOL 15 · 00:38"
+    },
+    {
+     "t": "[whispers] Com o ar do traje vazio, o ar de vocês agora acaba às... [long pause] duas e vinte e quatro.",
+     "c": "caderno",
+     "p": {
+      "linhas": [
+       "SOL 15 · 00:38",
+       "AR: + CILINDRO DELE",
+       "ACABA 02:24"
+      ]
+     },
+     "h": {
+      "o2": "1 H 46"
+     },
+     "revela": true
+    },
+    {
+     "t": "[scared] A hora parada no relógio dele.",
+     "c": "trajeVazio",
+     "p": {
+      "nome": true,
+      "hora": true
+     }
+    },
+    {
+     "t": "[tense, low voice] Agora a gente tem ar para chegar lá. [pause] E só para chegar.",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "fita2": true
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[quietly] Antes de ir, você pega a chave inglesa encostada na luva dele. [pause] Sem saber direito por quê.",
+     "c": "chave",
+     "p": {}
+    },
+    {
+     "t": "[determined] Vasinho no cinto. Cabo no gancho. [short pause] Vocês vão para o norte.",
+     "c": "caminhada",
+     "p": {
+      "noite": true,
+      "cabo": true
+     },
+     "pausa": 0.6
+    }
+   ]
+  },
+  {
+   "id": "bussola",
+   "nome": "O NORTE SEM BÚSSOLA",
+   "falas": [
+    {
+     "t": "[focused] Andar de noite em Marte tem uma regra. [pause] Não confie na bússola.",
+     "c": "caminhada",
+     "p": {
+      "noite": true,
+      "cabo": true
+     },
+     "r": "SOL 15 · 00:44",
+     "h": {
+      "o2": "1 H 40"
+     }
+    },
+    {
+     "t": "[calm] Marte perdeu o seu campo magnético há uns quatro bilhões de anos. [pause] Lá, a agulha de uma bússola não aponta para lugar nenhum.",
+     "c": "fato",
+     "p": {
+      "fato": "bussola"
+     }
+    },
+    {
+     "t": "[quietly] Para achar o norte, você teria que ler as estrelas. [pause] Hoje não precisa. As pegadas mostram o caminho.",
+     "c": "trilha",
+     "p": {
+      "noite": true,
+      "pegadas": true
+     }
+    },
+    {
+     "t": "[uneasy] Você põe a bota em cima da primeira pegada do tamanho da sua. [long pause] Encaixa. Exatamente.",
+     "c": "pegadas",
+     "p": {
+      "encaixa": true
+     },
+     "revela": true
+    },
+    {
+     "t": "[scared] O mesmo desgaste no calcanhar. [pause] O mesmo remendo de fita na sola esquerda. [short pause] O remendo que você colou no sol doze.",
+     "c": "pegadas",
+     "p": {
+      "encaixa": true,
+      "remendo": true
+     }
+    },
+    {
+     "t": "[scared, shaky] Batata... [pause] eu já andei aqui.",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "fita2": true
+     },
+     "voz": "vinny",
+     "intercom": true
+    },
+    {
+     "t": "[tense, low voice] Não andou, VinnY. [pause] Eu estava do seu lado o tempo todo.",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "fita2": true
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[whispers] Então quem andou aqui... [long pause] estava com as suas botas.",
+     "c": "trilha",
+     "p": {
+      "noite": true,
+      "pegadas": true
+     },
+     "pausa": 0.6
+    }
+   ]
+  },
+  {
+   "id": "horizonte",
+   "nome": "TRÊS QUILÔMETROS E MEIO",
+   "falas": [
+    {
+     "t": "[focused] O Batata para. [short pause] Estica o braço e mede a luz com o polegar.",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "fita2": true,
+      "mede": true
+     }
+    },
+    {
+     "t": "[focused, low voice] Se aquela luz está no chão, VinnY... [pause] ela está a menos de três quilômetros e meio.",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "fita2": true
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[calm] Marte é menor que a Terra, então o chão curva mais rápido. [pause] Para quem está de pé, o horizonte fica a uns três quilômetros e meio. [short pause] Na Terra, quase cinco.",
+     "c": "fato",
+     "p": {
+      "fato": "horizonte"
+     }
+    },
+    {
+     "t": "[determined] Três quilômetros e meio. [short pause] Uma hora e quarenta de ar. [pause] Dá.",
+     "c": "item",
+     "p": {
+      "item": "cilindro",
+      "n": 2,
+      "rotulo": "3,5 KM · 1 H 40"
+     }
+    },
+    {
+     "t": "[quietly] Dá... [pause] se ninguém correr.",
+     "c": "caminhada",
+     "p": {
+      "noite": true,
+      "cabo": true
+     },
+     "pausa": 0.6
+    }
+   ]
+  },
+  {
+   "id": "visor",
+   "nome": "CEGO EM MARTE",
+   "falas": [
+    {
+     "t": "[urgent] Quinhentos metros depois, o gelo fecha o canto do seu visor. [pause] Depois o meio.",
+     "c": "embacado",
+     "p": {
+      "gelo": 0.7
+     },
+     "r": "SOL 15 · 00:53",
+     "h": {
+      "o2": "1 H 31"
+     }
+    },
+    {
+     "t": "[tense] Você esfrega a luva no vidro. [short pause] Não adianta. O gelo está do lado de dentro.",
+     "c": "embacado",
+     "p": {
+      "gelo": 0.75,
+      "luva": true
+     }
+    },
+    {
+     "t": "[calm] O ar que você solta é quente e úmido. [pause] Quando encosta num vidro a oitenta abaixo de zero, a água vira gelo na hora. [short pause] O aquecedor do visor devia impedir isso. O seu parou.",
+     "c": "fato",
+     "p": {
+      "fato": "orvalho"
+     }
+    },
+    {
+     "t": "[scared] Você está ficando cego. [pause] Em Marte. De noite.",
+     "c": "embacado",
+     "p": {
+      "gelo": 0.9
+     }
+    },
+    {
+     "t": "[focused, low voice] Fica parado. [short pause] Olha para mim.",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "fita2": true
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[softly] Ele descola do próprio visor a bolsinha térmica da semente. [pause] A que você deu para ele na escada.",
+     "c": "fita",
+     "p": {
+      "bolsa": true,
+      "descola": true
+     }
+    },
+    {
+     "t": "[quietly] E prende com fita no seu. [short pause] Bem na frente dos seus olhos.",
+     "c": "fita",
+     "p": {
+      "sua": true,
+      "semTrinca": true,
+      "bolsa": true,
+      "gelo": true
+     }
+    },
+    {
+     "t": "[calm] O calor abre um círculo no gelo. [short pause] Do tamanho de uma moeda. [pause] Dá para ver a luz.",
+     "c": "embacado",
+     "p": {
+      "gelo": 0.9,
+      "furo": true
+     }
+    },
+    {
+     "t": "[nervous laugh, breathless] Agora eu tô vendo Marte pelo buraco da fechadura.",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "bolsaVoce": true
+     },
+     "voz": "vinny",
+     "intercom": true
+    },
+    {
+     "t": "[softly] E a semente? [pause] Você encosta o vasinho na saída de calor da mochila. [short pause] O lugar mais quente que sobrou.",
+     "c": "semente",
+     "p": {
+      "noite": true,
+      "mochila": true
+     },
+     "pausa": 0.6
+    }
+   ]
+  },
+  {
+   "id": "fobos",
+   "nome": "A LUA QUE ANDA DE RÉ",
+   "falas": [
+    {
+     "t": "[softly] Vocês andam. Ligados pelo cabo. [pause] Pé na pegada. Pé na pegada.",
+     "c": "caminhada",
+     "p": {
+      "noite": true,
+      "cabo": true
+     },
+     "r": "SOL 15 · 01:02",
+     "h": {
+      "o2": "1 H 22"
+     }
+    },
+    {
+     "t": "[quietly] No oeste, uma lua pequena sobe. [short pause] Torta. Rápida.",
+     "c": "fobos",
+     "p": {}
+    },
+    {
+     "t": "[calm] É Fobos. Ela dá a volta em Marte em sete horas e meia, mais rápido do que o planeta gira. [pause] Por isso, vista do chão, ela nasce no oeste e se põe no leste. [short pause] Ao contrário de tudo.",
+     "c": "fato",
+     "p": {
+      "fato": "fobos"
+     }
+    },
+    {
+     "t": "[weak laugh] Até a lua daqui anda de ré.",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "bolsaVoce": true
+     },
+     "voz": "vinny",
+     "intercom": true
+    },
+    {
+     "t": "[quietly, low voice] Não é só a lua, VinnY.",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "bolsaVoce": true
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[serious, low voice] Nós estamos presos em um paradoxo. [pause] O que a gente está vivendo agora... já aconteceu. [long pause] E ao mesmo tempo não aconteceu.",
+     "c": "fobos",
+     "p": {
+      "cruza": true
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[uneasy] Você não pergunta como ele sabe. [pause] E pela primeira vez na expedição, você não tem piada.",
+     "c": "caminhada",
+     "p": {
+      "noite": true,
+      "cabo": true
+     }
+    },
+    {
+     "t": "[tense, low voice] A pegada. A voz. O cilindro. O traje. [pause] Tudo chega antes da gente.",
+     "c": "caderno",
+     "p": {
+      "linhas": [
+       "PEGADA",
+       "VOZ",
+       "CILINDRO",
+       "TRAJE",
+       "TUDO CHEGA ANTES"
+      ]
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[whispers] Você pensa no traje vazio. [long pause] Ele também chegou antes de você.",
+     "c": "trajeVazio",
+     "p": {
+      "nome": true
+     },
+     "pausa": 0.6
+    }
+   ]
+  },
+  {
+   "id": "contramao",
+   "nome": "AS PEGADAS VÊM DE LÁ",
+   "falas": [
+    {
+     "t": "[focused] No quilômetro dois, você olha para baixo pelo buraco no gelo.",
+     "c": "pegadas",
+     "p": {
+      "furo": true
+     },
+     "r": "SOL 15 · 01:21",
+     "h": {
+      "o2": "1 H 03"
+     }
+    },
+    {
+     "t": "[uneasy] E vê o que estava errado desde o começo.",
+     "c": "pegadas",
+     "p": {
+      "furo": true
+     }
+    },
+    {
+     "t": "[tense] As pegadas não vão para o norte. [long pause] Elas vêm de lá.",
+     "c": "pegadas",
+     "p": {
+      "seta": "volta"
+     },
+     "revela": true
+    },
+    {
+     "t": "[whispers] O calcanhar fica do lado da luz. [short pause] A ponta do pé, do lado do traje vazio.",
+     "c": "pegadas",
+     "p": {
+      "seta": "volta"
+     }
+    },
+    {
+     "t": "[scared] Alguém saiu daquela luz... [pause] andou três quilômetros com as suas botas... [long pause] e deixou o seu traje na beira do buraco.",
+     "c": "mapa",
+     "p": {
+      "pegadasNorte": true
+     }
+    },
+    {
+     "t": "[scared whisper] Batata... [pause] a gente está indo? [short pause] Ou a gente está voltando?",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "bolsaVoce": true
+     },
+     "voz": "vinny",
+     "intercom": true
+    },
+    {
+     "t": "[quietly] Ele não responde. [pause] Ele anota.",
+     "c": "caderno",
+     "p": {
+      "linhas": [
+       "SOL 15 · 01:21",
+       "PEGADAS: VÊM DO NORTE",
+       "INDO OU VOLTANDO?"
+      ]
+     }
+    },
+    {
+     "t": "[uneasy] E no intercom, baixinho... [pause] um tique.",
+     "c": "chao",
+     "p": {
+      "tic": true
+     },
+     "sons": [
+      {
+       "s": "tic",
+       "de": "fim",
+       "t": 0.2,
+       "vol": 0.7
+      }
+     ]
+    },
+    {
+     "t": "[whispers] A cada sete segundos. [pause] Igual ao da primeira noite, debaixo da barraca.",
+     "c": "chao",
+     "p": {
+      "tic": true,
+      "corte": true
+     },
+     "sons": [
+      {
+       "s": "tic",
+       "de": "fim",
+       "t": 0.3,
+       "vol": 0.7
+      }
+     ],
+     "pausa": 0.6
+    }
+   ]
+  },
+  {
+   "id": "corrida",
+   "nome": "CORRE, VINNY",
+   "falas": [
+    {
+     "t": "[tense] A luz está perto agora. [short pause] Um quilômetro. Talvez menos.",
+     "c": "borda",
+     "p": {
+      "luzNorte": true,
+      "perto": true
+     },
+     "r": "SOL 15 · 01:30",
+     "h": {
+      "o2": "0 H 54"
+     }
+    },
+    {
+     "t": "[uneasy] E alguma coisa em você quer correr. [pause] Uma alegria estranha. Quente. Sem motivo.",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "bolsaVoce": true,
+      "sorri": true
+     }
+    },
+    {
+     "t": "[urgent] Você corre. [short pause] O cabo estica.",
+     "c": "corrida",
+     "p": {}
+    },
+    {
+     "t": "[shouting, desperate] VinnY! [short pause] Para!",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "bolsaVoce": true
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[tense] Correndo, o corpo gasta cinco vezes mais ar. [pause] Você sabe disso. [short pause] E mesmo assim não para.",
+     "c": "item",
+     "p": {
+      "item": "cilindro",
+      "n": 1,
+      "rotulo": "x5"
+     }
+    },
+    {
+     "t": "[scared] É a hipóxia. [pause] Com pouco ar, o cérebro fica feliz justamente quando devia ter medo.",
+     "c": "fato",
+     "p": {
+      "fato": "euforia"
+     }
+    },
+    {
+     "t": "[panicked] O círculo no gelo fecha. [short pause] Você corre cego.",
+     "c": "embacado",
+     "p": {
+      "gelo": 1
+     }
+    },
+    {
+     "t": "[panicked] E o chão some debaixo do seu pé.",
+     "c": "vala",
+     "p": {},
+     "sons": [
+      {
+       "s": "batida",
+       "de": "fim",
+       "t": 0.1,
+       "vol": 0.8
+      }
+     ],
+     "revela": true
+    },
+    {
+     "t": "[tense] O cabo dá um tranco. [pause] Você fica pendurado na parede de uma vala. [short pause] Lá em cima, o Batata segura com os dois braços.",
+     "c": "vala",
+     "p": {
+      "pendura": true
+     }
+    },
+    {
+     "t": "[strained, breathless] Eu não cortei lá embaixo, VinnY. [pause] Não vou soltar aqui em cima.",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "bolsaVoce": true
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[breathless] Ele te puxa. [short pause] Um palmo. [short pause] Mais um.",
+     "c": "vala",
+     "p": {
+      "puxa": true
+     }
+    },
+    {
+     "t": "[quietly] Na beira da vala, deitado, você entende. [pause] Esta noite o perigo nunca foi Marte. [long pause] Era você, correndo.",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "bolsaVoce": true,
+      "deitado": true
+     }
+    },
+    {
+     "t": "[softly] A respiração acalma. [short pause] E o círculo no gelo volta a abrir.",
+     "c": "embacado",
+     "p": {
+      "gelo": 0.9,
+      "furo": true
+     },
+     "pausa": 0.6
+    }
+   ]
+  },
+  {
+   "id": "baliza",
+   "nome": "A LUZ DO NORTE",
+   "falas": [
+    {
+     "t": "[awed] Vocês sobem a última duna. [pause] E a luz está logo ali embaixo.",
+     "c": "barracaNorte",
+     "p": {
+      "topo": true
+     },
+     "r": "SOL 15 · 01:52",
+     "h": {
+      "o2": "0 H 32"
+     }
+    },
+    {
+     "t": "[tense] É uma baliza. [short pause] Uma baliza da Operação Marte Zero, cravada na areia.",
+     "c": "barracaNorte",
+     "p": {
+      "soBaliza": true
+     }
+    },
+    {
+     "t": "[uneasy] Igual à que vocês cravaram do lado da barraca. [pause] Vinte e sete quilômetros ao sul.",
+     "c": "barracaNorte",
+     "p": {
+      "soBaliza": true,
+      "compara": true
+     },
+     "cam": [
+      "geral",
+      "geral",
+      "geral"
+     ]
+    },
+    {
+     "t": "[whispers] Só que aquela piscava a cada dois segundos. [pause] Esta pisca... quatro. Uma. Sete.",
+     "c": "barracaNorte",
+     "p": {
+      "soBaliza": true
+     },
+     "sons": [
+      {
+       "s": "batidas417",
+       "de": "fim",
+       "t": 0.3,
+       "vol": 0.6
+      }
+     ]
+    },
+    {
+     "t": "[scared] E do lado da baliza... [long pause] uma barraca.",
+     "c": "barracaNorte",
+     "p": {
+      "surge": true
+     },
+     "revela": true
+    },
+    {
+     "t": "[tense] Barraca inflável de dois lugares. [pause] Com um remendo de fita na costura do teto.",
+     "c": "barracaNorte",
+     "p": {
+      "remendo": true
+     }
+    },
+    {
+     "t": "[whispers, low voice] É a nossa barraca, VinnY.",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "bolsaVoce": true
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[scared, shaky] Não pode ser. [pause] O piso dela virou o nosso trenó.",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "bolsaVoce": true
+     },
+     "voz": "vinny",
+     "intercom": true
+    },
+    {
+     "t": "[uneasy] Você ilumina a base da lona. [pause] A barraca tem piso. [short pause] Inteiro.",
+     "c": "barracaNorte",
+     "p": {
+      "piso": true
+     }
+    },
+    {
+     "t": "[whispers] Lá dentro, uma lanterna acesa. [long pause] E duas sombras na lona. Sentadas.",
+     "c": "barracaNorte",
+     "p": {
+      "sombras": true
+     },
+     "pausa": 0.6
+    }
+   ]
+  },
+  {
+   "id": "final",
+   "nome": "A PRIMEIRA NOITE",
+   "falas": [
+    {
+     "t": "[whispers] E alguém lá dentro conta em voz alta.",
+     "c": "barracaNorte",
+     "p": {
+      "sombras": true
+     },
+     "r": "SOL 15 · 01:58",
+     "h": {
+      "o2": "0 H 26"
+     }
+    },
+    {
+     "t": "[muffled, calm] Oxigênio. [short pause] Três cilindros de dois quilos. [short pause] Seis quilos.",
+     "c": "barracaNorte",
+     "p": {
+      "sombras": true,
+      "fala": "batata"
+     },
+     "voz": "batata",
+     "radio": true
+    },
+    {
+     "t": "[scared] É a voz do Batata. [pause] Fazendo o inventário da primeira noite.",
+     "c": "barraca",
+     "p": {
+      "luz": 1,
+      "caderno": true,
+      "flash": true
+     }
+    },
+    {
+     "t": "[tense] O Batata do seu lado está de boca fechada. [pause] A luva dele aperta o seu braço.",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "bolsaVoce": true
+     }
+    },
+    {
+     "t": "[muffled, nervous laugh] Seis quilos de ar... [short pause] e nenhum de chocolate.",
+     "c": "barracaNorte",
+     "p": {
+      "sombras": true,
+      "fala": "vinny"
+     },
+     "voz": "vinny",
+     "radio": true
+    },
+    {
+     "t": "[whispers] É a sua voz. [pause] A sua piada. [long pause] Você lembra de ter feito essa piada. Quatro sóis atrás.",
+     "c": "barracaNorte",
+     "p": {
+      "sombras": true
+     }
+    },
+    {
+     "t": "[uneasy] Aí, lá dentro, tudo fica quieto. [pause] Como ficou naquela noite.",
+     "c": "barracaNorte",
+     "p": {
+      "sombras": true,
+      "quieto": true
+     }
+    },
+    {
+     "t": "[scared] Porque naquela noite, debaixo da barraca... [long pause] alguma coisa fez tic.",
+     "c": "chao",
+     "p": {
+      "tic": true
+     },
+     "sons": [
+      {
+       "s": "tic",
+       "de": "fim",
+       "t": 0.3,
+       "vol": 0.7
+      }
+     ]
+    },
+    {
+     "t": "[whispers] Você olha para a sua luva. [pause] Para a chave inglesa do traje vazio.",
+     "c": "chave",
+     "p": {
+      "olha": true
+     }
+    },
+    {
+     "t": "[tense] E entende que, se bater na areia agora... [pause] uma vez a cada sete segundos... [long pause] o tique vai ser você.",
+     "c": "chave",
+     "p": {
+      "bate": true
+     },
+     "cam": [
+      "geral",
+      "geral",
+      "geral",
+      "geral"
+     ],
+     "sons": [
+      {
+       "s": "tic",
+       "de": "fim",
+       "t": 0.3,
+       "vol": 0.6
+      }
+     ]
+    },
+    {
+     "t": "[terrified whisper] VinnY... [pause] o caderno.",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "bolsaVoce": true
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[uneasy] O Batata abre o caderno numa página nova. [long pause] Ela já está escrita. Na letra dele.",
+     "c": "caderno",
+     "p": {
+      "vira": true,
+      "aviso": "NÃO ABRE A BARRACA",
+      "letra": "(a letra do Batata)"
+     }
+    },
+    {
+     "t": "[whispers] Não abre a barraca.",
+     "c": "caderno",
+     "p": {
+      "vira": true,
+      "aviso": "NÃO ABRE A BARRACA",
+      "letra": "(a letra do Batata)"
+     }
+    },
+    {
+     "t": "[muffled, uneasy] Batata... [pause] você ouviu isso?",
+     "c": "barracaNorte",
+     "p": {
+      "sombras": true,
+      "fala": "vinny"
+     },
+     "voz": "vinny",
+     "radio": true
+    },
+    {
+     "t": "[tense] Lá dentro, uma das sombras se levanta. [pause] E vem andando até o zíper.",
+     "c": "barracaNorte",
+     "p": {
+      "sombras": true,
+      "levanta": true
+     },
+     "sons": [
+      {
+       "s": "ziper",
+       "de": "fim",
+       "t": 0.4,
+       "vol": 0.6
+      }
+     ],
+     "revela": true
+    },
+    {
+     "t": "[serious] Você abre a barraca e encara quem está lá dentro... [pause] ou obedece o caderno, [short pause] ajoelha na areia e bate a cada sete segundos?",
+     "c": "pergunta",
+     "p": {
+      "a": "ABRIR · ENCARAR QUEM ESTÁ LÁ",
+      "b": "BATER · VIRAR O TIQUE"
+     }
+    }
+   ]
+  }
+ ]
+}
