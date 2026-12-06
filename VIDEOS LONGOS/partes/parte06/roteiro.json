@@ -59,6 +59,29 @@
    "nome": "O GELO DO LADO DE DENTRO",
    "falas": [
     {
+     "t": "[serious] Nesta parte, você é o VinnY. [short pause] O Batata está do seu lado.",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "fita2": true,
+      "apresenta": true
+     },
+     "r": "SOL 15 · 00:31",
+     "h": {
+      "o2": "1 H 09",
+      "temp": -80,
+      "sinal": 0
+     },
+     "pausa": 0.2,
+     "cam": [
+      "geral",
+      "geral",
+      "geral"
+     ]
+    },
+    {
      "t": "[tense] Sol quinze. [short pause] Meia-noite e trinta e um.",
      "c": "dupla",
      "p": {
@@ -136,7 +159,8 @@
      "c": "borda",
      "p": {
       "marcas": true,
-      "luzNorte": true
+      "luzNorte": true,
+      "caido": true
      }
     },
     {
@@ -145,7 +169,8 @@
      "p": {
       "marcas": true,
       "luzNorte": true,
-      "pegadaV": true
+      "pegadaV": true,
+      "caido": true
      }
     },
     {
@@ -747,7 +772,8 @@
      "p": {
       "item": "cilindro",
       "n": 1,
-      "rotulo": "x5"
+      "rotulo": "x5 MAIS AR",
+      "drena": true
      }
     },
     {

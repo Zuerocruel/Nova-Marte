@@ -2,7 +2,7 @@
 
 Escolha do público na Parte 5: **NORTE** (2x0 nos comentários).
 Voz: Google AI Studio (Gemini), voz reserva enquanto a ElevenLabs está sem créditos (renova em 18/12): narrador Charon, Batata Puck, VinnY Iapetus.
-Duração: 10:29 em 1,0x (saida/parte06/parte06.mp4, 511 MB).
+Duração: 10:33 em 1,0x (saida/parte06/parte06.mp4). v2: animações refinadas (queda na vala refeita) e abertura "Nesta parte, você é o VinnY" + etiqueta VOCÊ É O VINNY no canto.
 Comentário usado no roteiro: a teoria do paradoxo do @batata_fofo75 (o Batata de verdade) está no capítulo "A LUA QUE ANDA DE RÉ".
 
 ## 6 opções de título
@@ -22,7 +22,7 @@ Você segue as próprias pegadas pelo deserto de Marte, de noite, com o visor co
 Simulação de sobrevivência em segunda pessoa: uma bússola que não serve, uma lua que anda de ré e uma barraca que não podia estar ali.
 
 ▶ O QUE ACONTECE
-Sol 15, 00:31. Você é o VinnY. Do traje vazio com o seu nome saem duas trilhas de pegadas, e uma encaixa perfeitamente na sua bota, com o mesmo remendo de fita. Para ter ar, vocês tiram o cilindro do traje vazio, e a conta nova termina exatamente na hora parada no relógio dele. O seu visor congela por dentro e o Batata te devolve a bolsinha térmica da semente. No quilômetro dois, você percebe: as pegadas não vão para o norte, elas VÊM de lá. A hipóxia te faz correr, e o cabo te segura na beira de uma vala. No fim, a luz do norte é uma baliza piscando 4·1·7. Do lado dela, a barraca de vocês, inteira, com piso. E lá dentro, duas sombras fazem o inventário da primeira noite. Com as suas vozes.
+Sol 15, 00:31. Nesta parte, você é o VinnY. Do traje vazio com o seu nome saem duas trilhas de pegadas, e uma encaixa perfeitamente na sua bota, com o mesmo remendo de fita. Para ter ar, vocês tiram o cilindro do traje vazio, e a conta nova termina exatamente na hora parada no relógio dele. O seu visor congela por dentro e o Batata te devolve a bolsinha térmica da semente. No quilômetro dois, você percebe: as pegadas não vão para o norte, elas VÊM de lá. A hipóxia te faz correr, e o cabo te segura na beira de uma vala. No fim, a luz do norte é uma baliza piscando 4·1·7. Do lado dela, a barraca de vocês, inteira, com piso. E lá dentro, duas sombras fazem o inventário da primeira noite. Com as suas vozes.
 
 ❓ E VOCÊ?
 Você abre a barraca e encara quem está lá dentro, ou obedece o caderno, ajoelha na areia e bate a cada sete segundos?
@@ -43,15 +43,15 @@ Qual é a sua teoria?
 
 ⏱ CAPÍTULOS
 0:00 SOL 15 · 00:31 — O GELO DO LADO DE DENTRO
-0:54 SOL 15 · 00:31 — O AR DO TRAJE VAZIO
-1:55 SOL 15 · 00:44 — O NORTE SEM BÚSSOLA
-2:49 SOL 15 · 00:44 — TRÊS QUILÔMETROS E MEIO
-3:22 SOL 15 · 00:53 — CEGO EM MARTE
-4:30 SOL 15 · 01:02 — A LUA QUE ANDA DE RÉ
-5:45 SOL 15 · 01:21 — AS PEGADAS VÊM DE LÁ
-6:32 SOL 15 · 01:30 — CORRE, VINNY
-7:46 SOL 15 · 01:52 — A LUZ DO NORTE
-8:52 SOL 15 · 01:58 — A PRIMEIRA NOITE
+0:59 SOL 15 · 00:31 — O AR DO TRAJE VAZIO
+1:59 SOL 15 · 00:44 — O NORTE SEM BÚSSOLA
+2:54 SOL 15 · 00:44 — TRÊS QUILÔMETROS E MEIO
+3:26 SOL 15 · 00:53 — CEGO EM MARTE
+4:34 SOL 15 · 01:02 — A LUA QUE ANDA DE RÉ
+5:49 SOL 15 · 01:21 — AS PEGADAS VÊM DE LÁ
+6:36 SOL 15 · 01:30 — CORRE, VINNY
+7:51 SOL 15 · 01:52 — A LUZ DO NORTE
+8:57 SOL 15 · 01:58 — A PRIMEIRA NOITE
 
 🔬 FATOS REAIS DESTA PARTE
 • Marte perdeu o campo magnético global há uns 4 bilhões de anos: lá, bússola não serve para achar o norte.
