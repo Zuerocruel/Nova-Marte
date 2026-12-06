@@ -1,6 +1,6 @@
 # Expedição Norte · Parte 6: As pegadas que vêm do norte
 
-Você é o **VinnY** (o nome só aparece pelo rádio). Parceiro: **Batata**. Duração estimada: **9:46**.
+Você é o **VinnY** (o nome só aparece pelo rádio). Parceiro: **Batata**. Duração real: **10:29**.
 
 Voz: narrador intenso (eleven_v3, emoção entre [colchetes]); a Vega e o Batata pelo rádio. Os sons são ditos uma vez e depois agem sozinhos, nas pausas.
 
@@ -26,32 +26,32 @@ Voz: narrador intenso (eleven_v3, emoção entre [colchetes]); a Vega e o Batata
   **O BATATA ESTÁ TE OLHANDO. PARADO. SEM PISCAR.**
 - `0:09` [dupla · noite=True, trinca=True, geloVoce=True, fita2=True] SOL 15 · 00:31 **(VINNY, intercom)** — [terrified whisper] Batata... [pause] por que você tá me olhando assim?  
   **BATATA... POR QUE VOCÊ TÁ ME OLHANDO ASSIM?**
-- `0:13` [embacado · gelo=0.2] SOL 15 · 00:31 — [whispers] Aí você vê. [pause] A borda do seu visor está ficando branca. [short pause] Por dentro.  
+- `0:14` [embacado · gelo=0.2] SOL 15 · 00:31 — [whispers] Aí você vê. [pause] A borda do seu visor está ficando branca. [short pause] Por dentro.  
   **AÍ VOCÊ VÊ. A BORDA DO SEU VISOR ESTÁ FICANDO BRANCA. POR DENTRO.**
-- `0:19` [trajeVazio · visor=True, gelo=True] SOL 15 · 00:31 — [tense] Gelo. [pause] O mesmo gelo do traje vazio.  
+- `0:20` [trajeVazio · visor=True, gelo=True] SOL 15 · 00:31 — [tense] Gelo. [pause] O mesmo gelo do traje vazio.  
   **GELO. O MESMO GELO DO TRAJE VAZIO.**
-- `0:22` [embacado · gelo=0.35] SOL 15 · 00:31 — [urgent] A sua respiração está congelando no vidro. [short pause] Em vinte minutos, você não enxerga mais nada.  
+- `0:24` [embacado · gelo=0.35] SOL 15 · 00:31 — [urgent] A sua respiração está congelando no vidro. [short pause] Em vinte minutos, você não enxerga mais nada.  
   **A SUA RESPIRAÇÃO ESTÁ CONGELANDO NO VIDRO. EM VINTE MINUTOS, VOCÊ NÃO ENXERGA MAIS NADA.**
 - `0:29` [item · item=cilindro, n=2, rotulo=AR ATÉ 01:40] SOL 15 · 00:31 — [quietly] E o ar dos dois trajes acaba à uma e quarenta. [pause] Uma hora e nove minutos.  
   **E O AR DOS DOIS TRAJES ACABA À UMA E QUARENTA. UMA HORA E NOVE MINUTOS.**
-- `0:35` [borda · marcas=True, luzNorte=True] SOL 15 · 00:31 — [uneasy] No horizonte, a luz do norte pisca. [short pause] A cada sete segundos.  
+- `0:36` [borda · marcas=True, luzNorte=True] SOL 15 · 00:31 — [uneasy] No horizonte, a luz do norte pisca. [short pause] A cada sete segundos.  
   **NO HORIZONTE, A LUZ DO NORTE PISCA. A CADA SETE SEGUNDOS.**
-- `0:41` [borda · marcas=True, luzNorte=True, pegadaV=True] SOL 15 · 00:31 — [tense] E do traje vazio saem duas trilhas de pegadas. [pause] Uma tem o talho em V da bota do Batata.  
+- `0:43` [borda · marcas=True, luzNorte=True, pegadaV=True] SOL 15 · 00:31 — [tense] E do traje vazio saem duas trilhas de pegadas. [pause] Uma tem o talho em V da bota do Batata.  
   **E DO TRAJE VAZIO SAEM DUAS TRILHAS DE PEGADAS. UMA TEM O TALHO EM V DA BOTA DO BATATA.**
-- `0:48` [pegadas · par=True] SOL 15 · 00:31 — [whispers] A outra... [long pause] é do tamanho da sua.  
+- `0:50` [pegadas · par=True] SOL 15 · 00:31 — [whispers] A outra... [long pause] é do tamanho da sua.  
   **A OUTRA... É DO TAMANHO DA SUA.**
 
-### 0:52 (9%) · O AR DO TRAJE VAZIO
+### 0:54 (9%) · O AR DO TRAJE VAZIO
 
-- `0:52` [dupla · noite=True, trinca=True, geloVoce=True, fita2=True] SOL 15 · 00:31 **(BATATA, intercom)** — [tense, low voice] Uma hora e nove de ar, VinnY. [pause] A luz está longe. A gente não chega.  
+- `0:54` [dupla · noite=True, trinca=True, geloVoce=True, fita2=True] SOL 15 · 00:31 **(BATATA, intercom)** — [tense, low voice] Uma hora e nove de ar, VinnY. [pause] A luz está longe. A gente não chega.  
   **UMA HORA E NOVE DE AR, VINNY. A LUZ ESTÁ LONGE. A GENTE NÃO CHEGA.**
-- `0:58` [trajeVazio · tomba=True] SOL 15 · 00:31 — [quietly] Você olha para o traje vazio, caído de lado na poeira. [pause] Nas costas dele, um cilindro.  
+- `1:01` [trajeVazio · tomba=True] SOL 15 · 00:31 — [quietly] Você olha para o traje vazio, caído de lado na poeira. [pause] Nas costas dele, um cilindro.  
   **VOCÊ OLHA PARA O TRAJE VAZIO, CAÍDO DE LADO NA POEIRA. NAS COSTAS DELE, UM CILINDRO.**
-- `1:05` [item · item=cilindro, n=1, rotulo=O2 · MEIO] SOL 15 · 00:31 — [tense] O ponteiro está no meio. [short pause] Quase uma hora de ar.  
+- `1:08` [item · item=cilindro, n=1, rotulo=O2 · MEIO] SOL 15 · 00:31 — [tense] O ponteiro está no meio. [short pause] Quase uma hora de ar.  
   **O PONTEIRO ESTÁ NO MEIO. QUASE UMA HORA DE AR.**
-- `1:09` [trajeVazio · nome=True] SOL 15 · 00:31 — [uneasy] É o ar de um traje com o seu nome. [pause] Para continuar respirando, você vai ter que pegar.  
+- `1:12` [trajeVazio · nome=True] SOL 15 · 00:31 — [uneasy] É o ar de um traje com o seu nome. [pause] Para continuar respirando, você vai ter que pegar.  
   **É O AR DE UM TRAJE COM O SEU NOME. PARA CONTINUAR RESPIRANDO, VOCÊ VAI TER QUE PEGAR.**
-- `1:17` [recarga · ambos=True, de=20, ate=38] SOL 15 · 00:31 — [calm] O Batata divide a mangueira. Metade para cada traje. [short pause] E vocês esperam o ponteiro subir.  
+- `1:18` [recarga · ambos=True, de=20, ate=38] SOL 15 · 00:31 — [calm] O Batata divide a mangueira. Metade para cada traje. [short pause] E vocês esperam o ponteiro subir.  
   **O BATATA DIVIDE A MANGUEIRA. METADE PARA CADA TRAJE. E VOCÊS ESPERAM O PONTEIRO SUBIR.**
 - `1:24` [caderno · linhas=['SOL 15 · 00:38', 'AR: + CILINDRO DELE']] SOL 15 · 00:38 — [focused] Ele refaz a conta no caderno.  
   **ELE REFAZ A CONTA NO CADERNO.**
@@ -63,33 +63,33 @@ Voz: narrador intenso (eleven_v3, emoção entre [colchetes]); a Vega e o Batata
   **AGORA A GENTE TEM AR PARA CHEGAR LÁ. E SÓ PARA CHEGAR.**
 - `1:42` [chave] SOL 15 · 00:38 — [quietly] Antes de ir, você pega a chave inglesa encostada na luva dele. [pause] Sem saber direito por quê.  
   **ANTES DE IR, VOCÊ PEGA A CHAVE INGLESA ENCOSTADA NA LUVA DELE. SEM SABER DIREITO POR QUÊ.**
-- `1:50` [caminhada · noite=True, cabo=True] SOL 15 · 00:38 — [determined] Vasinho no cinto. Cabo no gancho. [short pause] Vocês vão para o norte.  
+- `1:49` [caminhada · noite=True, cabo=True] SOL 15 · 00:38 — [determined] Vasinho no cinto. Cabo no gancho. [short pause] Vocês vão para o norte.  
   **VASINHO NO CINTO. CABO NO GANCHO. VOCÊS VÃO PARA O NORTE.**
 
-### 1:56 (20%) · O NORTE SEM BÚSSOLA
+### 1:55 (18%) · O NORTE SEM BÚSSOLA
 
-- `1:56` [caminhada · noite=True, cabo=True] SOL 15 · 00:44 — [focused] Andar de noite em Marte tem uma regra. [pause] Não confie na bússola.  
+- `1:55` [caminhada · noite=True, cabo=True] SOL 15 · 00:44 — [focused] Andar de noite em Marte tem uma regra. [pause] Não confie na bússola.  
   **ANDAR DE NOITE EM MARTE TEM UMA REGRA. NÃO CONFIE NA BÚSSOLA.**
-- `2:01` [fato · fato=bussola] SOL 15 · 00:44 — [calm] Marte perdeu o seu campo magnético há uns quatro bilhões de anos. [pause] Lá, a agulha de uma bússola não aponta para lugar nenhum.  
+- `2:00` [fato · fato=bussola] SOL 15 · 00:44 — [calm] Marte perdeu o seu campo magnético há uns quatro bilhões de anos. [pause] Lá, a agulha de uma bússola não aponta para lugar nenhum.  
   **MARTE PERDEU O SEU CAMPO MAGNÉTICO HÁ UNS QUATRO BILHÕES DE ANOS. LÁ, A AGULHA DE UMA BÚSSOLA NÃO APONTA PARA LUGAR NENHUM.**
-- `2:11` [trilha · noite=True, pegadas=True] SOL 15 · 00:44 — [quietly] Para achar o norte, você teria que ler as estrelas. [pause] Hoje não precisa. As pegadas mostram o caminho.  
+- `2:08` [trilha · noite=True, pegadas=True] SOL 15 · 00:44 — [quietly] Para achar o norte, você teria que ler as estrelas. [pause] Hoje não precisa. As pegadas mostram o caminho.  
   **PARA ACHAR O NORTE, VOCÊ TERIA QUE LER AS ESTRELAS. HOJE NÃO PRECISA. AS PEGADAS MOSTRAM O CAMINHO.**
-- `2:19` [pegadas · encaixa=True] SOL 15 · 00:44 — [uneasy] Você põe a bota em cima da primeira pegada do tamanho da sua. [long pause] Encaixa. Exatamente.  
+- `2:16` [pegadas · encaixa=True] SOL 15 · 00:44 — [uneasy] Você põe a bota em cima da primeira pegada do tamanho da sua. [long pause] Encaixa. Exatamente.  
   **VOCÊ PÕE A BOTA EM CIMA DA PRIMEIRA PEGADA DO TAMANHO DA SUA. ENCAIXA. EXATAMENTE.**
-- `2:26` [pegadas · encaixa=True, remendo=True] SOL 15 · 00:44 — [scared] O mesmo desgaste no calcanhar. [pause] O mesmo remendo de fita na sola esquerda. [short pause] O remendo que você colou no sol doze.  
+- `2:25` [pegadas · encaixa=True, remendo=True] SOL 15 · 00:44 — [scared] O mesmo desgaste no calcanhar. [pause] O mesmo remendo de fita na sola esquerda. [short pause] O remendo que você colou no sol doze.  
   **O MESMO DESGASTE NO CALCANHAR. O MESMO REMENDO DE FITA NA SOLA ESQUERDA. O REMENDO QUE VOCÊ COLOU NO SOL DOZE.**
 - `2:35` [dupla · noite=True, trinca=True, geloVoce=True, fita2=True] SOL 15 · 00:44 **(VINNY, intercom)** — [scared, shaky] Batata... [pause] eu já andei aqui.  
   **BATATA... EU JÁ ANDEI AQUI.**
 - `2:39` [dupla · noite=True, trinca=True, geloVoce=True, fita2=True] SOL 15 · 00:44 **(BATATA, intercom)** — [tense, low voice] Não andou, VinnY. [pause] Eu estava do seu lado o tempo todo.  
   **NÃO ANDOU, VINNY. EU ESTAVA DO SEU LADO O TEMPO TODO.**
-- `2:43` [trilha · noite=True, pegadas=True] SOL 15 · 00:44 — [whispers] Então quem andou aqui... [long pause] estava com as suas botas.  
+- `2:44` [trilha · noite=True, pegadas=True] SOL 15 · 00:44 — [whispers] Então quem andou aqui... [long pause] estava com as suas botas.  
   **ENTÃO QUEM ANDOU AQUI... ESTAVA COM AS SUAS BOTAS.**
 
-### 2:50 (29%) · TRÊS QUILÔMETROS E MEIO
+### 2:49 (27%) · TRÊS QUILÔMETROS E MEIO
 
-- `2:50` [dupla · noite=True, trinca=True, geloVoce=True, fita2=True, mede=True] SOL 15 · 00:44 — [focused] O Batata para. [short pause] Estica o braço e mede a luz com o polegar.  
+- `2:49` [dupla · noite=True, trinca=True, geloVoce=True, fita2=True, mede=True] SOL 15 · 00:44 — [focused] O Batata para. [short pause] Estica o braço e mede a luz com o polegar.  
   **O BATATA PARA. ESTICA O BRAÇO E MEDE A LUZ COM O POLEGAR.**
-- `2:54` [dupla · noite=True, trinca=True, geloVoce=True, fita2=True] SOL 15 · 00:44 **(BATATA, intercom)** — [focused, low voice] Se aquela luz está no chão, VinnY... [pause] ela está a menos de três quilômetros e meio.  
+- `2:55` [dupla · noite=True, trinca=True, geloVoce=True, fita2=True] SOL 15 · 00:44 **(BATATA, intercom)** — [focused, low voice] Se aquela luz está no chão, VinnY... [pause] ela está a menos de três quilômetros e meio.  
   **SE AQUELA LUZ ESTÁ NO CHÃO, VINNY... ELA ESTÁ A MENOS DE TRÊS QUILÔMETROS E MEIO.**
 - `3:01` [fato · fato=horizonte] SOL 15 · 00:44 — [calm] Marte é menor que a Terra, então o chão curva mais rápido. [pause] Para quem está de pé, o horizonte fica a uns três quilômetros e meio. [short pause] Na Terra, quase cinco.  
   **MARTE É MENOR QUE A TERRA, ENTÃO O CHÃO CURVA MAIS RÁPIDO. PARA QUEM ESTÁ DE PÉ, O HORIZONTE FICA A UNS TRÊS QUILÔMETROS E MEIO. NA TERRA, QUASE CINCO.**
@@ -98,163 +98,163 @@ Voz: narrador intenso (eleven_v3, emoção entre [colchetes]); a Vega e o Batata
 - `3:17` [caminhada · noite=True, cabo=True] SOL 15 · 00:44 — [quietly] Dá... [pause] se ninguém correr.  
   **DÁ... SE NINGUÉM CORRER.**
 
-### 3:22 (34%) · CEGO EM MARTE
+### 3:22 (32%) · CEGO EM MARTE
 
 - `3:22` [embacado · gelo=0.7] SOL 15 · 00:53 — [urgent] Quinhentos metros depois, o gelo fecha o canto do seu visor. [pause] Depois o meio.  
   **QUINHENTOS METROS DEPOIS, O GELO FECHA O CANTO DO SEU VISOR. DEPOIS O MEIO.**
-- `3:28` [embacado · gelo=0.75, luva=True] SOL 15 · 00:53 — [tense] Você esfrega a luva no vidro. [short pause] Não adianta. O gelo está do lado de dentro.  
+- `3:27` [embacado · gelo=0.75, luva=True] SOL 15 · 00:53 — [tense] Você esfrega a luva no vidro. [short pause] Não adianta. O gelo está do lado de dentro.  
   **VOCÊ ESFREGA A LUVA NO VIDRO. NÃO ADIANTA. O GELO ESTÁ DO LADO DE DENTRO.**
-- `3:34` [fato · fato=orvalho] SOL 15 · 00:53 — [calm] O ar que você solta é quente e úmido. [pause] Quando encosta num vidro a oitenta abaixo de zero, a água vira gelo na hora. [short pause] O aquecedor do visor devia impedir isso. O seu parou.  
+- `3:33` [fato · fato=orvalho] SOL 15 · 00:53 — [calm] O ar que você solta é quente e úmido. [pause] Quando encosta num vidro a oitenta abaixo de zero, a água vira gelo na hora. [short pause] O aquecedor do visor devia impedir isso. O seu parou.  
   **O AR QUE VOCÊ SOLTA É QUENTE E ÚMIDO. QUANDO ENCOSTA NUM VIDRO A OITENTA ABAIXO DE ZERO, A ÁGUA VIRA GELO NA HORA. O AQUECEDOR DO VISOR DEVIA IMPEDIR ISSO. O SEU PAROU.**
-- `3:47` [embacado · gelo=0.9] SOL 15 · 00:53 — [scared] Você está ficando cego. [pause] Em Marte. De noite.  
+- `3:46` [embacado · gelo=0.9] SOL 15 · 00:53 — [scared] Você está ficando cego. [pause] Em Marte. De noite.  
   **VOCÊ ESTÁ FICANDO CEGO. EM MARTE. DE NOITE.**
-- `3:51` [dupla · noite=True, trinca=True, geloVoce=True, fita2=True] SOL 15 · 00:53 **(BATATA, intercom)** — [focused, low voice] Fica parado. [short pause] Olha para mim.  
+- `3:52` [dupla · noite=True, trinca=True, geloVoce=True, fita2=True] SOL 15 · 00:53 **(BATATA, intercom)** — [focused, low voice] Fica parado. [short pause] Olha para mim.  
   **FICA PARADO. OLHA PARA MIM.**
-- `3:54` [fita · bolsa=True, descola=True] SOL 15 · 00:53 — [softly] Ele descola do próprio visor a bolsinha térmica da semente. [pause] A que você deu para ele na escada.  
+- `3:56` [fita · bolsa=True, descola=True] SOL 15 · 00:53 — [softly] Ele descola do próprio visor a bolsinha térmica da semente. [pause] A que você deu para ele na escada.  
   **ELE DESCOLA DO PRÓPRIO VISOR A BOLSINHA TÉRMICA DA SEMENTE. A QUE VOCÊ DEU PARA ELE NA ESCADA.**
-- `4:02` [fita · sua=True, semTrinca=True, bolsa=True, gelo=True] SOL 15 · 00:53 — [quietly] E prende com fita no seu. [short pause] Bem na frente dos seus olhos.  
+- `4:03` [fita · sua=True, semTrinca=True, bolsa=True, gelo=True] SOL 15 · 00:53 — [quietly] E prende com fita no seu. [short pause] Bem na frente dos seus olhos.  
   **E PRENDE COM FITA NO SEU. BEM NA FRENTE DOS SEUS OLHOS.**
-- `4:07` [embacado · gelo=0.9, furo=True] SOL 15 · 00:53 — [calm] O calor abre um círculo no gelo. [short pause] Do tamanho de uma moeda. [pause] Dá para ver a luz.  
+- `4:08` [embacado · gelo=0.9, furo=True] SOL 15 · 00:53 — [calm] O calor abre um círculo no gelo. [short pause] Do tamanho de uma moeda. [pause] Dá para ver a luz.  
   **O CALOR ABRE UM CÍRCULO NO GELO. DO TAMANHO DE UMA MOEDA. DÁ PARA VER A LUZ.**
-- `4:13` [dupla · noite=True, trinca=True, geloVoce=True, bolsaVoce=True] SOL 15 · 00:53 **(VINNY, intercom)** — [nervous laugh, breathless] Agora eu tô vendo Marte pelo buraco da fechadura.  
+- `4:16` [dupla · noite=True, trinca=True, geloVoce=True, bolsaVoce=True] SOL 15 · 00:53 **(VINNY, intercom)** — [nervous laugh, breathless] Agora eu tô vendo Marte pelo buraco da fechadura.  
   **AGORA EU TÔ VENDO MARTE PELO BURACO DA FECHADURA.**
-- `4:18` [semente · noite=True, mochila=True] SOL 15 · 00:53 — [softly] E a semente? [pause] Você encosta o vasinho na saída de calor da mochila. [short pause] O lugar mais quente que sobrou.  
+- `4:22` [semente · noite=True, mochila=True] SOL 15 · 00:53 — [softly] E a semente? [pause] Você encosta o vasinho na saída de calor da mochila. [short pause] O lugar mais quente que sobrou.  
   **E A SEMENTE? VOCÊ ENCOSTA O VASINHO NA SAÍDA DE CALOR DA MOCHILA. O LUGAR MAIS QUENTE QUE SOBROU.**
 
-### 4:27 (46%) · A LUA QUE ANDA DE RÉ
+### 4:30 (43%) · A LUA QUE ANDA DE RÉ
 
-- `4:27` [caminhada · noite=True, cabo=True] SOL 15 · 01:02 — [softly] Vocês andam. Ligados pelo cabo. [pause] Pé na pegada. Pé na pegada.  
+- `4:30` [caminhada · noite=True, cabo=True] SOL 15 · 01:02 — [softly] Vocês andam. Ligados pelo cabo. [pause] Pé na pegada. Pé na pegada.  
   **VOCÊS ANDAM. LIGADOS PELO CABO. PÉ NA PEGADA. PÉ NA PEGADA.**
-- `4:32` [fobos] SOL 15 · 01:02 — [quietly] No oeste, uma lua pequena sobe. [short pause] Torta. Rápida.  
+- `4:38` [fobos] SOL 15 · 01:02 — [quietly] No oeste, uma lua pequena sobe. [short pause] Torta. Rápida.  
   **NO OESTE, UMA LUA PEQUENA SOBE. TORTA. RÁPIDA.**
-- `4:37` [fato · fato=fobos] SOL 15 · 01:02 — [calm] É Fobos. Ela dá a volta em Marte em sete horas e meia, mais rápido do que o planeta gira. [pause] Por isso, vista do chão, ela nasce no oeste e se põe no leste. [short pause] Ao contrário de tudo.  
+- `4:44` [fato · fato=fobos] SOL 15 · 01:02 — [calm] É Fobos. Ela dá a volta em Marte em sete horas e meia, mais rápido do que o planeta gira. [pause] Por isso, vista do chão, ela nasce no oeste e se põe no leste. [short pause] Ao contrário de tudo.  
   **É FOBOS. ELA DÁ A VOLTA EM MARTE EM SETE HORAS E MEIA, MAIS RÁPIDO DO QUE O PLANETA GIRA. POR ISSO, VISTA DO CHÃO, ELA NASCE NO OESTE E SE PÕE NO LESTE. AO CONTRÁRIO DE TUDO.**
-- `4:50` [dupla · noite=True, trinca=True, geloVoce=True, bolsaVoce=True] SOL 15 · 01:02 **(VINNY, intercom)** — [weak laugh] Até a lua daqui anda de ré.  
+- `4:59` [dupla · noite=True, trinca=True, geloVoce=True, bolsaVoce=True] SOL 15 · 01:02 **(VINNY, intercom)** — [weak laugh] Até a lua daqui anda de ré.  
   **ATÉ A LUA DAQUI ANDA DE RÉ.**
-- `4:53` [dupla · noite=True, trinca=True, geloVoce=True, bolsaVoce=True] SOL 15 · 01:02 **(BATATA, intercom)** — [quietly, low voice] Não é só a lua, VinnY.  
+- `5:03` [dupla · noite=True, trinca=True, geloVoce=True, bolsaVoce=True] SOL 15 · 01:02 **(BATATA, intercom)** — [quietly, low voice] Não é só a lua, VinnY.  
   **NÃO É SÓ A LUA, VINNY.**
-- `4:56` [fobos · cruza=True] SOL 15 · 01:02 **(BATATA, intercom)** — [serious, low voice] Nós estamos presos em um paradoxo. [pause] O que a gente está vivendo agora... já aconteceu. [long pause] E ao mesmo tempo não aconteceu.  
+- `5:09` [fobos · cruza=True] SOL 15 · 01:02 **(BATATA, intercom)** — [serious, low voice] Nós estamos presos em um paradoxo. [pause] O que a gente está vivendo agora... já aconteceu. [long pause] E ao mesmo tempo não aconteceu.  
   **NÓS ESTAMOS PRESOS EM UM PARADOXO. O QUE A GENTE ESTÁ VIVENDO AGORA... JÁ ACONTECEU. E AO MESMO TEMPO NÃO ACONTECEU.**
-- `5:05` [caminhada · noite=True, cabo=True] SOL 15 · 01:02 — [uneasy] Você não pergunta como ele sabe. [pause] E pela primeira vez na expedição, você não tem piada.  
+- `5:20` [caminhada · noite=True, cabo=True] SOL 15 · 01:02 — [uneasy] Você não pergunta como ele sabe. [pause] E pela primeira vez na expedição, você não tem piada.  
   **VOCÊ NÃO PERGUNTA COMO ELE SABE. E PELA PRIMEIRA VEZ NA EXPEDIÇÃO, VOCÊ NÃO TEM PIADA.**
-- `5:13` [caderno · linhas=['PEGADA', 'VOZ', 'CILINDRO', 'TRAJE', 'TUDO CHEGA ANTES']] SOL 15 · 01:02 **(BATATA, intercom)** — [tense, low voice] A pegada. A voz. O cilindro. O traje. [pause] Tudo chega antes da gente.  
+- `5:27` [caderno · linhas=['PEGADA', 'VOZ', 'CILINDRO', 'TRAJE', 'TUDO CHEGA ANTES']] SOL 15 · 01:02 **(BATATA, intercom)** — [tense, low voice] A pegada. A voz. O cilindro. O traje. [pause] Tudo chega antes da gente.  
   **A PEGADA. A VOZ. O CILINDRO. O TRAJE. TUDO CHEGA ANTES DA GENTE.**
-- `5:18` [trajeVazio · nome=True] SOL 15 · 01:02 — [whispers] Você pensa no traje vazio. [long pause] Ele também chegou antes de você.  
+- `5:38` [trajeVazio · nome=True] SOL 15 · 01:02 — [whispers] Você pensa no traje vazio. [long pause] Ele também chegou antes de você.  
   **VOCÊ PENSA NO TRAJE VAZIO. ELE TAMBÉM CHEGOU ANTES DE VOCÊ.**
 
-### 5:25 (55%) · AS PEGADAS VÊM DE LÁ
+### 5:45 (55%) · AS PEGADAS VÊM DE LÁ
 
-- `5:25` [pegadas · furo=True] SOL 15 · 01:21 — [focused] No quilômetro dois, você olha para baixo pelo buraco no gelo.  
+- `5:45` [pegadas · furo=True] SOL 15 · 01:21 — [focused] No quilômetro dois, você olha para baixo pelo buraco no gelo.  
   **NO QUILÔMETRO DOIS, VOCÊ OLHA PARA BAIXO PELO BURACO NO GELO.**
-- `5:30` [pegadas · furo=True] SOL 15 · 01:21 — [uneasy] E vê o que estava errado desde o começo.  
+- `5:49` [pegadas · furo=True] SOL 15 · 01:21 — [uneasy] E vê o que estava errado desde o começo.  
   **E VÊ O QUE ESTAVA ERRADO DESDE O COMEÇO.**
-- `5:34` [pegadas · seta=volta] SOL 15 · 01:21 — [tense] As pegadas não vão para o norte. [long pause] Elas vêm de lá.  
+- `5:53` [pegadas · seta=volta] SOL 15 · 01:21 — [tense] As pegadas não vão para o norte. [long pause] Elas vêm de lá.  
   **AS PEGADAS NÃO VÃO PARA O NORTE. ELAS VÊM DE LÁ.**
-- `5:39` [pegadas · seta=volta] SOL 15 · 01:21 — [whispers] O calcanhar fica do lado da luz. [short pause] A ponta do pé, do lado do traje vazio.  
+- `5:57` [pegadas · seta=volta] SOL 15 · 01:21 — [whispers] O calcanhar fica do lado da luz. [short pause] A ponta do pé, do lado do traje vazio.  
   **O CALCANHAR FICA DO LADO DA LUZ. A PONTA DO PÉ, DO LADO DO TRAJE VAZIO.**
-- `5:45` [mapa · pegadasNorte=True] SOL 15 · 01:21 — [scared] Alguém saiu daquela luz... [pause] andou três quilômetros com as suas botas... [long pause] e deixou o seu traje na beira do buraco.  
+- `6:04` [mapa · pegadasNorte=True] SOL 15 · 01:21 — [scared] Alguém saiu daquela luz... [pause] andou três quilômetros com as suas botas... [long pause] e deixou o seu traje na beira do buraco.  
   **ALGUÉM SAIU DAQUELA LUZ... ANDOU TRÊS QUILÔMETROS COM AS SUAS BOTAS... E DEIXOU O SEU TRAJE NA BEIRA DO BURACO.**
-- `5:54` [dupla · noite=True, trinca=True, geloVoce=True, bolsaVoce=True] SOL 15 · 01:21 **(VINNY, intercom)** — [scared whisper] Batata... [pause] a gente está indo? [short pause] Ou a gente está voltando?  
+- `6:11` [dupla · noite=True, trinca=True, geloVoce=True, bolsaVoce=True] SOL 15 · 01:21 **(VINNY, intercom)** — [scared whisper] Batata... [pause] a gente está indo? [short pause] Ou a gente está voltando?  
   **BATATA... A GENTE ESTÁ INDO? OU A GENTE ESTÁ VOLTANDO?**
-- `5:59` [caderno · linhas=['SOL 15 · 01:21', 'PEGADAS: VÊM DO NORTE', 'INDO OU VOLTANDO?']] SOL 15 · 01:21 — [quietly] Ele não responde. [pause] Ele anota.  
+- `6:16` [caderno · linhas=['SOL 15 · 01:21', 'PEGADAS: VÊM DO NORTE', 'INDO OU VOLTANDO?']] SOL 15 · 01:21 — [quietly] Ele não responde. [pause] Ele anota.  
   **ELE NÃO RESPONDE. ELE ANOTA.**
-- `6:02` [chao · tic=True] SOL 15 · 01:21 — [uneasy] E no intercom, baixinho... [pause] um tique. 🔊 tic  
+- `6:19` [chao · tic=True] SOL 15 · 01:21 — [uneasy] E no intercom, baixinho... [pause] um tique. 🔊 tic  
   **E NO INTERCOM, BAIXINHO... UM TIQUE.**
-- `6:06` [chao · tic=True, corte=True] SOL 15 · 01:21 — [whispers] A cada sete segundos. [pause] Igual ao da primeira noite, debaixo da barraca. 🔊 tic  
+- `6:23` [chao · tic=True, corte=True] SOL 15 · 01:21 — [whispers] A cada sete segundos. [pause] Igual ao da primeira noite, debaixo da barraca. 🔊 tic  
   **A CADA SETE SEGUNDOS. IGUAL AO DA PRIMEIRA NOITE, DEBAIXO DA BARRACA.**
 
-### 6:13 (64%) · CORRE, VINNY
+### 6:32 (62%) · CORRE, VINNY
 
-- `6:13` [borda · luzNorte=True, perto=True] SOL 15 · 01:30 — [tense] A luz está perto agora. [short pause] Um quilômetro. Talvez menos.  
+- `6:32` [borda · luzNorte=True, perto=True] SOL 15 · 01:30 — [tense] A luz está perto agora. [short pause] Um quilômetro. Talvez menos.  
   **A LUZ ESTÁ PERTO AGORA. UM QUILÔMETRO. TALVEZ MENOS.**
-- `6:18` [dupla · noite=True, trinca=True, geloVoce=True, bolsaVoce=True, sorri=True] SOL 15 · 01:30 — [uneasy] E alguma coisa em você quer correr. [pause] Uma alegria estranha. Quente. Sem motivo.  
+- `6:37` [dupla · noite=True, trinca=True, geloVoce=True, bolsaVoce=True, sorri=True] SOL 15 · 01:30 — [uneasy] E alguma coisa em você quer correr. [pause] Uma alegria estranha. Quente. Sem motivo.  
   **E ALGUMA COISA EM VOCÊ QUER CORRER. UMA ALEGRIA ESTRANHA. QUENTE. SEM MOTIVO.**
-- `6:25` [corrida] SOL 15 · 01:30 — [urgent] Você corre. [short pause] O cabo estica.  
+- `6:46` [corrida] SOL 15 · 01:30 — [urgent] Você corre. [short pause] O cabo estica.  
   **VOCÊ CORRE. O CABO ESTICA.**
-- `6:27` [dupla · noite=True, trinca=True, geloVoce=True, bolsaVoce=True] SOL 15 · 01:30 **(BATATA, intercom)** — [shouting, desperate] VinnY! [short pause] Para!  
+- `6:49` [dupla · noite=True, trinca=True, geloVoce=True, bolsaVoce=True] SOL 15 · 01:30 **(BATATA, intercom)** — [shouting, desperate] VinnY! [short pause] Para!  
   **VINNY! PARA!**
-- `6:29` [item · item=cilindro, n=1, rotulo=x5] SOL 15 · 01:30 — [tense] Correndo, o corpo gasta cinco vezes mais ar. [pause] Você sabe disso. [short pause] E mesmo assim não para.  
+- `6:51` [item · item=cilindro, n=1, rotulo=x5] SOL 15 · 01:30 — [tense] Correndo, o corpo gasta cinco vezes mais ar. [pause] Você sabe disso. [short pause] E mesmo assim não para.  
   **CORRENDO, O CORPO GASTA CINCO VEZES MAIS AR. VOCÊ SABE DISSO. E MESMO ASSIM NÃO PARA.**
-- `6:36` [fato · fato=euforia] SOL 15 · 01:30 — [scared] É a hipóxia. [pause] Com pouco ar, o cérebro fica feliz justamente quando devia ter medo.  
+- `6:58` [fato · fato=euforia] SOL 15 · 01:30 — [scared] É a hipóxia. [pause] Com pouco ar, o cérebro fica feliz justamente quando devia ter medo.  
   **É A HIPÓXIA. COM POUCO AR, O CÉREBRO FICA FELIZ JUSTAMENTE QUANDO DEVIA TER MEDO.**
-- `6:43` [embacado · gelo=1] SOL 15 · 01:30 — [panicked] O círculo no gelo fecha. [short pause] Você corre cego.  
+- `7:05` [embacado · gelo=1] SOL 15 · 01:30 — [panicked] O círculo no gelo fecha. [short pause] Você corre cego.  
   **O CÍRCULO NO GELO FECHA. VOCÊ CORRE CEGO.**
-- `6:47` [vala] SOL 15 · 01:30 — [panicked] E o chão some debaixo do seu pé. 🔊 batida  
+- `7:10` [vala] SOL 15 · 01:30 — [panicked] E o chão some debaixo do seu pé. 🔊 batida  
   **E O CHÃO SOME DEBAIXO DO SEU PÉ.**
-- `6:50` [vala · pendura=True] SOL 15 · 01:30 — [tense] O cabo dá um tranco. [pause] Você fica pendurado na parede de uma vala. [short pause] Lá em cima, o Batata segura com os dois braços.  
+- `7:12` [vala · pendura=True] SOL 15 · 01:30 — [tense] O cabo dá um tranco. [pause] Você fica pendurado na parede de uma vala. [short pause] Lá em cima, o Batata segura com os dois braços.  
   **O CABO DÁ UM TRANCO. VOCÊ FICA PENDURADO NA PAREDE DE UMA VALA. LÁ EM CIMA, O BATATA SEGURA COM OS DOIS BRAÇOS.**
-- `6:59` [dupla · noite=True, trinca=True, geloVoce=True, bolsaVoce=True] SOL 15 · 01:30 **(BATATA, intercom)** — [strained, breathless] Eu não cortei lá embaixo, VinnY. [pause] Não vou soltar aqui em cima.  
+- `7:22` [dupla · noite=True, trinca=True, geloVoce=True, bolsaVoce=True] SOL 15 · 01:30 **(BATATA, intercom)** — [strained, breathless] Eu não cortei lá embaixo, VinnY. [pause] Não vou soltar aqui em cima.  
   **EU NÃO CORTEI LÁ EMBAIXO, VINNY. NÃO VOU SOLTAR AQUI EM CIMA.**
-- `7:04` [vala · puxa=True] SOL 15 · 01:30 — [breathless] Ele te puxa. [short pause] Um palmo. [short pause] Mais um.  
+- `7:26` [vala · puxa=True] SOL 15 · 01:30 — [breathless] Ele te puxa. [short pause] Um palmo. [short pause] Mais um.  
   **ELE TE PUXA. UM PALMO. MAIS UM.**
-- `7:07` [dupla · noite=True, trinca=True, geloVoce=True, bolsaVoce=True, deitado=True] SOL 15 · 01:30 — [quietly] Na beira da vala, deitado, você entende. [pause] Esta noite o perigo nunca foi Marte. [long pause] Era você, correndo.  
+- `7:30` [dupla · noite=True, trinca=True, geloVoce=True, bolsaVoce=True, deitado=True] SOL 15 · 01:30 — [quietly] Na beira da vala, deitado, você entende. [pause] Esta noite o perigo nunca foi Marte. [long pause] Era você, correndo.  
   **NA BEIRA DA VALA, DEITADO, VOCÊ ENTENDE. ESTA NOITE O PERIGO NUNCA FOI MARTE. ERA VOCÊ, CORRENDO.**
-- `7:15` [embacado · gelo=0.9, furo=True] SOL 15 · 01:30 — [softly] A respiração acalma. [short pause] E o círculo no gelo volta a abrir.  
+- `7:39` [embacado · gelo=0.9, furo=True] SOL 15 · 01:30 — [softly] A respiração acalma. [short pause] E o círculo no gelo volta a abrir.  
   **A RESPIRAÇÃO ACALMA. E O CÍRCULO NO GELO VOLTA A ABRIR.**
 
-### 7:21 (75%) · A LUZ DO NORTE
+### 7:46 (74%) · A LUZ DO NORTE
 
-- `7:21` [barracaNorte · topo=True] SOL 15 · 01:52 — [awed] Vocês sobem a última duna. [pause] E a luz está logo ali embaixo.  
+- `7:46` [barracaNorte · topo=True] SOL 15 · 01:52 — [awed] Vocês sobem a última duna. [pause] E a luz está logo ali embaixo.  
   **VOCÊS SOBEM A ÚLTIMA DUNA. E A LUZ ESTÁ LOGO ALI EMBAIXO.**
-- `7:26` [barracaNorte · soBaliza=True] SOL 15 · 01:52 — [tense] É uma baliza. [short pause] Uma baliza da Operação Marte Zero, cravada na areia.  
+- `7:51` [barracaNorte · soBaliza=True] SOL 15 · 01:52 — [tense] É uma baliza. [short pause] Uma baliza da Operação Marte Zero, cravada na areia.  
   **É UMA BALIZA. UMA BALIZA DA OPERAÇÃO MARTE ZERO, CRAVADA NA AREIA.**
-- `7:32` [barracaNorte · soBaliza=True, compara=True] SOL 15 · 01:52 — [uneasy] Igual à que vocês cravaram do lado da barraca. [pause] Vinte e sete quilômetros ao sul.  
+- `7:57` [barracaNorte · soBaliza=True, compara=True] SOL 15 · 01:52 — [uneasy] Igual à que vocês cravaram do lado da barraca. [pause] Vinte e sete quilômetros ao sul.  
   **IGUAL À QUE VOCÊS CRAVARAM DO LADO DA BARRACA. VINTE E SETE QUILÔMETROS AO SUL.**
-- `7:39` [barracaNorte · soBaliza=True] SOL 15 · 01:52 — [whispers] Só que aquela piscava a cada dois segundos. [pause] Esta pisca... quatro. Uma. Sete. 🔊 batidas417  
+- `8:04` [barracaNorte · soBaliza=True] SOL 15 · 01:52 — [whispers] Só que aquela piscava a cada dois segundos. [pause] Esta pisca... quatro. Uma. Sete. 🔊 batidas417  
   **SÓ QUE AQUELA PISCAVA A CADA DOIS SEGUNDOS. ESTA PISCA... QUATRO. UMA. SETE.**
-- `7:46` [barracaNorte · surge=True] SOL 15 · 01:52 — [scared] E do lado da baliza... [long pause] uma barraca.  
+- `8:13` [barracaNorte · surge=True] SOL 15 · 01:52 — [scared] E do lado da baliza... [long pause] uma barraca.  
   **E DO LADO DA BALIZA... UMA BARRACA.**
-- `7:49` [barracaNorte · remendo=True] SOL 15 · 01:52 — [tense] Barraca inflável de dois lugares. [pause] Com um remendo de fita na costura do teto.  
+- `8:18` [barracaNorte · remendo=True] SOL 15 · 01:52 — [tense] Barraca inflável de dois lugares. [pause] Com um remendo de fita na costura do teto.  
   **BARRACA INFLÁVEL DE DOIS LUGARES. COM UM REMENDO DE FITA NA COSTURA DO TETO.**
-- `7:56` [dupla · noite=True, trinca=True, geloVoce=True, bolsaVoce=True] SOL 15 · 01:52 **(BATATA, intercom)** — [whispers, low voice] É a nossa barraca, VinnY.  
+- `8:24` [dupla · noite=True, trinca=True, geloVoce=True, bolsaVoce=True] SOL 15 · 01:52 **(BATATA, intercom)** — [whispers, low voice] É a nossa barraca, VinnY.  
   **É A NOSSA BARRACA, VINNY.**
-- `7:59` [dupla · noite=True, trinca=True, geloVoce=True, bolsaVoce=True] SOL 15 · 01:52 **(VINNY, intercom)** — [scared, shaky] Não pode ser. [pause] O piso dela virou o nosso trenó.  
+- `8:28` [dupla · noite=True, trinca=True, geloVoce=True, bolsaVoce=True] SOL 15 · 01:52 **(VINNY, intercom)** — [scared, shaky] Não pode ser. [pause] O piso dela virou o nosso trenó.  
   **NÃO PODE SER. O PISO DELA VIROU O NOSSO TRENÓ.**
-- `8:03` [barracaNorte · piso=True] SOL 15 · 01:52 — [uneasy] Você ilumina a base da lona. [pause] A barraca tem piso. [short pause] Inteiro.  
+- `8:35` [barracaNorte · piso=True] SOL 15 · 01:52 — [uneasy] Você ilumina a base da lona. [pause] A barraca tem piso. [short pause] Inteiro.  
   **VOCÊ ILUMINA A BASE DA LONA. A BARRACA TEM PISO. INTEIRO.**
-- `8:09` [barracaNorte · sombras=True] SOL 15 · 01:52 — [whispers] Lá dentro, uma lanterna acesa. [long pause] E duas sombras na lona. Sentadas.  
+- `8:43` [barracaNorte · sombras=True] SOL 15 · 01:52 — [whispers] Lá dentro, uma lanterna acesa. [long pause] E duas sombras na lona. Sentadas.  
   **LÁ DENTRO, UMA LANTERNA ACESA. E DUAS SOMBRAS NA LONA. SENTADAS.**
 
-### 8:16 (85%) · A PRIMEIRA NOITE
+### 8:52 (85%) · A PRIMEIRA NOITE
 
-- `8:16` [barracaNorte · sombras=True] SOL 15 · 01:58 — [whispers] E alguém lá dentro conta em voz alta.  
+- `8:52` [barracaNorte · sombras=True] SOL 15 · 01:58 — [whispers] E alguém lá dentro conta em voz alta.  
   **E ALGUÉM LÁ DENTRO CONTA EM VOZ ALTA.**
-- `8:19` [barracaNorte · sombras=True, fala=batata] SOL 15 · 01:58 **(BATATA, rádio)** — [muffled, calm] Oxigênio. [short pause] Três cilindros de dois quilos. [short pause] Seis quilos.  
+- `8:56` [barracaNorte · sombras=True, fala=batata] SOL 15 · 01:58 **(BATATA, rádio)** — [muffled, calm] Oxigênio. [short pause] Três cilindros de dois quilos. [short pause] Seis quilos.  
   **OXIGÊNIO. TRÊS CILINDROS DE DOIS QUILOS. SEIS QUILOS.**
-- `8:24` [barraca · luz=1, caderno=True, flash=True] SOL 15 · 01:58 — [scared] É a voz do Batata. [pause] Fazendo o inventário da primeira noite.  
+- `9:02` [barraca · luz=1, caderno=True, flash=True] SOL 15 · 01:58 — [scared] É a voz do Batata. [pause] Fazendo o inventário da primeira noite.  
   **É A VOZ DO BATATA. FAZENDO O INVENTÁRIO DA PRIMEIRA NOITE.**
-- `8:29` [dupla · noite=True, trinca=True, geloVoce=True, bolsaVoce=True] SOL 15 · 01:58 — [tense] O Batata do seu lado está de boca fechada. [pause] A luva dele aperta o seu braço.  
+- `9:07` [dupla · noite=True, trinca=True, geloVoce=True, bolsaVoce=True] SOL 15 · 01:58 — [tense] O Batata do seu lado está de boca fechada. [pause] A luva dele aperta o seu braço.  
   **O BATATA DO SEU LADO ESTÁ DE BOCA FECHADA. A LUVA DELE APERTA O SEU BRAÇO.**
-- `8:35` [barracaNorte · sombras=True, fala=vinny] SOL 15 · 01:58 **(VINNY, rádio)** — [muffled, nervous laugh] Seis quilos de ar... [short pause] e nenhum de chocolate.  
+- `9:12` [barracaNorte · sombras=True, fala=vinny] SOL 15 · 01:58 **(VINNY, rádio)** — [muffled, nervous laugh] Seis quilos de ar... [short pause] e nenhum de chocolate.  
   **SEIS QUILOS DE AR... E NENHUM DE CHOCOLATE.**
-- `8:39` [barracaNorte · sombras=True] SOL 15 · 01:58 — [whispers] É a sua voz. [pause] A sua piada. [long pause] Você lembra de ter feito essa piada. Quatro sóis atrás.  
+- `9:17` [barracaNorte · sombras=True] SOL 15 · 01:58 — [whispers] É a sua voz. [pause] A sua piada. [long pause] Você lembra de ter feito essa piada. Quatro sóis atrás.  
   **É A SUA VOZ. A SUA PIADA. VOCÊ LEMBRA DE TER FEITO ESSA PIADA. QUATRO SÓIS ATRÁS.**
-- `8:46` [barracaNorte · sombras=True, quieto=True] SOL 15 · 01:58 — [uneasy] Aí, lá dentro, tudo fica quieto. [pause] Como ficou naquela noite.  
+- `9:25` [barracaNorte · sombras=True, quieto=True] SOL 15 · 01:58 — [uneasy] Aí, lá dentro, tudo fica quieto. [pause] Como ficou naquela noite.  
   **AÍ, LÁ DENTRO, TUDO FICA QUIETO. COMO FICOU NAQUELA NOITE.**
-- `8:52` [chao · tic=True] SOL 15 · 01:58 — [scared] Porque naquela noite, debaixo da barraca... [long pause] alguma coisa fez tic. 🔊 tic  
+- `9:31` [chao · tic=True] SOL 15 · 01:58 — [scared] Porque naquela noite, debaixo da barraca... [long pause] alguma coisa fez tic. 🔊 tic  
   **PORQUE NAQUELA NOITE, DEBAIXO DA BARRACA... ALGUMA COISA FEZ TIC.**
-- `8:57` [chave · olha=True] SOL 15 · 01:58 — [whispers] Você olha para a sua luva. [pause] Para a chave inglesa do traje vazio.  
+- `9:37` [chave · olha=True] SOL 15 · 01:58 — [whispers] Você olha para a sua luva. [pause] Para a chave inglesa do traje vazio.  
   **VOCÊ OLHA PARA A SUA LUVA. PARA A CHAVE INGLESA DO TRAJE VAZIO.**
-- `9:03` [chave · bate=True] SOL 15 · 01:58 — [tense] E entende que, se bater na areia agora... [pause] uma vez a cada sete segundos... [long pause] o tique vai ser você. 🔊 tic  
+- `9:43` [chave · bate=True] SOL 15 · 01:58 — [tense] E entende que, se bater na areia agora... [pause] uma vez a cada sete segundos... [long pause] o tique vai ser você. 🔊 tic  
   **E ENTENDE QUE, SE BATER NA AREIA AGORA... UMA VEZ A CADA SETE SEGUNDOS... O TIQUE VAI SER VOCÊ.**
-- `9:11` [dupla · noite=True, trinca=True, geloVoce=True, bolsaVoce=True] SOL 15 · 01:58 **(BATATA, intercom)** — [terrified whisper] VinnY... [pause] o caderno.  
+- `9:51` [dupla · noite=True, trinca=True, geloVoce=True, bolsaVoce=True] SOL 15 · 01:58 **(BATATA, intercom)** — [terrified whisper] VinnY... [pause] o caderno.  
   **VINNY... O CADERNO.**
-- `9:13` [caderno · vira=True, aviso=NÃO ABRE A BARRACA, letra=True] SOL 15 · 01:58 — [uneasy] O Batata abre o caderno numa página nova. [long pause] Ela já está escrita. Na letra dele.  
+- `9:54` [caderno · vira=True, aviso=NÃO ABRE A BARRACA, letra=(a letra do Batata)] SOL 15 · 01:58 — [uneasy] O Batata abre o caderno numa página nova. [long pause] Ela já está escrita. Na letra dele.  
   **O BATATA ABRE O CADERNO NUMA PÁGINA NOVA. ELA JÁ ESTÁ ESCRITA. NA LETRA DELE.**
-- `9:20` [caderno · vira=True, aviso=NÃO ABRE A BARRACA, letra=True] SOL 15 · 01:58 — [whispers] Não abre a barraca.  
+- `10:01` [caderno · vira=True, aviso=NÃO ABRE A BARRACA, letra=(a letra do Batata)] SOL 15 · 01:58 — [whispers] Não abre a barraca.  
   **NÃO ABRE A BARRACA.**
-- `9:23` [barracaNorte · sombras=True, fala=vinny] SOL 15 · 01:58 **(VINNY, rádio)** — [muffled, uneasy] Batata... [pause] você ouviu isso?  
+- `10:04` [barracaNorte · sombras=True, fala=vinny] SOL 15 · 01:58 **(VINNY, rádio)** — [muffled, uneasy] Batata... [pause] você ouviu isso?  
   **BATATA... VOCÊ OUVIU ISSO?**
-- `9:26` [barracaNorte · sombras=True, levanta=True] SOL 15 · 01:58 — [tense] Lá dentro, uma das sombras se levanta. [pause] E vem andando até o zíper. 🔊 ziper  
+- `10:08` [barracaNorte · sombras=True, levanta=True] SOL 15 · 01:58 — [tense] Lá dentro, uma das sombras se levanta. [pause] E vem andando até o zíper. 🔊 ziper  
   **LÁ DENTRO, UMA DAS SOMBRAS SE LEVANTA. E VEM ANDANDO ATÉ O ZÍPER.**
-- `9:32` [pergunta · a=ABRIR · ENCARAR QUEM ESTÁ LÁ, b=BATER · VIRAR O TIQUE] SOL 15 · 01:58 — [serious] Você abre a barraca e encara quem está lá dentro... [pause] ou obedece o caderno, [short pause] ajoelha na areia e bate a cada sete segundos?  
+- `10:13` [pergunta · a=ABRIR · ENCARAR QUEM ESTÁ LÁ, b=BATER · VIRAR O TIQUE] SOL 15 · 01:58 — [serious] Você abre a barraca e encara quem está lá dentro... [pause] ou obedece o caderno, [short pause] ajoelha na areia e bate a cada sete segundos?  
   **VOCÊ ABRE A BARRACA E ENCARA QUEM ESTÁ LÁ DENTRO... OU OBEDECE O CADERNO, AJOELHA NA AREIA E BATE A CADA SETE SEGUNDOS?**
 
 ## Ritmo (retenção)
 
 Câmera automática: cada fala vira tomadas de 2–4 s; regra: nenhum cenário parado mais de ~15 s, e no primeiro minuto nenhuma fala acima de ~9 s.
 
-- ✔ sem alertas
+- ⚠ `4:44` cenário **fato** fica 15s na tela: troque de cenário ou mostre o que a fala diz (máx. ~15 s)
 
 ## Checklist
 
