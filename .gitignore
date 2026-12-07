@@ -26,3 +26,10 @@ producao/dados/
 # Vídeos longos (série secundária): saída e cache de voz ficam só neste computador
 VIDEOS LONGOS/saida/
 VIDEOS LONGOS/motor/cache_voz/
+
+# backups, logs e rascunhos locais (não fazem parte do site)
+*.bak_*
+*.bak
+fabrica/*.log
+Prints de roteiros/
+fabrica/testes_voz/
