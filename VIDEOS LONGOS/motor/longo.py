@@ -86,6 +86,8 @@ AMBIENTE = {
     # Parte 5 (a subida pela claraboia e a superfície de noite)
     "escada": ("caverna", 0.6), "degrau": ("caverna", 0.5), "caderno": ("caverna", 0.5), "borda": ("vento", 0.75), "trajeVazio": ("vento", 0.55),
     "poco": ("caverna", 0.9), "saida": ("vento", 0.8),
+    # Parte 6 (a coisa debaixo da areia)
+    "perseguicao": ("vento", 0.9),
 }
 
 
@@ -94,14 +96,14 @@ DENTRO_TRAJE = {"frente", "dunas", "caminhada", "topo", "partindo", "marcas", "t
                 "medida", "luzes", "embacado", "recarga", "escotilha", "noite", "dupla", "baliza", "treno", "redemoinho",
                 "abrindo", "descida", "tubo", "jardim", "sensor", "anel", "desenho", "tampa",
                 "ligados", "fita", "inventario", "escuro", "lago", "pedras", "claraboia",
-                "escada", "degrau", "borda", "trajeVazio", "caderno"}
+                "escada", "degrau", "borda", "trajeVazio", "caderno", "perseguicao"}
 AMBIENTE2 = {"caminhada": [("passos", 0.7)], "dunas": [("passos", 0.3)], "trilha": [("passos", 0.6), ("areia", 0.5)],
              "crista": [("respira", 1.3), ("areia", 0.7)], "embacado": [("respira", 1.1)], "traje": [("respira", 1.0)],
              "medida": [("areia", 0.35)], "noite": [("gelo", 0.6)], "escotilha": [("gelo", 0.4)], "luzes": [("gelo", 0.4)],
              "descida": [("respira", 0.8)], "jardim": [("gelo", 0.5)], "tampa": [("respira", 0.9)],
              "fita": [("respira", 1.1)], "escuro": [("respira", 0.9)], "lago": [("gelo", 0.6)], "pedras": [("respira", 1.2)],
              "claraboia": [("vento", 0.2)], "escada": [("respira", 1.0), ("vento", 0.15)], "degrau": [("respira", 0.7)],
-             "borda": [("gelo", 0.3)], "trajeVazio": [("gelo", 0.3)]}
+             "borda": [("gelo", 0.3)], "trajeVazio": [("gelo", 0.3)], "perseguicao": [("respira", 1.3), ("areia", 0.6)]}
 
 # ------------------------------------------------------------------ util
 def ler_env() -> None:
@@ -937,6 +939,9 @@ SFX = {
               "aecho=0.7:0.5:60:0.3"),
     "subida": ("aevalsrc=0.22*sin(2*PI*(90*t+14*t*t*t))*pow(t/2.9\\,2)+0.3*(random(0)-0.5)*pow(t/2.9\\,4):s=44100:d=2.9",
                "highpass=f=120,lowpass=f=5000,aecho=0.8:0.6:80|140:0.35|0.2,afade=t=out:st=2.8:d=0.1"),
+    # ronco grave que corre debaixo da areia (a coisa que segue as pegadas)
+    "ronco": ("aevalsrc=0.5*sin(2*PI*38*t)+0.35*sin(2*PI*57*t)+0.9*(random(0)-0.5):s=44100:d=2.8",
+              "lowpass=f=150,volume=1.4,tremolo=f=9:d=0.5,afade=t=in:d=0.5,afade=t=out:st=1.8:d=1.0"),
     "motor": ("aevalsrc=0.22*sin(2*PI*(170+50*t)*t)+0.12*sin(2*PI*(340+100*t)*t)+0.18*(random(0)-0.5):s=44100:d=4.5",
               "lowpass=f=1400,afade=t=in:d=0.8,afade=t=out:st=3.2:d=1.3"),
 }

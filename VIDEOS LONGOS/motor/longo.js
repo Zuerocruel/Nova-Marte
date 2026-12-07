@@ -2121,6 +2121,26 @@ const CENAS = {
     // o traje que tomba leve: o visor escuro por dentro, a faixa verde e o nome no peito, o relógio parado no pulso
     R(0, 0, PW, PH, '#05040c'); for (let i = 0; i < 80; i++) R(hash(i, 111) * PW, hash(i, 112) * 90, 1, 1, '#8a8aa0');
     R(0, 196, PW, PH, '#1f120d'); for (let i = 0; i < 60; i++) A(0.6, () => R(hash(i, 113) * PW, 198 + hash(i, 114) * 72, 4, 1, '#2e1a12'));
+    const af = p.afunda, tc = t - c.inicio, on7 = onda7(t, c.inicio + 2.8);
+    if (af === 'buraco') {   // onde estava o traje: um funil na areia e, lá no fundo, a luz verde de 7 em 7 s
+      g.fillStyle = '#0a0604'; g.beginPath(); g.ellipse(250, 214, 96, 26, 0, 0, Math.PI * 2); g.fill();
+      for (let i = 0; i < 5; i++) { g.fillStyle = ['#140c08', '#0e0806', '#080504', '#050302', '#030201'][i]; g.beginPath(); g.ellipse(250, 214 + i * 2, 96 - i * 18, 26 - i * 5, 0, 0, Math.PI * 2); g.fill(); }
+      luz(() => { g.fillStyle = 'rgba(255,236,190,0.16)'; g.beginPath(); g.ellipse(250, 212, 150, 44, 0, 0, Math.PI * 2); g.fill(); });
+      g.strokeStyle = '#8a5a3a'; g.lineWidth = 2; g.beginPath(); g.ellipse(250, 213, 97, 27, 0, Math.PI * 1.05, Math.PI * 1.95); g.stroke();
+      brilho(250, 222, 90, '#38e0bd', 0.3 + 0.9 * on7); A(0.4 + 0.6 * on7, () => R(244, 219, 12, 4, '#bff8ff'));
+      for (let i = 0; i < 26; i++) { const q = (t * 0.5 + i / 26) % 1, a = hash(i, 118) * Math.PI * 2; A(0.7 * (1 - q), () => R(250 + Math.cos(a) * 92 * (1 - q * 0.8), 214 + Math.sin(a) * 24 * (1 - q * 0.8) + q * 6, 2, 2, '#6e4430')); }
+      marcaBota(130, 236, 0.2, 1.6); marcaBota(380, 240, -0.1, 1.6, { v: true });
+      feixe(30, 30, 0.62, 300, 0.12, 0.3); feixe(460, 40, 2.62, 300, 0.1, 0.24); vento(t, 30, 0.7, '#7a5a4a'); return;
+    }
+    let jx = 0, dy = 0;
+    if (af === 'treme') jx = (hash(Math.floor(t * 30), 501) - 0.5) * 4 * clamp(tc / 1.2);
+    if (af === 'puxa') { const q = clamp((tc - 0.3) / 2.0); dy = 190 * q * q; jx = (hash(Math.floor(t * 30), 502) - 0.5) * 5 * (1 - q); }
+    if (af) {
+      brilho(255, 200, 80, '#38e0bd', (af === 'puxa' ? 0.5 : 0.15) + 0.5 * onda7(t, c.inicio + 0.4));
+      g.strokeStyle = '#4a2c1e'; g.lineWidth = 1;
+      for (let i = 0; i < 4; i++) { const q = (tc * 0.9 + i / 4) % 1; A(1 - q, () => { g.beginPath(); g.ellipse(255, 200, 60 + q * 170, 8 + q * 20, 0, 0, Math.PI * 2); g.stroke(); }); }
+      g.save(); g.beginPath(); g.rect(0, 0, PW, 199); g.clip(); g.translate(jx, dy);
+    }
     const ang = p.tomba ? -0.4 * saida(clamp((kf - 0.25) * 2.4)) - (kf > 0.25 && kf < 0.7 ? Math.sin((kf - 0.25) * 30) * 0.03 * (0.7 - kf) : 0) : -0.4;
     const pr = (x, y) => { const dx = x - 250, dy = y - 196; return { x: 250 + Math.cos(ang) * dx - Math.sin(ang) * dy, y: 196 + Math.sin(ang) * dx + Math.cos(ang) * dy }; };
     g.save(); g.translate(250, 196); g.rotate(ang); g.translate(-250, -196);
@@ -2141,6 +2161,15 @@ const CENAS = {
     g.restore();
     if (p.nome) { const q = pr(255, 125); rotulo('VINNY', q.x, q.y, '#1e2440', 34); }
     if (p.hora) { const q = pr(356, 171); rotulo('02:24', q.x, q.y, Math.floor(t * 1.6) % 2 ? '#7a2a2a' : COR.alerta, 26); }
+    if (af) {
+      g.restore();
+      if (af === 'puxa') {   // o funil: a areia escorrendo para dentro e espirrando para cima
+        const q = clamp((tc - 0.3) / 2.0);
+        g.fillStyle = '#0a0604'; g.beginPath(); g.ellipse(255, 202, 40 + q * 60, 6 + q * 14, 0, 0, Math.PI * 2); g.fill();
+        for (let j = 0; j < 40; j++) { const u = (t * 1.6 + j / 40) % 1, lado = hash(j, 503) - 0.5; A((1 - u) * 0.9, () => R(255 + lado * (80 + q * 120) * (1 - u * 0.5), 200 - u * (50 + 40 * hash(j, 504)) + u * u * 50, 3, 3, j % 3 ? '#8a5a3a' : '#5a3a28')); }
+        if (q > 0.9) brilho(255, 205, 120, '#38e0bd', (1 - q) * 8);
+      } else for (let j = 0; j < 24; j++) { const u = (t * 2.2 + j / 24) % 1; A(1 - u, () => R(170 + hash(j, 505) * 180, 198 - Math.sin(u * Math.PI) * 8, 2, 2, '#8a5a3a')); }
+    }
     vento(t, 30, 0.7, '#7a5a4a');
     feixe(30, 30, 0.55, 260, 0.2, 0.16);   // a sua lanterna
   },
@@ -2414,6 +2443,105 @@ const CENAS = {
     feixe(V.lamp.x, V.lamp.y, p.piso ? 0.2 : -0.3, 220, 0.1, p.piso ? 0.22 : 0.1);
     vento(t, 26, 0.5, '#5a4040');
   },
+  // ---------------------------------------------------------------- Parte 6 r2: a coisa debaixo da areia
+  perseguicao(t, k, p, kf, c) {
+    const fase = p.fase || 'longe', tc = t - c.inicio, on7 = onda7(t, c.inicio + 0.6);
+    // um monte de areia que anda por baixo do chão: lombada com rachaduras verdes, areia espirrando na cabeça
+    const cabeca = (x, y, e, forca) => {
+      brilho(x, y, 26 * e + 8, '#38e0bd', (0.12 + 0.7 * on7) * forca);
+      for (let j = 0; j < 22; j++) {
+        const q = (t * 1.9 + j / 22) % 1, lado = hash(j, 611) - 0.5;
+        A((1 - q) * 0.85, () => R(x + lado * 22 * e * (0.4 + q), y - (q * 26 - q * q * 20) * e * (0.6 + forca), (2 + hash(j, 612) * 2) * e, (2 + hash(j, 612) * 2) * e, j % 3 ? '#8a5a3a' : '#5a3a28'));
+      }
+      for (let j = 0; j < 5; j++) { const a = -Math.PI * (0.15 + 0.7 * hash(j, 613)); A(0.35 + 0.65 * on7, () => seg({ x, y }, { x: x + Math.cos(a) * 16 * e, y: y - Math.sin(a) * -4 * e + 2 * e }, Math.max(1, e), '#38e0bd')); }
+    };
+    if (fase === 'longe' || fase === 'levanta') {
+      // olhando para trás, para o sul, pela trilha de pegadas: lá na trilha, a areia se mexe sozinha
+      ceu(true, 0.04, t); dunas(146, t, ['#24150f', '#1a0f0b'], 40);
+      R(0, 168, PW, PH - 168, '#1a0f0b'); for (let i = 0; i < 70; i++) A(0.5, () => R(hash(i, 601) * PW, 170 + hash(i, 602) * 100, 3 + hash(i, 603) * 5, 1, '#2a1812'));
+      const trilha = (u) => { const w = 1 - u, v = Math.pow(w, 1.25); return { x: 240 + v * 36 + Math.sin(u * 5) * 14 * w, y: 152 + 132 * v, e: 0.16 + 1.7 * v }; };
+      const perto = p.perto, u0 = fase === 'longe' ? lerp(0.84, 0.77, kf) : perto ? lerp(0.46, 0.22, saida(kf)) : lerp(0.7, 0.46, kf);
+      const forca = fase === 'longe' ? 0.7 : 1;
+      for (let i = 0; i < 44; i++) {   // as pegadas (as que a coisa já passou por cima ficam desmanchadas)
+        const u = i / 44 * 0.97, P = trilha(u), lado = i % 2 ? 1 : -1, apagada = u > u0 + 0.01;
+        A(apagada ? 0.18 : 0.9, () => marcaBota(P.x + lado * 5 * P.e, P.y, -Math.PI / 2 + lado * 0.08, P.e * 0.9));
+      }
+      for (let i = 14; i >= 0; i--) {   // a lombada: mais alta na cabeça, baixando para trás
+        const u = u0 + 0.2 * (fase === 'longe' ? 0.35 : 1) * i / 14; if (u > 0.985) continue;
+        const P = trilha(u), alt = (1 - i / 14) * forca, r = 13 * P.e + 2, h = (4 + 9 * alt) * P.e + 1.5;
+        g.fillStyle = i ? '#3a2418' : '#5a3a26'; g.beginPath(); g.ellipse(P.x, P.y + 1, r, h, 0, Math.PI, 0); g.fill();
+        g.strokeStyle = '#7a4e34'; g.lineWidth = Math.max(1, P.e); g.beginPath(); g.ellipse(P.x, P.y + 1, r, h, 0, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
+        A(0.4 * alt, () => R(P.x - r * 0.6, P.y - h * 0.8, r * 1.2, Math.max(1, P.e * 0.6), '#7a5236'));
+        if (i % 3 === 1) A((0.2 + 0.8 * on7) * alt, () => R(P.x - r * 0.3, P.y - h * 0.4, r * 0.6, Math.max(1, P.e * 0.5), '#38e0bd'));
+      }
+      const H = trilha(u0); cabeca(H.x, H.y - 4 * H.e, H.e * 1.4 + 0.3, forca);
+      // vocês dois de costas, as lanternas procurando a cabeça do monte
+      const V = colono(64, 300, t, { quem: 'voce', esc: 2.4, costas: true }), B = colono(416, 306, t, { quem: 'vinny', esc: 2.4, costas: true, fase: 1 });
+      for (const L of [V, B]) feixe(L.lamp.x, L.lamp.y, Math.atan2(H.y - L.lamp.y, H.x - L.lamp.x), 240, 0.1, fase === 'longe' ? 0.08 : 0.16);
+      vento(t, 30, 0.6, '#5a4040');
+      return;
+    }
+    if (fase === 'corre') {
+      // de lado, correndo para a barraca: o chão rasga logo atrás das suas botas
+      ceu(true, 0.03, t); const desl = t * 230, chao = 232;
+      dunas(PH * 0.53, t, [COR.duna2, COR.duna], desl * 0.15);
+      R(0, chao, PW, PH - chao, '#2e1c18'); R(0, chao, PW, 2, '#4a2c22');
+      for (let i = 0; i < 26; i++) { const x = ((i * 23 - desl) % (PW + 23) + PW + 23) % (PW + 23); R(x, chao + 6 + (i % 4) * 9, 8 + (i % 3) * 4, 1, '#1a0e0a'); }
+      for (let i = 0; i < 30; i++) { const x = ((hash(i, 621) * PW * 2 - t * 560) % (PW + 80) + PW + 80) % (PW + 80) - 40; A(0.15 + 0.2 * hash(i, 622), () => R(x, 30 + hash(i, 623) * 190, 22 + hash(i, 624) * 30, 1, '#c9a888')); }
+      // a barraca chegando pela direita, acesa por dentro, a baliza piscando
+      const tx = lerp(PW + 90, 418, saida(clamp(kf * 1.15))), on = pisca417(t);
+      brilho(tx, chao - 22, 70, '#ffcf80', 0.25); g.fillStyle = '#c8b694'; g.beginPath(); g.ellipse(tx, chao, 46, 38, 0, Math.PI, 0); g.fill();
+      A(0.7, () => { g.fillStyle = '#ffe8b0'; g.beginPath(); g.ellipse(tx, chao, 30, 26, 0, Math.PI, 0); g.fill(); });
+      seg({ x: tx + 58, y: chao }, { x: tx + 58, y: chao - 30 }, 2, '#9aa0b5'); circ(tx + 58, chao - 33, 3, on ? '#bff8ff' : '#1e4a4a'); if (on) brilho(tx + 58, chao - 33, 30, '#38e0bd', 0.9);
+      // vocês: o Batata na frente puxando o cabo, você logo atrás
+      const bx = 300 + Math.sin(t * 2.6) * 6, vx = 222 + Math.sin(t * 2.1 + 1) * 8;
+      let B, V;
+      girado(bx, chao, 0.22, () => { B = colono(bx, chao, t * 2.5, { quem: 'vinny', pose: 'anda', esc: 2.4, dir: 1, fase: 2 }); });
+      girado(vx, chao, 0.28, () => { V = colono(vx, chao, t * 2.7, { quem: 'voce', pose: 'anda', esc: 2.4, dir: 1 }); });
+      cabo({ x: bx - 8, y: chao - 40 }, { x: vx + 8, y: chao - 40 }, Math.sin(t * 40) * 1.2);
+      feixe(V.lamp.x, V.lamp.y, 0.1, 200, 0.12, 0.15); feixe(B.lamp.x, B.lamp.y, 0.05, 200, 0.12, 0.15);
+      // o rasgo: uma onda de areia vindo da esquerda, a cabeça encostando nos seus calcanhares
+      const hx = vx - 34 + Math.sin(t * 3.3) * 10;
+      for (let x = -10; x < hx; x += 3) {
+        const u = clamp((x + 10) / (hx + 10)), h = 4 + 16 * Math.pow(u, 3) + Math.sin(x * 0.3 + t * 20) * 1.5;
+        R(x, chao - h, 3, h + 3, u > 0.9 ? '#6a4430' : '#4a2c1e');
+        if (x % 9 < 3) A((0.2 + 0.8 * on7) * u, () => R(x, chao - h * 0.5, 2, 2, '#38e0bd'));
+      }
+      cabeca(hx, chao - 18, 2.2, 1);
+      for (let i = 0; i < 18; i++) { const q = (t * 3 + i / 18) % 1; A(0.7 * (1 - q), () => R(vx - 8 - q * 60, chao - 2 - q * 18 + hash(i, 625) * 4, 3, 3, '#9a6a4a')); }
+      vento(t, 60, 1.4, '#7a5a4a');
+      return;
+    }
+    if (fase === 'ziper') {
+      // de joelhos na frente do zíper: a lona enorme, acesa por dentro, a sombra lá dentro, a areia ainda caindo
+      R(0, 0, PW, PH, '#05040c'); for (let i = 0; i < 60; i++) R(hash(i, 631) * PW, hash(i, 632) * 60, 1, 1, '#8a8aa0');
+      const tx = 300, ty = 262;
+      brilho(tx, 170, 200, '#ffcf80', 0.25);
+      g.fillStyle = '#c8b694'; g.beginPath(); g.ellipse(tx, ty, 190, 210, 0, Math.PI, 0); g.fill();
+      A(0.85, () => { const gl = g.createRadialGradient(tx, 160, 6, tx, 170, 170); gl.addColorStop(0, '#ffe8b0'); gl.addColorStop(1, 'rgba(232,200,140,0)'); g.fillStyle = gl; g.beginPath(); g.ellipse(tx, ty, 190, 210, 0, Math.PI, 0); g.fill(); });
+      for (let i = 1; i < 4; i++) { g.strokeStyle = '#8a7a5e'; g.lineWidth = 1; g.beginPath(); g.ellipse(tx, ty, 190 * i / 4, 210, 0, Math.PI, 0); g.stroke(); }
+      A(0.5, () => { g.fillStyle = '#3a2418'; g.beginPath(); g.ellipse(tx + 70, 214, 26, 40, 0, 0, Math.PI * 2); g.fill(); circ(tx + 70, 160, 18, '#3a2418'); });   // uma sombra, sentada
+      for (let y = 70; y < ty; y += 4) R(tx - 2, y, 4, 2, '#6a5a44'); R(tx - 5, 150, 10, 16, '#9aa0b5');   // o zíper e o puxador
+      R(0, ty - 4, PW, PH - ty + 4, '#1a100c');
+      const cai = 1 - saida(clamp(tc * 2.5)), chao = 268 - cai * 26;
+      const V = colono(190, chao, t, { quem: 'voce', pose: 'agacha', esc: 2.8, dir: 1, mao: { x: lerp(196, 236, saida(clamp((tc - 0.8) / 1.6))), y: lerp(226, 196, saida(clamp((tc - 0.8) / 1.6))) } });
+      colono(96, chao + 4, t, { quem: 'vinny', pose: 'agacha', esc: 2.6, dir: 1, fase: 1 });
+      if (tc < 1.4) for (let i = 0; i < 30; i++) { const q = clamp(tc / 1.4), a = hash(i, 633) * Math.PI; A(0.7 * (1 - q), () => R(120 + Math.cos(a) * 90 * q * hash(i, 634), 262 - Math.sin(a) * 40 * q, 3, 3, '#8a5a3a')); }
+      feixe(V.lamp.x, V.lamp.y, -0.3, 120, 0.1, 0.12);
+      return;
+    }
+    // 'para': a barraca, vocês no zíper e, aqui atrás, a três metros, o monte parado, pulsando
+    CENAS.barracaNorte(t, k, { sombras: true, levanta: true }, 1, c);
+    const mx = 392, my = 272, r = 104;
+    brilho(mx, my - 30, 130, '#38e0bd', 0.18 + 0.5 * on7);
+    g.fillStyle = '#4a2c1e'; g.beginPath(); g.ellipse(mx, my, r, 54, 0, Math.PI, 0); g.fill();
+    g.strokeStyle = '#9a6a4a'; g.lineWidth = 2; g.beginPath(); g.ellipse(mx, my, r, 54, 0, Math.PI * 1.02, Math.PI * 1.6); g.stroke();
+    g.fillStyle = '#5a3a26'; g.beginPath(); g.ellipse(mx + 6, my, r * 0.8, 44, 0, Math.PI, 0); g.fill();
+    for (let i = 0; i < 9; i++) { const a = Math.PI * (0.12 + 0.76 * i / 8); A(0.15 + 0.85 * on7, () => seg({ x: mx + Math.cos(a) * 30, y: my - Math.sin(a) * 12 }, { x: mx + Math.cos(a) * r * 0.75, y: my - Math.sin(a) * 34 }, 2, '#38e0bd')); }
+    brilho(mx, my - 20, 90, '#38e0bd', 0.1 + 0.6 * on7);
+    for (let i = 0; i < 14; i++) { const q = (t * 0.6 + i / 14) % 1, a = Math.PI * hash(i, 641); A(0.6 * (1 - q), () => R(mx + Math.cos(a) * r * 0.7, my - Math.sin(a) * 36 + q * 30, 2, 2, '#6a4430')); }   // a areia escorrendo
+    A(0.5 * on7, () => { g.strokeStyle = '#38e0bd'; g.lineWidth = 1; for (let i = 1; i <= 2; i++) { const rr2 = 30 + (1 - on7) * 120 * i; g.beginPath(); g.ellipse(mx - 90, 262, rr2, rr2 * 0.18, 0, 0, Math.PI * 2); g.stroke(); } });
+  },
   pergunta(t, k, p, kf, c) {
     const fimFala = c.palavras.length ? c.palavras[c.palavras.length - 1].f : c.inicio + 3;
     let mostra = clamp((t - fimFala + 0.3) / 0.6), mostraA = mostra, mostraB = mostra;
@@ -2595,6 +2723,14 @@ const FOCOS = {
   barracaNorte_sombras: { geral: [240, 160, 1.05], sombras: [240, 185, 1.9, 'sombras', 'sentadas', 'voz', 'conta', 'levanta', 'zíper', 'piada', 'quieto', 'alguém', 'lanterna', 'dentro'],
     voces: [165, 190, 1.5, 'você', 'sua', 'seu', 'lembra', 'braço', 'luva', 'boca'], barraca: [250, 175, 1.4, 'barraca', 'lona', 'noite'] },
   caminhada_noite: { geral: [240, 135, 1], duo: [228, 185, 1.7, 'vocês', 'cabo', 'andam', 'cinto', 'gancho', 'vasinho'], luz: [330, 160, 1.4, 'norte', 'luz', 'pisca'], pes: [235, 222, 2.1, 'pé', 'pegada', 'bota', 'sabe', 'corre'] },
+  perseguicao_longe: { geral: [240, 150, 1.1], longe: [255, 158, 2.0, 'longe', 'areia', 'mexe', 'sozinha'] },
+  perseguicao_levanta: { geral: [240, 150, 1], monte: [255, 185, 1.6, 'linha', 'rápida', 'comprida', 'engoliu', 'seguiu'], pegadas: [250, 230, 1.5, 'pegadas', 'quilômetros'] },
+  perseguicao_corre: { geral: [240, 140, 1], botas: [215, 200, 1.7, 'rasga', 'botas', 'atrás'], frente: [330, 180, 1.5, 'correm', 'ar', 'despenca'] },
+  perseguicao_ziper: { geral: [240, 150, 1], ziper: [260, 170, 1.6, 'zíper', 'joelhos'] },
+  perseguicao_para: { geral: [240, 160, 1], monte: [360, 225, 1.6, 'areia', 'para', 'três', 'metros', 'esperando'], barraca: [250, 185, 1.6, 'barraca'] },
+  trajeVazio_treme: { geral: [240, 135, 1], areia: [255, 185, 1.7, 'areia', 'tremer', 'debaixo'], traje: [250, 120, 1.5, 'cilindro', 'traje'] },
+  trajeVazio_puxa: { geral: [245, 150, 1.05], funil: [255, 190, 1.6, 'afunda', 'baixo', 'puxado', 'esperando', 'leve'] },
+  trajeVazio_buraco: { geral: [240, 150, 1], fundo: [250, 214, 2.0, 'fundo', 'luz', 'verde', 'pisca', 'sete'], buraco: [250, 200, 1.5, 'buraco', 'onde'] },
   trajeVazio: { geral: [240, 135, 1], visor: [212, 82, 2.0, 'visor', 'ninguém', 'escuro', 'dentro', 'vazio'], nome: [227, 128, 2.2, 'peito', 'faixa', 'nome', 'verde', 'vinny'],
     pulso: [330, 124, 2.3, 'pulso', 'relógio', 'hora', 'duas', 'parado'] },
 };
@@ -2608,8 +2744,9 @@ function prepararTomadas(lt) {
   let prev = null, recentes = [];
   for (const c of lt.cenas) {
     if (c.inicio === c.plano_ini) { prev = null; recentes = []; }   // cenário novo: zera a memória de focos
+    const vv = Object.values(c.p || {}).find((v) => typeof v === 'string' && FOCOS[c.cena + '_' + v]);
     const vk = Object.keys(c.p || {}).find((q) => c.p[q] && FOCOS[c.cena + '_' + q]);
-    const focos = (vk && FOCOS[c.cena + '_' + vk]) || FOCOS[c.cena] || FOCO_PADRAO, nomes = Object.keys(focos), ws = c.palavras || [];
+    const focos = (vv && FOCOS[c.cena + '_' + vv]) || (vk && FOCOS[c.cena + '_' + vk]) || FOCOS[c.cena] || FOCO_PADRAO, nomes = Object.keys(focos), ws = c.palavras || [];
     const cortes = [c.inicio];
     let ult = c.inicio;
     if (c.cena !== 'pergunta') for (let i = 1; i < ws.length; i++) {
@@ -2653,7 +2790,7 @@ function camera(c, t) {
 
 // ---------------------------------------------------------------- acabamento de cinema (por cima da pixel art)
 const FORA = new Set(['frente', 'dunas', 'caminhada', 'topo', 'partindo', 'marcas', 'trilha', 'crista', 'porDoSol', 'medida', 'luzes',
-  'dupla', 'baliza', 'treno', 'redemoinho', 'escotilha', 'noite', 'acampamento', 'abrindo', 'borda', 'trajeVazio', 'saida']);
+  'dupla', 'baliza', 'treno', 'redemoinho', 'escotilha', 'noite', 'acampamento', 'abrindo', 'borda', 'trajeVazio', 'saida', 'perseguicao']);
 const DENTRO = new Set(['barraca', 'item', 'semente', 'chao', 'filtro', 'vazamento', 'gravacao', 'roverPainel']);
 const NOTURNO = new Set(['noite', 'escotilha', 'luzes', 'abrindo', 'borda', 'trajeVazio', 'saida']);
 const TOM_CLIMA = { tensao: ['#ff5a2a', 0.2], misterio: ['#2f8fb5', 0.24], calma: ['#ffc27a', 0.13] };
@@ -2738,6 +2875,8 @@ function desenhar(t) {
     + (c.cena === 'poco' && p.fase === 'estica' && t > c.inicio + 0.3 ? 22 * Math.exp(-(t - c.inicio - 0.3) * 3.5) : 0)
     + (c.cena === 'vala' && !p.pendura && !p.puxa ? 18 * Math.exp(-Math.max(0, t - (c.inicio + 0.88 * (c.fim - c.inicio))) * 5) * (t > c.inicio + 0.88 * (c.fim - c.inicio) ? 1 : 0) : 0)
     + (c.cena === 'vala' && p.pendura ? 14 * Math.exp(-(t - c.inicio) * 4) : 0) + (c.cena === 'corrida' ? 4 : 0)
+    + (c.cena === 'perseguicao' ? ({ corre: 6, levanta: 3, ziper: 10 * Math.exp(-(t - c.inicio) * 4) }[p.fase] || 0) : 0)
+    + (c.cena === 'trajeVazio' && p.afunda === 'puxa' ? 7 * clamp(1 - (t - c.inicio) / 3) : c.cena === 'trajeVazio' && p.afunda === 'treme' ? 2 : 0)
     + (c.cena === 'roverPainel' && p.partindo ? 6 : 0) + (c.cena === 'partindo' && !p.longe ? 8 : 0) + (c.cena === 'barraca' ? 2 : 0);
   const mao = cam.tm.tenso ? 3 : 0;   // câmera na mão nas falas tensas
   const sx = (hash(f, 1) - 0.5) * tremor + Math.sin(t * 2.3) * mao, sy = (hash(f, 2) - 0.5) * tremor + Math.sin(t * 1.7 + 1) * mao;

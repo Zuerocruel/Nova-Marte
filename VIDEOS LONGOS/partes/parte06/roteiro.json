@@ -59,29 +59,6 @@
    "nome": "O GELO DO LADO DE DENTRO",
    "falas": [
     {
-     "t": "[serious] Nesta parte, você é o VinnY. [short pause] O Batata está do seu lado.",
-     "c": "dupla",
-     "p": {
-      "noite": true,
-      "trinca": true,
-      "geloVoce": true,
-      "fita2": true,
-      "apresenta": true
-     },
-     "r": "SOL 15 · 00:31",
-     "h": {
-      "o2": "1 H 09",
-      "temp": -80,
-      "sinal": 0
-     },
-     "pausa": 0.2,
-     "cam": [
-      "geral",
-      "geral",
-      "geral"
-     ]
-    },
-    {
      "t": "[tense] Sol quinze. [short pause] Meia-noite e trinta e um.",
      "c": "dupla",
      "p": {
@@ -89,7 +66,8 @@
       "trinca": true,
       "geloVoce": true,
       "fita2": true,
-      "olhar": true
+      "olhar": true,
+      "apresenta": true
      },
      "r": "SOL 15 · 00:31",
      "h": {
@@ -278,12 +256,57 @@
      "intercom": true
     },
     {
-     "t": "[quietly] Antes de ir, você pega a chave inglesa encostada na luva dele. [pause] Sem saber direito por quê.",
-     "c": "chave",
-     "p": {}
+     "t": "[tense] Quando você solta o cilindro, a areia debaixo do traje vazio começa a tremer.",
+     "c": "trajeVazio",
+     "p": {
+      "afunda": "treme"
+     },
+     "sons": [
+      {
+       "s": "tic",
+       "de": "fim",
+       "t": 0.2,
+       "vol": 0.7
+      }
+     ]
     },
     {
-     "t": "[determined] Vasinho no cinto. Cabo no gancho. [short pause] Vocês vão para o norte.",
+     "t": "[panicked] E o traje afunda. [short pause] De uma vez. [pause] Puxado para baixo, como se alguma coisa estivesse esperando ele ficar leve.",
+     "c": "trajeVazio",
+     "p": {
+      "afunda": "puxa"
+     },
+     "sons": [
+      {
+       "s": "ronco",
+       "de": "inicio",
+       "t": 0.1,
+       "vol": 0.9
+      }
+     ],
+     "revela": true
+    },
+    {
+     "t": "[shouting, desperate] Sai da areia, VinnY! [short pause] Agora!",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "fita2": true
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[whispers] Onde ele estava, sobra um buraco. [pause] E lá no fundo, uma luz verde pisca. [short pause] A cada sete segundos.",
+     "c": "trajeVazio",
+     "p": {
+      "afunda": "buraco"
+     }
+    },
+    {
+     "t": "[determined] Vasinho no cinto. Cabo no gancho. [short pause] Vocês vão para o norte. [pause] Rápido.",
      "c": "caminhada",
      "p": {
       "noite": true,
@@ -704,7 +727,7 @@
      ]
     },
     {
-     "t": "[whispers] A cada sete segundos. [pause] Igual ao da primeira noite, debaixo da barraca.",
+     "t": "[whispers] A cada sete segundos. [pause] Igual ao da primeira noite, debaixo da barraca. [long pause] Só que agora ele vem atrás de vocês.",
      "c": "chao",
      "p": {
       "tic": true,
@@ -719,6 +742,21 @@
       }
      ],
      "pausa": 0.6
+    },
+    {
+     "t": "[scared] Você olha para trás. [pause] Lá longe, em cima das pegadas, a areia se mexe. [short pause] Sozinha.",
+     "c": "perseguicao",
+     "p": {
+      "fase": "longe"
+     },
+     "sons": [
+      {
+       "s": "ronco",
+       "de": "fim",
+       "t": 0.1,
+       "vol": 0.5
+      }
+     ]
     }
    ]
   },
@@ -1028,7 +1066,7 @@
      }
     },
     {
-     "t": "[scared] Porque naquela noite, debaixo da barraca... [long pause] alguma coisa fez tic.",
+     "t": "[scared] E aí, debaixo das suas botas... [long pause] tic.",
      "c": "chao",
      "p": {
       "tic": true
@@ -1037,36 +1075,77 @@
       {
        "s": "tic",
        "de": "fim",
-       "t": 0.3,
-       "vol": 0.7
+       "t": 0.2,
+       "vol": 0.8
       }
      ]
     },
     {
-     "t": "[whispers] Você olha para a sua luva. [pause] Para a chave inglesa do traje vazio.",
-     "c": "chave",
+     "t": "[urgent] Atrás de vocês, a areia se levanta numa linha. [short pause] Comprida. Rápida. [pause] Vindo por cima das pegadas.",
+     "c": "perseguicao",
      "p": {
-      "olha": true
+      "fase": "levanta"
+     },
+     "sons": [
+      {
+       "s": "ronco",
+       "de": "inicio",
+       "t": 0.2,
+       "vol": 0.9
+      }
+     ],
+     "revela": true
+    },
+    {
+     "t": "[panicked] O que engoliu o traje vazio... [pause] seguiu vocês os três quilômetros.",
+     "c": "perseguicao",
+     "p": {
+      "fase": "levanta",
+      "perto": true
      }
     },
     {
-     "t": "[tense] E entende que, se bater na areia agora... [pause] uma vez a cada sete segundos... [long pause] o tique vai ser você.",
-     "c": "chave",
+     "t": "[shouting, desperate] Corre, VinnY! [short pause] Pra barraca!",
+     "c": "dupla",
      "p": {
-      "bate": true
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "bolsaVoce": true
      },
-     "cam": [
-      "geral",
-      "geral",
-      "geral",
-      "geral"
-     ],
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[panicked] Vocês correm. [short pause] O ar despenca. [short pause] A areia rasga logo atrás das suas botas.",
+     "c": "perseguicao",
+     "p": {
+      "fase": "corre"
+     },
+     "h": {
+      "o2": "0 H 09"
+     },
      "sons": [
       {
-       "s": "tic",
-       "de": "fim",
+       "s": "ronco",
+       "de": "inicio",
+       "t": 0.0,
+       "vol": 1.0
+      }
+     ]
+    },
+    {
+     "t": "[breathless] Vocês caem de joelhos na frente do zíper.",
+     "c": "perseguicao",
+     "p": {
+      "fase": "ziper"
+     },
+     "sons": [
+      {
+       "s": "batida",
+       "de": "inicio",
        "t": 0.3,
-       "vol": 0.6
+       "vol": 0.8
       }
      ]
     },
@@ -1128,11 +1207,26 @@
      "revela": true
     },
     {
-     "t": "[serious] Você abre a barraca e encara quem está lá dentro... [pause] ou obedece o caderno, [short pause] ajoelha na areia e bate a cada sete segundos?",
+     "t": "[whispers] E atrás de vocês, a areia para. [long pause] A três metros. [pause] Esperando.",
+     "c": "perseguicao",
+     "p": {
+      "fase": "para"
+     },
+     "sons": [
+      {
+       "s": "tic",
+       "de": "fim",
+       "t": 0.4,
+       "vol": 0.6
+      }
+     ]
+    },
+    {
+     "t": "[serious] Você abre a barraca e entra, com quem está lá dentro... [pause] ou corre para o escuro, com nove minutos de ar [short pause] e aquela coisa debaixo da areia?",
      "c": "pergunta",
      "p": {
-      "a": "ABRIR · ENCARAR QUEM ESTÁ LÁ",
-      "b": "BATER · VIRAR O TIQUE"
+      "a": "ABRIR · ENTRAR NA BARRACA",
+      "b": "CORRER · PARA O ESCURO"
      }
     }
    ]
