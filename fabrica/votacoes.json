@@ -164,9 +164,20 @@
       "fala": "A Enfermaria pode ganhar um quarto de isolamento, para uma doença não se espalhar pela colônia. Mas a obra fica mais demorada. Vale a pena? Comenta SIM ou NÃO.",
       "sim": "Vocês decidiram: SIM. A Enfermaria vai ganhar um quarto de isolamento, com porta selada e ar separado. A obra demora mais, mas a colônia fica mais segura.",
       "nao": "Vocês decidiram: NÃO. Sem quarto extra: a Enfermaria segue no ritmo, e quem ficar doente descansa em casa."
+    },
+    {
+      "id": "torre-vigia",
+      "tela": "TORRE DE VIGIA NA BORDA?",
+      "fala": "Depois dos vermes, a guarda quer uma torre de vigia na borda da colônia, com sirene e sensor de tremor, para avisar antes do próximo ataque. Vale a pena? Comenta SIM ou NÃO.",
+      "sim": "Vocês decidiram: SIM. A colônia vai ganhar uma torre de vigia na borda, com sirene e sensor de tremor. Nenhum ataque pega a colônia de surpresa.",
+      "nao": "Vocês decidiram: NÃO. Sem torre: a guarda segue fazendo ronda a pé, de casa em casa, toda noite.",
+      "camera": {
+        "alvo": "colonia"
+      }
     }
   ],
   "forcar": {
-    "14": "enfermaria-isolamento"
+    "14": "enfermaria-isolamento",
+    "15": "torre-vigia"
   }
 }

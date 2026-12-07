@@ -1009,7 +1009,7 @@
       "y": 0,
       "w": 3,
       "h": 3,
-      "trabalho": 44,
+      "trabalho": 56,
       "estado_inicial": {
         "status": "planejada",
         "progresso": 0
@@ -1108,8 +1108,53 @@
             }
           ],
           "fecha": "Fim do dia: piso de basalto pronto, {pct} por cento!"
-        }
-      }
+        },
+        "etapas": [
+          {
+            "de": 0.15,
+            "ate": 0.35,
+            "tomada": "enfAgua",
+            "fala": "As paredes são duplas: as placas brancas sobem e são aparafusadas uma por uma no piso de basalto. Depois, o vão entre elas é cheio com água do Extrator de Gelo, porque a água segura a radiação que vem do espaço.",
+            "tomadas": [
+              {
+                "tipo": "enfPlacas",
+                "fala_ate": "Depois"
+              },
+              {
+                "tipo": "enfAgua"
+              }
+            ]
+          },
+          {
+            "de": 0.35,
+            "ate": 0.6,
+            "tomada": "enfIsola",
+            "fala": "E, como vocês decidiram, nasce o quarto de isolamento: uma antecâmara com duas portas que nunca abrem juntas. Lá em cima, o ar do quarto passa por um filtro cheio de dobrinhas, e nenhum germe escapa.",
+            "tomadas": [
+              {
+                "tipo": "enfIsola",
+                "fala_ate": "Lá em cima"
+              },
+              {
+                "tipo": "enfFiltro"
+              }
+            ]
+          },
+          {
+            "de": 0.6,
+            "ate": 0.8,
+            "tomada": "enfCruz",
+            "fala": "No telhado, a cruz é marcada com fita e depois pintada de vermelho, grande o bastante para ver de longe."
+          },
+          {
+            "de": 0.8,
+            "ate": 1.0,
+            "tomada": "enfScanner",
+            "fala": "Lá dentro, Doutora Lia liga o scanner médico pela primeira vez, e o coração do primeiro paciente aparece na tela."
+          }
+        ]
+      },
+      "_trabalho": "44 → 56 no ep. 15: a votação do ep. 14 (quarto de isolamento = SIM) avisou que a obra ficaria mais demorada"
     },
     {
       "slug": "abrigo",

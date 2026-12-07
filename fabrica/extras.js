@@ -162,8 +162,14 @@ function capaVertical(info) {
   escrever('OPERAÇÃO', w / 2, 340, 64, '#fff');
   escrever('MARTE ZERO', w / 2, 435, 88, COR.ouro);
   selo(`EPISÓDIO ${EP.numero}`, w / 2 - 180, 505, 38, COR.agua);
-  quebrar(info.manchete, 54, w - 200).slice(0, 3).forEach((l, i) => escrever(l, w / 2, 1235 + i * 78, 54, i ? COR.ouro : '#fff'));
-  if (info.problema) { const t = `! ${info.problema.titulo.toUpperCase()}`; sx.font = `30px ${FONTE}`; selo(t, w / 2 - (sx.measureText(t).width + 42) / 2, 1488, 30, COR.alerta, '#fff'); }
+  if (info.missao && info.missao !== info.manchete) {   // a isca chamativa, grande, numa faixa escura; a missão embaixo, pequena
+    const { linhas, tam } = caber(info.manchete, 76, w - 150, 3), y0 = 1210 - (linhas.length - 1) * tam * 0.62;
+    sx.fillStyle = 'rgba(10,6,20,0.78)'; sx.fillRect(40, y0 - tam * 0.95, w - 80, linhas.length * tam * 1.3 + tam * 0.5);
+    sx.fillStyle = COR.alerta; sx.fillRect(40, y0 - tam * 0.95, 14, linhas.length * tam * 1.3 + tam * 0.5);
+    linhas.forEach((l, i) => escrever(l, w / 2, y0 + i * tam * 1.3, tam, i % 2 ? COR.ouro : '#fff'));
+    escrever(info.missao, w / 2, 1430, 30, '#c9ced9');
+  } else quebrar(info.manchete, 54, w - 200).slice(0, 3).forEach((l, i) => escrever(l, w / 2, 1235 + i * 78, 54, i ? COR.ouro : '#fff'));
+  if (info.problema && info.missao === info.manchete) { const t = `! ${info.problema.titulo.toUpperCase()}`; sx.font = `30px ${FONTE}`; selo(t, w / 2 - (sx.measureText(t).width + 42) / 2, 1488, 30, COR.alerta, '#fff'); }
   return png();
 }
 

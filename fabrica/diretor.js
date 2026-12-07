@@ -1565,6 +1565,13 @@ function desenharCanteiro(t) {
     ret(x0, r.y1 + 1, larg, 6, '#5a2a18'); ret(x0 + 1, r.y1 + 2, larg - 2, 4, '#2a120a');   // vala da fundação
     for (let i = 0; i < 6; i++) ret(r.x1 + 2 + i * 2, r.y1 + 6 - (i % 3) * 2 - f.k * 5, 3, 2 + f.k * 5, '#8f4129');   // monte de terra
   }
+  // robôs ajudando a obra (pedido do dono, ep. 15): dois de carga indo e vindo da pilha e, montando, um no topo
+  for (let i = 0; i < 2; i++) {
+    const vai = 0.5 - 0.5 * Math.cos(t * 0.9 + i * 2.6), dir = Math.sin(t * 0.9 + i * 2.6) >= 0 ? 1 : -1;
+    const x = lerp(r.x0 - 22, r.x1 + 6, i ? 1 - vai : vai), y = r.y1 + 6 + i * 5;
+    roboMapa(x, y, t, i ? -dir : dir, (i ? dir < 0 : dir > 0) && f.fase !== 'cavar');
+  }
+  if (f.fase === 'montar' && !f.solar) roboMapa(cx + Math.sin(t * 0.7) * (W / 2 - 6), f.topo - 1, t, Math.cos(t * 0.7) >= 0 ? 1 : -1, false, true);
   if (f.fase !== 'cavar') {   // pilha de vigas ao lado da obra
     for (let i = 0; i < 4; i++) ret(r.x0 - 16, r.y1 - 2 - i * 2, 12, 1.5, i % 2 ? '#9aa0b5' : '#c9ced9');
   }
@@ -1577,6 +1584,15 @@ function desenharCanteiro(t) {
     ret(bx, alto + 2, 1, by - alto - 2, '#2b2350');
     ret(bx - 6, by, 13, 2, '#9aa0b5');
   }
+}
+
+function roboMapa(x, y, t, dir, carga, solda = false) {   // robozinho de carga no mapa: esteira, caixa amarela, olho
+  x = Math.round(x); y = Math.round(y);
+  ret(x - 4, y - 1, 8, 2, '#2b2350'); for (let j = 0; j < 3; j++) ret(x - 3 + j * 3 + (Math.floor(t * 8) % 2), y - 1, 1, 1, '#6b6f86');
+  ret(x - 3, y - 6, 6, 5, '#ffc83d'); ret(x - 3, y - 6, 6, 1, '#ffe58a');
+  ret(x + (dir > 0 ? 1 : -2), y - 5, 1, 1, Math.floor(t * 3) % 4 ? '#8fe6ff' : '#1b1530');
+  if (carga) { ret(x - 5, y - 8, 10, 2, '#9aa0b5'); ret(x - 5, y - 8, 10, 1, '#e4e6f0'); }
+  if (solda && Math.floor(t * 12) % 2) { ret(x + dir * 4, y - 4, 2, 2, '#ffffff'); ret(x + dir * 6, y - 6, 1, 1, '#ffe58a'); }
 }
 
 // esqueleto de vigas da obra inteira, por cima do que ainda não subiu (some quando a obra termina)

@@ -31,7 +31,8 @@ def info_do_episodio(pasta: Path) -> dict:
     prob = rot.get("problema")
     obra = next((o for o in d["obras"] if o["slug"] == rot.get("missao_obra")), None)
     return {
-        "manchete": rot["missao_titulo"].split(" · ")[0].upper(),
+        "manchete": rot.get("isca") or rot["missao_titulo"].split(" · ")[0].upper(),
+        "missao": rot["missao_titulo"].split(" · ")[0].upper(),
         "estacao": {"nome": est["nome"], "temp": est["temp"]} if est else None,
         "problema": {"titulo": prob["titulo"], "heroi": prob.get("heroi")} if prob else None,
         "populacao": d["populacao"],

@@ -404,7 +404,15 @@ def cenas_da_missao(d: dict, obra: dict, missao: dict, p0: int, p1: int, rnd: ra
         for i, parte in zip(achadas, partes):
             ini = texto.index(parte, pos)
             pos = ini + len(parte)
-            tomadas.append({"tipo": etapas[i]["tomada"], "frac": [round(ini / len(texto), 3), round(pos / len(texto), 3)]})
+            sub = etapas[i].get("tomadas")   # vários planos na mesma etapa: [{"tipo", "fala_ate"}] (ep. 15: mais detalhe da obra)
+            if not sub:
+                tomadas.append({"tipo": etapas[i]["tomada"], "frac": [round(ini / len(texto), 3), round(pos / len(texto), 3)]})
+                continue
+            c0 = ini
+            for j, tm in enumerate(sub):
+                c1 = pos if j == len(sub) - 1 or not tm.get("fala_ate") or tm["fala_ate"] not in parte else ini + parte.index(tm["fala_ate"])
+                tomadas.append({"tipo": tm["tipo"], "frac": [round(c0 / len(texto), 3), round(c1 / len(texto), 3)]})
+                c0 = c1
         return texto, tomadas
 
     def construir(de, ate, fallback_txt, alvo="obra", zoom=6, depois="", ate_etapas=None):
@@ -725,7 +733,10 @@ def montar(d: dict, ritmo: bool = False) -> dict:
         # obra pronta hoje: a próxima já sai com a fundação feita (gravado ao publicar, como obra_progresso)
         "obra_extra": obra_extra,
         "estacao": {"id": est["id"], "nome": est["nome"], "falado": est["falado"], "dia": dia_est, "temp": temp, "efeito": est["efeito"]},
-        "problema": ({k: problema[k] for k in ("id", "categoria", "titulo", "rotulo")}
+        # título/capa chamativo (pedido do dono, 7/12): sempre o que acontece de verdade no episódio
+        "isca": isca_do_episodio(problema, obra, concluida),
+        "problema": ({k: problema[k] for k in ("id", "categoria", "titulo", "rotulo") if k in problema}
+                     | ({"isca": problema["isca"]} if problema.get("isca") else {})
                      | {"heroi": problema["heroi"]["nome"], "heroi_codigo": problema["heroi"].get("colono")}
                      | ({"furia": problema["furia"]} if problema.get("furia") else {}))
                     if problema else None,
@@ -735,6 +746,20 @@ def montar(d: dict, ritmo: bool = False) -> dict:
         "resultado_votacao": {k: v for k, v in res.items() if k != "camera"} if res else None,
         "cenas": cenas,
     }
+
+
+def isca_do_episodio(problema: dict | None, obra: dict, concluida: bool) -> str:
+    """Manchete chamativa do Short (título do YouTube, 1ª linha do IG/TikTok e capa), sem prometer o que não acontece:
+    ataque/clima/fúria ganham do resto; obra pronta ganha de manutenção; senão, a isca do problema ou a missão."""
+    pi = (problema or {}).get("isca")
+    forte = problema and (problema.get("furia") or problema.get("categoria") in ("ataque", "clima", "descoberta"))
+    if pi and forte:
+        return pi
+    if concluida:
+        return f"CONSTRUÍMOS {'A' if obra['nome'].split()[0].lower().endswith('a') else 'O'} {obra['nome'].upper()} EM MARTE!"
+    if pi:
+        return pi
+    return f"{obra['nome'].upper()} SUBINDO EM MARTE!"
 
 
 def titulo_da_missao(obra: dict, dia: int) -> str:

@@ -149,7 +149,7 @@ def escolher(n: int, d: dict, hist: list[dict] | None = None) -> dict | None:
     if alvo in ("base", "colonia") and obra_cat in concluidas:
         alvo = f"obra:{obra_cat}"
     reacao = p.get("reacao") or ("recolher" if p["categoria"] in ("clima", "ataque") and alvo == "colonia" else "heroi")
-    return {"id": p["id"], "categoria": p["categoria"], "titulo": p["titulo"], "reacao": reacao,
+    return {"id": p["id"], "categoria": p["categoria"], "titulo": p["titulo"], "isca": p.get("isca"), "reacao": reacao,
             "rotulo": marte()["categorias"][p["categoria"]], "alvo": alvo,
             "alerta": rnd.choice(p["alerta"]), "solucao": rnd.choice(p["solucao"]), "heroi": heroi,
             **({"furia": {"pedido": furia["pedido"], "codigo": furia["codigo"], "nome": furia["nome"],

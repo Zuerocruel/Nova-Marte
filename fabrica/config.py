@@ -41,7 +41,7 @@ FINAL_EXTRA = 1.6       # música e imagem continuam um pouco depois da última 
 
 # ---------- site ----------
 SITE_TELA = "operacao-marte-zero.vercel.app"         # como aparece escrito no vídeo
-SITE_FALADO = "operação marte zero ponto vercel ponto app"   # como o narrador fala
+SITE_FALADO = "operação traço marte traço zero ponto vércel ponto app"   # como o narrador fala
 
 # ---------- pastas ----------
 CACHE_VOZ = FABRICA / "cache_voz"

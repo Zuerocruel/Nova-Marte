@@ -175,6 +175,8 @@ def _inaugurad(r: dict) -> str:
 
 def manchete(d: dict, r: dict) -> str:
     """O momento mais forte do episódio (vira o título do YouTube e a 1ª linha do Instagram/TikTok)."""
+    if r.get("isca"):   # manchete chamativa do roteiro (desde o ep. 15)
+        return r["isca"]
     prob = r.get("problema")
     if prob and prob.get("furia"):
         return f"{prob['titulo']} na colônia!"

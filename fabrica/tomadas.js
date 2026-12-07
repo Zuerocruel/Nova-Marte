@@ -3393,6 +3393,256 @@ function tomadaEnfBasalto(t, k) {
   }
   return placaFund(k > 0.9 ? 'PISO DE BASALTO PRONTO!' : 'FORNO DE ESPELHOS', t, k > 0.9 ? COR.ok : COR.ouro);
 }
+function tomadaEnfPlacas(t, k, cena) {
+  // o robô-aranha traz a placa branca pendurada no guincho e baixa no encaixe; embaixo, o robozinho aparafusa
+  // (a chave gira e solta faísca); as placas já postas ficam à esquerda, em fila, com os parafusos brilhando
+  TREMOR = 0;
+  ceuT(0.12); dunasLonge(t, 0.42, ['#d18a5c', '#b8603c']);
+  const chao = TH * 0.68;
+  R(0, chao, TW, TH - chao, '#9a4a30');
+  for (let x = 0; x < TW; x += 30) { R(x, chao, 29, 14, '#3a3442'); R(x, chao, 29, 2, '#5a5466'); }   // o piso de basalto
+  const N = 5, feitas = k * N, at = Math.min(N - 1, Math.floor(feitas)), q = feitas - at, pw = 30, ph = 120, x0 = 22;
+  const placa = (x, y, a = 1) => { tx.globalAlpha = a; R(x, y, pw - 2, ph, '#eef0f8'); R(x, y, pw - 2, 3, '#ffffff'); R(x + pw - 4, y, 2, ph, '#c9ced9'); for (const py of [6, ph / 2, ph - 8]) { R(x + 3, y + py, 3, 3, '#9aa0b5'); R(x + pw - 9, y + py, 3, 3, '#9aa0b5'); } tx.globalAlpha = 1; };
+  for (let i = 0; i < at; i++) placa(x0 + i * pw, chao - ph);
+  // a placa da vez: desce até o encaixe (0 → 0.5), depois é aparafusada (0.5 → 1)
+  const xa = x0 + at * pw, desce = saida(clamp(q / 0.5)), ya = lerp(chao - ph - 90, chao - ph, desce);
+  placa(xa, ya);
+  const ax = xa + 14 + 40 * (1 - desce), ay = ya - 60;
+  aranhaT(ax, ay, t, desce < 1, ya - (ay - 18));
+  // o robozinho aparafusando no pé da placa
+  const rx = xa + pw + 26;
+  roboGrandeT(rx, chao, q > 0.5 ? t : 0, 1.1, { dir: -1, olho: '#8fe6ff' });
+  if (q > 0.5) {
+    const a = t * 14; seg({ x: rx - 18, y: chao - 16 }, { x: xa + pw - 6 + Math.cos(a) * 2, y: chao - 10 + Math.sin(a) * 2 }, 2, '#c9ced9');
+    if (Math.floor(t * 12) % 2) for (let i = 0; i < 4; i++) R(xa + pw - 8 + (hashT(i, Math.floor(t * 12)) - 0.5) * 14, chao - 12 - hashT(i, 9) * 10, 2, 2, i % 2 ? '#ffc83d' : '#ffffff');
+  }
+  // um colono confere o prumo com o nível (bolha no meio quando a placa assenta)
+  const c = colonoQualquer(191), cx = Math.max(xa - 30, 30);
+  ator(c.pal, { x: cx, chao, dir: 1, maoF: { x: cx + 14, y: chao - 70 } }, t, 2.3);
+  R(cx + 10, chao - 92, 6, 40, '#ffc83d'); R(cx + 11, chao - 74 + (desce < 1 ? Math.sin(t * 6) * 6 : 0), 4, 4, '#4ed37a');
+  return placaEtapa(k > 0.92 ? 'PAREDES DE PÉ!' : 'PLACAS DUPLAS', cena, t, 200);
+}
+function tomadaEnfFiltro(t, k, cena) {
+  // de perto, no teto do quarto: o braço do robô encaixa o cartucho do filtro (dobrinhas brancas); a hélice gira
+  // atrás e as bolinhas verdes vêm do quarto, batem nas dobrinhas e grudam; por cima sai só ar limpo
+  TREMOR = 0;
+  R(0, 0, TW, TH, '#e8f6f2');
+  for (let y = 0; y < TH; y += 32) R(0, y, TW, 1, '#d4e8e2');
+  const cx = TW / 2, fy = TH * 0.36, fw = 180, fh = 90;
+  R(cx - fw / 2 - 12, fy - 12, fw + 24, fh + 24, '#4a4466'); R(cx - fw / 2 - 12, fy - 12, fw + 24, 4, '#6b6f86');   // a caixa no teto
+  // a hélice atrás (vista pelas frestas)
+  const pa = t * 12;
+  for (let j = 0; j < 4; j++) seg({ x: cx, y: fy + fh / 2 }, { x: cx + Math.cos(pa + j * Math.PI / 2) * 40, y: fy + fh / 2 + Math.sin(pa + j * Math.PI / 2) * 40 }, 6, '#6b6f86');
+  R(cx - 5, fy + fh / 2 - 5, 10, 10, '#2a2140');
+  // o cartucho: entra deslizando pela direita (o braço empurra) e fica
+  const entra = saida(clamp(k / 0.25)), ox = lerp(fw + 40, 0, entra), sujo = clamp((k - 0.25) / 0.75);
+  for (let i = 0; i < 18; i++) {   // as dobrinhas (zigue-zague)
+    const x = cx - fw / 2 + i * (fw / 18) + ox;
+    R(x, fy, fw / 18 - 1, fh, i % 2 ? '#ffffff' : '#e4e6f0');
+    R(x, fy, 1, fh, '#c9ced9');
+  }
+  for (let i = 0; i < Math.floor(sujo * 70); i++) R(cx - fw / 2 + 4 + hashT(i, 61) * (fw - 8) + ox, fy + 4 + hashT(i, 62) * (fh - 8), 3, 3, '#5fc46a');   // germes presos
+  R(cx - fw / 2 + ox, fy + fh, fw, 6, '#9aa0b5');
+  // o braço do robô (vem da direita) empurrando o cartucho
+  if (k < 0.35) {
+    const bx = cx + fw / 2 + ox + 6;
+    R(bx, fy + fh / 2 - 6, TW - bx + 10, 12, '#ffc83d'); R(bx, fy + fh / 2 - 6, TW - bx + 10, 3, '#ffe58a');
+    R(bx - 4, fy + fh / 2 - 12, 8, 24, '#6b6f86');
+  }
+  // as bolinhas verdes subindo e grudando; ar limpo saindo por cima
+  if (entra >= 1) for (let i = 0; i < 16; i++) {
+    const q = (t * 0.6 + i / 16) % 1, sx = cx - 120 + hashT(i, 63) * 240, alvoX = cx - fw / 2 + 6 + hashT(i, 64) * (fw - 12);
+    R(lerp(sx, alvoX, q), lerp(TH * 0.9, fy + fh, q), 4, 4, '#5fc46a');
+  }
+  for (let i = 0; i < 6; i++) { const q = (t * 0.7 + i / 6) % 1; tx.globalAlpha = 0.6 * (1 - q); R(cx - 60 + i * 24, fy - 20 - q * 60, 6, 8, '#ffffff'); tx.globalAlpha = 1; }
+  // a lupa mostrando um germe preso de perto
+  if (sujo > 0.3) {
+    const lx = 70, ly = TH * 0.66;
+    tx.fillStyle = '#ffffff'; tx.beginPath(); tx.arc(lx, ly, 34, 0, Math.PI * 2); tx.fill();
+    for (let i = 0; i < 6; i++) R(lx - 30 + i * 10, ly - 30, 9, 60, i % 2 ? '#f4f6fb' : '#e4e6f0');
+    R(lx - 8, ly - 8, 16, 16, '#5fc46a'); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + t; R(lx + Math.cos(a) * 12 - 1, ly + Math.sin(a) * 12 - 1, 3, 3, '#3a9a48'); }
+    tx.strokeStyle = '#4a4466'; tx.lineWidth = 5; tx.beginPath(); tx.arc(lx, ly, 34, 0, Math.PI * 2); tx.stroke();
+    seg({ x: lx + 24, y: ly + 24 }, { x: lx + 48, y: ly + 48 }, 7, '#4a4466');
+  }
+  return placaEtapa(k > 0.85 ? 'NENHUM GERME ESCAPA!' : 'FILTRO DE DOBRINHAS', cena, t, 200);
+}
+function tomadaEnfAgua(t, k, cena) {
+  // as paredes da Enfermaria são duplas: um robô-tanque bombeia água do Extrator de Gelo para o vão, seção por seção.
+  // Os riscos amarelos da radiação do espaço caem do céu: atravessam a seção vazia e param na que já tem água
+  TREMOR = 0;
+  ceuT(0.2); dunasLonge(t, 0.4, ['#d18a5c', '#b8603c']);
+  const chao = TH * 0.66;
+  R(0, chao, TW, TH - chao, '#9a4a30'); for (let x = 0; x < TW; x += 18) R(x, chao, 9, 3, '#b0583a');   // o piso de basalto à frente
+  const N = 4, x0 = 60, wS = 48, topo = chao - 150, enche = k * N;
+  for (let i = 0; i < N; i++) {
+    const x = x0 + i * wS, q = clamp(enche - i), nivel = chao - 6 - q * (chao - 6 - topo - 6);
+    R(x, topo, wS - 2, chao - topo, 'rgba(220,236,255,0.18)');                     // o vão, vazio
+    if (q > 0) {
+      const g = tx.createLinearGradient(0, nivel, 0, chao); g.addColorStop(0, '#5ab4ff'); g.addColorStop(1, '#1d5fb0');
+      tx.fillStyle = g; tx.fillRect(x + 3, nivel, wS - 8, chao - 6 - nivel);
+      if (q < 1) for (let j = 0; j < 5; j++) R(x + 4 + j * 8, nivel - 1 + Math.round(Math.sin(t * 8 + j + i) * 1.2), 6, 2, '#bfe6ff');   // a superfície mexendo
+      for (let j = 0; j < 3; j++) { const b = (t * 0.8 + j / 3 + i * 0.2) % 1; if (chao - 10 - b * (chao - nivel) > nivel + 2) R(x + 10 + j * 11, chao - 10 - b * (chao - nivel), 2, 2, '#dff2ff'); }
+    }
+    R(x, topo, 3, chao - topo, '#eef0f8'); R(x + wS - 5, topo, 3, chao - topo, '#eef0f8');   // as duas placas brancas
+    R(x - 1, topo - 4, wS, 5, '#c9ced9');
+  }
+  // a mangueira do robô-tanque até a seção que está enchendo
+  const at = Math.min(N - 1, Math.floor(enche)), hx = x0 + at * wS + wS / 2;
+  const rx = 30;
+  roboGrandeT(rx, chao + 2, t, 1.0, { dir: 1, olho: '#8fe6ff' });
+  R(rx - 18, chao - 58, 36, 26, '#3a7bd5'); R(rx - 18, chao - 58, 36, 4, '#8fd0ff');
+  for (let i = 0; i <= 20; i++) { const q = i / 20, px = lerp(rx + 10, hx, q), py = lerp(chao - 56, topo - 10, q) - Math.sin(q * Math.PI) * 26; R(px - 2, py - 2, 4, 4, '#2a2140'); }
+  if (k < 0.98) for (let i = 0; i < 4; i++) R(hx - 2 + (i % 2) * 2, topo - 6 + ((t * 60 + i * 9) % 30), 3, 4, '#8fd0ff');   // a água caindo no vão
+  // a radiação: riscos que descem na diagonal; param no topo da água ou atravessam a seção vazia
+  for (let i = 0; i < 14; i++) {
+    const s = Math.floor(hashT(i, 61) * N), x = x0 + s * wS + 6 + hashT(i, 62) * (wS - 14), q = (t * 0.9 + hashT(i, 63)) % 1;
+    const cheia = clamp(enche - s) >= 1, para = cheia ? topo + 8 : chao + 40, y = lerp(-20, para, q);
+    if (cheia && q > 0.92) { R(x - 3, topo + 4, 7, 3, '#fff4a0'); continue; }   // o risco morre na água
+    seg({ x: x - 8, y: y - 16 }, { x, y }, 2, cheia ? '#fff4a0' : '#ffd23f');
+  }
+  const rb = x0 + N * wS + 18;   // o robozinho conferindo a vedação no pé da parede (luz verde = sem vazamento)
+  roboGrandeT(rb, chao + 2, t, 0.9, { dir: -1, olho: '#8fe6ff' });
+  R(rb - 22, chao - 26, 8, 8, '#2a2140'); R(rb - 20, chao - 24, 4, 4, Math.floor(t * 2) % 2 ? '#4ed37a' : '#2a6a3a');
+  return placaEtapa(k > 0.92 ? 'RADIAÇÃO BARRADA!' : 'PAREDE DE ÁGUA', cena, t, 200);
+}
+function tomadaEnfIsola(t, k, cena) {
+  // corte da Enfermaria por dentro: à direita o quarto de isolamento, no meio a antecâmara com DUAS portas que nunca
+  // abrem juntas (luz verde numa, vermelha na outra). Um colono entra passo a passo. No teto do quarto, o exaustor
+  // puxa o ar por um filtro: as bolinhas de "germe" grudam no filtro, que vai escurecendo; lá fora só sai ar limpo
+  TREMOR = 0;
+  R(0, 0, TW, TH, '#1c2a3a');
+  const piso = TH * 0.7, teto = TH * 0.28;
+  R(0, piso, TW, TH - piso, '#3a3442'); for (let x = 0; x < TW; x += 28) R(x, piso, 1, TH - piso, '#2a2632');   // piso de basalto
+  R(0, teto - 8, TW, 8, '#eef0f8');
+  R(0, teto, TW, piso - teto, '#d8e4ee');                                             // corredor (esquerda)
+  const dA = 104, dB = 160;                                                           // portas A (externa) e B (interna)
+  R(dA, teto, dB - dA, piso - teto, '#c4dde8');                                       // a antecâmara
+  R(dB, teto, TW - dB, piso - teto, '#e8f6f2');                                       // o quarto
+  // a cama do quarto
+  R(TW - 74, piso - 26, 62, 8, '#9aa0b5'); R(TW - 74, piso - 34, 62, 8, '#f4f6fb'); R(TW - 74, piso - 38, 16, 6, '#ffffff'); R(TW - 72, piso - 18, 3, 18, '#6b6f86'); R(TW - 18, piso - 18, 3, 18, '#6b6f86');
+  // o ciclo: A abre → entra → A fecha → B abre → entra no quarto → B fecha
+  const c = (t / 7) % 1;
+  const abreA = c > 0.08 && c < 0.36 ? suave(clamp(Math.min((c - 0.08) / 0.07, (0.36 - c) / 0.07))) : 0;
+  const abreB = c > 0.5 && c < 0.8 ? suave(clamp(Math.min((c - 0.5) / 0.07, (0.8 - c) / 0.07))) : 0;
+  const porta = (x, a) => {
+    const h = piso - teto - 10;
+    R(x - 4, teto, 8, piso - teto, '#6b6f86');
+    R(x - 3, teto + 6 + a * (h - 4), 6, h - a * (h - 4), '#9aa0b5');                  // a porta sobe para dentro do teto
+    R(x - 3, teto + 6 + a * (h - 4), 6, 3, '#c9ced9');
+  };
+  porta(dA, abreA); porta(dB, abreB);
+  // as luzes: só uma porta verde por vez
+  R(dA - 3, teto - 18, 6, 6, abreA > 0 ? '#4ed37a' : '#e04f5f'); R(dB - 3, teto - 18, 6, 6, abreB > 0 ? '#4ed37a' : '#e04f5f');
+  // o colono andando
+  const xc = c < 0.1 ? lerp(-10, dA - 18, c / 0.1) : c < 0.3 ? lerp(dA - 18, (dA + dB) / 2, clamp((c - 0.14) / 0.16)) : c < 0.55 ? (dA + dB) / 2
+           : c < 0.72 ? lerp((dA + dB) / 2, TW - 92, clamp((c - 0.55) / 0.17)) : TW - 92;
+  const anda = (c < 0.3 || (c > 0.55 && c < 0.72)) ? t * 9 : null;
+  const p = colonoQualquer(160);
+  ator(p.pal, { x: xc, chao: piso, dir: 1, anda }, t, 2.2);
+  // o exaustor e o filtro no teto do quarto, saindo pelo telhado
+  const fx = TW - 44, sujo = clamp(k * 1.1);
+  R(fx - 16, teto - 40, 32, 32, '#4a4466');
+  for (let y = 0; y < 26; y += 4) R(fx - 13, teto - 37 + y, 26, 2, `rgb(${Math.round(220 - 150 * sujo)},${Math.round(230 - 160 * sujo)},${Math.round(240 - 150 * sujo)})`);   // o filtro
+  const pa = t * 10; for (let j = 0; j < 3; j++) seg({ x: fx, y: teto - 4 }, { x: fx + Math.cos(pa + j * 2.1) * 10, y: teto - 4 + Math.sin(pa + j * 2.1) * 3 }, 2, '#c9ced9');   // a hélice
+  for (let i = 0; i < 12; i++) {   // as bolinhas verdes sobem do quarto até o filtro
+    const q = (t * 0.5 + i / 12) % 1, sx = dB + 14 + hashT(i, 71) * (TW - dB - 40), sy = piso - 50 - hashT(i, 72) * 40;
+    const x = lerp(sx, fx + (hashT(i, 73) - 0.5) * 20, q * q), y = lerp(sy, teto - 10, q * q);
+    tx.globalAlpha = 0.8; R(x, y, 3, 3, '#7ee08a'); tx.globalAlpha = 1;
+  }
+  for (let i = 0; i < 6; i++) { const q = (t * 0.8 + i / 6) % 1; tx.globalAlpha = 0.5 * (1 - q); R(fx - 6 + i * 2, teto - 46 - q * 50, 4, 6, '#eef0f8'); tx.globalAlpha = 1; }   // ar limpo saindo
+  // setas de "ar puxado" no chão do quarto
+  tx.globalAlpha = 0.35 + 0.2 * Math.sin(t * 4);
+  for (let i = 0; i < 3; i++) { const ax = dB + 20 + i * 24, ay = piso - 70 - i * 18; seg({ x: ax, y: ay }, { x: ax + 10, y: ay - 10 }, 2, '#5ab4ff'); R(ax + 8, ay - 12, 4, 4, '#5ab4ff'); }
+  tx.globalAlpha = 1;
+  const rv = 0.5 - 0.5 * Math.cos(t * 0.8);   // o robozinho trazendo as caixas de material pelo corredor
+  roboGrandeT(lerp(14, dA - 24, rv), piso, t, 0.9, { dir: Math.sin(t * 0.8) >= 0 ? 1 : -1, caixa: Math.sin(t * 0.8) >= 0, olho: '#8fe6ff' });
+  return placaEtapa(k > 0.88 ? 'NADA ESCAPA DAQUI!' : 'QUARTO DE ISOLAMENTO', cena, t, 200);
+}
+function tomadaEnfCruz(t, k, cena) {
+  // vista de cima do telhado: 1) o drone passa a fita branca no contorno da cruz; 2) pinta a barra de pé; 3) a deitada;
+  // um robozinho no telhado recolhe a fita; 4) a câmera sobe e a cruz aparece no meio da colônia
+  TREMOR = 0;
+  const sobe = suave(clamp((k - 0.85) / 0.15)), esc = lerp(1, 0.45, sobe);
+  R(0, 0, TW, TH, '#a24c30');
+  for (let i = 0; i < 90; i++) R(hashT(i, 81) * TW, hashT(i, 82) * TH, 2, 2, i % 3 ? '#8f4129' : '#c4643c');
+  const cx = TW / 2, cy = TH * 0.5, L = 170 * esc;
+  if (sobe > 0) {
+    tx.globalAlpha = sobe;
+    for (const [dx, dy, w, h, cor] of [[-120, -150, 60, 40, '#c9ced9'], [70, -160, 70, 44, '#3a5fb0'], [-130, 120, 50, 50, '#e0a47a'], [90, 130, 56, 36, '#9aa0b5'], [10, -200, 30, 30, '#2f6ad8']])
+      R(cx + dx * esc * 1.6, cy + dy * esc * 1.6, w * esc, h * esc, cor);
+    tx.globalAlpha = 1;
+  }
+  R(cx - L / 2 + 6, cy - L / 2 + 8, L, L, 'rgba(40,20,12,0.5)');
+  R(cx - L / 2, cy - L / 2, L, L, '#eef0f8'); R(cx - L / 2, cy - L / 2, L, 4 * esc, '#ffffff');
+  for (let x = cx - L / 2; x < cx + L / 2; x += 20 * esc) R(x, cy - L / 2, 1, L, '#dde2ee');
+  const bw = L * 0.22, bl = L * 0.76, a = bw / 2, b = bl / 2;
+  // o contorno da cruz (12 cantos), percorrido pela fita
+  const pts = [[-a, -b], [a, -b], [a, -a], [b, -a], [b, a], [a, a], [a, b], [-a, b], [-a, a], [-b, a], [-b, -a], [-a, -a], [-a, -b]].map(([x, y]) => ({ x: cx + x, y: cy + y }));
+  const fita = clamp(k / 0.3), v = clamp((k - 0.3) / 0.27), h = clamp((k - 0.57) / 0.25), tira = clamp((k - 0.8) / 0.08);
+  R(cx - bw / 2, cy - bl / 2, bw, bl * v, '#e2263a');
+  R(cx - bl / 2, cy - bw / 2, bl * h, bw, '#e2263a');
+  let ponta = pts[0];
+  if (tira < 1) {
+    tx.globalAlpha = 1 - tira;
+    const tot = pts.length - 1, ate = fita * tot;
+    for (let i = 0; i < Math.ceil(ate); i++) {
+      const f = Math.min(1, ate - i), p0 = pts[i], p1 = { x: lerp(pts[i].x, pts[i + 1].x, f), y: lerp(pts[i].y, pts[i + 1].y, f) };
+      seg(p0, p1, 3, '#fff6c8'); ponta = p1;
+    }
+    tx.globalAlpha = 1;
+  }
+  if (tira > 0 && tira < 1) roboGrandeT(cx + bl / 2 + 16, cy + bw / 2 + 10, t, 0.8, { dir: -1, olho: '#8fe6ff', caixa: true });   // recolhe a fita
+  if (sobe < 1) {   // o drone: na ponta da fita, depois na ponta da tinta
+    const dx = k < 0.3 ? ponta.x : h > 0 ? cx - bl / 2 + bl * h : v > 0 ? cx + Math.sin(t * 9) * bw * 0.3 : ponta.x;
+    const dy = k < 0.3 ? ponta.y : h > 0 ? cy + Math.sin(t * 9) * bw * 0.3 : v > 0 ? cy - bl / 2 + bl * v : ponta.y;
+    tx.globalAlpha = 1 - sobe;
+    tx.fillStyle = 'rgba(0,0,0,0.25)'; tx.beginPath(); tx.ellipse(dx + 22, dy + 30, 20, 9, 0, 0, Math.PI * 2); tx.fill();
+    R(dx - 12, dy - 8, 24, 16, '#4a4466'); R(dx - 4, dy - 4, 8, 8, '#8fe6ff');
+    for (const [ox, oy] of [[-16, -12], [16, -12], [-16, 12], [16, 12]]) { R(dx + ox - 2, dy + oy - 2, 4, 4, '#2a2140'); const an = t * 30; seg({ x: dx + ox - Math.cos(an) * 8, y: dy + oy - Math.sin(an) * 3 }, { x: dx + ox + Math.cos(an) * 8, y: dy + oy + Math.sin(an) * 3 }, 2, '#c9ced9'); }
+    if (k > 0.3 && k < 0.82) for (let i = 0; i < 6; i++) R(dx - 6 + hashT(i, Math.floor(t * 20)) * 12, dy + 8 + hashT(i, 84) * 8, 2, 2, '#ff6a7a');
+    if (k < 0.3) R(dx - 3, dy + 6, 6, 6, '#fff6c8');   // o rolo de fita
+    tx.globalAlpha = 1;
+  }
+  return placaEtapa(sobe > 0.6 ? 'DÁ PARA VER DE LONGE!' : k < 0.3 ? 'FITA NO CONTORNO' : 'CRUZ VERMELHA', cena, t, 200);
+}
+function tomadaEnfScanner(t, k, cena) {
+  // dentro da Enfermaria: a Lia liga o scanner; o arco de luz passa devagar sobre um colono deitado na maca, e o
+  // monitor desenha o corpo linha por linha, com o coração batendo; no fim, tudo verde
+  TREMOR = 0;
+  R(0, 0, TW, TH, '#dfeef0');
+  for (let y = 40; y < TH * 0.64; y += 30) R(0, y, TW, 1, '#c8dcdf');
+  const piso = TH * 0.64;
+  R(0, piso, TW, TH - piso, '#3a3442'); for (let x = 0; x < TW; x += 28) R(x, piso, 1, TH - piso, '#2a2632');
+  R(TW * 0.5 - 30, 0, 60, 8, '#ffffff'); tx.globalAlpha = 0.15; R(TW * 0.5 - 60, 8, 120, piso - 8, '#ffffff'); tx.globalAlpha = 1;
+  // a maca e o paciente deitado (capacete na cabeceira)
+  const my = piso - 40, mx0 = 40, mx1 = 200;
+  R(mx0, my, mx1 - mx0, 8, '#f4f6fb'); R(mx0, my + 8, mx1 - mx0, 4, '#9aa0b5'); R(mx0 + 6, my + 12, 4, 28, '#6b6f86'); R(mx1 - 10, my + 12, 4, 28, '#6b6f86');
+  const pac = colonoQualquer(170).pal;
+  R(mx0 + 30, my - 10, 110, 10, pac.roupa); R(mx0 + 100, my - 9, 40, 8, pac.calca);   // corpo deitado
+  R(mx0 + 12, my - 12, 16, 12, pac.pele); R(mx0 + 12, my - 14, 16, 4, pac.cabelo);    // a cabeça no travesseiro
+  // o arco do scanner indo e voltando sobre o corpo
+  const liga = clamp(k / 0.15), pass = (Math.sin(t * 1.3) + 1) / 2, ax = lerp(mx0 + 10, mx1 - 20, pass);
+  for (let a = 0; a <= 24; a++) { const q = Math.PI + (a / 24) * Math.PI; R(ax + Math.cos(q) * 6 - 2, my - 6 + Math.sin(q) * 46 - 2, 4, 4, '#9aa0b5'); }
+  R(ax - 6, my - 2, 12, 12, '#6b6f86');
+  if (liga > 0) { tx.globalAlpha = 0.35 * liga; R(ax - 2, my - 50, 4, 50, '#38e0bd'); tx.globalAlpha = 0.12 * liga; R(ax - 10, my - 50, 20, 50, '#38e0bd'); tx.globalAlpha = 1; }
+  // o monitor na parede: o corpo desenhado e o batimento
+  const sx = 150, sy = 60, sw = 104, sh = 80;
+  R(sx - 4, sy - 4, sw + 8, sh + 8, '#2a2140'); R(sx, sy, sw, sh, '#0a1420');
+  const des = clamp((k - 0.1) / 0.6);
+  tx.save(); tx.beginPath(); tx.rect(sx, sy, sw * des, sh * 0.55); tx.clip();
+  R(sx + 10, sy + 20, 70, 8, '#38e0bd'); R(sx + 4, sy + 18, 10, 12, '#38e0bd'); R(sx + 62, sy + 21, 24, 6, '#2fa890');   // a silhueta deitada
+  tx.restore();
+  const ok = k > 0.75, cor = ok ? '#4ed37a' : '#38e0bd';
+  for (let i = 0; i < sw - 8; i++) {   // a linha do coração
+    const f = ((i / (sw - 8)) * 3 + t * 1.2) % 1, pico = f > 0.45 && f < 0.5 ? -14 : f > 0.5 && f < 0.55 ? 8 : 0;
+    R(sx + 4 + i, sy + sh * 0.78 + pico, 1, 2, cor);
+  }
+  if (ok) { R(sx + sw - 22, sy + 6, 14, 10, '#4ed37a'); R(sx + sw - 19, sy + 12, 3, 2, '#0a1420'); R(sx + sw - 16, sy + 9, 6, 2, '#0a1420'); }
+  // a Lia ao lado, mão no painel
+  ator(FUNDADOR_PAL.lia, { x: 226, chao: piso, dir: -1, alegre: ok, maoF: { x: 206, y: piso - 46 } }, t, 2.8);
+  R(198, piso - 52, 14, 22, '#6b6f86'); R(201, piso - 48, 8, 4, liga > 0 ? '#4ed37a' : '#e04f5f');
+  return placaEtapa(ok ? 'TUDO NORMAL!' : 'SCANNER MÉDICO', cena, t, 200);
+}
 // ---------------------------------------------------------------- a decisão em ação: o vazamento de água (votação SIM)
 function canoGeloT(x0, x1, y, rach, t) {   // o cano isolado que vem do Extrator de Gelo, com abraçadeiras e gelo
   R(x0, y - 7, x1 - x0, 14, '#c9ced9'); R(x0, y - 7, x1 - x0, 3, '#eef0f8'); R(x0, y + 5, x1 - x0, 2, '#8a8fa3');
@@ -3893,6 +4143,145 @@ function tomadaSolarCarga(t, k) {
     if (k > 0.6) { texto('RESOLVIDO DE VEZ', W / 2, 420, 56, COR.ok, { maxW: W - 100 }); texto('LIMPEZA AUTOMÁTICA · TODO DIA 06:00', W / 2, 500, 28, '#ffffff', { maxW: W - 100 }); }
   };
 }
+// ---------------------------------------------------------------- vermes de areia (problema do dia, ep. 15): bichinhos
+// pequenos, cor de areia, sem nada a ver com o verme gigante da série longa
+function vermeT(x, y, t, i, dir = 1, s = 1, encolhe = 0) {   // verminho de lado: 7 gomos com anel e barriga, cerdas e boca de 2 pinças
+  const passo = 5 * s * (1 - encolhe * 0.45);
+  for (let j = 6; j >= 0; j--) {
+    const gx = x - dir * j * passo, gy = y + Math.sin(t * 9 + i + j * 0.9) * 2 * s * (1 - encolhe) - (encolhe ? Math.sin(j / 6 * Math.PI) * 6 * s * encolhe : 0);
+    const r = (j === 0 ? 3.6 : 3.2 - j * 0.18) * s;
+    R(gx - r, gy - r, r * 2, r * 2, j % 2 ? '#d2a272' : '#c08e5e');
+    R(gx - r, gy + r * 0.3, r * 2, r * 0.7, '#9a6a42');                                  // a barriga mais escura
+    R(gx - r, gy - r, r * 2, Math.max(1, s * 0.8), '#f0d0a4');                           // brilho em cima
+    R(gx + r - s * 0.8, gy - r, Math.max(1, s * 0.8), r * 2, '#8a5a36');                 // o anel entre os gomos
+    if (j > 0 && j < 6) { R(gx - s, gy + r, s * 0.8, s * 1.4, '#6a4024'); R(gx + s, gy + r, s * 0.8, s * 1.4, '#6a4024'); }   // cerdinhas
+  }
+  const ab = (Math.sin(t * 14 + i) + 1) / 2, hy = y + Math.sin(t * 9 + i) * 2 * s * (1 - encolhe), hx = x + dir * 3.6 * s;
+  R(hx - (dir < 0 ? 1.5 * s : 0), hy - 1 * s, 1.5 * s, 2 * s, '#e0607a');                // a boquinha rosa
+  R(hx, hy - (2.4 + ab) * s, 2.2 * s, 1.6 * s, '#4a2814'); R(hx, hy + (0.8 + ab) * s, 2.2 * s, 1.6 * s, '#4a2814');   // as pinças
+}
+function soloCorteT(sup, t = 0) {   // superfície em cima, terra em camadas, pedrinhas e raízes de gelo
+  R(0, sup, TW, TH - sup, '#8a3e26');
+  for (let y = sup + 30; y < TH; y += 46) R(0, y, TW, 3, '#7a3420');
+  for (let i = 0; i < 70; i++) R(hashT(i, 51) * TW, sup + 6 + hashT(i, 52) * (TH - sup), 3, 2, i % 2 ? '#9e4a2e' : '#6e2e1a');
+  for (let i = 0; i < 10; i++) { const x = hashT(i, 53) * TW, y = sup + 20 + hashT(i, 54) * (TH - sup - 30); R(x, y, 7, 5, '#5a4a52'); R(x, y, 7, 1, '#7a6a72'); }
+  for (let i = 0; i < 5; i++) { const x = hashT(i, 55) * TW, y = sup + 60 + hashT(i, 56) * (TH - sup - 80); tx.globalAlpha = 0.7; R(x, y, 5, 3, '#cfe6ff'); R(x + 1, y + 1, 2, 1, '#ffffff'); tx.globalAlpha = 1; }   // pedrinhas de gelo
+  R(0, sup, TW, 4, '#b0583a');
+}
+function tomadaVermeRacha(t, k) {
+  // na superfície, entre duas casas que balançam: a rachadura corre em zigue-zague soltando fumacinha de areia;
+  // no fim, uma cabecinha sai pela rachadura, abre as pinças e some; o colono pula para trás
+  TREMOR = 0.22 + 0.12 * Math.sin(t * 7);
+  ceuT(0.05); dunasLonge(t, 0.4, ['#d18a5c', '#b8603c']);
+  const chao = TH * 0.6;
+  R(0, chao, TW, TH - chao, '#a24c30');
+  for (let i = 0; i < 30; i++) R(hashT(i, 40) * TW, chao + 4 + hashT(i, 39) * (TH - chao), 3, 2, '#8f4129');
+  const bal = (x) => x + Math.round(Math.sin(t * 22 + x) * 1.5);
+  casinhaT(bal(10), chao, 0, t); casinhaT(bal(TW - 80), chao, 0, t);
+  const corre = suave(clamp(k / 0.6)), pts = [];
+  for (let i = 0; i <= 12; i++) pts.push({ x: lerp(30, TW - 30, i / 12), y: chao + 110 + (i % 2 ? -12 : 10) + hashT(i, 41) * 8 });
+  const n = Math.floor(corre * 12);
+  const traco = (a, b) => { seg(a, b, 6, '#2a1410'); seg({ x: a.x, y: a.y - 3 }, { x: b.x, y: b.y - 3 }, 1, '#c4643c'); };
+  for (let i = 0; i < n; i++) traco(pts[i], pts[i + 1]);
+  if (n < 12) { const f = corre * 12 - n; traco(pts[n], { x: lerp(pts[n].x, pts[n + 1].x, f), y: lerp(pts[n].y, pts[n + 1].y, f) }); }
+  for (let i = 0; i < 22; i++) {   // areia pulando e fumacinha saindo da rachadura
+    const p = pts[Math.min(n, Math.floor(hashT(i, 42) * (n + 1)))], q = (t * 1.4 + hashT(i, 43)) % 1;
+    if (i % 2) R(p.x + (hashT(i, 44) - 0.5) * 16, p.y - Math.sin(q * Math.PI) * 20, 2, 2, '#e8b48c');
+    else { tx.globalAlpha = 0.35 * (1 - q); R(p.x - 4 + (hashT(i, 44) - 0.5) * 10, p.y - 6 - q * 34, 8 + q * 8, 6 + q * 6, '#d9a07a'); tx.globalAlpha = 1; }
+  }
+  const sai = k > 0.65 ? Math.sin(clamp((k - 0.65) / 0.3) * Math.PI) : 0;   // a cabecinha espiando
+  if (sai > 0) {
+    const p = pts[6];
+    tx.save(); tx.beginPath(); tx.rect(0, 0, TW, p.y + 2); tx.clip();
+    tx.translate(p.x, p.y + 4 - sai * 22); tx.rotate(-Math.PI / 2); vermeT(0, 0, t, 3, 1, 2.6); tx.restore();
+  }
+  const c = colonoQualquer(180), pulo = Math.abs(Math.sin(t * 6)) * 8, xc = TW / 2 - (sai > 0 ? 40 * sai : 0);
+  ator(c.pal, { x: xc, chao: chao + 6, dir: 1, susto: true, pulo }, t, 2.4);
+  return () => { texto(sai > 0.3 ? 'TEM ALGO AÍ EMBAIXO!' : 'O CHÃO TREMEU', W / 2, 250, 52, sai > 0.3 ? COR.alerta : '#ffffff', { maxW: W - 100 }); };
+}
+function tomadaVermeTunel(t, k) {
+  // corte do chão: as casas em cima (com as estacas da fundação), e embaixo os túneis; os vermes cavam, a terra
+  // esfarela do teto dos túneis e o "barulho grave" sai deles em anéis escuros; os de cima chegam perto das estacas
+  TREMOR = 0.08;
+  ceuT(0.05);
+  const sup = TH * 0.32;
+  soloCorteT(sup, t);
+  for (const hx of [20, TW - 90]) { casinhaT(hx, sup + 2, 0, t); for (let e = 0; e < 3; e++) R(hx + 8 + e * 26, sup + 4, 4, 34, '#6b6f86'); }
+  const N = 5;
+  for (let i = 0; i < N; i++) {
+    const y = sup + 70 + i * 62 - k * 16 * (i < 2 ? 1 : 0), ph = t * 0.5 + i * 1.7;
+    const xh = 40 + (TW - 80) * (0.5 + 0.5 * Math.sin(ph)), dir = Math.cos(ph) >= 0 ? 1 : -1;
+    const cy = (x) => y + Math.sin((x + i * 40) * 0.04) * 8;
+    tx.globalAlpha = 0.85;
+    for (let x = 30; x < TW - 30; x += 5) { R(x - 4, cy(x) - 8, 8, 16, '#4a2014'); R(x - 4, cy(x) + 6, 8, 2, '#3a160c'); }
+    tx.globalAlpha = 1;
+    for (let j = 0; j < 3; j++) { const q = (t * 1.2 + j / 3 + i * 0.3) % 1, fx = xh - dir * (10 + j * 8); R(fx, cy(fx) - 8 + q * 12, 2, 2, '#9e4a2e'); }   // terra esfarelando
+    vermeT(xh, cy(xh), t, i, dir, 2.2);
+    const rq = (t * 1.1 + i * 0.37) % 1;   // o barulho grave
+    tx.globalAlpha = 0.35 * (1 - rq); tx.strokeStyle = '#2a1410'; tx.lineWidth = 2;
+    tx.beginPath(); tx.ellipse(xh, cy(xh), 10 + rq * 28, 6 + rq * 16, 0, 0, Math.PI * 2); tx.stroke(); tx.globalAlpha = 1;
+  }
+  return () => { texto('VERMES DE AREIA', W / 2, 250, 52, COR.ouro, { maxW: W - 100 }); };
+}
+function tomadaVermeEmissor(t, k) {
+  // o robô-aranha anda pela borda com o rack de emissores e entrega um a um; o guarda crava com a marreta
+  // (poeira na batida), o LED do emissor pisca e os anéis amarelos entram no chão
+  TREMOR = 0;
+  ceuT(0.08); dunasLonge(t, 0.36, ['#d18a5c', '#b8603c']);
+  const chao = TH * 0.62, N = 4, h = heroiDaTomada();
+  R(0, chao, TW, TH - chao, '#a24c30');
+  for (let i = 0; i < 24; i++) R(hashT(i, 48) * TW, chao + 6 + hashT(i, 49) * (TH - chao), 3, 2, '#8f4129');
+  const feitos = k * N, at = Math.min(N - 1, Math.floor(feitos)), q = feitos - at;
+  for (let i = 0; i < N; i++) {
+    const x = 60 + i * 58, qi = clamp(feitos - i);
+    if (qi <= 0) continue;
+    const afunda = clamp((qi - 0.3) / 0.4), y = chao - 46 + afunda * 26;
+    R(x - 2, y, 5, chao - y + 4, '#9aa0b5'); R(x - 9, y - 7, 19, 8, '#4a4466'); R(x - 9, y - 7, 19, 2, '#6b6f86');
+    const liga = qi > 0.75;
+    R(x - 5, y - 5, 11, 3, liga ? (Math.floor(t * 4 + i) % 2 ? '#ffc83d' : '#fff4a0') : '#2a2140');
+    if (liga) for (let r = 0; r < 3; r++) {
+      const fase = (t * 1.2 + r / 3) % 1;
+      tx.globalAlpha = 0.6 * (1 - fase); tx.strokeStyle = '#ffc83d'; tx.lineWidth = 2;
+      tx.beginPath(); tx.ellipse(x, chao + 6, 8 + fase * 34, 3 + fase * 12, 0, 0, Math.PI * 2); tx.stroke(); tx.globalAlpha = 1;
+    }
+  }
+  // o robô-aranha com o rack (os emissores que faltam) andando à frente do guarda
+  const ax = Math.min(TW - 34, 60 + at * 58 + 70), ay = chao - 62;
+  aranhaT(ax, ay, t, q < 0.3, null);
+  for (let i = at + 1; i < N; i++) { R(ax - 20 + (i - at) * 10, ay - 22, 4, 18, '#9aa0b5'); R(ax - 22 + (i - at) * 10, ay - 26, 8, 5, '#4a4466'); }
+  // o guarda: marreta sobe e desce; na batida, poeira e o emissor afunda um pouco
+  const gx = 60 + at * 58 + 24, ciclo = (t * 1.6) % 1, bate = ciclo < 0.7 ? ciclo / 0.7 : 1 - (ciclo - 0.7) / 0.3, mY = chao - 62 - (1 - bate) * 16;
+  ator(h.pal, { x: gx, chao, dir: -1, maoF: { x: gx - 16, y: mY + 6 }, alegre: k > 0.9 }, t, 3);
+  R(gx - 8, chao - 74, 16, 6, '#2f63d8'); R(gx - 9, chao - 70, 18, 3, '#1c2f78');
+  R(gx - 7, chao - 52, 14, 14, '#ffc83d'); R(gx - 7, chao - 46, 14, 2, '#e4e6f0');
+  R(gx - 30, mY - 4, 16, 8, '#6b6f86'); R(gx - 30, mY - 4, 16, 2, '#9aa0b5'); seg({ x: gx - 22, y: mY + 2 }, { x: gx - 14, y: mY + 12 }, 2, '#8a5a3a');
+  if (ciclo > 0.66 && ciclo < 0.8) { TREMOR = 0.12; for (let i = 0; i < 8; i++) R(gx - 24 + (hashT(i, 5) - 0.5) * 30, chao - 4 - hashT(i, 6) * 14, 3, 3, '#e8b48c'); }
+  return () => { texto('EMISSORES DE VIBRAÇÃO', W / 2, 250, 46, '#ffffff', { maxW: W - 100 }); };
+}
+function tomadaVermeFoge(t, k) {
+  // corte do chão: as ondas amarelas descem; cada verme que encosta nelas se encolhe todo, treme e dá meia-volta,
+  // indo embora para longe das casas
+  TREMOR = 0;
+  ceuT(0.06);
+  const sup = TH * 0.32;
+  soloCorteT(sup, t);
+  for (let i = 0; i < 3; i++) { const x = 50 + i * 85; R(x - 2, sup - 30, 5, 40, '#9aa0b5'); R(x - 9, sup - 37, 19, 8, '#4a4466'); R(x - 5, sup - 35, 11, 3, Math.floor(t * 4 + i) % 2 ? '#ffc83d' : '#fff4a0'); }
+  const frente = sup + 10 + clamp(k / 0.35) * (TH - sup - 20);
+  for (let r = 0; r < 4; r++) {
+    const y = Math.min(frente, sup + 10 + ((t * 0.7 + r / 4) % 1) * (TH - sup - 20));
+    tx.globalAlpha = 0.55; for (let x = 0; x < TW; x += 4) R(x, y + Math.sin(x * 0.08 + t * 6) * 4, 3, 2, '#ffc83d'); tx.globalAlpha = 1;
+  }
+  const N = 5;
+  for (let i = 0; i < N; i++) {
+    const y = sup + 80 + i * 58, x0 = 80 + hashT(i, 47) * 110, dir0 = i % 2 ? 1 : -1;   // antes: vinham em direção às casas
+    const toca = clamp((frente - y) / 30), vai = suave(clamp((k - 0.35 - i * 0.04) / 0.5));
+    const encolhe = toca > 0 && vai < 0.3 ? Math.sin(clamp(toca) * Math.PI / 2) * (1 - vai / 0.3) : 0;
+    const dir = vai > 0.05 ? -dir0 : dir0, x = x0 + (-dir0) * vai * 240 + (encolhe ? Math.sin(t * 40) * 1.5 : 0);
+    vermeT(x, y, t * (encolhe ? 2 : 1.4), i, dir, 2.2, encolhe);
+    if (encolhe > 0.4) { R(x - 2, y - 26, 4, 8, '#ffffff'); R(x - 2, y - 16, 4, 3, '#ffffff'); }   // o susto (!)
+  }
+  return () => { texto(k > 0.75 ? 'FORAM EMBORA!' : 'ODEIAM BARULHO', W / 2, 250, 52, k > 0.75 ? COR.ok : COR.ouro, { maxW: W - 100 }); };
+}
 function trechosDasEtapas(m, inteiro = false) {
   const ws = m.palavras || [], fi = ws.length ? ws[0].i : m.fala_inicio, ff = ws.length ? ws[ws.length - 1].f : m.fim;
   return (m.tomadas || []).map((e, j, arr) => [
@@ -3911,7 +4300,11 @@ function prepararTomadas() {
   const roboCarga = EP.problema && EP.problema.id === 'robo-carga-parado';
   const besCerca = EP.problema && EP.problema.id === 'besouros-ferrugem' && sol && /cerca/i.test(sol.fala);   // ep. 13
   const solarPo = EP.problema && EP.problema.id === 'paineis-poeira' && sol && /sacud/i.test(sol.fala);   // ep. 14
-  if (prob && solarPo) {   // "A energia da Fazenda Solar caiu quarenta por cento. Uma camada de poeira cobriu os painéis."
+  const vermes = EP.problema && EP.problema.id === 'vermes-areia' && sol && /emissores/i.test(sol.fala);   // ep. 15
+  if (prob && vermes) {   // "Rachaduras no solo e um barulho grave lá embaixo: vermes de areia rondando a colônia."
+    const vm = palavraEm(prob, /^vermes/i) ?? prob.fala_inicio + (prob.fim - prob.fala_inicio) * 0.6;
+    add(prob.fala_inicio + 0.3, vm - 0.05, 'vermeRacha', prob); add(vm - 0.05, prob.fim - 0.2, 'vermeTunel', prob);
+  } else if (prob && solarPo) {   // "A energia da Fazenda Solar caiu quarenta por cento. Uma camada de poeira cobriu os painéis."
     const en = palavraEm(prob, /^energia/i) ?? prob.fala_inicio + 0.8;
     const um = palavraEm(prob, /^uma$/i, en) ?? en + (prob.fim - en) * 0.55;
     add(en - 0.5, um - 0.05, 'solarQueda', prob); add(um - 0.05, prob.fim - 0.2, 'solarPoeira', prob);
@@ -3939,6 +4332,10 @@ function prepararTomadas() {
     const tr = palavraEm(sol, /^troca/i, a) ?? a + (sol.fim - a) * 0.4;
     const dv = palavraEm(sol, /^volta/i, tr) ?? tr + (sol.fim - tr) * 0.6;
     add(a - 1.2, tr - 0.05, 'roboPrograma', sol); add(tr - 0.05, dv - 0.4, 'roboSensor', sol); add(dv - 0.4, sol.fim - 0.2, 'roboVolta', sol);
+  } else if (sol && vermes) {   // "{heroi} instala emissores de vibração na borda da colônia. Os vermes odeiam o barulho e vão embora."
+    const a = palavraEm(sol, /^instala/i) ?? sol.fala_inicio + (sol.fim - sol.fala_inicio) * 0.4;
+    const od = palavraEm(sol, /^vermes/i, a) ?? a + (sol.fim - a) * 0.55;
+    add(a - 1.0, od - 0.3, 'vermeEmissor', sol); add(od - 0.3, sol.fim - 0.2, 'vermeFoge', sol);
   } else if (sol && solarPo) {   // "{heroi}, da equipe de ..., programa os painéis para inclinarem e sacudirem a poeira sozinhos. Problema resolvido de vez."
     const pg = palavraEm(sol, /^programa/i) ?? sol.fala_inicio + (sol.fim - sol.fala_inicio) * 0.45;
     const inc = palavraEm(sol, /^inclinar/i, pg) ?? pg + (sol.fim - pg) * 0.3;
@@ -4056,6 +4453,8 @@ function desenharTomada(tm, t) {
                   besRadar: tomadaBesRadar, besCabo: tomadaBesCabo, besCerca: tomadaBesCerca, besVolta: tomadaBesVolta,
                   cantTijolos: tomadaCantTijolos, cantBalao: tomadaCantBalao, cantChamine: tomadaCantChamine, cantFogao: tomadaCantFogao,
                   cantPlaca: tomadaCantPlaca, cantSalada: tomadaCantSalada, cantMesa: tomadaCantMesa, enfIma: tomadaEnfIma, enfBasalto: tomadaEnfBasalto,
+                  vermeRacha: tomadaVermeRacha, vermeTunel: tomadaVermeTunel, vermeEmissor: tomadaVermeEmissor, vermeFoge: tomadaVermeFoge,
+                  enfPlacas: tomadaEnfPlacas, enfFiltro: tomadaEnfFiltro, enfAgua: tomadaEnfAgua, enfIsola: tomadaEnfIsola, enfCruz: tomadaEnfCruz, enfScanner: tomadaEnfScanner,
                   aguaCano: tomadaAguaCano, aguaSolda: tomadaAguaSolda, aguaNivel: tomadaAguaNivel };
   const fn = tm.tipo.startsWith('cctv:') ? comCCTV(extraFn[tm.tipo.slice(5)], 'CAM 03 · CANTEIRO') : extraFn[tm.tipo];
   const extra = fn(t, k, tm.cena, tm);
