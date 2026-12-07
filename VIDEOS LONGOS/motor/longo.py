@@ -87,7 +87,7 @@ AMBIENTE = {
     "escada": ("caverna", 0.6), "degrau": ("caverna", 0.5), "caderno": ("caverna", 0.5), "borda": ("vento", 0.75), "trajeVazio": ("vento", 0.55),
     "poco": ("caverna", 0.9), "saida": ("vento", 0.8),
     # Parte 6 (a coisa debaixo da areia)
-    "perseguicao": ("vento", 0.9),
+    "perseguicao": ("vento", 0.9), "verme": ("vento", 0.7),
 }
 
 
@@ -96,14 +96,14 @@ DENTRO_TRAJE = {"frente", "dunas", "caminhada", "topo", "partindo", "marcas", "t
                 "medida", "luzes", "embacado", "recarga", "escotilha", "noite", "dupla", "baliza", "treno", "redemoinho",
                 "abrindo", "descida", "tubo", "jardim", "sensor", "anel", "desenho", "tampa",
                 "ligados", "fita", "inventario", "escuro", "lago", "pedras", "claraboia",
-                "escada", "degrau", "borda", "trajeVazio", "caderno", "perseguicao"}
+                "escada", "degrau", "borda", "trajeVazio", "caderno", "perseguicao", "verme"}
 AMBIENTE2 = {"caminhada": [("passos", 0.7)], "dunas": [("passos", 0.3)], "trilha": [("passos", 0.6), ("areia", 0.5)],
              "crista": [("respira", 1.3), ("areia", 0.7)], "embacado": [("respira", 1.1)], "traje": [("respira", 1.0)],
              "medida": [("areia", 0.35)], "noite": [("gelo", 0.6)], "escotilha": [("gelo", 0.4)], "luzes": [("gelo", 0.4)],
              "descida": [("respira", 0.8)], "jardim": [("gelo", 0.5)], "tampa": [("respira", 0.9)],
              "fita": [("respira", 1.1)], "escuro": [("respira", 0.9)], "lago": [("gelo", 0.6)], "pedras": [("respira", 1.2)],
              "claraboia": [("vento", 0.2)], "escada": [("respira", 1.0), ("vento", 0.15)], "degrau": [("respira", 0.7)],
-             "borda": [("gelo", 0.3)], "trajeVazio": [("gelo", 0.3)], "perseguicao": [("respira", 1.3), ("areia", 0.6)]}
+             "borda": [("gelo", 0.3)], "trajeVazio": [("gelo", 0.3)], "perseguicao": [("respira", 1.3), ("areia", 0.6)], "verme": [("respira", 1.1), ("areia", 0.4)]}
 
 # ------------------------------------------------------------------ util
 def ler_env() -> None:

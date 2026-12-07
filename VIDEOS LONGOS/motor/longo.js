@@ -424,6 +424,52 @@ function chaveInglesa(x, y, ang, e) {
 const PISCA417 = [0, 0.35, 0.7, 1.05, 2.2, 3.4, 3.7, 4.0, 4.3, 4.6, 4.9, 5.2];
 const pisca417 = (t) => { const q = ((t % 10) + 10) % 10; return PISCA417.some((b) => q >= b && q < b + 0.16) ? 1 : 0; };
 
+// ---------------------------------------------------------------- o verme da areia (Parte 6 v4)
+// corpo de anéis cinza-arroxeados, placas no dorso, um veio verde que acende a cada 7 s (o tique) e uma boca que abre
+// em três placas com luz verde lá dentro. pts = pontos do corpo, da cabeça para a cauda; o que fica abaixo de 'chao' some
+function verme(pts, RAIO, t, o = {}) {
+  const n = pts.length, on = onda7(t, o.t7 || 0), chao = o.chao ?? 9999;
+  g.save(); g.beginPath(); g.rect(0, 0, PW, chao); g.clip();
+  for (let i = n - 1; i >= 0; i--) {
+    const P = pts[i], u = i / (n - 1), r = RAIO * (0.5 + 0.5 * Math.pow(1 - u, 0.6)) * (i === 0 ? 1.05 : 1);
+    circ(P.x, P.y + r * 0.18, r * 1.02, '#1c1724');                   // sombra de baixo
+    circ(P.x, P.y, r, i % 2 ? '#4a4058' : '#3e3550');
+    circ(P.x - r * 0.18, P.y - r * 0.28, r * 0.62, i % 2 ? '#5e5470' : '#544a66');   // luz da lua no dorso
+    if (i % 2 === 0 && i > 0) A(0.55, () => { g.strokeStyle = '#2a2436'; g.lineWidth = Math.max(1, r * 0.12); g.beginPath(); g.arc(P.x, P.y, r * 0.95, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); });
+    if (i > 0 && i % 3 === 1) { const a = -Math.PI / 2 - 0.25; seg({ x: P.x + Math.cos(a) * r * 0.85, y: P.y + Math.sin(a) * r * 0.85 }, { x: P.x + Math.cos(a) * r * 1.35, y: P.y + Math.sin(a) * r * 1.35 }, Math.max(1, r * 0.22), '#6e6684'); }
+    const vv = 0.25 + 0.75 * Math.max(on, onda7(t + u * 0.9, o.t7 || 0) * 0.8);   // o veio: o pulso corre da cabeça à cauda
+    A(vv, () => R(P.x - r * 0.12, P.y - r * 0.62, Math.max(1, r * 0.24), Math.max(1, r * 0.24), '#38e0bd'));
+    if (i % 2) A(vv * 0.5, () => R(P.x + r * 0.3, P.y - r * 0.1, Math.max(1, r * 0.16), Math.max(1, r * 0.16), '#38e0bd'));
+  }
+  if (o.cabeca !== false) {   // a cabeça: ponta cega, sem olhos; a boca abre em três placas
+    const H = pts[0], N2 = pts[1] || { x: H.x - 1, y: H.y }, a = Math.atan2(H.y - N2.y, H.x - N2.x), ab = clamp(o.boca || 0), r = RAIO * 1.05;
+    const ponta = (k) => ({ x: H.x + Math.cos(a) * r * k, y: H.y + Math.sin(a) * r * k });
+    brilho(ponta(1).x, ponta(1).y, r * 1.6, '#38e0bd', 0.15 + ab * 0.6 + on * 0.3);
+    if (ab > 0.05) {
+      const c0 = ponta(0.9); circ(c0.x, c0.y, r * 0.7 * ab, '#061612'); brilho(c0.x, c0.y, r * 0.8 * ab, '#38e0bd', 0.9);
+      for (let j = 0; j < 9; j++) { const b = j / 9 * Math.PI * 2; seg({ x: c0.x + Math.cos(b) * r * 0.62 * ab, y: c0.y + Math.sin(b) * r * 0.62 * ab }, { x: c0.x + Math.cos(b) * r * 0.36 * ab, y: c0.y + Math.sin(b) * r * 0.36 * ab }, Math.max(1, r * 0.08), '#d8f8f0'); }
+    }
+    for (let j = 0; j < 3; j++) {   // as três placas
+      const b = a + (j - 1) * 2.1, ab2 = 0.35 + ab * 1.1, p0 = ponta(0.6), q = { x: p0.x + Math.cos(b) * r * 0.25, y: p0.y + Math.sin(b) * r * 0.25 };
+      const tip = { x: q.x + Math.cos(a + (j - 1) * ab2) * r * 0.95, y: q.y + Math.sin(a + (j - 1) * ab2) * r * 0.95 };
+      g.fillStyle = '#5e5470'; g.beginPath(); g.moveTo(q.x + Math.cos(b + 1.4) * r * 0.45, q.y + Math.sin(b + 1.4) * r * 0.45); g.lineTo(tip.x, tip.y); g.lineTo(q.x + Math.cos(b - 1.4) * r * 0.45, q.y + Math.sin(b - 1.4) * r * 0.45); g.fill();
+      seg(q, tip, Math.max(1, r * 0.08), '#7a7296');
+    }
+  }
+  g.restore();
+}
+// areia caindo do corpo e jorrando onde ele fura o chão
+function jorro(x, y, forca, t, sem = 0, larg = 1) {
+  for (let j = 0; j < 26; j++) {
+    const q = (t * 1.5 + hash(j, 700 + sem)) % 1, lado = (hash(j, 701 + sem) - 0.5) * 2, v = 30 + 50 * hash(j, 702 + sem);
+    const px = x + lado * (6 + 40 * q) * larg, py = y - (v * q - 70 * q * q) * forca, tam = 1.5 + 2.5 * hash(j, 703 + sem);
+    A((1 - q) * 0.9, () => R(px, py, tam, tam, j % 3 ? '#8a5a3a' : j % 5 ? '#a8784e' : '#5a3a28'));
+  }
+  for (let j = 0; j < 4; j++) { const q = (t * 0.5 + j / 4) % 1; A(0.22 * (1 - q) * forca, () => { g.fillStyle = '#7a5236'; g.beginPath(); g.ellipse(x + (j - 1.5) * 10 * larg, y - 6 - q * 18, (10 + q * 26) * larg, 6 + q * 8, 0, 0, Math.PI * 2); g.fill(); }); }
+}
+function cortinaAreia(pts, RAIO, t, chao) {   // areia escorrendo do dorso que está fora do chão
+  for (let i = 0; i < pts.length; i += 2) { const P = pts[i]; if (P.y > chao) continue; for (let j = 0; j < 3; j++) { const q = (t * 1.2 + hash(i * 3 + j, 711)) % 1; A(0.7 * (1 - q), () => R(P.x + (hash(i * 3 + j, 712) - 0.5) * RAIO * 1.4, P.y + RAIO * 0.6 + q * (chao - P.y), 1.5, 2 + q * 3, '#8a5a3a')); } }
+}
 const CENAS = {
   radio(t, k, p, kf) {
     R(0, 0, PW, PH, '#120f1c');
@@ -2168,6 +2214,7 @@ const CENAS = {
         g.fillStyle = '#0a0604'; g.beginPath(); g.ellipse(255, 202, 40 + q * 60, 6 + q * 14, 0, 0, Math.PI * 2); g.fill();
         for (let j = 0; j < 40; j++) { const u = (t * 1.6 + j / 40) % 1, lado = hash(j, 503) - 0.5; A((1 - u) * 0.9, () => R(255 + lado * (80 + q * 120) * (1 - u * 0.5), 200 - u * (50 + 40 * hash(j, 504)) + u * u * 50, 3, 3, j % 3 ? '#8a5a3a' : '#5a3a28')); }
         if (q > 0.9) brilho(255, 205, 120, '#38e0bd', (1 - q) * 8);
+        if (p.boca && q > 0.55) { const z = clamp((q - 0.55) / 0.45); g.save(); g.beginPath(); g.ellipse(255, 202, 40 + q * 60, 6 + q * 14, 0, 0, Math.PI * 2); g.clip(); for (let j = 0; j < 14; j++) { const b = j / 14 * Math.PI * 2; seg({ x: 255 + Math.cos(b) * 70 * z, y: 206 + Math.sin(b) * 16 * z }, { x: 255 + Math.cos(b) * 40 * z, y: 206 + Math.sin(b) * 9 * z }, 2, '#d8f8f0'); } brilho(255, 206, 50 * z, '#38e0bd', 0.9 * z); g.restore(); }
       } else for (let j = 0; j < 24; j++) { const u = (t * 2.2 + j / 24) % 1; A(1 - u, () => R(170 + hash(j, 505) * 180, 198 - Math.sin(u * Math.PI) * 8, 2, 2, '#8a5a3a')); }
     }
     vento(t, 30, 0.7, '#7a5a4a');
@@ -2474,7 +2521,11 @@ const CENAS = {
         A(0.4 * alt, () => R(P.x - r * 0.6, P.y - h * 0.8, r * 1.2, Math.max(1, P.e * 0.6), '#7a5236'));
         if (i % 3 === 1) A((0.2 + 0.8 * on7) * alt, () => R(P.x - r * 0.3, P.y - h * 0.4, r * 0.6, Math.max(1, P.e * 0.5), '#38e0bd'));
       }
-      const H = trilha(u0); cabeca(H.x, H.y - 4 * H.e, H.e * 1.4 + 0.3, forca);
+      const H = trilha(u0), arco = [];
+      for (let i = 0; i <= 16; i++) { const P = trilha(u0 + i * 0.009), lev = Math.sin(Math.PI * i / 16) * (0.8 + 0.2 * Math.sin(t * 3)); arco.push({ x: P.x, y: P.y - lev * 26 * P.e * forca + 2 * P.e }); }
+      verme(arco, 7 * H.e * (0.8 + 0.4 * forca), t, { t7: c.inicio + 0.6, cabeca: false });
+      cortinaAreia(arco, 7 * H.e, t, H.y);
+      const T2 = trilha(u0 + 16 * 0.009); jorro(H.x, H.y, 0.5 * forca, t, 1, H.e * 0.6); jorro(T2.x, T2.y, 0.3 * forca, t, 7, T2.e * 0.5);
       // vocês dois de costas, as lanternas procurando a cabeça do monte
       const V = colono(64, 300, t, { quem: 'voce', esc: 2.4, costas: true }), B = colono(416, 306, t, { quem: 'vinny', esc: 2.4, costas: true, fase: 1 });
       for (const L of [V, B]) feixe(L.lamp.x, L.lamp.y, Math.atan2(H.y - L.lamp.y, H.x - L.lamp.x), 240, 0.1, fase === 'longe' ? 0.08 : 0.16);
@@ -2507,7 +2558,10 @@ const CENAS = {
         R(x, chao - h, 3, h + 3, u > 0.9 ? '#6a4430' : '#4a2c1e');
         if (x % 9 < 3) A((0.2 + 0.8 * on7) * u, () => R(x, chao - h * 0.5, 2, 2, '#38e0bd'));
       }
-      cabeca(hx, chao - 18, 2.2, 1);
+      const corpo = [];
+      for (let i = 0; i < 26; i++) corpo.push({ x: hx + 6 - i * 8, y: chao - 30 - Math.sin(i * 0.33 - t * 6) * 9 + Math.pow(i / 25, 2) * 80 + Math.sin(t * 5) * 3 });
+      verme(corpo, 15, t, { chao: chao + 1, t7: c.inicio + 0.6, boca: 0.55 + 0.3 * Math.sin(t * 4) });
+      cortinaAreia(corpo, 15, t, chao); jorro(hx - 120, chao, 1, t, 2, 1.6); jorro(hx, chao, 0.7, t, 4, 1.2);
       for (let i = 0; i < 18; i++) { const q = (t * 3 + i / 18) % 1; A(0.7 * (1 - q), () => R(vx - 8 - q * 60, chao - 2 - q * 18 + hash(i, 625) * 4, 3, 3, '#9a6a4a')); }
       vento(t, 60, 1.4, '#7a5a4a');
       return;
@@ -2541,6 +2595,48 @@ const CENAS = {
     brilho(mx, my - 20, 90, '#38e0bd', 0.1 + 0.6 * on7);
     for (let i = 0; i < 14; i++) { const q = (t * 0.6 + i / 14) % 1, a = Math.PI * hash(i, 641); A(0.6 * (1 - q), () => R(mx + Math.cos(a) * r * 0.7, my - Math.sin(a) * 36 + q * 30, 2, 2, '#6a4430')); }   // a areia escorrendo
     A(0.5 * on7, () => { g.strokeStyle = '#38e0bd'; g.lineWidth = 1; for (let i = 1; i <= 2; i++) { const rr2 = 30 + (1 - on7) * 120 * i; g.beginPath(); g.ellipse(mx - 90, 262, rr2, rr2 * 0.18, 0, 0, Math.PI * 2); g.stroke(); } });
+  },
+  // ---------------------------------------------------------------- Parte 6 v4: o verme
+  verme(t, k, p, kf, c) {
+    const fase = p.fase, tc = t - c.inicio, t7 = c.inicio + 0.8;
+    // céu com Fobos, dunas de lado, chão iluminado pela lua
+    const fobos = () => { ceu(true, 0.03, t); brilho(380, 46, 50, '#c9b8a0', 0.18); g.fillStyle = '#b8a890'; g.beginPath(); g.ellipse(380, 46, 9, 6, 0.4, 0, Math.PI * 2); g.fill(); circ(377, 44, 2, '#8a7a66'); circ(383, 48, 1.5, '#8a7a66'); };
+    if (fase === 'onda' || fase === 'dorso') {
+      fobos(); const chao = 206;
+      dunas(150, t, ['#2a1912', '#22140f'], 20);
+      // a duna do lado: o chão com uma onda que passa por baixo
+      const bx = fase === 'onda' ? lerp(470, 120, kf) : 9999, amp = fase === 'onda' ? 9 : 0;
+      g.fillStyle = '#3a2418'; g.beginPath(); g.moveTo(0, PH);
+      for (let x = 0; x <= PW; x += 3) g.lineTo(x, chao - 18 * Math.sin(x * 0.012 + 1) - amp * Math.exp(-((x - bx) ** 2) / 900) + Math.sin(x * 0.05) * 1.5);
+      g.lineTo(PW, PH); g.fill();
+      for (let i = 0; i < 80; i++) A(0.5, () => R(hash(i, 721) * PW, chao + 4 + hash(i, 722) * 60, 3 + hash(i, 723) * 4, 1, '#4a2e20'));
+      if (fase === 'onda') {   // a onda: grãos pulando em cima, um rastro que se fecha atrás
+        for (let j = 0; j < 30; j++) { const q = (t * 2 + j / 30) % 1, x = bx + (hash(j, 724) - 0.3) * 50; A(0.8 * (1 - q), () => R(x, chao - 18 * Math.sin(x * 0.012 + 1) - 9 - Math.sin(q * Math.PI) * 10, 2, 2, '#a8784e')); }
+        for (let x = bx; x < Math.min(PW, bx + 200); x += 6) A(0.5 * (1 - (x - bx) / 200), () => R(x, chao - 18 * Math.sin(x * 0.012 + 1) + 2, 4, 1, '#1e120c'));
+        brilho(bx, chao - 4, 40, '#38e0bd', 0.1 + 0.5 * onda7(t, t7));
+      } else {   // o dorso arqueando para fora e voltando, como uma baleia; com p.afunda ele vai embora
+        const fim = p.afunda ? saida(clamp(kf * 0.85)) : 0, cx = 250 - fim * 40, cy = chao + 46, RR = 96;
+        const th0 = (p.afunda ? 0.6 + fim * 2.4 : -0.6 + saida(clamp(kf * 1.4)) * 1.4) + t * 0.12, pts = [];
+        for (let i = 0; i < 26; i++) { const th = th0 - i * 0.13; pts.push({ x: cx + Math.cos(Math.PI - th) * RR, y: cy - Math.sin(Math.PI - th) * RR * 0.95 }); }
+        const lin = (x) => chao - 18 * Math.sin(x * 0.012 + 1);
+        verme(pts, 15, t, { chao: lin(cx) + 2, t7, cabeca: false });
+        cortinaAreia(pts, 15, t, lin(cx));
+        for (const P of [pts[0], pts[pts.length - 1]]) if (Math.abs(P.y - lin(P.x)) < 30) jorro(P.x, lin(P.x), 1, t, P === pts[0] ? 0 : 5);
+      }
+      // vocês dois, pequenos, parados, as lanternas na areia
+      const V = colono(70, 236, t, { quem: 'voce', esc: 1.6, pose: 'parado', dir: 1 }), B = colono(104, 240, t, { quem: 'vinny', esc: 1.6, pose: 'parado', dir: 1, fase: 1 });
+      feixe(V.lamp.x, V.lamp.y, -0.05, 260, 0.1, 0.12); feixe(B.lamp.x, B.lamp.y, 0.0, 240, 0.1, 0.1);
+      cabo({ x: V.mao.x, y: V.mao.y }, { x: B.mao.x, y: B.mao.y }, 4);
+      vento(t, 26, 0.5, '#5a4040');
+      return;
+    }
+    // 'cabeca': atrás de vocês, no zíper da barraca, o verme ergue a cabeça e abre a boca
+    CENAS.barracaNorte(t, k, { sombras: true, levanta: true }, 1, c);
+    const sobe = saida(clamp(tc / 2.6)), chao = 268, base = 410, pts = [];
+    for (let i = 0; i < 22; i++) { const u = i / 21; pts.push({ x: base - 70 * Math.pow(1 - u, 2) * sobe + Math.sin(t * 1.3 + u * 4) * 4 * (1 - u), y: chao + 30 - (1 - u) * 190 * sobe }); }
+    brilho(pts[0].x, pts[0].y, 90, '#38e0bd', 0.15 + 0.4 * onda7(t, t7));
+    verme(pts, 22, t, { chao, t7, boca: clamp((tc - 3.2) / 2.2) });
+    cortinaAreia(pts, 22, t, chao); jorro(base + 2, chao, 0.8 * (1 - sobe * 0.5), t, 3, 1.4);
   },
   pergunta(t, k, p, kf, c) {
     const fimFala = c.palavras.length ? c.palavras[c.palavras.length - 1].f : c.inicio + 3;
@@ -2728,6 +2824,9 @@ const FOCOS = {
   perseguicao_corre: { geral: [240, 140, 1], botas: [215, 200, 1.7, 'rasga', 'botas', 'atrás'], frente: [330, 180, 1.5, 'correm', 'ar', 'despenca'] },
   perseguicao_ziper: { geral: [240, 150, 1], ziper: [260, 170, 1.6, 'zíper', 'joelhos'] },
   perseguicao_para: { geral: [240, 160, 1], monte: [360, 225, 1.6, 'areia', 'para', 'três', 'metros', 'esperando'], barraca: [250, 185, 1.6, 'barraca'] },
+  verme_onda: { geral: [240, 150, 1], duna: [250, 180, 1.5, 'duna', 'onda', 'mexe', 'baixo'], voces: [100, 205, 1.8, 'fobos', 'luz'] },
+  verme_dorso: { geral: [240, 145, 1], dorso: [250, 150, 1.5, 'lisa', 'anéis', 'veios', 'verdes', 'acendem', 'verme', 'rover'], voces: [110, 200, 1.6, 'afunda', 'barulho'] },
+  verme_cabeca: { geral: [270, 150, 1], cabeca: [360, 110, 1.6, 'cabeça', 'olhos', 'boca', 'três', 'virada'] },
   trajeVazio_treme: { geral: [240, 135, 1], areia: [255, 185, 1.7, 'areia', 'tremer', 'debaixo'], traje: [250, 120, 1.5, 'cilindro', 'traje'] },
   trajeVazio_puxa: { geral: [245, 150, 1.05], funil: [255, 190, 1.6, 'afunda', 'baixo', 'puxado', 'esperando', 'leve'] },
   trajeVazio_buraco: { geral: [240, 150, 1], fundo: [250, 214, 2.0, 'fundo', 'luz', 'verde', 'pisca', 'sete'], buraco: [250, 200, 1.5, 'buraco', 'onde'] },
@@ -2790,7 +2889,7 @@ function camera(c, t) {
 
 // ---------------------------------------------------------------- acabamento de cinema (por cima da pixel art)
 const FORA = new Set(['frente', 'dunas', 'caminhada', 'topo', 'partindo', 'marcas', 'trilha', 'crista', 'porDoSol', 'medida', 'luzes',
-  'dupla', 'baliza', 'treno', 'redemoinho', 'escotilha', 'noite', 'acampamento', 'abrindo', 'borda', 'trajeVazio', 'saida', 'perseguicao']);
+  'dupla', 'baliza', 'treno', 'redemoinho', 'escotilha', 'noite', 'acampamento', 'abrindo', 'borda', 'trajeVazio', 'saida', 'perseguicao', 'verme']);
 const DENTRO = new Set(['barraca', 'item', 'semente', 'chao', 'filtro', 'vazamento', 'gravacao', 'roverPainel']);
 const NOTURNO = new Set(['noite', 'escotilha', 'luzes', 'abrindo', 'borda', 'trajeVazio', 'saida']);
 const TOM_CLIMA = { tensao: ['#ff5a2a', 0.2], misterio: ['#2f8fb5', 0.24], calma: ['#ffc27a', 0.13] };
@@ -2875,6 +2974,7 @@ function desenhar(t) {
     + (c.cena === 'poco' && p.fase === 'estica' && t > c.inicio + 0.3 ? 22 * Math.exp(-(t - c.inicio - 0.3) * 3.5) : 0)
     + (c.cena === 'vala' && !p.pendura && !p.puxa ? 18 * Math.exp(-Math.max(0, t - (c.inicio + 0.88 * (c.fim - c.inicio))) * 5) * (t > c.inicio + 0.88 * (c.fim - c.inicio) ? 1 : 0) : 0)
     + (c.cena === 'vala' && p.pendura ? 14 * Math.exp(-(t - c.inicio) * 4) : 0) + (c.cena === 'corrida' ? 4 : 0)
+    + (c.cena === 'verme' && p.fase === 'dorso' && !p.afunda ? 5 : 0) + (c.cena === 'verme' && p.fase === 'cabeca' ? 6 * clamp(1 - (t - c.inicio) / 3) : 0)
     + (c.cena === 'perseguicao' ? ({ corre: 6, levanta: 3, ziper: 10 * Math.exp(-(t - c.inicio) * 4) }[p.fase] || 0) : 0)
     + (c.cena === 'trajeVazio' && p.afunda === 'puxa' ? 7 * clamp(1 - (t - c.inicio) / 3) : c.cena === 'trajeVazio' && p.afunda === 'treme' ? 2 : 0)
     + (c.cena === 'roverPainel' && p.partindo ? 6 : 0) + (c.cena === 'partindo' && !p.longe ? 8 : 0) + (c.cena === 'barraca' ? 2 : 0);
@@ -2946,7 +3046,8 @@ const THUMBS = {
   },
 };
 function thumb(t, parte, frase) {
-  if (THUMBS[parte]) return THUMBS[parte](frase);
+  if (frase.startsWith('@')) frase = frase.slice(1);   // "@FRASE" = thumb do quadro t, mesmo com arte própria
+  else if (THUMBS[parte]) return THUMBS[parte](frase);
   const c = cenaEm(t);
   const k = clamp((t - c.plano_ini) / Math.max(0.1, c.plano_fim - c.plano_ini)), kf = clamp((t - c.inicio) / Math.max(0.1, c.fim - c.inicio));
   POS = []; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
@@ -2961,6 +3062,18 @@ function thumb(t, parte, frase) {
   for (const f of POS) f();   // rótulos da cena (ex.: o 4 · 1 · 7 pintado na escotilha)
   const fundo = ctx.createLinearGradient(0, H - 360, 0, H); fundo.addColorStop(0, 'rgba(0,0,0,0)'); fundo.addColorStop(1, 'rgba(0,0,0,0.8)');
   ctx.fillStyle = fundo; ctx.fillRect(0, H - 360, W, 360);
+  const [txt, alvo] = frase.split('#');
+  if (alvo) {   // "FRASE|LINHA 2#x,y": texto em linhas à esquerda, círculo e seta vermelhos no ponto x,y (tela 1920x1080)
+    const [ax, ay] = alvo.split(',').map(Number);
+    ctx.save(); ctx.strokeStyle = '#ff2b3a'; ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.shadowColor = '#000'; ctx.shadowBlur = 18;
+    ctx.beginPath(); ctx.ellipse(ax, ay, 170, 170, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 18; ctx.beginPath(); ctx.moveTo(900, 420); ctx.quadraticCurveTo(ax - 300, ay + 120, ax - 185, ay + 10); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ax - 185, ay + 10); ctx.lineTo(ax - 260, ay - 40); ctx.moveTo(ax - 185, ay + 10); ctx.lineTo(ax - 250, ay + 75); ctx.stroke();
+    ctx.restore();
+    txt.split('|').forEach((l, i) => T(l, 470, 330 + i * 170, 150, i ? '#ffffff' : COR.ouro, { maxW: 860 }));
+    T('EXPEDIÇÃO NORTE', W / 2, H - 80, 50, COR.ciano, { maxW: W * 0.7 });
+    return tela.toDataURL('image/png');
+  }
   T(frase, W / 2, H - 200, 130, '#ffffff', { maxW: W * 0.8 });
   T('EXPEDIÇÃO NORTE', W / 2, H - 80, 50, COR.ciano, { maxW: W * 0.7 });
   return tela.toDataURL('image/png');

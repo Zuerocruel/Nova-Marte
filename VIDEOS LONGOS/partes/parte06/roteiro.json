@@ -3,7 +3,7 @@
  "titulo": "As pegadas que vêm do norte",
  "voce": "VinnY",
  "parceiro": "Batata",
- "_leia": "Escolha do público na Parte 5 (comentários do YouTube, 5/12): NORTE 2 x 0 LAGO (@Eh_o_Dg 'Vamos atrás das pegadas', @batata_fofo75 'Segue as pegadas'). Entrou a teoria do @batata_fofo75 (o Batata): 'estamos presos em um paradoxo, o que estamos vivendo já aconteceu e ao mesmo tempo não aconteceu', dita pelo Batata no bloco fobos. Você é o VinnY (parte par): faixa verde; o Batata é o laranja. Ninguém tira o traje. Mesma voz e mesmos ajustes da Parte 5 rodada 4 (Gemini sem ruído final, 1,0x, colonos com etiqueta constante). Falas com 'radio': true e etiqueta [muffled] são as vozes de DENTRO da barraca (a primeira noite, Parte 1). Cenas marcadas com '_nova' em p ainda não existem no longo.js: são desenhadas só depois do roteiro aprovado.",
+ "_leia": "Escolha do público na Parte 5 (comentários do YouTube, 5/12): NORTE 2 x 0 LAGO (@Eh_o_Dg 'Vamos atrás das pegadas', @batata_fofo75 'Segue as pegadas'). A teoria do paradoxo saiu na v4 (o dono achou que não fez sentido); no lugar, o verme debaixo da areia. Você é o VinnY (parte par): faixa verde; o Batata é o laranja. Ninguém tira o traje. Mesma voz e mesmos ajustes da Parte 5 rodada 4 (Gemini sem ruído final, 1,0x, colonos com etiqueta constante). Falas com 'radio': true e etiqueta [muffled] são as vozes de DENTRO da barraca (a primeira noite, Parte 1). Cenas marcadas com '_nova' em p ainda não existem no longo.js: são desenhadas só depois do roteiro aprovado.",
  "ritmo": "tenso",
  "estabilidade": 0.0,
  "voz_motor": "gemini",
@@ -274,7 +274,8 @@
      "t": "[panicked] E o traje afunda. [short pause] De uma vez. [pause] Puxado para baixo, como se alguma coisa estivesse esperando ele ficar leve.",
      "c": "trajeVazio",
      "p": {
-      "afunda": "puxa"
+      "afunda": "puxa",
+      "boca": true
      },
      "sons": [
       {
@@ -552,7 +553,7 @@
   },
   {
    "id": "fobos",
-   "nome": "A LUA QUE ANDA DE RÉ",
+   "nome": "O QUE NADA NA AREIA",
    "falas": [
     {
      "t": "[softly] Vocês andam. Ligados pelo cabo. [pause] Pé na pegada. Pé na pegada.",
@@ -591,7 +592,7 @@
      "intercom": true
     },
     {
-     "t": "[quietly, low voice] Não é só a lua, VinnY.",
+     "t": "[tense, low voice] VinnY. [short pause] Para de andar.",
      "c": "dupla",
      "p": {
       "noite": true,
@@ -603,44 +604,63 @@
      "intercom": true
     },
     {
-     "t": "[serious, low voice] Nós estamos presos em um paradoxo. [pause] O que a gente está vivendo agora... já aconteceu. [long pause] E ao mesmo tempo não aconteceu.",
-     "c": "fobos",
+     "t": "[whispers] Na luz de Fobos, a duna do seu lado se mexe. [pause] Uma onda comprida, passando por baixo da areia.",
+     "c": "verme",
      "p": {
-      "cruza": true
+      "fase": "onda"
+     },
+     "sons": [
+      {
+       "s": "ronco",
+       "de": "inicio",
+       "t": 0.8,
+       "vol": 0.7
+      }
+     ]
+    },
+    {
+     "t": "[scared] E por um segundo, alguma coisa sai da areia. [short pause] Lisa. Cheia de anéis. [pause] Com veios verdes que acendem... a cada sete segundos.",
+     "c": "verme",
+     "p": {
+      "fase": "dorso"
+     },
+     "sons": [
+      {
+       "s": "ronco",
+       "de": "inicio",
+       "t": 0.2,
+       "vol": 1.0
+      }
+     ],
+     "revela": true
+    },
+    {
+     "t": "[panicked] Um verme. [pause] Mais comprido que o rover. [long pause] E ele afunda de novo, sem fazer barulho.",
+     "c": "verme",
+     "p": {
+      "fase": "dorso",
+      "afunda": true
+     }
+    },
+    {
+     "t": "[terrified whisper] Ele sente o chão tremer, VinnY. [pause] Pisa leve. [short pause] E não corre. Por nada.",
+     "c": "dupla",
+     "p": {
+      "noite": true,
+      "trinca": true,
+      "geloVoce": true,
+      "bolsaVoce": true
      },
      "voz": "batata",
      "intercom": true
     },
     {
-     "t": "[uneasy] Você não pergunta como ele sabe. [pause] E pela primeira vez na expedição, você não tem piada.",
+     "t": "[uneasy] Vocês andam devagar, pé ante pé. [pause] E pela primeira vez na expedição, você não tem piada.",
      "c": "caminhada",
      "p": {
       "noite": true,
       "cabo": true
      }
-    },
-    {
-     "t": "[tense, low voice] A pegada. A voz. O cilindro. O traje. [pause] Tudo chega antes da gente.",
-     "c": "caderno",
-     "p": {
-      "linhas": [
-       "PEGADA",
-       "VOZ",
-       "CILINDRO",
-       "TRAJE",
-       "TUDO CHEGA ANTES"
-      ]
-     },
-     "voz": "batata",
-     "intercom": true
-    },
-    {
-     "t": "[whispers] Você pensa no traje vazio. [long pause] Ele também chegou antes de você.",
-     "c": "trajeVazio",
-     "p": {
-      "nome": true
-     },
-     "pausa": 0.6
     }
    ]
   },
@@ -805,7 +825,7 @@
      "intercom": true
     },
     {
-     "t": "[tense] Correndo, o corpo gasta cinco vezes mais ar. [pause] Você sabe disso. [short pause] E mesmo assim não para.",
+     "t": "[tense] Correndo, o corpo gasta cinco vezes mais ar. [pause] E bate na areia como um tambor. [short pause] Você sabe disso. E mesmo assim não para.",
      "c": "item",
      "p": {
       "item": "cilindro",
@@ -1097,7 +1117,7 @@
      "revela": true
     },
     {
-     "t": "[panicked] O que engoliu o traje vazio... [pause] seguiu vocês os três quilômetros.",
+     "t": "[panicked] O verme que engoliu o traje vazio... [pause] seguiu vocês os três quilômetros.",
      "c": "perseguicao",
      "p": {
       "fase": "levanta",
@@ -1222,7 +1242,23 @@
      ]
     },
     {
-     "t": "[serious] Você abre a barraca e entra, com quem está lá dentro... [pause] ou corre para o escuro, com nove minutos de ar [short pause] e aquela coisa debaixo da areia?",
+     "t": "[whispers] Aí a cabeça dele sobe da areia. [pause] Sem olhos. [long pause] E a boca se abre em três, virada para vocês.",
+     "c": "verme",
+     "p": {
+      "fase": "cabeca"
+     },
+     "sons": [
+      {
+       "s": "ronco",
+       "de": "inicio",
+       "t": 0.3,
+       "vol": 0.9
+      }
+     ],
+     "revela": true
+    },
+    {
+     "t": "[serious] Você abre a barraca e entra, com quem está lá dentro... [pause] ou corre para o escuro, com nove minutos de ar [short pause] e o verme logo atrás?",
      "c": "pergunta",
      "p": {
       "a": "ABRIR · ENTRAR NA BARRACA",
