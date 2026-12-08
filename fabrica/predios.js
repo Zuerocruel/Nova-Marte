@@ -669,7 +669,7 @@ function panoDaBandeira() {
 }
 /** Mastro com a bandeira da colônia no alto da praça `p` (em casas), tremulando ao vento. */
 function desenharBandeiraDaPraca(c, p, t) {
-  const mx = Math.round((p.x + p.w / 2) * CASA), base = Math.round(p.y * CASA + 12);
+  const mx = Math.round((p.x + p.w / 2) * CASA), base = Math.round(p.y * CASA + 36);   // dentro da praça, abaixo da placa com o nome
   sombra(c, mx + 2, base + 2, 5);
   D(c, mx, base, 3, '#4a4d60', 0.6); D(c, mx, base - 1, 2, '#6b6f86', 0.6);
   const topo = base - 30;
