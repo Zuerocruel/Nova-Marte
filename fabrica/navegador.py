@@ -61,6 +61,8 @@ class _Silencioso(http.server.SimpleHTTPRequestHandler):
 
 
 def servidor() -> tuple[http.server.ThreadingHTTPServer, str]:
+    import sincronizar_predios
+    sincronizar_predios.gerar()   # prédios e robôs do mapa: mesmo código do site (lib/predios.ts)
     handler = functools.partial(_Silencioso, directory=str(config.FABRICA))
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=srv.serve_forever, daemon=True).start()

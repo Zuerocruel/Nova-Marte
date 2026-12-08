@@ -1,0 +1,691 @@
+// @ts-nocheck
+/**
+ * Prédios, robôs e detalhes do módulo no MAPA — UM SÓ código para o site e para os episódios.
+ *
+ * Este arquivo é a fonte. O fabrica/predios.js (usado pelo render.html dos episódios) é GERADO daqui por
+ * fabrica/sincronizar_predios.py (roda sozinho antes de cada filmagem): não edite o predios.js à mão.
+ * Escrito em JavaScript puro (sem tipos) para funcionar igual nos dois lados.
+ *
+ * Tudo em "pixels do mundo" (1 casa = 16 px). Os prédios são vistos de frente, apoiados na borda de baixo
+ * do terreno deles (r.y1), e sobem de baixo para cima conforme o progresso da obra (predioEmObra).
+ */
+
+const CASA = 16;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, k) => a + (b - a) * k;
+const suave = (k) => k * k * (3 - 2 * k);
+const hashP = (x, y, s = 0) => { const v = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
+
+// ------------------------------------------------------------------ pincéis
+function R(c, x, y, w, h, cor) {   // retângulo (aceita largura/altura negativas)
+  if (w < 0) { x += w; w = -w; }
+  if (h < 0) { y += h; h = -h; }
+  const X = Math.round(x), Y = Math.round(y), W = Math.round(x + w) - X, H = Math.round(y + h) - Y;
+  if (W <= 0 || H <= 0) return;
+  c.fillStyle = cor; c.fillRect(X, Y, W, H);
+}
+function D(c, cx, cy, r, cor, ach = 1, metade = false) {   // disco em pixels (achatado; metade = só a de cima)
+  c.fillStyle = cor;
+  for (let dy = -r; dy <= (metade ? 0 : r); dy++) {
+    const w = Math.floor(Math.sqrt(r * r - dy * dy));
+    c.fillRect(Math.round(cx - w), Math.round(cy + dy * ach), 2 * w + 1, Math.max(1, Math.ceil(ach)));
+  }
+}
+function elipse(c, cx, cy, rx, ry, cor) {
+  c.fillStyle = cor;
+  for (let dy = -ry; dy <= ry; dy++) {
+    const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy / ry) * (dy / ry))));
+    c.fillRect(Math.round(cx - w), Math.round(cy + dy), 2 * w + 1, 1);
+  }
+}
+function A(c, a, f) { const g = c.globalAlpha; c.globalAlpha = g * a; f(); c.globalAlpha = g; }
+const pisca = (t, v, fase = 0) => Math.floor(t * v + fase) % 2 === 0;
+function sombra(c, cx, y, rx) { A(c, 0.22, () => elipse(c, cx, y, rx, 3, '#000000')); }
+function fumaca(c, x, y, t, n, cor = '#f3eefe') {
+  for (let i = 0; i < n; i++) {
+    const k = (t * 0.5 + i / n) % 1;
+    A(c, 0.55 * (1 - k), () => D(c, x + Math.sin(t * 2 + i) * 2, y - k * 18, 2 + Math.floor(k * 3), cor));
+  }
+}
+function linha(c, x0, y0, x1, y1, cor, passo = 1) {   // linha de pixels
+  const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) / passo));
+  for (let i = 0; i <= n; i++) R(c, lerp(x0, x1, i / n), lerp(y0, y1, i / n), 1, 1, cor);
+}
+function luz(c, x, y, acesa, cor = '#4ed37a', apagada = '#2a2140') { R(c, x, y, 1, 1, acesa ? cor : apagada); }
+function hachura(c, x, y, w, h) {   // faixa de perigo amarela e preta
+  for (let i = 0; i < w; i += 2) R(c, x + i, y, Math.min(2, w - i), h, (i / 2) % 2 ? '#1b1530' : '#ffc83d');
+}
+function cilindro(c, x, y, w, h, claro, meio, escuro) {   // tanque em pé, com luz da esquerda
+  R(c, x, y, w, h, meio);
+  R(c, x + 1, y, Math.max(1, Math.round(w * 0.22)), h, claro);
+  R(c, x + w - Math.max(1, Math.round(w * 0.25)), y, Math.max(1, Math.round(w * 0.25)), h, escuro);
+  D(c, x + w / 2, y, Math.floor(w / 2), claro, 0.3);
+}
+
+export const retanguloDoPredio = (o) => ({ x0: o.x * CASA, y0: o.y * CASA, x1: (o.x + o.w) * CASA, y1: (o.y + o.h) * CASA });
+
+// ------------------------------------------------------------------ obra subindo (fundação → prédio com andaime)
+// Até 15% a obra é só a FUNDAÇÃO: vala → fôrmas e malha de aço → laje de concreto com os chumbadores.
+const FUNDACAO = 0.16;
+function fundacaoDaObra(c, r, p) {
+  const k = Math.min(1, p / 0.15), x0 = r.x0 + 3, y0 = r.y0 + 6, w = r.x1 - r.x0 - 6, h = r.y1 - r.y0 - 9;
+  R(c, x0 - 1, y0 - 1, w + 2, h + 2, '#5a2a18'); R(c, x0, y0, w, h, '#2a120a');
+  if (k > 0.35) {
+    c.fillStyle = '#c99a1f'; c.fillRect(x0, y0, w, 1); c.fillRect(x0, y0 + h - 1, w, 1); c.fillRect(x0, y0, 1, h); c.fillRect(x0 + w - 1, y0, 1, h);
+    c.fillStyle = '#e2603b';
+    for (let x = x0 + 5; x < x0 + w - 2; x += 5) c.fillRect(Math.round(x), y0 + 1, 1, h - 2);
+    for (let y = y0 + 5; y < y0 + h - 2; y += 5) c.fillRect(x0 + 1, Math.round(y), w - 2, 1);
+  }
+  if (k > 0.6) {
+    const cw = (w - 2) * Math.min(1, (k - 0.6) / 0.4);
+    R(c, x0 + 1, y0 + 1, cw, h - 2, '#9aa0b5'); R(c, x0 + 1, y0 + 1, cw, 1, '#c9ced9');
+  }
+  if (k >= 1) for (let i = 0; i < 4; i++) R(c, x0 + 3 + i * (w - 8) / 3, y0 + 3, 2, 2, '#e2603b');
+}
+
+export function predioEmObra(c, r, st, t, pintar) {
+  if (st.p <= 0) return;
+  if (st.p < FUNDACAO) { fundacaoDaObra(c, r, st.p); return; }
+  const W = r.x1 - r.x0, H = r.y1 - r.y0;
+  if (st.p >= 1) sombra(c, (r.x0 + r.x1) / 2 + 3, r.y1 - 2, W / 2);
+  R(c, r.x0 + 1, r.y1 - 4, W - 2, 4, '#7a7f96');                        // laje
+  R(c, r.x0 + 1, r.y1 - 4, W - 2, 1, '#9aa0b5');
+  const topo = r.y1 - Math.max(4, st.p * H);
+  c.save(); c.beginPath(); c.rect(r.x0 - 12, topo, W + 24, r.y1 - topo + 10); c.clip();
+  pintar(c, r, st, t);
+  c.restore();
+  if (st.p < 1) {                                                         // andaime
+    for (const x of [r.x0 + 1, r.x1 - 3]) {
+      R(c, x, topo - 2, 2, r.y1 - topo + 2, '#6b4a2e');
+      for (let y = topo + 4; y < r.y1 - 4; y += 6) linha(c, x, y, x + (x === r.x0 + 1 ? 6 : -6), y + 5, '#8a6a44');
+    }
+    R(c, r.x0 + 1, topo - 2, W - 2, 2, '#ffc83d');
+    if (Math.floor(t * 4) % 2) R(c, r.x0 + 4 + ((t * 30) % Math.max(1, W - 8)), topo - 4, 2, 2, '#ffe58a');
+  }
+}
+
+// ------------------------------------------------------------------ Estufa: vidro de verdade, com a plantação dentro
+function planta(c, px, yb, tipo, t, k) {
+  const b = Math.round(Math.sin(t * 1.3 + px * 0.7) * 0.6);   // balanço leve das pontas
+  if (tipo === 0) {        // alface
+    R(c, px - 2, yb - 3, 5, 3, '#1f7a4d'); R(c, px - 1, yb - 4, 3, 3, '#2bb673'); R(c, px, yb - 4, 1, 1, '#7ee8a8');
+  } else if (tipo === 1) { // tomateiro (com tomates)
+    R(c, px, yb - 7, 1, 7, '#2a8a4a'); R(c, px - 1 + b, yb - 6, 1, 2, '#4ed37a'); R(c, px + 1, yb - 4, 1, 2, '#4ed37a');
+    R(c, px - 1, yb - 3, 1, 1, '#e04f5f'); R(c, px + 1 + b, yb - 7, 1, 1, '#ff6b5a'); if (k > 0.5) R(c, px + 1, yb - 2, 1, 1, '#e04f5f');
+  } else if (tipo === 2) { // milho / trigo alto
+    R(c, px, yb - 9, 1, 9, '#7bbf4a'); R(c, px - 1, yb - 6, 1, 2, '#9fd35a'); R(c, px + 1, yb - 4, 1, 2, '#9fd35a');
+    R(c, px + b, yb - 10, 1, 2, '#ffc83d');
+  } else {                 // batata (folhagem baixa com flor)
+    R(c, px - 2, yb - 2, 5, 2, '#2bb673'); R(c, px - 1, yb - 3, 3, 1, '#4ed37a'); R(c, px + b, yb - 4, 1, 1, '#f3eefe');
+  }
+}
+function pintarEstufa(c, r, st, t) {
+  const x0 = r.x0 + 5, x1 = r.x1 - 5, W = x1 - x0, cx = (x0 + x1) / 2, base = r.y1 - 7;
+  const parede = 22, arco = 18;
+  const topo = (i) => { const u = (i + 0.5 - W / 2) / (W / 2); return Math.round(base - parede - arco * Math.sqrt(Math.max(0, 1 - u * u))); };
+  // fundo (o que se vê através do vidro)
+  for (let i = 0; i < W; i++) {
+    const y = topo(i);
+    R(c, x0 + i, y, 1, base - parede - y, '#2c4a5e');
+    R(c, x0 + i, base - parede, 1, parede, '#1d3a33');
+  }
+  // lâmpadas de cultivo (roxas) e o brilho delas sobre as plantas
+  if (st.energia) {
+    for (let i = 4; i < W - 4; i += 9) R(c, x0 + i, base - parede - 4, 5, 1, '#ffb3ee');
+    A(c, 0.16 + 0.04 * Math.sin(t * 2), () => R(c, x0 + 1, base - parede - 3, W - 2, parede + 3, '#ff7ad9'));
+  }
+  // três canteiros (fundo, meio e frente), cada um com sua cultura
+  const filas = [[base - 15, 0.55], [base - 8, 0.8], [base - 1, 1]];
+  filas.forEach(([yb, k], f) => {
+    A(c, k, () => {
+      R(c, x0 + 2, yb, W - 4, 2, '#5a3825'); R(c, x0 + 2, yb, W - 4, 1, '#7a4a30');
+      for (let px = x0 + 4 + (f % 2) * 2; px < x1 - 3; px += 5) {
+        if (f === 2 && Math.abs(px - cx) < 8) continue;   // corredor da porta
+        planta(c, px, yb, Math.floor(hashP(Math.floor((px - x0) / 15), f, 3) * 4), t, hashP(px, f));
+      }
+    });
+  });
+  // regador automático: gotinhas descendo do cano
+  if (st.energia) {
+    R(c, x0 + 2, base - parede + 2, W - 4, 1, '#6b6f86');
+    for (let i = 0; i < 6; i++) { const k = (t * 1.2 + i * 0.37) % 1; A(c, 0.8 * (1 - k), () => R(c, x0 + 8 + i * 12, base - parede + 3 + k * 6, 1, 1, '#8fe6ff')); }
+  }
+  // vidro por cima
+  for (let i = 0; i < W; i++) A(c, 0.2, () => R(c, x0 + i, topo(i), 1, base - topo(i), '#bff3ff'));
+  // estrutura: costelas, travessa e contorno da abóbada
+  for (let i = 0; i < W; i += 10) { R(c, x0 + i, topo(i), 1, base - topo(i), '#eef0f8'); A(c, 0.6, () => R(c, x0 + i + 1, topo(i) + 1, 1, base - topo(i) - 1, '#9aa0b5')); }
+  R(c, x0 + W - 1, topo(W - 1), 1, base - topo(W - 1), '#eef0f8');
+  R(c, x0, base - parede, W, 1, '#c9ced9');
+  A(c, 0.5, () => R(c, x0, base - 11, W, 1, '#c9ced9'));
+  for (let i = 0; i < W; i++) { R(c, x0 + i, topo(i) - 1, 1, 1, '#eef0f8'); R(c, x0 + i, topo(i) - 2, 1, 1, '#3a2f63'); }
+  R(c, x0 - 1, topo(0) - 1, 1, base - topo(0) + 1, '#3a2f63'); R(c, x1, topo(W - 1) - 1, 1, base - topo(W - 1) + 1, '#3a2f63');
+  // reflexos no vidro
+  A(c, 0.6, () => { for (let k = 0; k < 6; k++) R(c, x0 + 6 + k * 2, topo(6 + k * 2) + 2, 2, 1, '#ffffff'); });
+  A(c, 0.22, () => { for (let k = 0; k < 9; k++) R(c, x0 + W * 0.62 + k, base - parede + 2 + k * 2, 2, 2, '#ffffff'); });
+  // ventilador no alto
+  const ty = topo(Math.floor(W / 2));
+  R(c, cx - 5, ty - 5, 10, 4, '#6b6f86'); R(c, cx - 5, ty - 5, 10, 1, '#9aa0b5');
+  const g = st.energia ? Math.floor(t * 10) % 2 : 0;
+  R(c, cx - 3 + g * 2, ty - 4, 2, 2, '#2a2140'); R(c, cx + 1 - g * 2, ty - 4, 2, 2, '#2a2140');
+  // base, porta-eclusa e tanque de água ao lado
+  R(c, x0 - 3, base, W + 6, 3, '#6b6f86'); R(c, x0 - 3, base, W + 6, 1, '#9aa0b5'); R(c, x0 - 3, base + 3, W + 6, 1, '#4a4d60');
+  R(c, cx - 6, base - 14, 12, 14, '#9aa0b5'); R(c, cx - 5, base - 13, 10, 13, '#2a2140');
+  A(c, 0.85, () => R(c, cx - 4, base - 12, 8, 5, '#3fd0c9')); R(c, cx - 4, base - 12, 2, 1, '#bff3ff');
+  R(c, cx - 1, base - 13, 1, 13, '#4a4d60');
+  luz(c, cx - 1, base - 16, st.energia && pisca(t, 1.2), '#4ed37a', '#1f7a4d'); R(c, cx, base - 16, 1, 1, st.energia ? '#4ed37a' : '#1f7a4d');
+  cilindro(c, r.x0 + 1, base - 16, 5, 16, '#bff3ff', '#3fd0c9', '#2a8f8a');
+  R(c, r.x0 + 6, base - 6, 4, 1, '#6b6f86');
+}
+
+// ------------------------------------------------------------------ Fazenda Solar: painéis com células, brilho e baterias
+function desenharSolar(c, o, r, st, base, t) {
+  const cols = o.w, linhas = o.h - 1, N = cols * linhas, vis = st.p * N;
+  for (let k = 0; k < N; k++) {
+    const s = clamp(vis - k);
+    if (s <= 0) break;
+    const col = k % cols, l = Math.floor(k / cols);
+    const x = r.x0 + col * CASA + 1, y = Math.round(r.y0 + 6 + l * CASA - (1 - suave(s)) * 14);
+    A(c, clamp(s * 2), () => {
+      A(c, 0.25, () => R(c, x + 1, y + 12, 14, 2, '#000000'));            // sombra no chão
+      R(c, x + 3, y + 9, 1, 4, '#4a4d60'); R(c, x + 10, y + 9, 1, 4, '#4a4d60');
+      R(c, x, y + 9, 14, 2, '#6b6f86');                                     // espessura (painel inclinado)
+      R(c, x, y, 14, 10, '#c9ced9'); R(c, x, y, 14, 1, '#eef0f8');          // moldura
+      R(c, x + 1, y + 1, 12, 8, '#4766c8');
+      for (let cc = 0; cc < 3; cc++) for (let rr = 0; rr < 2; rr++) {      // células
+        const px = x + 1 + cc * 4, py = y + 1 + rr * 4;
+        R(c, px, py, 3, 3, '#22357a'); R(c, px, py, 1, 1, '#3a56b0');
+      }
+      const g = (t * 0.22 + col * 0.13 + l * 0.21) % 1.7;                   // reflexo do sol passando
+      if (g < 1) A(c, 0.45, () => { for (let j = 0; j < 8; j++) { const xx = x + 1 + Math.round(g * 16 - j * 0.6); if (xx >= x + 1 && xx <= x + 11) R(c, xx, y + 1 + j, 2, 1, '#cfe0ff'); } });
+      if (st.energia && Math.floor(t * 2 + k) % 4 === 0) R(c, x + 12, y + 1, 1, 1, '#4ed37a');
+    });
+  }
+  if (st.p >= 1) {   // inversor e baterias no canto de baixo
+    const ix = r.x1 - 34, iy = r.y1 - 13;
+    sombra(c, ix + 16, iy + 11, 16);
+    R(c, ix, iy, 12, 11, '#6b6f86'); R(c, ix + 1, iy + 1, 10, 9, '#9aa0b5'); R(c, ix + 1, iy + 1, 10, 1, '#c9ced9');
+    R(c, ix + 2, iy + 3, 8, 3, '#1b1530');
+    if (st.energia) for (let b = 0; b < 4; b++) R(c, ix + 3 + b * 2, iy + 5 - ((Math.floor(t * 3) + b) % 3), 1, 1 + ((Math.floor(t * 3) + b) % 3), '#4ed37a');
+    luz(c, ix + 2, iy + 8, st.energia && pisca(t, 2), '#4ed37a'); luz(c, ix + 4, iy + 8, st.energia, '#ffc83d');
+    for (let b = 0; b < 3; b++) {
+      const bx = ix + 14 + b * 6;
+      cilindro(c, bx, iy + 2, 5, 9, '#6b6f86', '#3a2f63', '#2a2140');
+      const nivel = st.energia ? 3 + Math.round(2 * Math.sin(t * 0.5 + b)) : 1;
+      R(c, bx + 2, iy + 10 - nivel, 1, nivel, '#4ed37a');
+    }
+    cabo(c, r, base, t, st.energia);
+  }
+}
+
+function cabo(c, r, base, t, energia) {   // cabo de energia até o módulo de comando
+  const b = retanguloDoPredio(base);
+  const x0 = r.x0, y0 = Math.round((r.y0 + r.y1) / 2), x1 = b.x1 - 6, y1 = Math.round((b.y0 + b.y1) / 2) + 4;
+  const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 3);
+  for (let i = 0; i <= n; i++) {
+    const k = i / n, x = lerp(x0, x1, k), y = lerp(y0, y1, k) + Math.sin(k * Math.PI) * 6;
+    R(c, Math.round(x), Math.round(y), 2, 2, '#2a2140');
+    if (energia && ((k * 6 - t * 1.6) % 1 + 1) % 1 < 0.08) R(c, Math.round(x) - 1, Math.round(y) - 1, 4, 4, '#ffd84a');
+  }
+}
+
+// ------------------------------------------------------------------ Antena: torre treliçada, prato, cabana e sinal
+function desenharAntena(c, o, r, st, t) {
+  if (st.p <= 0) return;
+  const cx = Math.round((r.x0 + r.x1) / 2), Hf = r.y1 - r.y0, alt = Math.round((Hf - 14) * clamp(st.p / 0.85));
+  const chao = o.colina ? Math.round((o.y + o.h / 2 + (o.colina.dy || 0)) * CASA) - 10 : r.y1 - 4;
+  sombra(c, cx + 2, chao + 3, 13);
+  R(c, cx - 11, chao, 22, 4, '#6b6f86'); R(c, cx - 11, chao, 22, 1, '#9aa0b5');
+  // estais (cabos que seguram a torre)
+  if (st.p > 0.5) { const ty = chao - alt * 0.7; A(c, 0.7, () => { linha(c, cx - 3, ty, cx - 15, chao + 2, '#4a4d60', 3); linha(c, cx + 3, ty, cx + 15, chao + 2, '#4a4d60', 3); }); }
+  // treliça: pernas, travessas e X
+  const larg = (y) => lerp(8, 2, y / Hf);
+  for (let y = 0; y < alt; y++) { R(c, cx - larg(y), chao - y, 1, 1, '#c9ced9'); R(c, cx + larg(y), chao - y, 1, 1, '#9aa0b5'); }
+  for (let y = 0; y + 8 <= alt; y += 8) {
+    R(c, cx - larg(y), chao - y, 2 * larg(y) + 1, 1, '#6b6f86');
+    linha(c, cx - larg(y), chao - y, cx + larg(y + 8), chao - y - 8, '#6b6f86');
+    linha(c, cx + larg(y), chao - y, cx - larg(y + 8), chao - y - 8, '#6b6f86');
+  }
+  const ty = chao - alt;
+  R(c, cx - 4, ty - 1, 9, 2, '#6b6f86');
+  if (st.p > 0.85) {
+    // prato inclinado com braço e receptor
+    R(c, cx + 1, ty - 4, 6, 1, '#4a4d60');
+    D(c, cx + 8, ty - 5, 8, '#6b6f86', 0.55); D(c, cx + 8, ty - 5, 7, '#eef0f8', 0.55); D(c, cx + 9, ty - 4, 4, '#c9ced9', 0.55);
+    A(c, 0.8, () => R(c, cx + 4, ty - 8, 2, 1, '#ffffff'));
+    linha(c, cx + 8, ty - 5, cx + 4, ty - 13, '#4a4d60'); R(c, cx + 3, ty - 14, 2, 2, '#ffc83d');
+    // mastro com luz de aviso
+    R(c, cx - 1, ty - 10, 1, 9, '#9aa0b5');
+    R(c, cx - 2, ty - 12, 3, 2, st.energia && pisca(t, 2) ? '#ff4d4d' : '#7a2a2a');
+    if (st.energia) {   // ondas de sinal saindo do receptor
+      for (let w = 0; w < 2; w++) {
+        const k = (t * 0.6 + w * 0.5) % 1, raio = 4 + k * 18;
+        A(c, 0.6 * (1 - k), () => { for (let a = -1.1; a <= 0.3; a += 0.12) R(c, cx + 4 + Math.cos(a - 0.6) * raio, ty - 13 + Math.sin(a - 0.6) * raio, 1, 1, '#8fe6ff'); });
+      }
+    }
+  }
+  if (st.p > 0.5) {   // cabana dos equipamentos
+    const sx = cx + 10;
+    R(c, sx, chao - 8, 9, 8, '#c9ced9'); R(c, sx + 7, chao - 8, 2, 8, '#9aa0b5'); R(c, sx - 1, chao - 9, 11, 2, '#6b6f86');
+    R(c, sx + 1, chao - 6, 3, 6, '#3a2f63'); luz(c, sx + 6, chao - 6, st.energia && pisca(t, 3), '#4ed37a'); luz(c, sx + 6, chao - 4, st.energia, '#ffc83d');
+  }
+}
+
+// ------------------------------------------------------------------ Extrator de Gelo: tanque isolado, sonda e compressor
+function pintarGelo(c, r, st, t) {
+  const x = r.x0, chao = r.y1 - 4, cx = x + 46;
+  // tanque isolado com visor (água e gelo boiando)
+  cilindro(c, x + 3, chao - 30, 22, 30, '#eef0f8', '#c9ced9', '#9aa0b5');
+  for (let y = chao - 24; y < chao; y += 8) R(c, x + 3, y, 22, 1, '#9aa0b5');
+  R(c, x + 8, chao - 26, 12, 2, '#3fd0c9');
+  R(c, x + 8, chao - 22, 12, 17, '#2a2140'); R(c, x + 9, chao - 21, 10, 15, '#1e3640');
+  const nivel = st.energia ? 9 + Math.round(Math.sin(t * 0.8)) : 3;
+  R(c, x + 9, chao - 6 - nivel, 10, nivel, '#3fd0c9'); R(c, x + 9, chao - 6 - nivel, 10, 1, '#8fe6ff');
+  if (st.energia) { R(c, x + 11 + Math.round(Math.sin(t) * 2), chao - 7 - nivel, 3, 2, '#eef0f8'); R(c, x + 16, chao - 6 - nivel, 2, 1, '#eef0f8'); }
+  A(c, 0.8, () => { R(c, x + 6, chao - 32, 3, 1, '#ffffff'); R(c, x + 14, chao - 33, 2, 1, '#ffffff'); R(c, x + 20, chao - 32, 2, 1, '#ffffff'); });   // geada
+  // cano com válvula até a sonda
+  R(c, x + 25, chao - 11, 14, 3, '#6b6f86'); R(c, x + 25, chao - 11, 14, 1, '#9aa0b5');
+  R(c, x + 30, chao - 15, 3, 4, '#4a4d60'); R(c, x + 29, chao - 16, 5, 1, '#e04f5f');
+  // torre da sonda (treliça) com a broca girando
+  for (let k = 0; k < 36; k++) { const w = lerp(9, 3, k / 36); R(c, cx - w, chao - k, 1, 1, '#c9ced9'); R(c, cx + w, chao - k, 1, 1, '#9aa0b5'); }
+  for (let k = 0; k + 6 <= 36; k += 6) {
+    const w0 = lerp(9, 3, k / 36), w1 = lerp(9, 3, (k + 6) / 36);
+    linha(c, cx - w0, chao - k, cx + w1, chao - k - 6, '#6b6f86'); linha(c, cx + w0, chao - k, cx - w1, chao - k - 6, '#6b6f86');
+  }
+  R(c, cx - 4, chao - 39, 9, 3, '#e2603b'); R(c, cx - 4, chao - 39, 9, 1, '#ff8a5c');
+  R(c, cx - 1, chao - 36, 2, 36, '#4a4d60');
+  if (st.energia) for (let k = 0; k < 36; k += 5) R(c, cx - 1, chao - 36 + ((k + t * 24) % 36), 2, 1, '#ffc83d');
+  // motor da sonda com faixa de perigo e luz
+  R(c, cx - 8, chao - 10, 16, 8, '#6b6f86'); R(c, cx - 7, chao - 9, 14, 6, '#9aa0b5'); R(c, cx - 7, chao - 9, 14, 1, '#c9ced9');
+  hachura(c, cx - 8, chao - 3, 16, 2);
+  luz(c, cx + 4, chao - 8, st.energia && pisca(t, 1.5), '#4ed37a'); luz(c, cx - 5, chao - 8, st.energia, '#3fd0c9');
+  if (st.energia) fumaca(c, cx + 9, chao - 4, t, 2, '#dff6ff');
+  // blocos de gelo extraídos, brilhando
+  R(c, x + 57, chao - 4, 5, 4, '#bff3ff'); R(c, x + 57, chao - 4, 5, 1, '#ffffff'); R(c, x + 60, chao - 2, 3, 2, '#8fe6ff');
+  if (pisca(t, 1.3)) R(c, x + 58, chao - 6, 1, 1, '#ffffff');
+}
+
+// ------------------------------------------------------------------ Gerador de Oxigênio: eletrolisador, tanques esféricos e chaminé
+function tanqueEsferico(c, cx, cy, raio, faixa, chao) {
+  R(c, cx - raio + 2, cy, 1, chao - cy, '#4a4d60'); R(c, cx + raio - 3, cy, 1, chao - cy, '#4a4d60'); R(c, cx - 1, cy, 1, chao - cy, '#4a4d60');
+  D(c, cx, cy, raio, '#6b6f86'); D(c, cx, cy, raio - 1, '#c9ced9'); D(c, cx - 1, cy - 1, raio - 2, '#e4e6f0');
+  c.fillStyle = faixa;
+  for (let dy = 0; dy <= 2; dy++) { const w = Math.floor(Math.sqrt((raio - 1) ** 2 - dy * dy)); c.fillRect(Math.round(cx - w), Math.round(cy + dy), 2 * w + 1, 1); }
+  A(c, 0.8, () => { D(c, cx - raio * 0.4, cy - raio * 0.45, Math.max(1, Math.floor(raio * 0.25)), '#ffffff'); });
+}
+function pintarOxigenio(c, r, st, t) {
+  const x = r.x0, chao = r.y1 - 4, cx = x + 24;
+  // chaminé de respiro (atrás)
+  R(c, cx - 1, chao - 40, 3, 24, '#9aa0b5'); R(c, cx - 1, chao - 40, 1, 24, '#c9ced9'); R(c, cx - 2, chao - 41, 5, 2, '#6b6f86');
+  for (let y = chao - 36; y < chao - 18; y += 6) R(c, cx - 1, y, 3, 1, '#e2603b');
+  if (st.energia) fumaca(c, cx, chao - 42, t, 3);
+  // tanques: oxigênio (faixa azul) e hidrogênio (faixa laranja)
+  tanqueEsferico(c, x + 11, chao - 25, 10, '#3f8efc', chao);
+  tanqueEsferico(c, x + 38, chao - 22, 8, '#e2603b', chao);
+  // canos dos tanques até o eletrolisador, com válvulas
+  R(c, x + 10, chao - 15, 2, 9, '#6b6f86'); R(c, x + 10, chao - 7, 6, 2, '#6b6f86'); R(c, x + 8, chao - 12, 6, 1, '#e04f5f');
+  R(c, x + 37, chao - 14, 2, 8, '#6b6f86'); R(c, x + 33, chao - 7, 6, 2, '#6b6f86'); R(c, x + 35, chao - 11, 6, 1, '#e04f5f');
+  if (st.energia) { const k = (t * 1.5) % 1; R(c, x + 10, chao - 15 + k * 8, 2, 1, '#8fe6ff'); R(c, x + 37, chao - 14 + k * 7, 2, 1, '#ffb38a'); }
+  // eletrolisador: caixa com visor de água borbulhando, mostrador e luzes
+  R(c, x + 14, chao - 17, 20, 17, '#6b6f86'); R(c, x + 15, chao - 16, 18, 16, '#c9ced9'); R(c, x + 15, chao - 16, 18, 1, '#eef0f8');
+  R(c, x + 13, chao - 18, 22, 2, '#4a4d60'); R(c, x + 15, chao - 13, 18, 1, '#3fd0c9');
+  R(c, x + 17, chao - 11, 9, 9, '#1b1530'); R(c, x + 18, chao - 10, 7, 7, '#2a6f9a');
+  if (st.energia) for (let b = 0; b < 5; b++) { const k = (t * 0.9 + b * 0.23) % 1; R(c, x + 18 + (b * 3) % 7, chao - 4 - k * 6, 1, 1, '#bff3ff'); }
+  A(c, 0.6, () => R(c, x + 18, chao - 10, 2, 1, '#ffffff'));
+  D(c, x + 29, chao - 8, 3, '#4a4d60'); D(c, x + 29, chao - 8, 2, '#eef0f8');
+  const ag = -2.4 + (st.energia ? 1.6 + Math.sin(t * 1.7) * 0.3 : 0);
+  R(c, x + 29 + Math.round(Math.cos(ag) * 2), chao - 8 + Math.round(Math.sin(ag) * 2), 1, 1, '#e04f5f'); R(c, x + 29, chao - 8, 1, 1, '#1b1530');
+  luz(c, x + 27, chao - 3, st.energia && pisca(t, 2), '#4ed37a'); luz(c, x + 29, chao - 3, st.energia, '#ffc83d'); luz(c, x + 31, chao - 3, st.energia && pisca(t, 3, 1), '#3fd0c9');
+  // ventoinha de refrigeração (embaixo, à esquerda)
+  R(c, x + 1, chao - 8, 9, 8, '#4a4d60'); R(c, x + 2, chao - 7, 7, 6, '#2a2140');
+  const g = st.energia ? Math.floor(t * 12) % 2 : 0;
+  if (g) { R(c, x + 3, chao - 4, 5, 1, '#9aa0b5'); R(c, x + 5, chao - 6, 1, 5, '#9aa0b5'); }
+  else { linha(c, x + 3, chao - 6, x + 7, chao - 2, '#9aa0b5'); linha(c, x + 7, chao - 6, x + 3, chao - 2, '#9aa0b5'); }
+}
+
+// ------------------------------------------------------------------ Oficina dos Robôs: galpão com portão, braço robótico e tambores
+function pintarOficina(c, r, st, t) {
+  const x = r.x0, chao = r.y1 - 4;
+  // galpão de chapa ondulada
+  R(c, x + 3, chao - 33, 74, 33, '#6b6f86'); R(c, x + 4, chao - 32, 72, 32, '#9aa0b5');
+  for (let i = 0; i < 72; i += 3) R(c, x + 4 + i, chao - 32, 1, 32, '#b3b8c9');
+  R(c, x + 70, chao - 32, 6, 32, '#7a7f96');
+  // telhado com claraboias e exaustor girando
+  R(c, x + 1, chao - 38, 78, 6, '#4a4d60'); R(c, x + 1, chao - 38, 78, 1, '#6b6f86');
+  for (let i = 0; i < 3; i++) R(c, x + 8 + i * 22, chao - 37, 9, 2, st.energia ? '#ffe58a' : '#8fe6ff');
+  R(c, x + 62, chao - 44, 10, 6, '#6b6f86'); R(c, x + 63, chao - 43, 8, 4, '#2a2140');
+  if (st.energia ? Math.floor(t * 10) % 2 : 0) R(c, x + 64, chao - 42, 6, 1, '#9aa0b5'); else R(c, x + 66, chao - 43, 1, 4, '#9aa0b5');
+  // placa com engrenagem
+  R(c, x + 29, chao - 31, 22, 7, '#2a2140'); R(c, x + 29, chao - 31, 22, 1, '#4a4d60');
+  D(c, x + 40, chao - 28, 2, '#ffc83d'); for (const [dx, dy] of [[0, -3], [0, 3], [-3, 0], [3, 0]]) R(c, x + 40 + dx, chao - 28 + dy, 1, 1, '#ffc83d');
+  R(c, x + 40, chao - 28, 1, 1, '#2a2140');
+  R(c, x + 31, chao - 28, 5, 1, '#ffc83d'); R(c, x + 45, chao - 28, 5, 1, '#ffc83d');
+  // portão: por dentro, braço robótico montando um robô (some quando o portão fecha)
+  const X0 = x + 26, W = 28, H = 23;
+  R(c, X0, chao - H, W, H, '#2a2140');
+  if (st.energia) A(c, 0.14, () => R(c, X0, chao - H, W, H, '#ffe58a'));
+  R(c, X0 + 3, chao - 6, 5, 6, '#c99a1f'); R(c, X0 + 4, chao - 6, 3, 1, '#ffc83d');
+  const ang = Math.sin(t * 1.2) * 0.35, ox = X0 + 5, oy = chao - 6;
+  const ex = ox + Math.round(Math.cos(-1.2 + ang) * 9), ey = oy + Math.round(Math.sin(-1.2 + ang) * 9);
+  linha(c, ox, oy, ex, ey, '#ffc83d'); linha(c, ox + 1, oy, ex + 1, ey, '#c99a1f');
+  const fx = ex + 7, fy = ey + 3 + Math.round(Math.sin(t * 2.4));
+  linha(c, ex, ey, fx, fy, '#ffc83d'); R(c, ex - 1, ey - 1, 3, 3, '#4a4d60');
+  R(c, X0 + 15, chao - 4, 11, 4, '#6b6f86'); R(c, X0 + 15, chao - 4, 11, 1, '#9aa0b5');                     // bancada
+  R(c, X0 + 17, chao - 11, 6, 7, '#e2603b'); R(c, X0 + 18, chao - 10, 4, 2, '#1b1530'); R(c, X0 + 19, chao - 10, 1, 1, '#8fe6ff');
+  if (st.energia && pisca(t, 12)) { R(c, fx, fy, 1, 1, '#ffffff'); R(c, fx + 1, fy - 1, 1, 1, '#ffe58a'); R(c, fx - 1, fy + 1, 1, 1, '#ffc83d'); }
+  const aberto = st.energia ? 0.55 + 0.15 * Math.sin(t * 0.8) : 0;
+  const fecha = Math.round(H * (1 - aberto));
+  for (let k = 0; k < fecha; k += 2) { R(c, X0, chao - H + k, W, 1, '#c9ced9'); R(c, X0, chao - H + k + 1, W, 1, '#9aa0b5'); }
+  if (fecha > 0) R(c, X0, chao - H + fecha - 1, W, 1, '#4a4d60');
+  R(c, X0 - 2, chao - H - 1, W + 4, 1, '#4a4d60');
+  for (let k = 0; k < H; k += 3) { R(c, X0 - 2, chao - H + k, 2, 2, (k / 3) % 2 ? '#1b1530' : '#ffc83d'); R(c, X0 + W, chao - H + k, 2, 2, (k / 3) % 2 ? '#1b1530' : '#ffc83d'); }
+  // janela das ferramentas (esq.) e estação de recarga (dir.)
+  R(c, x + 8, chao - 25, 14, 10, '#4a4d60'); R(c, x + 9, chao - 24, 12, 8, st.energia ? '#ffe58a' : '#2b2350');
+  R(c, x + 10, chao - 23, 1, 6, '#6b6f86'); R(c, x + 13, chao - 23, 3, 1, '#6b6f86'); R(c, x + 14, chao - 23, 1, 5, '#6b6f86'); R(c, x + 18, chao - 23, 2, 2, '#6b6f86'); R(c, x + 18, chao - 21, 1, 4, '#6b6f86');
+  R(c, x + 59, chao - 25, 12, 10, '#4a4d60'); R(c, x + 60, chao - 24, 10, 8, st.energia ? '#ffe58a' : '#2b2350');
+  R(c, x + 61, chao - 12, 7, 12, '#4a4d60'); R(c, x + 62, chao - 11, 5, 4, '#1b1530');
+  const carga = st.energia ? 1 + (Math.floor(t * 2) % 4) : 0;
+  for (let b = 0; b < carga; b++) R(c, x + 63, chao - 8 - b, 3, 1, '#4ed37a');
+  R(c, x + 68, chao - 9, 3, 1, '#2a2140'); R(c, x + 70, chao - 9, 1, 9, '#2a2140');
+  // tambores de óleo do lado de fora
+  for (const [bx, cor, esc] of [[x + 6, '#e2603b', '#a83d22'], [x + 12, '#3f8efc', '#2c4fb8']]) {
+    R(c, bx, chao - 8, 5, 8, cor); R(c, bx + 3, chao - 8, 2, 8, esc); R(c, bx, chao - 6, 5, 1, esc); R(c, bx, chao - 2, 5, 1, esc); R(c, bx, chao - 9, 5, 1, '#c9ced9');
+  }
+}
+
+// ------------------------------------------------------------------ Cantina: cúpula com janelão, gente lá dentro e chaminé
+function pintarCantina(c, r, st, t) {
+  const cx = Math.round((r.x0 + r.x1) / 2), chao = r.y1 - 4, x0 = r.x0, x1 = r.x1;
+  R(c, cx + 13, chao - 32, 4, 12, '#6b6f86'); R(c, cx + 13, chao - 32, 1, 12, '#9aa0b5'); R(c, cx + 12, chao - 33, 6, 2, '#4a4d60');
+  if (st.energia) fumaca(c, cx + 15, chao - 34, t, 3);
+  D(c, cx, chao, 25, '#a8622f', 1, true); D(c, cx, chao, 24, '#f4b46b', 1, true);
+  D(c, cx + 6, chao, 18, '#e89a55', 1, true); D(c, cx - 7, chao - 10, 8, '#ffd39a', 1, true);
+  for (const h of [9, 17]) { const w = Math.floor(Math.sqrt(24 * 24 - h * h)); R(c, cx - w, chao - h, 2 * w + 1, 1, '#c97a3f'); }
+  for (const dx of [-14, 14]) { const h = Math.floor(Math.sqrt(24 * 24 - dx * dx)); R(c, cx + dx, chao - h, 1, h, '#c97a3f'); }
+  // janelão com mesas e gente (quando há energia, luz quente)
+  R(c, cx - 18, chao - 15, 36, 8, '#7a4a20'); R(c, cx - 17, chao - 14, 34, 6, st.energia ? '#ffd27a' : '#2b2350');
+  if (st.energia) {
+    for (let p = 0; p < 4; p++) {
+      const px = cx - 14 + p * 9 + Math.round(Math.sin(t * 0.7 + p * 2) * 1.5);
+      R(c, px, chao - 13, 2, 2, '#7a4a20'); R(c, px - 1, chao - 11, 4, 3, '#a8622f');
+    }
+    R(c, cx - 10, chao - 10, 6, 1, '#5a3825'); R(c, cx + 5, chao - 10, 6, 1, '#5a3825');
+    A(c, 0.5, () => { R(c, cx - 4, chao - 13, 1, 1, '#ffffff'); R(c, cx + 9, chao - 12, 1, 1, '#ffffff'); });
+  }
+  for (let i = -12; i <= 12; i += 8) R(c, cx + i, chao - 14, 1, 6, '#a8622f');
+  // placa (garfo e xícara) e porta
+  R(c, cx - 8, chao - 23, 16, 6, '#e04f5f'); R(c, cx - 8, chao - 23, 16, 1, '#ff7a85');
+  R(c, cx - 5, chao - 22, 1, 4, '#ffffff'); R(c, cx - 6, chao - 22, 1, 2, '#ffffff'); R(c, cx - 4, chao - 22, 1, 2, '#ffffff');
+  R(c, cx + 1, chao - 21, 3, 3, '#ffffff'); R(c, cx + 4, chao - 20, 1, 1, '#ffffff');
+  if (st.energia && pisca(t, 0.8)) A(c, 0.6, () => R(c, cx + 2, chao - 24, 1, 2, '#ffffff'));
+  R(c, cx - 4, chao - 7, 8, 7, '#7a4a20'); R(c, cx - 3, chao - 6, 6, 6, '#3a2f63'); R(c, cx - 3, chao - 6, 6, 2, '#3fd0c9');
+  // banco e vaso do lado de fora
+  R(c, x0 + 1, chao - 3, 6, 1, '#8a5a3a'); R(c, x0 + 1, chao - 2, 1, 2, '#5a3825'); R(c, x0 + 6, chao - 2, 1, 2, '#5a3825');
+  R(c, x1 - 6, chao - 3, 4, 3, '#a0613f'); R(c, x1 - 7, chao - 7, 6, 4, '#2bb673'); R(c, x1 - 5, chao - 8, 2, 1, '#4ed37a');
+}
+
+// ------------------------------------------------------------------ Enfermaria: parede de água, cruz, leitos e quarto de isolamento
+function pintarEnfermaria(c, r, st, t) {
+  const x = r.x0, chao = r.y1 - 4;
+  // bloco principal
+  R(c, x + 3, chao - 29, 34, 29, '#9aa0b5'); R(c, x + 4, chao - 28, 32, 28, '#eef0f8'); R(c, x + 32, chao - 28, 4, 28, '#d2d5e2');
+  R(c, x + 4, chao - 28, 32, 3, '#3fd0c9');                                   // parede de água (proteção contra radiação)
+  R(c, x + 4 + ((t * 8) % 30), chao - 27, 3, 1, '#8fe6ff');
+  R(c, x + 2, chao - 31, 36, 3, '#c9ced9'); R(c, x + 2, chao - 31, 36, 1, '#ffffff');
+  // placa com a cruz vermelha
+  R(c, x + 13, chao - 25, 14, 13, '#c9ced9'); R(c, x + 14, chao - 24, 12, 11, '#ffffff');
+  R(c, x + 18, chao - 23, 4, 9, '#e04f5f'); R(c, x + 15, chao - 20, 10, 3, '#e04f5f');
+  // janelas com leitos (e suporte de soro)
+  for (const wx of [x + 5, x + 28]) {
+    R(c, wx, chao - 22, 7, 7, '#4a4d60'); R(c, wx + 1, chao - 21, 5, 5, st.energia ? '#bff3ff' : '#2b2350');
+    R(c, wx + 1, chao - 18, 5, 2, '#eef0f8'); R(c, wx + 1, chao - 18, 1, 1, '#9aa0b5'); R(c, wx + 5, chao - 21, 1, 3, '#6b6f86');
+  }
+  // porta de vidro
+  R(c, x + 15, chao - 11, 10, 11, '#9aa0b5'); R(c, x + 16, chao - 10, 8, 10, '#3fd0c9'); R(c, x + 20, chao - 10, 1, 10, '#2a8f8a');
+  A(c, 0.6, () => { R(c, x + 17, chao - 9, 1, 3, '#ffffff'); R(c, x + 22, chao - 9, 1, 2, '#ffffff'); });
+  // luz de emergência no telhado
+  R(c, x + 17, chao - 34, 6, 3, '#6b6f86'); R(c, x + 18, chao - 34, 4, 2, st.energia && pisca(t, 1.5) ? '#4ed37a' : '#1f7a4d');
+  // quarto de isolamento (antecâmara com luz verde/vermelha e exaustor)
+  R(c, x + 37, chao - 19, 10, 19, '#9aa0b5'); R(c, x + 38, chao - 18, 8, 18, '#e4e6f0');
+  R(c, x + 40, chao - 11, 4, 11, '#3a2f63'); R(c, x + 41, chao - 10, 2, 3, '#3fd0c9');
+  R(c, x + 41, chao - 16, 2, 2, st.energia ? (pisca(t, 0.5) ? '#4ed37a' : '#e04f5f') : '#7a2a2a');
+  R(c, x + 39, chao - 22, 6, 3, '#6b6f86'); if (st.energia && Math.floor(t * 10) % 2) R(c, x + 40, chao - 21, 4, 1, '#c9ced9');
+}
+
+// ------------------------------------------------------------------ Abrigo antirradiação: cúpula de tijolos de regolito
+function pintarAbrigo(c, r, st, t) {
+  const cx = Math.round((r.x0 + r.x1) / 2), W = r.x1 - r.x0, chao = r.y1 - 4;
+  for (let fila = 0; fila < 6; fila++) {
+    const y = chao - 6 - fila * 6, Rd = (W - 4) / 2, larg = 2 * Math.sqrt(Math.max(0, Rd * Rd - (fila * 6 + 2) ** 2)) * 1.0, x0 = cx - larg / 2;
+    if (larg < 8) continue;
+    for (let x = x0 + ((fila % 2) * 4); x < x0 + larg - 2; x += 8) {
+      const lado = x > cx + 4;
+      R(c, x, y, 8, 6, '#5e2c1b');
+      R(c, x + 1, y + 1, 6, 4, lado ? ((fila + Math.floor(x / 8)) % 2 ? '#8a4f33' : '#9a5a3c') : ((fila + Math.floor(x / 8)) % 2 ? '#a0613f' : '#b8754f'));
+      if (!lado) R(c, x + 1, y + 1, 6, 1, '#c98a5c');
+    }
+  }
+  // janelinhas redondas
+  for (const dx of [-17, 17]) { D(c, cx + dx, chao - 12, 2, '#4a4d60'); R(c, cx + dx - 1, chao - 13, 2, 2, st.energia ? '#ffe58a' : '#2b2350'); }
+  // túnel de entrada com eclusa e faixa de perigo
+  R(c, cx - 8, chao - 13, 16, 13, '#9aa0b5'); D(c, cx, chao - 13, 8, '#9aa0b5', 1, true); D(c, cx, chao - 13, 6, '#c9ced9', 1, true);
+  R(c, cx - 6, chao - 13, 12, 13, '#c9ced9');
+  R(c, cx - 5, chao - 11, 10, 11, '#2a2140'); R(c, cx - 1, chao - 11, 1, 11, '#4a4d60');
+  hachura(c, cx - 6, chao - 14, 12, 2);
+  luz(c, cx + 3, chao - 9, st.energia && pisca(t, 1), '#4ed37a');
+  // placa de radiação (trevo)
+  R(c, cx + 11, chao - 29, 9, 9, '#1b1530'); R(c, cx + 12, chao - 28, 7, 7, '#ffc83d');
+  R(c, cx + 15, chao - 25, 1, 1, '#1b1530'); R(c, cx + 14, chao - 28, 3, 2, '#1b1530'); R(c, cx + 12, chao - 23, 2, 2, '#1b1530'); R(c, cx + 17, chao - 23, 2, 2, '#1b1530');
+  // respiro no topo
+  R(c, cx + 8, r.y0 + 4, 3, 9, '#6b6f86'); R(c, cx + 7, r.y0 + 3, 5, 2, '#4a4d60');
+  luz(c, cx + 9, r.y0 + 1, st.energia && pisca(t, 2), '#4ed37a');
+}
+
+// ------------------------------------------------------------------ Laboratório: cúpula de amostras com scanner, frascos e estação do tempo
+function pintarLaboratorio(c, r, st, t) {
+  const x = r.x0, chao = r.y1 - 4;
+  R(c, x + 3, chao - 17, 58, 17, '#9aa0b5'); R(c, x + 4, chao - 16, 56, 16, '#e4e6f0'); R(c, x + 4, chao - 16, 56, 2, '#9b59b6');
+  R(c, x + 56, chao - 16, 4, 16, '#c9ced9');
+  // cúpula de vidro com rocha marciana e planta em teste
+  D(c, x + 20, chao - 17, 15, '#9aa0b5', 1, true); D(c, x + 20, chao - 17, 14, '#1e3640', 1, true);
+  R(c, x + 15, chao - 21, 8, 4, '#a83d22'); R(c, x + 16, chao - 22, 5, 1, '#c0623d'); R(c, x + 19, chao - 21, 1, 1, '#3fd0c9'); R(c, x + 17, chao - 20, 1, 1, '#8fe6ff');
+  R(c, x + 26, chao - 21, 1, 4, '#2bb673'); R(c, x + 25, chao - 23, 3, 2, '#4ed37a');
+  R(c, x + 13, chao - 18, 16, 1, '#6b6f86');
+  if (st.energia) { const bx = x + 20 + Math.round(Math.sin(t * 1.5) * 10); A(c, 0.4, () => R(c, bx, chao - 30, 1, 12, '#4ed37a')); R(c, bx - 1, chao - 30, 3, 1, '#4ed37a'); }
+  A(c, 0.22, () => D(c, x + 20, chao - 17, 14, '#bff3ff', 1, true));
+  R(c, x + 20, chao - 31, 1, 14, '#c9ced9'); A(c, 0.7, () => { R(c, x + 12, chao - 27, 2, 1, '#ffffff'); R(c, x + 10, chao - 24, 1, 2, '#ffffff'); });
+  // janelas com frascos coloridos
+  for (let i = 0; i < 2; i++) {
+    const wx = x + 38 + i * 8;
+    R(c, wx, chao - 12, 6, 6, '#4a4d60'); R(c, wx + 1, chao - 11, 4, 4, st.energia ? '#bff3ff' : '#2b2350');
+    R(c, wx + 1, chao - 9, 1, 2, i ? '#e04f5f' : '#4ed37a'); R(c, wx + 3, chao - 10, 1, 3, i ? '#ffc83d' : '#9b59b6');
+  }
+  R(c, x + 53, chao - 10, 6, 10, '#3a2f63'); R(c, x + 54, chao - 9, 4, 3, '#3fd0c9');
+  // estação meteorológica: mastro, anemômetro girando e prato
+  R(c, x + 47, chao - 36, 2, 20, '#9aa0b5');
+  const giro = Math.floor(t * 8) % 2;
+  R(c, x + 44, chao - 37, 8, 1, '#6b6f86');
+  R(c, x + (giro ? 43 : 51), chao - 38, 2, 2, '#e04f5f'); R(c, x + (giro ? 51 : 43), chao - 37, 2, 2, '#e04f5f');
+  R(c, x + 48, chao - 40, 1, 3, '#6b6f86'); R(c, x + 49, chao - 40, 3, 2, '#ffc83d');
+  R(c, x + 57, chao - 22, 1, 6, '#6b6f86'); D(c, x + 57, chao - 23, 4, '#eef0f8', 0.6); R(c, x + 56, chao - 24, 1, 1, '#9aa0b5');
+  for (let i = 0; i < 5; i++) {
+    const aceso = st.energia && Math.floor(t * 3 + i * 1.7) % 3 === 0;
+    R(c, x + 6 + i * 6, chao - 4, 2, 2, aceso ? (i % 2 ? '#4ed37a' : '#ffc83d') : '#6b6f86');
+  }
+}
+
+// ------------------------------------------------------------------ Módulo de Comando: telas, telescópio, mastro e placas solares
+function pintarComando(c, r, st, t) {
+  const x = r.x0, chao = r.y1 - 2, W = r.x1 - r.x0, cx = Math.round((r.x0 + r.x1) / 2);
+  R(c, x + 6, chao - 27, 14, 3, '#22357a'); R(c, x + 6, chao - 27, 14, 1, '#4766c8'); R(c, x + 9, chao - 24, 1, 2, '#4a4d60');   // placa no teto
+  R(c, x + 3, chao - 22, W - 6, 22, '#9aa0b5'); R(c, x + 4, chao - 21, W - 8, 20, '#e4e6f0'); R(c, x + W - 8, chao - 21, 4, 20, '#c9ced9');
+  R(c, x + 4, chao - 21, W - 8, 3, '#2c4fb8'); R(c, x + 4, chao - 21, W - 8, 1, '#4766c8');
+  for (let i = 0; i < 4; i++) {   // janelas com as telas de controle
+    const wx = x + 6 + i * 9;
+    R(c, wx, chao - 16, 7, 6, '#1b1530');
+    if (st.energia) {
+      R(c, wx + 1, chao - 15, 5, 4, i === 2 ? '#123a2a' : '#1a2f6e');
+      if (i === 2) for (let k = 0; k < 5; k++) R(c, wx + 1 + k, chao - 12 - Math.round(1.5 + Math.sin(t * 3 + k) * 1.5), 1, 1, '#4ed37a');
+      else { R(c, wx + 1, chao - 14, 3 + (Math.floor(t + i) % 3), 1, '#8fe6ff'); R(c, wx + 1, chao - 12, 2 + (Math.floor(t * 1.3 + i) % 4), 1, '#8fe6ff'); }
+      if (i === 1) { R(c, wx + 2, chao - 13, 2, 2, '#e0ac7e'); R(c, wx + 1, chao - 11, 4, 1, '#2c4fb8'); }
+    } else R(c, wx + 1, chao - 15, 5, 4, '#2b2350');
+  }
+  R(c, cx - 4, chao - 9, 8, 9, '#3a2f63'); R(c, cx - 3, chao - 8, 6, 2, '#3fd0c9'); R(c, cx - 5, chao - 10, 10, 1, '#6b6f86');
+  // cúpula do telescópio (com a fenda aberta)
+  D(c, cx + 6, chao - 22, 11, '#9aa0b5', 1, true); D(c, cx + 6, chao - 22, 9, '#eef0f8', 1, true); D(c, cx + 9, chao - 22, 5, '#d2d5e2', 1, true);
+  R(c, cx + 5, chao - 31, 3, 9, '#2a2140');
+  const a = -0.9 + Math.sin(t * 0.25) * 0.25, tx = cx + 6, ty = chao - 27;
+  for (let k = 0; k < 14; k++) R(c, tx + Math.cos(a) * k - 1, ty + Math.sin(a) * k - 1, 3, 3, k > 11 ? '#2a2140' : '#6b6f86');
+  R(c, tx + Math.cos(a) * 13, ty + Math.sin(a) * 13, 1, 1, '#8fe6ff');
+  // mastro com bandeira e luz
+  R(c, x + 6, chao - 36, 1, 14, '#9aa0b5');
+  const ond = Math.floor(t * 3) % 2;
+  R(c, x + 7, chao - 36, 6, 2, '#3f7bff'); R(c, x + 7, chao - 34, 5 + ond, 2, '#ffffff');
+  if (st.energia && pisca(t, 2)) R(c, x + 5, chao - 38, 3, 2, '#ff4d4d');
+}
+
+export const PINTORES = {
+  estufa: pintarEstufa, gelo: pintarGelo, comando: pintarComando, oxigenio: pintarOxigenio, oficina: pintarOficina,
+  cantina: pintarCantina, enfermaria: pintarEnfermaria, abrigo: pintarAbrigo, laboratorio: pintarLaboratorio,
+};
+
+/** Desenha a construção `o` (do colonia.json) no estado `st` = { p: 0..1, energia }. A demarcação fica com quem chama. */
+export function desenharPredio(c, o, st, t, base) {
+  const r = retanguloDoPredio(o);
+  if (o.tipo === 'solar') return desenharSolar(c, o, r, st, base, t);
+  if (o.tipo === 'antena') return desenharAntena(c, o, r, st, t);
+  predioEmObra(c, r, st, t, PINTORES[o.tipo] || pintarEstufa);
+}
+
+// ------------------------------------------------------------------ detalhes do módulo de pouso (o corpo fica com quem chama)
+export function detalhesDoModulo(c, cx, y, t, azul) {
+  const costura = azul ? '#2c4fb8' : '#b9bdcc';
+  for (const dx of [-15, 15]) { const h = Math.floor(Math.sqrt(21 * 21 - dx * dx)); R(c, cx + dx, y - h + 1, 1, h * 2 - 2, costura); }
+  for (let dx = -18; dx <= 18; dx += 6) R(c, cx + dx, y + 9, 1, 1, azul ? '#9fb8ff' : '#9aa0b5');
+  A(c, 0.35, () => D(c, cx - 9, y - 10, 4, '#ffffff'));
+  A(c, 0.7, () => R(c, cx - 12, y - 13, 2, 2, '#ffffff'));
+}
+
+// ------------------------------------------------------------------ robôs
+// Modelos: 'tatu' (carga, amarelo, esteira), 'formiga' (comprido, laranja, 6 rodas), 'espanador' (alto, branco,
+// limpa painéis), 'rodinha' (redondo, verde, varre o chão). (x, y) = ponto no chão, embaixo do robô.
+// o = { dir: 1|-1, anda, carregado, trabalhando, solda, vis }
+export function desenharRobo(c, modelo, x, y, t, o = {}) {
+  const d = o.dir || 1, anda = !!o.anda, X = Math.round(x), Y = Math.round(y);
+  const passo = anda ? Math.floor(t * 10) % 3 : 0;
+  const a0 = c.globalAlpha; c.globalAlpha = a0 * (o.vis ?? 1);
+  A(c, 0.25, () => elipse(c, X, Y, 6, 1, '#000000'));
+  const visor = (vx, vy, w = 3) => { R(c, vx, vy, w, 2, '#1b1530'); R(c, vx + (d > 0 ? w - 1 : 0), vy, 1, 1, pisca(t, 0.7, X * 0.01) || Math.floor(t * 3) % 5 ? '#8fe6ff' : '#1b1530'); };
+  if (modelo === 'formiga') {
+    for (let k = 0; k < 3; k++) {
+      const wx = X - 7 + k * 5, sobe = anda && (k + passo) % 2 ? 1 : 0;
+      R(c, wx, Y - 3 - sobe, 3, 3, '#2a2140'); R(c, wx + 1, Y - 2 - sobe, 1, 1, '#9aa0b5');
+    }
+    R(c, X - 8, Y - 6, 16, 2, '#a83d22');
+    R(c, X - 8, Y - 9, 16, 3, '#e2603b'); R(c, X - 8, Y - 9, 16, 1, '#ff8a5c');
+    hachura(c, X - 8, Y - 6, 16, 1);
+    const cab = X + d * 5;
+    R(c, cab - 3, Y - 14, 6, 5, '#e2603b'); R(c, cab - 3, Y - 14, 6, 1, '#ff8a5c');
+    R(c, cab + (d > 0 ? 0 : -2), Y - 13, 3, 2, '#8fe6ff'); visor(cab + (d > 0 ? 0 : -2), Y - 11, 3);
+    R(c, X - d * 7, Y - 15, 1, 6, '#6b6f86'); R(c, X - d * 7 + (d > 0 ? 1 : -3), Y - 15, 3, 2, '#ffc83d');
+    R(c, X - d * 6 - (d > 0 ? 0 : 0), Y - 11, -d * 0 + 1, 2, '#a83d22');
+    if (o.carregado) {
+      const bx = X - d * 4;
+      R(c, bx - 4, Y - 13, 4, 4, '#a0613f'); R(c, bx, Y - 12, 3, 3, '#8a5034'); R(c, bx - 4, Y - 13, 4, 1, '#c98a5c'); R(c, bx - 2, Y - 13, 1, 4, '#6b4a2e');
+    }
+  } else if (modelo === 'espanador') {
+    R(c, X - 3, Y - 4, 2, 3, '#4a4d60'); R(c, X + 1, Y - 4, 2, 3, '#4a4d60');
+    R(c, X - 4, Y - 1, 3, 1, '#2a2140'); R(c, X + 1, Y - 1, 3, 1, '#2a2140');
+    R(c, X - 3, Y - 12, 6, 8, '#eef0f8'); R(c, X + 2, Y - 12, 1, 8, '#c9ced9'); R(c, X - 3, Y - 12, 6, 1, '#ffffff');
+    R(c, X - 1, Y - 9, 2, 2, o.trabalhando && pisca(t, 4) ? '#8fe6ff' : '#3fd0c9');
+    R(c, X - 1, Y - 13, 2, 1, '#6b6f86');
+    R(c, X - 3, Y - 18, 6, 5, '#eef0f8'); R(c, X - 3, Y - 18, 6, 1, '#ffffff');
+    R(c, X - 2, Y - 17, 4, 3, '#1b1530');
+    const olho = pisca(t, 0.5, X * 0.03) || Math.floor(t * 4) % 6 ? '#8fe6ff' : '#1b1530';
+    R(c, X - 1 + (d > 0 ? 1 : -1), Y - 16, 1, 1, olho); R(c, X + 1 + (d > 0 ? 0 : -1), Y - 16, 1, 1, olho);
+    R(c, X - 4, Y - 17, 1, 3, '#3fd0c9'); R(c, X + 3, Y - 17, 1, 3, '#3fd0c9');
+    const br = o.trabalhando ? Math.round(Math.sin(t * 9) * 2) : 0;
+    linha(c, X + d * 3, Y - 10, X + d * 7, Y - 9 + br, '#9aa0b5');
+    R(c, X + d * 7 - 1, Y - 12 + br, 2, 4, '#3fd0c9'); R(c, X + d * 8 + (d > 0 ? 0 : -1), Y - 12 + br, 1, 4, '#ffc83d');
+    R(c, X - d * 4 - (d > 0 ? 0 : 0), Y - 10, 1, 3, '#9aa0b5');
+    if (o.trabalhando && pisca(t, 6)) { R(c, X + d * 9, Y - 14 + br, 1, 1, '#e8b48c'); R(c, X + d * 10, Y - 15 + br, 1, 1, '#e8b48c'); }
+  } else if (modelo === 'rodinha') {
+    elipse(c, X, Y - 3, 6, 2, '#1f7a4d');
+    elipse(c, X, Y - 4, 6, 2, '#2bb673'); elipse(c, X - 1, Y - 5, 4, 1, '#7ee8a8');
+    D(c, X, Y - 7, 2, '#2bb673'); R(c, X - 1, Y - 9, 2, 1, '#7ee8a8');
+    R(c, X - 1 + (d > 0 ? 1 : -1), Y - 8, 3, 2, '#1b1530'); R(c, X + (d > 0 ? 1 : -1), Y - 8, 1, 1, pisca(t, 0.6) || Math.floor(t * 4) % 5 ? '#8fe6ff' : '#1b1530');
+    R(c, X, Y - 12, 1, 3, '#6b6f86'); R(c, X, Y - 13, 1, 1, pisca(t, 2) ? '#4ed37a' : '#1f7a4d');
+    const g = Math.floor(t * 12) % 2;
+    R(c, X - 7 + g, Y - 1, 2, 1, '#ffc83d'); R(c, X + 5 - g, Y - 1, 2, 1, '#ffc83d');
+    if (o.trabalhando) A(c, 0.35, () => R(c, X - d * 10, Y - 1, 5, 1, '#d6a07a'));
+  } else {   // 'tatu' (padrão): robô de carga amarelo em esteira
+    R(c, X - 6, Y - 4, 12, 4, '#2a2140'); R(c, X - 6, Y - 4, 12, 1, '#4a4d60');
+    for (let w = 0; w < 3; w++) R(c, X - 5 + w * 4, Y - 3, 2, 2, '#6b6f86');
+    for (let k = 0; k < 6; k++) R(c, X - 6 + ((k * 2 + (anda ? Math.floor(t * 12) : 0)) % 12), Y - 1, 1, 1, '#4a4d60');
+    R(c, X - 5, Y - 10, 10, 6, '#c99a1f'); R(c, X - 5, Y - 10, 10, 5, '#ffc83d'); R(c, X - 5, Y - 10, 10, 1, '#fff0a0');
+    hachura(c, X - 5, Y - 5, 10, 1);
+    R(c, X - 4, Y - 8, 1, 1, '#c99a1f'); R(c, X + 3, Y - 8, 1, 1, '#c99a1f');
+    R(c, X - 2 + d, Y - 14, 5, 4, '#9aa0b5'); R(c, X - 2 + d, Y - 14, 5, 1, '#c9ced9');
+    visor(X - 1 + d + (d > 0 ? 1 : -1), Y - 13, 3);
+    R(c, X - d * 3, Y - 17, 1, 3, '#6b6f86'); R(c, X - d * 3, Y - 18, 1, 1, pisca(t, 2) ? '#e04f5f' : '#7a2a2a');
+    R(c, X + d * 5, Y - 8, d * 2, 1, '#6b6f86'); R(c, X + d * 7, Y - 9, d * 1, 3, '#9aa0b5');
+    if (o.carregado) {
+      const bx = X - d * 3;
+      R(c, bx - 3, Y - 15, 6, 5, '#a0613f'); R(c, bx - 3, Y - 15, 6, 1, '#c98a5c'); R(c, bx, Y - 15, 1, 5, '#6b4a2e');
+    }
+    if (o.solda) {
+      linha(c, X + d * 5, Y - 9, X + d * 7, Y - 13, '#6b6f86');
+      if (Math.floor(t * 12) % 2) { R(c, X + d * 8, Y - 14, 2, 2, '#ffffff'); R(c, X + d * 10, Y - 16, 1, 1, '#ffe58a'); R(c, X + d * 9, Y - 12, 1, 1, '#ffc83d'); }
+    }
+  }
+  c.globalAlpha = a0;
+}
+
+// ------------------------------------------------------------------ bandeira da praça: a Terra e as iniciais OMZ, ao vento
+const LETRAS = {
+  O: ['111', '101', '101', '101', '111'],
+  M: ['101', '111', '111', '101', '101'],
+  Z: ['111', '001', '010', '100', '111'],
+};
+const BW = 24, BH = 11;
+let PANO = null;   // cores do pano (montadas uma vez)
+function panoDaBandeira() {
+  if (PANO) return PANO;
+  const m = [];
+  for (let y = 0; y < BH; y++) { m.push([]); for (let x = 0; x < BW; x++) m[y].push(y === BH - 1 ? '#14245e' : '#1c2f78'); }
+  // a Terra: oceano, continentes, nuvem e o brilho
+  const cx = 5, cy = 5, r = 4;
+  for (let y = 0; y < BH; y++) for (let x = 0; x < 11; x++) {
+    const d = Math.hypot(x - cx, y - cy);
+    if (d <= r + 0.3) m[y][x] = d > r - 0.7 ? '#2c63d8' : '#3f8efc';
+  }
+  for (const [x, y] of [[3, 3], [4, 3], [3, 4], [4, 4], [4, 5], [6, 6], [7, 6], [6, 7], [5, 7], [7, 3], [3, 7]]) m[y][x] = '#4ed37a';
+  for (const [x, y] of [[4, 2], [5, 2], [7, 5], [8, 5]]) m[y][x] = '#eef0f8';
+  m[3][3] = '#7ee8a8';
+  // OMZ em dourado
+  ['O', 'M', 'Z'].forEach((l, i) => LETRAS[l].forEach((linha, y) => [...linha].forEach((b, x) => { if (b === '1') m[3 + y][11 + i * 4 + x] = '#ffd84a'; })));
+  PANO = m;
+  return m;
+}
+/** Mastro com a bandeira da colônia no alto da praça `p` (em casas), tremulando ao vento. */
+export function desenharBandeiraDaPraca(c, p, t) {
+  const mx = Math.round((p.x + p.w / 2) * CASA), base = Math.round(p.y * CASA + 12);
+  sombra(c, mx + 2, base + 2, 5);
+  D(c, mx, base, 3, '#4a4d60', 0.6); D(c, mx, base - 1, 2, '#6b6f86', 0.6);
+  const topo = base - 30;
+  R(c, mx - 1, topo, 2, base - topo, '#9aa0b5'); R(c, mx - 1, topo, 1, base - topo, '#eef0f8');
+  D(c, mx, topo - 1, 1, '#ffc83d');
+  // poeira levada pelo vento
+  for (let i = 0; i < 4; i++) {
+    const k = (t * 0.35 + i * 0.27) % 1;
+    A(c, 0.5 * Math.sin(k * Math.PI), () => R(c, mx - 20 + k * 50, topo + 6 + i * 6 + Math.sin(t * 2 + i) * 2, 2, 1, '#f6d7a7'));
+  }
+  // o pano ondula: cada coluna sobe e desce, mais solta na ponta, e as dobras ficam mais escuras
+  const m = panoDaBandeira(), fx = mx + 1, fy = topo + 1;
+  for (let x = 0; x < BW; x++) {
+    const solto = Math.min(1, (x + 3) / BW), fase = t * 4 - x * 0.24 + Math.sin(t * 1.3) * 0.6;
+    const dy = Math.round(Math.sin(fase) * 1.4 * solto), dobra = Math.cos(fase) * solto;
+    for (let y = 0; y < BH; y++) R(c, fx + x, fy + y + dy, 1, 1, m[y][x]);
+    if (dobra < -0.55) A(c, 0.16, () => R(c, fx + x, fy + dy, 1, BH, '#000000'));
+    else if (dobra > 0.75) A(c, 0.12, () => R(c, fx + x, fy + dy, 1, BH, '#ffffff'));
+  }
+}

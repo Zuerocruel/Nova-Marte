@@ -11,6 +11,7 @@ import {
   desenharBandeira, desenharCapsulaGrande, desenharComercio, desenharFoguete, desenharOutdoor, desenharRover,
   disco, iconeDoProduto, spriteContornado, spriteEstatua, spriteMapa,
 } from '@/lib/colonia-arte';
+import { desenharRobo } from '@/lib/predios';
 import { achados, definirLugares, melhoriasDaCasa, portaDe, registrarCargo, situacao, situacaoAndarilho, situacaoFundador, situacaoRoboOficina, descricaoRobo,
          virarParaConversar, type Achado, type Situacao } from '@/lib/vida';
 import { descricaoPet, situacaoPet } from '@/lib/pet';
@@ -604,40 +605,9 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
           atores.push({
             x: rx, y: ry,
             desenha: () => {
-              const X = Math.round(rx), Y = Math.round(ry), d = sr.dir, pisca = Math.floor(t * 3 + i) % 4 !== 0, anda = sr.andando;
-              const passo = anda ? Math.floor(t * 10 + i) % 3 : 0;
-              ctx.globalAlpha = sr.visivel;
-              ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(rx - 5, ry - 1, 10, 2);
-              const olho = (ox: number, oy: number) => { ctx.fillStyle = '#1b1530'; ctx.fillRect(X + ox - 1, Y + oy, 3, 2); ctx.fillStyle = pisca ? '#8fe6ff' : '#1b1530'; ctx.fillRect(X + ox, Y + oy, 1, 1); };
-              if (i === 0) {   // R-01 Tatu: caixa amarela sobre esteira, antena com luz vermelha, uma caixa por viagem
-                ctx.fillStyle = '#2a2140'; ctx.fillRect(X - 5, Y - 3, 10, 3);
-                if (anda) { ctx.fillStyle = '#6b6f86'; ctx.fillRect(X - 4 + passo * 3, Y - 2, 1, 1); }
-                ctx.fillStyle = '#ffc83d'; ctx.fillRect(X - 4, Y - 9, 8, 6); ctx.fillStyle = '#fff0a0'; ctx.fillRect(X - 4, Y - 9, 8, 1);
-                olho(d, -8);
-                ctx.fillStyle = '#9aa0b5'; ctx.fillRect(X, Y - 11, 1, 2); ctx.fillStyle = Math.floor(t * 2) % 2 ? '#e04f5f' : '#7a2a2a'; ctx.fillRect(X, Y - 12, 1, 1);
-                if (sr.carregado) { ctx.fillStyle = '#a0613f'; ctx.fillRect(X - 3, Y - 13, 6, 4); ctx.fillStyle = '#c98a5c'; ctx.fillRect(X - 3, Y - 13, 6, 1); }
-              } else if (i === 1) {   // R-02 Formiga: comprida, laranja, 3 pares de rodas, cabine na frente e caçamba com 2 caixas
-                ctx.fillStyle = '#2a2140'; for (let k = 0; k < 3; k++) ctx.fillRect(X - 6 + k * 5, Y - 2 - (anda && (k + passo) % 2 ? 1 : 0), 3, 2);
-                ctx.fillStyle = '#e2603b'; ctx.fillRect(X - 7, Y - 6, 14, 4); ctx.fillStyle = '#ff8a5c'; ctx.fillRect(X - 7, Y - 6, 14, 1);
-                ctx.fillStyle = '#a83d22'; ctx.fillRect(X + d * 4 - 2, Y - 10, 5, 4);                              // cabine
-                olho(d * 5, -9);
-                if (sr.carregado) { ctx.fillStyle = '#a0613f'; ctx.fillRect(X - d * 4 - 3, Y - 10, 4, 4); ctx.fillRect(X - d * 1 - 2, Y - 10, 3, 4); ctx.fillStyle = '#c98a5c'; ctx.fillRect(X - d * 4 - 3, Y - 10, 7, 1); }
-              } else if (i === 2) {   // R-03 Espanador: alto, branco e azul, braço com escova que varre o painel
-                ctx.fillStyle = '#2a2140'; ctx.fillRect(X - 3, Y - 2, 2, 2); ctx.fillRect(X + 1, Y - 2, 2, 2);
-                ctx.fillStyle = '#eef0f8'; ctx.fillRect(X - 3, Y - 12, 6, 10); ctx.fillStyle = '#3fd0c9'; ctx.fillRect(X - 3, Y - 8, 6, 2);
-                olho(d, -11);
-                const br = sr.fase === 'trabalhando' ? Math.sin(t * 9 + i) * 2 : 0;
-                ctx.fillStyle = '#9aa0b5'; ctx.fillRect(X + d * 3, Y - 9 + br, d * 4, 1);
-                ctx.fillStyle = '#3fd0c9'; ctx.fillRect(X + d * 7 - 1, Y - 10 + br, 2, 3);                        // escova
-                if (sr.fase === 'trabalhando' && Math.floor(t * 6) % 2) { ctx.fillStyle = '#e8b48c'; ctx.fillRect(X + d * 8, Y - 12 + br, 1, 1); ctx.fillRect(X + d * 9, Y - 13 + br, 1, 1); }
-              } else {   // R-04 Rodinha: redondinho e verde, escovas girando embaixo, deixa rastro de chão limpo
-                ctx.fillStyle = '#2bb673'; ctx.beginPath(); ctx.arc(X, Y - 5, 4, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#7ee8a8'; ctx.fillRect(X - 2, Y - 8, 2, 1);
-                olho(d * 2, -6);
-                const g = Math.floor(t * 12) % 2;
-                ctx.fillStyle = '#ffc83d'; ctx.fillRect(X - 5 + g, Y - 1, 2, 1); ctx.fillRect(X + 3 - g, Y - 1, 2, 1);   // escovas
-                if (sr.fase === 'trabalhando') { ctx.globalAlpha = 0.35 * sr.visivel; ctx.fillStyle = '#d6a07a'; ctx.fillRect(X - d * 9, Y - 1, 5, 1); ctx.globalAlpha = sr.visivel; }
-              }
+              // R-01 Tatu (carga), R-02 Formiga (6 rodas), R-03 Espanador (limpa os painéis), R-04 Rodinha (varre o chão)
+              desenharRobo(ctx, (['tatu', 'formiga', 'espanador', 'rodinha'] as const)[i], rx, ry, t,
+                { dir: sr.dir, anda: sr.andando, carregado: sr.carregado, trabalhando: sr.fase === 'trabalhando', vis: sr.visivel });
               ctx.globalAlpha = 1;
               if (zoom >= 5) {   // com zoom: nome do robô e o que ele está fazendo
                 const sz = Math.min(12, 2.4 * zoom) / zoom;

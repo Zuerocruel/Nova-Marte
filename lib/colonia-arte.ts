@@ -1,4 +1,5 @@
 import { gerarSprite } from '@/lib/sprite';
+import { desenharBandeiraDaPraca, desenharPredio, detalhesDoModulo } from '@/lib/predios';
 import colonia from '@/fabrica/colonia.json';
 import modulo from '@/fabrica/modulo.json';
 /**
@@ -359,6 +360,7 @@ export function desenharBase(c: Ctx, b: Geo, t: number, energia: boolean, azul =
     if (energia) { c.globalAlpha = 0.3 + 0.1 * Math.sin(t * 3 + dx); ret(c, cx + dx - 2, y - 10, 10, 10, '#ffd84a'); c.globalAlpha = 1; }
     ret(c, cx + dx, y - 8, 6, 6, energia ? '#ffe58a' : '#2b2350');
   }
+  detalhesDoModulo(c, cx, y, t, azul);
   disco(c, cx, y - 14, 5, '#9aa0b5');
   ret(c, cx - 1, y - 28, 2, 14, '#9aa0b5');
   if (Math.floor(t * 1.5) % 2 === 0) ret(c, cx - 2, y - 30, 4, 3, '#ff4d4d');
@@ -376,224 +378,11 @@ function demarcacao(c: Ctx, r: Ret, t: number) {
   for (const [x, y] of [[r.x0, r.y0], [r.x1, r.y0], [r.x0, r.y1], [r.x1, r.y1]]) { ret(c, x - 1, y - 6, 2, 7, '#6b4a2e'); ret(c, x - 2, y - 7, 4, 2, COR.ouro); }
 }
 
-function cabo(c: Ctx, r: Ret, base: Geo, t: number, energia: boolean) {
-  const b = retanguloDe(base);
-  const x0 = r.x0, y0 = Math.round((r.y0 + r.y1) / 2), x1 = b.x1 - 6, y1 = Math.round((b.y0 + b.y1) / 2) + 4;
-  const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 3);
-  for (let i = 0; i <= n; i++) {
-    const k = i / n, x = lerp(x0, x1, k), y = lerp(y0, y1, k) + Math.sin(k * Math.PI) * 6;
-    ret(c, Math.round(x), Math.round(y), 2, 2, '#2a2140');
-    if (energia && ((k * 6 - t * 1.6) % 1 + 1) % 1 < 0.08) ret(c, Math.round(x) - 1, Math.round(y) - 1, 4, 4, '#ffd84a');
-  }
-}
-
+// Prédios e robôs do mapa: lib/predios.ts (o MESMO código dos episódios; fabrica/predios.js é gerado de lá).
 export function desenharObra(c: Ctx, o: Geo & { tipo: string; colina?: { dy?: number } }, st: EstadoObra, base: Geo, t: number) {
-  const r = retanguloDe(o);
-  if (st.dem && st.p < 1) demarcacao(c, r, t);
-  if (o.tipo === 'solar') {
-    const cols = o.w, linhas = o.h - 1, N = cols * linhas, vis = st.p * N;
-    for (let k = 0; k < N && k < vis; k++) {
-      const col = k % cols, l = Math.floor(k / cols);
-      const x = r.x0 + col * CASA + 1, y = r.y0 + 8 + l * CASA;
-      ret(c, x + 6, y + 10, 2, 3, '#3a2f63');
-      ret(c, x, y, 14, 10, '#9aa0b5');
-      const brilho = st.energia && ((t * 1.4 + col * 0.18 + l * 0.11) % 2.4) < 0.22;
-      ret(c, x + 1, y + 1, 12, 8, brilho ? '#7d9cf0' : '#22357a');
-      c.fillStyle = '#4766c8'; c.fillRect(x + 5, y + 1, 1, 8); c.fillRect(x + 9, y + 1, 1, 8); c.fillRect(x + 1, y + 5, 12, 1);
-      if (st.energia && Math.floor(t * 2 + k) % 4 === 0) ret(c, x + 12, y + 1, 1, 1, COR.ok);
-    }
-    if (st.p >= 1) cabo(c, r, base, t, st.energia);
-  } else if (o.tipo === 'antena') {
-    if (st.p <= 0) return;
-    // com colina (colonia.json), a torre fica no TOPO dela: o degrau mais alto está 12 px acima do centro
-    const cx = (r.x0 + r.x1) / 2, alt = (r.y1 - r.y0 - 14) * clamp(st.p / 0.85);
-    const chao = o.colina ? Math.round((o.y + o.h / 2 + (o.colina.dy || 0)) * CASA) - 10 : r.y1 - 4;
-    ret(c, cx - 10, chao, 20, 4, '#6b6f86');
-    for (let y = 0; y < alt; y += 2) {
-      const w = lerp(8, 2, y / (r.y1 - r.y0));
-      ret(c, cx - w, chao - y, 1, 2, '#9aa0b5'); ret(c, cx + w, chao - y, 1, 2, '#9aa0b5');
-      if (y % 8 === 0) ret(c, cx - w, chao - y, 2 * w, 1, '#6b6f86');
-    }
-    if (st.p > 0.85) { disco(c, cx + 6, chao - alt - 2, 7, '#e4e6f0', 0.6); ret(c, cx + 5, chao - alt - 2, 2, 2, '#6b6f86'); }
-    if (st.energia && Math.floor(t * 2) % 2 === 0) ret(c, cx - 2, chao - alt - 6, 4, 4, '#ff4d4d');
-  } else if (PINTORES[o.tipo]) {
-    predioEmObra(c, r, st, t, PINTORES[o.tipo]);
-  } else {   // estufa (e qualquer obra nova sem desenho próprio)
-    if (st.p <= 0) return;
-    const colunas = o.w * 2, larg = (r.x1 - r.x0 - 4) / colunas, H = r.y1 - r.y0 - 12;   // sobe de baixo para cima
-    const alt = Math.max(2, st.p * H), topo = r.y1 - 6 - alt;
-    ret(c, r.x0 + 2, r.y1 - 6, r.x1 - r.x0 - 4, 4, '#6b6f86');
-    for (let i = 0; i < colunas; i++) {
-      const x = r.x0 + 2 + i * larg;
-      c.globalAlpha = 0.55; ret(c, x, topo, larg - 1, alt, '#8fe6ff'); c.globalAlpha = 1;
-      ret(c, x, topo, 1, alt, '#eef0f8');
-      for (let j = 0; j < 3; j++) { const y = r.y0 + 14 + j * 12; if (y >= topo) ret(c, x + 3, y, 4, 4, j % 2 ? '#2bb673' : '#4ed37a'); }
-    }
-    if (st.p < 1) ret(c, r.x0 + 2, topo - 1, r.x1 - r.x0 - 4, 2, '#ffc83d');
-  }
+  if (st.dem && st.p < 1) demarcacao(c, retanguloDe(o), t);
+  desenharPredio(c, o, st, t, base);
 }
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-// ------------------------------------------------------------------ obras 4 a 10 (mesmo código no site e no vídeo)
-// Gerado a partir de um só texto: lib/colonia-arte.ts (TypeScript) e fabrica/diretor.js (sem os tipos).
-// O prédio sobe de baixo para cima conforme o progresso, com andaime enquanto não termina.
-const PR = (c: any, x: any, y: any, w: any, h: any, cor: any) => { c.fillStyle = cor; c.fillRect(Math.round(x), Math.round(y), w, h); };
-function PD(c: any, cx: any, cy: any, r: any, cor: any, ach: any = 1, metade: any = false) {
-  c.fillStyle = cor;
-  for (let dy = -r; dy <= (metade ? 0 : r); dy++) {
-    const w = Math.floor(Math.sqrt(r * r - dy * dy));
-    c.fillRect(Math.round(cx - w), Math.round(cy + dy * ach), 2 * w + 1, Math.max(1, Math.ceil(ach)));
-  }
-}
-function fumaca(c: any, x: any, y: any, t: any, n: any) {
-  for (let i = 0; i < n; i++) {
-    const k = (t * 0.5 + i / n) % 1;
-    c.globalAlpha = 0.55 * (1 - k);
-    PD(c, x + Math.sin(t * 2 + i) * 2, y - k * 18, 2 + Math.floor(k * 3), '#f3eefe');
-  }
-  c.globalAlpha = 1;
-}
-
-// Até 15% a obra é só a FUNDAÇÃO (como a do Extrator de Gelo no fim do ep. 6): vala → fôrmas e malha de aço → laje
-// de concreto com os chumbadores da estrutura. MESMA arte em lib/colonia-arte.ts e fabrica/diretor.js.
-const FUNDACAO = 0.16;
-function fundacaoDaObra(c: any, r: any, p: number) {
-  const k = Math.min(1, p / 0.15), x0 = r.x0 + 3, y0 = r.y0 + 6, w = r.x1 - r.x0 - 6, h = r.y1 - r.y0 - 9;
-  PR(c, x0 - 1, y0 - 1, w + 2, h + 2, '#5a2a18'); PR(c, x0, y0, w, h, '#2a120a');
-  if (k > 0.35) {
-    c.fillStyle = '#c99a1f'; c.fillRect(x0, y0, w, 1); c.fillRect(x0, y0 + h - 1, w, 1); c.fillRect(x0, y0, 1, h); c.fillRect(x0 + w - 1, y0, 1, h);
-    c.fillStyle = '#e2603b';
-    for (let x = x0 + 5; x < x0 + w - 2; x += 5) c.fillRect(Math.round(x), y0 + 1, 1, h - 2);
-    for (let y = y0 + 5; y < y0 + h - 2; y += 5) c.fillRect(x0 + 1, Math.round(y), w - 2, 1);
-  }
-  if (k > 0.6) {
-    const cw = (w - 2) * Math.min(1, (k - 0.6) / 0.4);
-    PR(c, x0 + 1, y0 + 1, cw, h - 2, '#9aa0b5'); PR(c, x0 + 1, y0 + 1, cw, 1, '#c9ced9');
-  }
-  if (k >= 1) for (let i = 0; i < 4; i++) PR(c, x0 + 3 + i * (w - 8) / 3, y0 + 3, 2, 2, '#e2603b');
-}
-
-export function predioEmObra(c: any, r: any, st: any, t: any, pintar: any) {
-  if (st.p <= 0) return;
-  if (st.p < FUNDACAO) { fundacaoDaObra(c, r, st.p); return; }
-  const W = r.x1 - r.x0, H = r.y1 - r.y0;
-  PR(c, r.x0 + 1, r.y1 - 4, W - 2, 4, '#7a7f96');                       // fundação
-  const topo = r.y1 - Math.max(4, st.p * H);
-  c.save(); c.beginPath(); c.rect(r.x0 - 10, topo, W + 20, r.y1 - topo + 10); c.clip();
-  pintar(c, r, st, t);
-  c.restore();
-  if (st.p < 1) {                                                        // andaime
-    for (const x of [r.x0 + 1, r.x1 - 3]) PR(c, x, topo - 2, 2, r.y1 - topo + 2, '#6b4a2e');
-    PR(c, r.x0 + 1, topo - 2, W - 2, 2, '#ffc83d');
-    if (Math.floor(t * 4) % 2) PR(c, r.x0 + 4 + ((t * 30) % Math.max(1, W - 8)), topo - 4, 2, 2, '#ffe58a');
-  }
-}
-
-function pintarGelo(c: any, r: any, st: any, t: any) {
-  const x = r.x0, y = r.y0, cx = r.x0 + 50;
-  PR(c, x + 4, y + 16, 22, 28, '#9aa0b5'); PR(c, x + 6, y + 18, 18, 24, '#c9ced9');
-  if (st.energia) { PR(c, x + 6, y + 28 + Math.round(Math.sin(t * 2)), 18, 14, '#3fd0c9'); PR(c, x + 8, y + 30, 6, 1, '#8fe6ff'); }
-  PD(c, x + 15, y + 16, 11, '#e4e6f0', 0.35);
-  PR(c, x + 26, y + 36, 16, 3, '#6b6f86');
-  for (let k = 0; k < 34; k += 2) {
-    const w = 9 - k * 0.18;
-    PR(c, cx - w, y + 6 + k, 1, 2, '#9aa0b5'); PR(c, cx + w, y + 6 + k, 1, 2, '#9aa0b5');
-    if (k % 8 === 0) PR(c, cx - w, y + 6 + k, 2 * w, 1, '#6b6f86');
-  }
-  PR(c, cx - 4, y + 2, 8, 5, '#e2603b');
-  PR(c, cx - 7, r.y1 - 12, 14, 8, '#6b6f86');
-  if (st.energia) PR(c, cx - 1 + (Math.floor(t * 8) % 2), r.y1 - 4, 2, 4, '#ffc83d');
-}
-
-function pintarOxigenio(c: any, r: any, st: any, t: any) {
-  PR(c, r.x0 + 2, r.y1 - 8, r.x1 - r.x0 - 4, 3, '#6b6f86');
-  for (let i = 0; i < 3; i++) {
-    const x = r.x0 + 4 + i * 14;
-    PR(c, x, r.y0 + 14, 12, 28, '#e4e6f0'); PR(c, x + 1, r.y0 + 14, 2, 28, '#ffffff');
-    PR(c, x, r.y0 + 26, 12, 4, '#3fd0c9');
-    PD(c, x + 6, r.y0 + 14, 6, '#c9ced9', 0.4);
-    if (st.energia && Math.floor(t * 2 + i) % 3 === 0) PR(c, x + 5, r.y0 + 32, 2, 2, '#4ed37a');
-  }
-  if (st.energia) for (let i = 0; i < 3; i++) fumaca(c, r.x0 + 10 + i * 14, r.y0 + 10, t + i * 0.7, 3);
-}
-
-function pintarOficina(c: any, r: any, st: any, t: any) {
-  const x = r.x0, y = r.y0, W = r.x1 - r.x0;
-  PR(c, x + 4, y + 16, W - 8, 28, '#9aa0b5'); PR(c, x + 2, y + 10, W - 4, 7, '#6b6f86');
-  PR(c, x + 24, y + 22, 32, 22, '#2a2140');
-  const aberto = st.energia ? 0.45 + 0.15 * Math.sin(t * 0.8) : 0;
-  if (aberto) { c.globalAlpha = 0.5; PR(c, x + 26, r.y1 - 8, 28, 6, '#ffe58a'); c.globalAlpha = 1; }
-  const alt = Math.round(22 * (1 - aberto));
-  for (let k = 0; k < alt; k += 3) PR(c, x + 24, y + 22 + k, 32, 2, '#c9ced9');
-  PR(c, x + 8, y + 22, 11, 7, '#ffc83d'); PR(c, x + 10, y + 24, 7, 3, '#1b1530');
-  PR(c, x + 62, y + 22, 10, 8, st.energia ? '#ffe58a' : '#2b2350');
-}
-
-function pintarCantina(c: any, r: any, st: any, t: any) {
-  const cx = (r.x0 + r.x1) / 2, chao = r.y1 - 4;
-  PD(c, cx, chao, 24, '#6b6f86', 1, true); PD(c, cx, chao, 22, '#f4b46b', 1, true); PD(c, cx + 3, chao, 16, '#e89a55', 1, true);
-  for (const dx of [-14, -2, 10]) PR(c, cx + dx, chao - 12, 5, 5, st.energia ? '#ffe58a' : '#2b2350');
-  PR(c, cx - 4, chao - 9, 8, 9, '#3a2f63');
-  PR(c, cx + 12, r.y0 + 4, 4, 14, '#6b6f86');
-  if (st.energia) fumaca(c, cx + 14, r.y0 + 3, t, 3);
-}
-
-function pintarEnfermaria(c: any, r: any, st: any, t: any) {
-  const cx = (r.x0 + r.x1) / 2;
-  PR(c, r.x0 + 3, r.y0 + 12, 42, 32, '#b9bdcc'); PR(c, r.x0 + 4, r.y0 + 13, 40, 30, '#eef0f8');
-  PR(c, r.x0 + 2, r.y0 + 9, 44, 4, '#c9ced9');
-  PR(c, cx - 2, r.y0 + 16, 4, 12, '#e04f5f'); PR(c, cx - 6, r.y0 + 20, 12, 4, '#e04f5f');
-  PR(c, cx - 4, r.y1 - 13, 8, 11, '#3fd0c9');
-  if (st.energia && Math.floor(t * 1.5) % 2 === 0) PR(c, r.x1 - 9, r.y0 + 5, 4, 4, '#4ed37a');
-}
-
-function pintarAbrigo(c: any, r: any, st: any, t: any) {
-  const cx = (r.x0 + r.x1) / 2, W = r.x1 - r.x0;
-  for (let fila = 0; fila < 6; fila++) {
-    const y = r.y1 - 8 - fila * 6, larg = W - 4 - fila * 9, x0 = cx - larg / 2;
-    for (let x = x0; x < x0 + larg - 2; x += 8) {
-      PR(c, x, y, 8, 6, '#5e2c1b');
-      PR(c, x + 1, y + 1, 6, 4, (fila + Math.floor(x / 8)) % 2 ? '#a0613f' : '#b8754f');
-    }
-  }
-  PR(c, cx - 6, r.y1 - 13, 12, 13, '#2a2140');
-  for (let i = 0; i < 4; i++) PR(c, cx - 6 + i * 3, r.y1 - 16, 3, 3, i % 2 ? '#1b1530' : '#ffc83d');
-  PR(c, cx + 10, r.y0 + 6, 3, 8, '#6b6f86');
-  if (st.energia && Math.floor(t * 2) % 2 === 0) PR(c, cx + 10, r.y0 + 4, 3, 2, '#4ed37a');
-}
-
-function pintarLaboratorio(c: any, r: any, st: any, t: any) {
-  const x = r.x0, chao = r.y1 - 2;
-  PR(c, x + 4, chao - 14, 56, 14, '#c9ced9'); PR(c, x + 5, chao - 13, 54, 12, '#e4e6f0');
-  PD(c, x + 22, chao - 14, 16, '#eef0f8', 1, true);
-  c.globalAlpha = 0.75; PD(c, x + 22, chao - 14, 14, '#8fe6ff', 1, true); c.globalAlpha = 1;
-  PR(c, x + 15, chao - 22, 2, 2, '#ffffff');
-  PR(c, x + 47, chao - 30, 4, 16, '#9aa0b5');
-  PR(c, x + 42, chao - 36, 16, 6, '#6b6f86'); PR(c, x + 56, chao - 35, 3, 4, '#3fd0c9');
-  for (let i = 0; i < 5; i++) {
-    const aceso = st.energia && Math.floor(t * 3 + i * 1.7) % 3 === 0;
-    PR(c, x + 8 + i * 10, chao - 8, 3, 3, aceso ? (i % 2 ? '#4ed37a' : '#ffc83d') : '#6b6f86');
-  }
-}
-
-function pintarComando(c: any, r: any, st: any, t: any) {
-  const x = r.x0, chao = r.y1 - 2, W = r.x1 - r.x0, cx = (r.x0 + r.x1) / 2;
-  PR(c, x + 3, chao - 22, W - 6, 22, '#9aa0b5'); PR(c, x + 4, chao - 21, W - 8, 20, '#e4e6f0');
-  PR(c, x + 4, chao - 21, W - 8, 3, '#2c4fb8');
-  for (let i = 0; i < 4; i++) PR(c, x + 7 + i * 9, chao - 15, 6, 5, st.energia ? (Math.floor(t * 0.7 + i) % 5 ? '#8fe6ff' : '#ffe58a') : '#2b2350');
-  PR(c, cx - 4, chao - 9, 8, 9, '#3a2f63'); PR(c, cx - 3, chao - 8, 6, 1, '#6b6f86');
-  PD(c, cx + 6, chao - 22, 11, '#c9ced9', 1, true); PD(c, cx + 6, chao - 22, 9, '#eef0f8', 1, true);
-  const a = -0.9 + Math.sin(t * 0.25) * 0.25, tx = cx + 6, ty = chao - 27;
-  for (let k = 0; k < 14; k++) PR(c, tx + Math.cos(a) * k - 1, ty + Math.sin(a) * k - 1, 3, 3, k > 11 ? '#2a2140' : '#6b6f86');
-  PR(c, tx - 1, chao - 33, 2, 6, '#2a2140');
-  PR(c, x + 6, chao - 34, 2, 12, '#9aa0b5'); PR(c, x + 3, chao - 35, 8, 2, '#c9ced9');
-  if (st.energia && Math.floor(t * 2) % 2 === 0) PR(c, x + 6, chao - 37, 2, 2, '#ff4d4d');
-}
-
-export const PINTORES: any = {
-  gelo: pintarGelo, comando: pintarComando, oxigenio: pintarOxigenio, oficina: pintarOficina, cantina: pintarCantina,
-  enfermaria: pintarEnfermaria, abrigo: pintarAbrigo, laboratorio: pintarLaboratorio,
-};
 
 /** Trilha do módulo de pouso, passando pela praça, até a primeira casa do bairro (ao sul). */
 export function desenharTrilha(c: Ctx, b: Geo, ateY: number) {
@@ -607,11 +396,7 @@ export function desenharPraca(c: Ctx, p: Geo, t: number) {
     ret(c, x * CASA, y * CASA, CASA, CASA, (x + y) % 2 ? '#d9a47e' : '#cf9670');
   c.strokeStyle = '#8f5a3f'; c.lineWidth = 1; c.strokeRect(r.x0 + 0.5, r.y0 + 0.5, r.x1 - r.x0 - 1, r.y1 - r.y0 - 1);
   for (const bx of [r.x0 + 6, r.x1 - 18]) { ret(c, bx, r.y1 - 10, 12, 3, '#6b4a2e'); ret(c, bx + 1, r.y1 - 7, 2, 3, '#4a3020'); ret(c, bx + 9, r.y1 - 7, 2, 3, '#4a3020'); }
-  const mx = (r.x0 + r.x1) / 2, my = r.y0 + 10;
-  ret(c, mx - 1, my - 14, 2, 16, '#9aa0b5');
-  const onda = Math.sin(t * 3) > 0 ? 1 : 0;
-  ret(c, mx + 1, my - 14, 8, 5 + onda, COR.marte); ret(c, mx + 3, my - 13, 3, 2, COR.ouro);
-  disco(c, mx, my + 3, 3, '#6b6f86');
+  desenharBandeiraDaPraca(c, p, t);   // a Terra e OMZ ao vento (lib/predios.ts, igual no vídeo)
 }
 
 // ------------------------------------------------------------------ clima (em coordenadas da TELA)
