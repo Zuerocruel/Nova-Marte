@@ -802,6 +802,14 @@ def dados_aprovacoes() -> dict:
                                     "titulo": f"📢 {v['rotulo']} · ep. {e['numero']}",
                                     "detalhe": "Aprovada, falta postar" + (" (última tentativa falhou antes de publicar)"
                                                                           if v["auto"]["status"] == "erro" else "")})
+    # tutoriais animados prontos para postar (saida/divulgacao/tutoriais/<nome>/tutorial_<nome>.mp4)
+    aprov0 = est.get("extras", {}).get("0", {})
+    for v in sorted((config.SAIDA / "divulgacao" / "tutoriais").glob("*/tutorial_*.mp4")):
+        item = v.stem
+        a = aprov0.get(item, {}).get("aprovado_em")
+        if not a or v.stat().st_mtime > datetime.fromisoformat(a).timestamp() + 5:
+            pend.append({"tipo": "tutorial", "id": item, "titulo": f"🎓 Tutorial: {item.removeprefix('tutorial_')}",
+                         "detalhe": f"{v.relative_to(config.SAIDA.parent)} · legenda em {v.with_suffix('.txt').name}"})
     s = dados_site()
     if s["mudancas"] or s["commits_nao_enviados"] not in ("0", "?"):
         (prontos if s["aprovado"] else pend).append(
@@ -1864,7 +1872,7 @@ def acao_publicar_site(d: dict):
 # ---------------------------------------------------------------- conteúdo extra (imagens e POVs)
 def _item_extra(d: dict) -> str:
     item = str(d.get("item", ""))
-    if not re.fullmatch(r"pov_[a-z]+|carrossel", item):
+    if not re.fullmatch(r"pov_[a-z]+|carrossel|tutorial_[a-z]+", item):
         raise ValueError("item inválido")
     return item
 
@@ -1909,7 +1917,18 @@ def acao_gerar_extras(d: dict):
 
 
 def acao_aprovar_extra(d: dict):
-    n, item = _ep(d), _item_extra(d)
+    item = _item_extra(d)
+    if item.startswith("tutorial_"):   # tutoriais animados (fabrica/tutoriais.py): não pertencem a um episódio
+        pasta = pub.pasta_extra(0, item)
+        if not (pasta / f"{item}.mp4").exists() or not (pasta / f"{item}.txt").exists():
+            raise ValueError("vídeo ou legenda do tutorial não encontrados")
+        leg = (pasta / f"{item}.txt").read_text(encoding="utf-8")
+        problemas = sorted({p for r in ("instagram", "tiktok", "youtube") for p in pub.validar_copy(r, {"legenda": leg})})
+        if problemas:
+            raise ValueError("não aprovei: " + "; ".join(problemas))
+        ESTADO.mudar(lambda e: e["extras"].setdefault("0", {}).setdefault(item, {}).update(aprovado_em=agora()))
+        return
+    n = _ep(d)
     if item == "carrossel" and n < pub.CARROSSEL_DESDE:
         raise ValueError(f"o carrossel só começa no episódio {pub.CARROSSEL_DESDE}")
     if item == "carrossel":
@@ -1938,7 +1957,8 @@ def acao_aprovar_extra(d: dict):
 
 
 def acao_desaprovar_extra(d: dict):
-    n, item = _ep(d), _item_extra(d)
+    item = _item_extra(d)
+    n = 0 if item.startswith("tutorial_") else _ep(d)
     ESTADO.mudar(lambda e: e["extras"].get(str(n), {}).pop(item, None))
 
 

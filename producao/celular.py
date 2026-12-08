@@ -1119,10 +1119,10 @@ def postar(numero: int, redes: list[str], ensaio: bool, serial: str | None = Non
                 continue
             legenda = lib["copy"].get("legenda") or lib["copy"].get("descricao", "")
             capa = config.pasta_episodio(numero) / "imagens" / "capa_vertical.png"
-            if extra and extra.startswith("construcao_"):   # vídeo de construção tem capa própria
+            if extra and extra.startswith(("construcao_", "tutorial_")):   # construção e tutorial têm capa própria
                 capa = pub.pasta_extra(numero, extra) / "capa_vertical.png"
             p = Postagem(cel, rede, numero, legenda, ensaio, log=log,
-                         capa=capa if (com_capa and (not extra or extra.startswith("construcao_")) and capa.exists()) else None,
+                         capa=capa if (com_capa and (not extra or extra.startswith(("construcao_", "tutorial_"))) and capa.exists()) else None,
                          chave=chave)
             try:
                 if rede == "youtube":
@@ -1226,7 +1226,7 @@ def main() -> int:
             print(cel.link_do_ultimo_post())
             return 0
         return 0 if atualizar_link_comentar(cel) else 1
-    if a.episodio is None or (a.episodio == 0 and not (a.extra or "").startswith("construcao_")):
+    if a.episodio is None or (a.episodio == 0 and not (a.extra or "").startswith(("construcao_", "tutorial_"))):
         ap.error("informe --episodio N (ou use --checar); 0 só com --extra construcao_<obra>")
     redes = [a.so] if a.so else (a.redes or ["instagram", "tiktok", "youtube"])
     try:

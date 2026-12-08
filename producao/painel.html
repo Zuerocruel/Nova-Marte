@@ -370,6 +370,7 @@ async function rAprovacoes() {
     if (i.tipo === 'site') return `<button class="btn" onclick="irPara('site')">Ver mudanças</button>${botao('Aprovar', 'aprovar_site', {}, 'aprovar')}`;
     if (i.tipo === 'resgate') return botao('Aprovar', 'resgate', { id: i.id, status: 'aprovado' }, 'aprovar') + botao('Recusar', 'resgate', { id: i.id, status: 'recusado' }, 'perigo') + botao('Recusar e liberar', 'resgate', { id: i.id, status: 'recusado', liberar: true }, '', 'title="Apaga o pedido para a pessoa tentar outro nome"');
     if (i.tipo === 'colono') return botao('Nome ok', 'aprovar_colono', { codigo: i.id }, 'aprovar') + botao('Ocultar', 'colono', { codigo: i.id, oculto: true }, 'perigo', 'data-confirma="Ocultar este colono do site e dos vídeos?"');
+    if (i.tipo === 'tutorial') return botao('Aprovar', 'aprovar_extra', { numero: 0, item: i.id }, 'aprovar');
     if (i.tipo === 'conferir') return `<button class="btn" onclick="irPara('episodios')">Ver log</button>${botaoLiberar(i.id, i.plataforma)}`;
     return '';
   };

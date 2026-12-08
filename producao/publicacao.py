@@ -186,13 +186,15 @@ def pasta_extra(numero: int, item: str) -> Path:
     import config
     if item.startswith("construcao_"):
         return config.SAIDA / "construcao" / item.removeprefix("construcao_")
+    if item.startswith("tutorial_"):   # tutoriais animados (fabrica/tutoriais.py): numero = 0
+        return config.SAIDA / "divulgacao" / "tutoriais" / item.removeprefix("tutorial_")
     return config.pasta_episodio(numero) / "pov"
 
 
 def exigir_liberado_extra(numero: int, item: str, rede: str, ensaio: bool = False) -> dict:
     """Mesmas travas do episódio para um vídeo extra (POV ou "Como se constrói…"): aprovado, vídeo não mudou
     depois da aprovação, legenda dentro das regras e nada reenviado sozinho."""
-    if not re.fullmatch(r"pov_[a-z]+|construcao_[a-z]+", item or ""):
+    if not re.fullmatch(r"pov_[a-z]+|construcao_[a-z]+|tutorial_[a-z]+", item or ""):
         raise Recusado("conteúdo extra inválido")
     est = estado_painel().get("extras", {}).get(str(numero), {}).get(item, {})
     if not est.get("aprovado_em"):
