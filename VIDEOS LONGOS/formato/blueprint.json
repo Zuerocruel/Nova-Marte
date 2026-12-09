@@ -1,0 +1,25 @@
+{
+  "_leia": "Modelo do campo \"tensao\" que vai dentro de \"campos\" no partes/parteNN/roteiro.json. Preencher ANTES de escrever as falas (blueprint → roteiro). motor/auditar.py confere. Explicação de cada item em formato/molde-episodio.md, seção 'Motor de tensão'.",
+  "tensao": {
+    "alvo_min": 11,
+    "conexao_serie": "Qual mistério da bíblia esta parte avança (e qual fica aberto)",
+    "gancho_paradoxo": "Uma conta que não fecha no segundo zero. Ex.: 'Dois trajes. Duas pessoas. Três sombras na parede.'",
+    "contador": {
+      "objeto": "O objeto simples que 'você' usa para medir (ex.: riscos de giz na luva, gotas no visor, nós no cabo)",
+      "mede": "O que ele mede (tempo, ar, distância do verme, tremor)",
+      "palavras": ["risco", "giz"]
+    },
+    "alivios": [
+      {"vitoria": "O respiro do meio da parte", "custo": "O perigo novo que essa mesma vitória cria"}
+    ],
+    "regra_do_mundo": {
+      "teste": "O teste prático que 'você' faz (luz, som, peso, ritmo)",
+      "descoberta": "A regra que o teste revela, sem narrador explicando",
+      "escala": "Como isso deixa a ameaça maior do que parecia (local → sistema)"
+    },
+    "dilema": {
+      "a": {"acao": "Caminho seguro", "perda": "O que se perde por ele"},
+      "b": {"acao": "Caminho arriscado", "risco": "A exposição que ele traz"}
+    }
+  }
+}

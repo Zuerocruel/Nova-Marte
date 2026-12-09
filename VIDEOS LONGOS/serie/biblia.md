@@ -46,3 +46,15 @@ protagonista nunca é dito pelo narrador; o espectador descobre pelo rádio ("Ba
 - Ciência de verdade no meio da história (pelo menos 2 fatos reais por parte, listados na descrição).
 - Tom da Operação Marte Zero: tensão sim, terror não. Sem morte, sem sangue. O perigo é Marte.
 - O que acontece aqui **não muda** a série principal nem o Mundo ao vivo, exceto nos cruzamentos combinados com o dono.
+
+## Regras do mundo já descobertas (não contradizer; cada parte nova descobre no máximo 1, por teste prático)
+- **O pulso de 7 s:** o tique, os veios do tubo de lava, as luzes do lago e a baliza seguem o mesmo ritmo (Partes 1–6).
+- **O verme sente o chão tremer:** pisar leve e não correr. Correr chama (Parte 6).
+- **4·1·7:** o código que aparece no rádio, nas batidas e na baliza. Ainda não se sabe de quem é.
+
+## Contadores de realidade de cada um (estudo de tensão, 09/12)
+- **Batata (partes ímpares):** conta e anota. Riscos de giz na luva a cada pulso de 7 s, páginas do caderno, passos contados.
+- **VinnY (partes pares):** mede pelo corpo e pela semente. Gotas condensando no visor, folhas da semente abrindo ou
+  fechando, batimentos no intercom.
+O HUD mostra o número oficial, mas o contador à mão é o que "você" usa (e pode errar: o erro dele é uma boa crise).
+

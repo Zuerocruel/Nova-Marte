@@ -770,7 +770,17 @@ def escrever_md(n: int, rot: dict, lt: dict) -> Path:
               f"- **Relógio-motivo:** {c['relogio_motivo']}", f"- **Plantado no início:** {c['plantado']}",
               f"- **Anomalia:** {c['anomalia']}", "- **Fatos reais:** " + "; ".join(c["fatos_reais"]),
               "- **Loops abertos:** " + "; ".join(c["loops"]), f"- **Cruzamento com os Shorts:** {c['cruzamento']}",
-              f"- **Twist:** {c['twist']}", f"- **Pergunta final:** {c['pergunta']}", "", "## Roteiro", ""]
+              f"- **Twist:** {c['twist']}", f"- **Pergunta final:** {c['pergunta']}", ""]
+    ten = c.get("tensao")
+    if ten:   # blueprint de tensão (formato/blueprint.json)
+        linhas += ["## Blueprint de tensão", "",
+                   f"- **Gancho paradoxal:** {ten.get('gancho_paradoxo', '')}",
+                   f"- **Contador de realidade:** {(ten.get('contador') or {}).get('objeto', '')} → mede {(ten.get('contador') or {}).get('mede', '')}",
+                   *[f"- **Alívio:** {x.get('vitoria', '')} → **custo:** {x.get('custo', '')}" for x in ten.get("alivios", [])],
+                   f"- **Regra do mundo:** {(ten.get('regra_do_mundo') or {}).get('teste', '')} → {(ten.get('regra_do_mundo') or {}).get('descoberta', '')} ({(ten.get('regra_do_mundo') or {}).get('escala', '')})",
+                   f"- **Dilema:** A) {((ten.get('dilema') or {}).get('a') or {}).get('acao', '')}, perde {((ten.get('dilema') or {}).get('a') or {}).get('perda', '')} · "
+                   f"B) {((ten.get('dilema') or {}).get('b') or {}).get('acao', '')}, risco {((ten.get('dilema') or {}).get('b') or {}).get('risco', '')}", ""]
+    linhas += ["## Roteiro", ""]
     bloco = None
     falas = {f["id"]: f for f in falas_planas(rot)}
     for cena in lt["cenas"]:
@@ -1137,6 +1147,9 @@ def montar(n: int, sem_voz: bool) -> Path:
 ETAPAS = ["voz", "tempo", "filmagem", "montagem"]
 
 
+AUDITA_DESDE = 7   # partes antigas (1-6) foram escritas antes do estudo de tensão
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--parte", type=int, required=True)
@@ -1147,6 +1160,7 @@ def main() -> None:
     ap.add_argument("--abas", type=int, default=4)
     ap.add_argument("--voz", choices=["elevenlabs", "gemini"], help="motor da voz (padrão: voz_motor do roteiro.json, senão elevenlabs)")
     ap.add_argument("--thumb", nargs=2, metavar=("SEGUNDO", "FRASE"), help='thumb do YouTube: --thumb 562 "36 HORAS"')
+    ap.add_argument("--sem-auditoria", action="store_true", help="gera a voz mesmo com a auditoria de tensão reprovando")
     a = ap.parse_args()
     n = a.parte
     rot = ler_json(pasta_parte(n) / "roteiro.json")
@@ -1175,6 +1189,11 @@ def main() -> None:
             print(p)
         return
     t0 = time.time()
+    # auditoria de tensão (motor/auditar.py) antes de gastar voz: da Parte 7 em diante, reprovação trava a voz
+    if faz("voz") and not a.sem_voz:
+        import auditar
+        if auditar.auditar(n) and n >= AUDITA_DESDE and not a.sem_auditoria:
+            sys.exit("auditoria reprovou: corrija o roteiro (ou --sem-auditoria, com o ok do dono)")
     if faz("voz"):
         print(f"1/4 voz ({'Google Gemini' if motor == 'gemini' else 'ElevenLabs'})")
         gravar_json(saida / "voz.json", gerar_voz(falas, a.sem_voz, motor))

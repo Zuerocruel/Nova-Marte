@@ -881,6 +881,34 @@ const CENAS = {
       barra(80, lerp(0.95, 0.62, saida(kf * 1.3)), COR.alerta, 'OXIGÊNIO NO SANGUE');
       barra(160, lerp(0.3, 0.97, saida(kf * 1.3)), COR.ok, 'SENSAÇÃO DE QUE ESTÁ TUDO BEM');
       rotulo('HIPÓXIA', 240, 24, COR.ouro, 18); rotulo('PILOTOS TREINAM EM CÂMARA DE ALTITUDE PARA RECONHECER', 240, 246, '#9aa0b5', 11);
+    } else if (f === 'corrida_ar') {   // Parte 7: correndo, o corpo gasta várias vezes mais oxigênio que parado
+      R(0, 0, PW, PH, '#0b0d16'); R(0, 196, PW, 2, '#2a2438');
+      colono(120, 196, t, { quem: 'voce', esc: 2.2, pose: 'parado' }); colono(330 + Math.sin(t * 2) * 6, 196, t * 2.2, { quem: 'voce', esc: 2.2, pose: 'anda' });
+      const barra = (x, v, cor) => { painel(x - 16, 40, 32, 110, '#07060f'); R(x - 12, 44 + 102 * (1 - v), 24, 102 * v, cor); };
+      barra(170, lerp(0.9, 0.82, saida(kf)), '#3fd0c9'); barra(380, lerp(0.9, 0.25, saida(kf * 1.2)), COR.alerta);
+      rotulo('PARADO', 120, 210, '#c9ced9', 14); rotulo('CORRENDO', 330, 210, COR.alerta, 14);
+      rotulo('CORRER GASTA VÁRIAS VEZES MAIS O₂', 240, 220, COR.ouro, 13);
+    } else if (f === 'algas') {   // Parte 7: as bolsas de gás das algas gigantes (pneumatocistos) têm oxigênio feito pela alga
+      const gr = g.createLinearGradient(0, 0, 0, PH); gr.addColorStop(0, '#1a5a8a'); gr.addColorStop(1, '#06182a'); g.fillStyle = gr; g.fillRect(0, 0, PW, PH);
+      for (let i = 0; i < 8; i++) A(0.15, () => seg({ x: 40 + i * 60, y: 0 }, { x: 10 + i * 60 + Math.sin(t + i) * 10, y: PH }, 6, '#9fd8ff'));
+      for (let s2 = 0; s2 < 3; s2++) { const bx = 140 + s2 * 100; let ant = { x: bx, y: PH };
+        for (let j = 1; j <= 10; j++) { const q = { x: bx + Math.sin(t * 0.8 + j * 0.6 + s2) * 10, y: PH - j * 24 }; seg(ant, q, 3, '#6a7a2a'); if (j % 2 === 0) { circ(q.x + 10, q.y, 7, '#8a9a3a'); circ(q.x + 8, q.y - 2, 3, '#c8d870'); const b = (t * 0.6 + j * 0.13 + s2) % 1; A(1 - b, () => circ(q.x + 10, q.y - 10 - b * 40, 2, '#e8f8ff')); } ant = q; } }
+      rotulo('ALGA GIGANTE · BOLSAS DE GÁS', 240, 42, COR.ouro, 15); rotulo('O GÁS TEM OXIGÊNIO · FEITO PELA ALGA', 240, 220, '#e8f8ff', 12);
+    } else if (f === 'mangueira') {   // Parte 7: no frio extremo, borracha e plástico endurecem e racham
+      R(0, 0, PW, PH, '#0b0d16'); R(240, 0, 2, PH, '#2a2438');
+      g.strokeStyle = '#3a3352'; g.lineWidth = 8; g.beginPath(); g.moveTo(40, 200); g.quadraticCurveTo(120, 40 + Math.sin(t * 2) * 20, 200, 200); g.stroke();
+      g.strokeStyle = '#9fb4d8'; g.lineWidth = 8; g.beginPath(); g.moveTo(280, 200); g.quadraticCurveTo(360, 110, 440, 200); g.stroke();
+      const ok = kf < 0.5; if (!ok) { seg({ x: 356, y: 146 }, { x: 366, y: 160 }, 2, COR.alerta); for (let i = 0; i < 10; i++) { const q = (t * 2 + i / 10) % 1; A(1 - q, () => R(361 + (hash(i, 961) - 0.5) * q * 60, 150 - q * 40, 2, 2, '#e8f8ff')); } }
+      for (let i = 0; i < 30; i++) A(0.6, () => R(260 + hash(i, 962) * 200, hash(i, 963) * 220, 1, 1, '#e8f8ff'));
+      rotulo('20 °C · DOBRA', 120, 220, '#ffc27a', 15); rotulo('−80 °C · RACHA', 360, 220, '#8fe6ff', 15);
+    } else if (f === 'insight') {   // Parte 7: a sonda InSight (NASA, 2018-2022) registrou mais de 1.300 martemotos
+      R(0, 0, PW, PH, '#1c1218'); R(0, 170, PW, PH - 170, '#5a3424'); for (let i = 0; i < 40; i++) R(hash(i, 971) * PW, 172 + hash(i, 972) * 90, 3, 1, '#3a2218');
+      R(90, 140, 80, 18, '#c9ced9'); for (const dx of [-60, 60]) { R(130 + dx - 26, 136, 52, 4, '#2c4fb8'); } R(100, 158, 4, 12, '#8a8fa4'); R(156, 158, 4, 12, '#8a8fa4');
+      g.fillStyle = '#e4e6f0'; g.beginPath(); g.arc(210, 170, 14, Math.PI, 0); g.fill();
+      painel(250, 40, 200, 90, '#07060f'); let ant = { x: 254, y: 85 };
+      for (let x = 0; x < 192; x += 2) { const u = (x / 192 + t * 0.15) % 1, ev = Math.exp(-Math.pow((u - 0.6) * 18, 2)), q = { x: 254 + x, y: 85 + Math.sin(x * 0.9 + t * 8) * (1 + ev * 30) }; seg(ant, q, 1, COR.ok); ant = q; }
+      rotulo('INSIGHT · 2018–2022', 350, 42, COR.ouro, 13); rotulo('+1.300 MARTEMOTOS', 350, 148, COR.ok, 16);
+      rotulo('NO AR FINO O SOM MORRE · PELO CHÃO VIAJA LONGE', 240, 220, '#c9ced9', 10);
     }
   },
   vazamento(t, k, p, kf) {
@@ -2638,6 +2666,308 @@ const CENAS = {
     verme(pts, 22, t, { chao, t7, boca: clamp((tc - 3.2) / 2.2) });
     cortinaAreia(pts, 22, t, chao); jorro(base + 2, chao, 0.8 * (1 - sobe * 0.5), t, 3, 1.4);
   },
+  // ================================================================ Parte 7 ("Pisa no pulso")
+  manga(t, k, p, kf, c) {
+    // close na manga do traje do Batata: riscos de lápis em grupos de 7 (6 em pé + 1 cortando), um por pulso de 7 s
+    R(0, 0, PW, PH, '#06050b');
+    const pul = onda7(t, c.plano_ini);
+    brilho(240, 20, 260, '#38e0bd', 0.08 + 0.25 * pul);
+    const N = p.riscos || 1, treme = p.borrado ? Math.sin(t * 13) * 1.2 : Math.sin(t * 3) * 0.4;
+    girado(240, 150, -0.06, () => {
+      R(20, 92 + treme, 420, 116, '#8a8fa4'); R(20, 92 + treme, 420, 8, '#b8bccb'); R(20, 196 + treme, 420, 12, '#6b6f86');
+      luz(() => { const gl = g.createRadialGradient(270, 150, 10, 270, 150, 220); gl.addColorStop(0, 'rgba(255,244,200,0.28)'); gl.addColorStop(1, 'rgba(255,244,200,0)'); g.fillStyle = gl; g.fillRect(20, 92, 420, 116); });
+      for (let x = 60; x < 420; x += 70) A(0.35, () => R(x, 100 + treme, 2, 96, '#a4a9bc'));   // costuras do tecido
+      R(392, 92 + treme, 18, 116, PESSOA.voce.faixa); R(410, 86 + treme, 70, 128, '#9aa0b5'); R(410, 86 + treme, 70, 6, '#b8bccb');
+      const grupos = Math.ceil(N / 7), mostra = Math.min(grupos, 8), g0 = grupos - mostra, novo = kf < 0.6 ? clamp(kf / 0.45) : 1;
+      for (let gi = 0; gi < mostra; gi++) {
+        const gg = g0 + gi, x0 = 330 - (mostra - 1 - gi) * 44, nNoGrupo = Math.min(7, N - gg * 7);
+        for (let j = 0; j < nNoGrupo; j++) {
+          const ultimo = gg * 7 + j === N - 1, len = ultimo ? novo : 1, cor = ultimo ? '#0e0e24' : '#1c1c38';
+          const borra = p.borrado && gg * 7 + j >= N - 2;
+          const a = j < 6 ? { x: x0 + j * 5 + hash(gg, j) * 2, y: 116 + treme } : { x: x0 - 3, y: 150 + treme };
+          const b = j < 6 ? { x: a.x + 1 + hash(j, gg) * 2, y: 116 + 50 * len + treme } : { x: x0 - 3 + 34 * len, y: 126 + treme };
+          if (borra) A(0.35, () => seg({ x: a.x + 3, y: a.y + 2 }, { x: b.x + 4, y: b.y + 3 }, 3, '#4a4a68'));
+          seg(a, b, 2.4, cor);
+          if (j === 6 && len >= 1) { g.strokeStyle = cor; g.lineWidth = 2; g.beginPath(); g.arc(b.x + 3, b.y - 2, 3.2, 0, Math.PI * 2); g.stroke(); }   // o lacinho: mania do Batata
+          if (ultimo && kf < 0.7) { R(b.x - 1, b.y - 12, 3, 12, '#e8c25a'); R(b.x - 1, b.y - 2, 3, 3, '#3a2a1a'); R(b.x - 8, b.y - 20, 16, 12, '#9aa0b5'); }
+        }
+      }
+      if (g0 > 0) rotulo(`+${g0 * 7}`, 330 - mostra * 44, 140, '#c9ced9', 12);
+    });
+    if (p.duvida) { if (Math.floor(t * 3) % 2) rotulo(`${N}? ${N + 1}?`, 240, 54, COR.alerta, 30); }
+    else rotulo(p.limite ? `RISCO ${N} DE ${p.limite}` : `RISCO ${N}`, 240, 48, COR.ouro, 30);
+    if (p.laco) A(0.6 + 0.4 * Math.sin(t * 5), () => rotulo('O LACINHO', 240, 80, COR.alerta, 20));
+    const falta = p.limite ? p.limite - N : 0;
+    rotulo(p.compara ? '77 PULSOS = 9 MIN DE AR' : p.limite ? `1 RISCO = 7 s · FALTAM ${falta} = ${Math.round(falta * 7 / 60)} MIN DE AR` : `${N} × 7 s`, 240, 222, p.compara || (p.limite && falta < 50) ? COR.alerta : '#c9ced9', p.limite ? 20 : 15);
+  },
+  toca(t, k, p, kf, c) {
+    // o túnel cavado pelo verme: anéis lisos em perspectiva, bolsas verdes que acendem a cada 7 s, tremor fora do compasso
+    const dt = t - c.plano_ini, tr = p.treme ? (hash(Math.floor(t * 24), 3) - 0.5) * 3 * (0.5 + 0.5 * Math.sin(t * 2.3)) : 0;
+    const vx = 240 + tr + (p.pendura ? Math.sin(t * 1.3) * 6 : 0), vy = p.pendura ? 150 : 118, N = 14;
+    const sc = (z) => 1 / (0.3 + Math.max(0.05, z) * 0.26), pul = onda7(t, c.plano_ini);
+    const av = (p.vem || p.passo || p.pendura || p.divide) ? 0 : dt * 0.25, fr = av % 1;
+    R(0, 0, PW, PH, '#020104');
+    const fim = p.divide ? 4 : N;
+    for (let i = 0; i <= fim; i++) {
+      const z = i - fr, s = sc(z), neb = clamp(z / N), rx = 210 * s, ry = 190 * s;
+      const cor = (a, b2) => `rgb(${Math.round(lerp(a[0], 4, neb))},${Math.round(lerp(a[1], 3, neb))},${Math.round(lerp(a[2], 8, neb))})`;
+      g.fillStyle = cor(i % 2 ? [42, 34, 52] : [36, 29, 46]); g.beginPath(); g.ellipse(vx, vy, rx, ry, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = cor([74, 62, 92]); g.lineWidth = Math.max(1, 2.2 * s); g.beginPath(); g.ellipse(vx, vy, rx, ry, 0, 0, Math.PI * 2); g.stroke();
+      A(0.4 * (1 - neb), () => { g.strokeStyle = '#120d18'; g.lineWidth = Math.max(1, 4 * s); g.beginPath(); g.ellipse(vx, vy + 3 * s, rx * 0.97, ry * 0.97, 0, 0.2, Math.PI - 0.2); g.stroke(); });
+    }
+    if (p.divide) {   // a bifurcação: sul à direita (o ping), norte à esquerda (as bolsas mais fortes, os pulsos)
+      const s = sc(4), y = vy + 20 * s;
+      for (const [x, cor, nome, forte] of [[vx - 56 * s, '#38e0bd', 'NORTE', p.norte ? 1 : 0.5], [vx + 56 * s, '#8fe6ff', 'SUL', 0.5]]) {
+        g.fillStyle = '#000000'; g.beginPath(); g.ellipse(x, y, 40 * s, 52 * s, 0, 0, Math.PI * 2); g.fill();
+        brilho(x, y, 70 * s, cor, (nome === 'NORTE' ? 0.15 + forte * 0.5 * pul : 0.2));
+        if (nome === 'SUL') for (let j = 0; j < 3; j++) { const q = ((t * 0.35 + j / 3) % 1); A(1 - q, () => { g.strokeStyle = cor; g.lineWidth = 1; g.beginPath(); g.arc(x, y, 6 + q * 36 * s, 0, Math.PI * 2); g.stroke(); }); }
+        rotulo(nome, x, y + 66 * s, cor, 18);
+      }
+    } else brilho(vx, vy, 40, '#38e0bd', 0.08 + 0.2 * pul);
+    if (p.bolsas || p.pulsa || p.treme || p.vem) for (let i = 0; i < 40; i++) {   // as bolsas nas paredes, de longe para perto
+      const z = N * 0.85 - (i / 40) * N * 0.8 - fr, s = sc(z); if (z < 0.2 || (p.divide && z > 4)) continue;
+      const a = hash(i, 901) * Math.PI * 2, x = vx + Math.cos(a) * 200 * s * 0.92, y = vy + Math.sin(a) * 180 * s * 0.92;
+      const apagada = (p.treme && hash(i, 902) < 0.3) || (p.apagadas && hash(i, 903) < 0.4);
+      const on = apagada ? 0.05 : 0.25 + 0.75 * onda7(t, c.plano_ini + z * 0.08), r = (8 + hash(i, 904) * 6) * s;
+      circ(x, y, r, apagada ? '#10241c' : '#164a38'); A(on, () => circ(x - r * 0.2, y - r * 0.2, r * 0.75, '#38e0bd'));
+      if (on > 0.4) brilho(x, y, r * 2.4, '#38e0bd', on * 0.35);
+      A(0.6, () => seg({ x: x - r * 0.5, y }, { x: x + r * 0.4, y: y - r * 0.3 }, Math.max(1, s * 0.6), '#0b2a20'));
+    }
+    if (p.vem) {   // a parede ondula: um anel inchado vindo do fundo até vocês, fora do compasso
+      const q = (dt * 0.33) % 1, z = N * (1 - q), s = sc(z);
+      A(0.8, () => { g.strokeStyle = '#6e5a82'; g.lineWidth = Math.max(2, 10 * s); g.beginPath(); g.ellipse(vx, vy, 205 * s, 186 * s, 0, 0, Math.PI * 2); g.stroke(); });
+      for (let j = 0; j < 20; j++) { const a = hash(j, 911) * Math.PI * 2; A(0.6, () => R(vx + Math.cos(a) * 200 * s, vy + Math.sin(a) * 180 * s, 2 * s + 1, 2 * s + 1, '#8a5a3a')); }
+    }
+    if (p.treme) for (let j = 0; j < 40; j++) { const q = (t * 0.9 + hash(j, 921)) % 1; A(0.6 * (1 - q), () => R(hash(j, 922) * PW, q * PH, 1.5, 3, '#6a5040')); }
+    if (p.passo) {   // alguma coisa no fundo do túnel, andando no compasso (só se mexe quando as bolsas acendem)
+      const q7 = ((dt % 7) + 7) % 7, n = Math.floor(dt / 7), anda = q7 < 1.2, zz = Math.max(1.8, 4.5 - (n + Math.min(1, q7 / 1.2)) * 0.5), s = sc(zz);
+      const sx = vx + 10 * s, sy = vy + 150 * s;
+      brilho(sx, sy - 40 * s, 90 * s, '#38e0bd', 0.25 + 0.45 * pul); for (let j = 0; j < 8; j++) { const a = j / 8 * Math.PI * 2; circ(vx + Math.cos(a) * 160 * s, vy + Math.sin(a) * 140 * s, 7 * s, '#164a38'); A(0.3 + 0.7 * pul, () => circ(vx + Math.cos(a) * 160 * s, vy + Math.sin(a) * 140 * s, 5 * s, '#38e0bd')); }
+      A(0.95, () => { R(sx - 9 * s, sy - 40 * s, 18 * s, 30 * s, '#000000'); circ(sx, sy - 48 * s, 9 * s, '#000000'); R(sx - 8 * s, sy - 12 * s, 6 * s, 12 * s, '#000000'); R(sx + 2 * s, sy - 12 * s + (anda ? -3 * s : 0), 6 * s, 12 * s, '#000000'); });
+      if (p.sombra) A(0.5 * pul, () => { g.strokeStyle = '#38e0bd'; g.lineWidth = 1; g.strokeRect(sx - 9 * s, sy - 57 * s, 18 * s, 57 * s); });
+    }
+    const chao = vy + 172 * sc(0.6);
+    if (p.pendura) {   // pendurados de cabeça para baixo pelo cabo preso numa pedra do teto
+      seg({ x: 240, y: 0 }, { x: 205, y: 70 }, 1.6, '#eef0f8'); seg({ x: 240, y: 0 }, { x: 280, y: 78 }, 1.6, '#eef0f8');
+      for (const [x, y, quem, f] of [[205, 70, 'voce', 0], [280, 78, 'vinny', 1.4]]) {
+        girado(x, y + 30, Math.PI + Math.sin(t * 1.4 + f) * 0.12, () => { const C = colono(x, y + 58, t, { quem, esc: 2.1, pose: 'cai', fase: f }); feixe(C.lamp.x, C.lamp.y, Math.PI / 2, 120, 0.2, 0.25); });
+      }
+    } else {
+      for (const [x, quem, f, d] of [[110, 'voce', 0, 1], [370, 'vinny', 1.7, -1]]) {
+        const C = colono(x, Math.min(PH - 4, chao), t, { quem, esc: p.passo || p.divide ? 2.4 : 2.0, dir: d, pose: av ? 'anda' : 'parado', fase: f });
+        feixe(C.lamp.x, C.lamp.y, Math.atan2(vy - C.lamp.y, vx - C.lamp.x), 240, 0.15, 0.24);
+      }
+    }
+  },
+  bolsa(t, k, p, kf, c) {
+    // close na parede: a bolsa verde do tamanho de uma cabeça; a agulha da mangueira de recarga, o gás indo para o traje
+    const dt = t - c.plano_ini, pul = onda7(t, c.plano_ini);
+    const gr = g.createLinearGradient(0, 0, 0, PH); gr.addColorStop(0, '#120d1a'); gr.addColorStop(1, '#07050c'); g.fillStyle = gr; g.fillRect(0, 0, PW, PH);
+    for (let y = 10; y < PH; y += 22) A(0.5, () => { g.strokeStyle = '#2a2236'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, y); g.quadraticCurveTo(240, y + 14, PW, y); g.stroke(); });
+    const cx = 270, cy = 128, murcha = p.apaga ? saida(kf * 1.4) * 0.45 : p.fura ? clamp((dt - 1.2) / 6) * 0.25 : 0, r = 62 * (1 - murcha);
+    const on = p.apaga ? (1 - saida(kf * 1.6)) * (0.3 + 0.7 * pul) : 0.3 + 0.7 * pul;
+    circ(cx, cy, r + 4, '#0b2a20'); circ(cx, cy, r, '#164a38');
+    A(on, () => circ(cx - r * 0.15, cy - r * 0.15, r * 0.82, '#2fbf95')); A(on * 0.8, () => circ(cx - r * 0.3, cy - r * 0.35, r * 0.25, '#bff8ee'));
+    brilho(cx, cy, r * 2.2, '#38e0bd', on * 0.45);
+    for (let j = 0; j < 9; j++) { const a = j / 9 * Math.PI * 2 + 0.3; A(0.7, () => seg({ x: cx + Math.cos(a) * r * 0.2, y: cy + Math.sin(a) * r * 0.2 }, { x: cx + Math.cos(a) * r * 0.95, y: cy + Math.sin(a) * r * 0.95 }, 1.2, '#0e3a2a')); }
+    if (murcha > 0.1) for (let j = 0; j < 6; j++) A(0.6, () => seg({ x: cx - r * 0.7 + j * r * 0.25, y: cy - r * 0.6 }, { x: cx - r * 0.6 + j * r * 0.25, y: cy + r * 0.6 }, 1, '#0b2a20'));
+    if (p.agulha || p.fura || p.trinca) {
+      const entra = p.fura ? saida(clamp(kf / 0.35)) : p.trinca ? 1 : 0, tip = { x: lerp(180, cx - r + 8, entra), y: cy + 6 };
+      g.strokeStyle = '#1b1530'; g.lineWidth = 7; g.beginPath(); g.moveTo(-10, 250); g.bezierCurveTo(60, 250, 90, 160, tip.x - 30, tip.y); g.stroke();
+      g.strokeStyle = '#3a3352'; g.lineWidth = 4; g.stroke();
+      R(tip.x - 34, tip.y - 4, 24, 8, '#8a8fa4'); seg({ x: tip.x - 10, y: tip.y }, tip, 2, '#e4e6f0');
+      if (p.fura || p.trinca) for (let i = 0; i < 7; i++) {   // o gás indo pela mangueira até o traje
+        const u = 1 - ((dt * 0.7 + i / 7) % 1), a = 1 - u;
+        const x = a * a * a * -10 + 3 * a * a * u * 60 + 3 * a * u * u * 90 + u * u * u * (tip.x - 30), y = a * a * a * 250 + 3 * a * a * u * 250 + 3 * a * u * u * 160 + u * u * u * tip.y;
+        if (entra > 0.9) A(0.9, () => R(x - 1, y - 1, 3, 3, '#9ff5e2'));
+      }
+      if (p.trinca) {   // a mangueira trinca no frio: estala e espirra
+        const tx = 70, ty = 238; seg({ x: tx - 4, y: ty - 6 }, { x: tx + 3, y: ty + 5 }, 1.5, COR.alerta);
+        for (let i = 0; i < 18; i++) { const q = (t * 2.5 + i / 18) % 1, a = -1.4 + hash(i, 931) * 0.8; A(1 - q, () => R(tx + Math.cos(a) * q * 50, ty + Math.sin(a) * q * 50, 2, 2, '#e8f8ff')); }
+        if (Math.floor(t * 3) % 2) rotulo('MANGUEIRA TRINCOU', 150, 40, COR.alerta, 18);
+      }
+    }
+    if (p.fura && dt > 1.2) rotulo('O₂ ↑', 400, 40, COR.ok, 26);
+    if (p.apaga && kf > 0.5) rotulo('APAGOU', cx, 214, '#8a8fa4', 18);
+  },
+  teste(t, k, p, kf, c) {
+    // de lado: o Batata ajoelhado bate a lanterna na rocha. Fora do pulso: a areia responde e vem; no pulso: nada
+    const dt = t - c.plano_ini, pul = onda7(t, c.plano_ini), chao = 206;
+    R(0, 0, PW, PH, '#05040a');
+    g.fillStyle = '#1c1626'; g.beginPath(); g.ellipse(240, chao, 300, 190, 0, Math.PI, 0); g.fill();
+    for (let i = 0; i < 18; i++) { const x = 20 + i * 26, y = chao - 150 - Math.sin(i / 17 * Math.PI) * 30 + 40; const on = 0.2 + 0.8 * onda7(t, c.plano_ini + i * 0.02); circ(x, y, 6, '#164a38'); A(on, () => circ(x - 1, y - 1, 4, '#38e0bd')); brilho(x, y, 16, '#38e0bd', on * 0.3); }
+    R(0, chao, PW, PH - chao, '#120d18'); R(0, chao, PW, 2, '#3a3050');
+    const pulso = p.bate === 'pulso', q7 = ((dt % 7) + 7) % 7;
+    const tBate = pulso ? (q7 < 0.25 ? 1 : 0) : (kf > 0.28 && kf < 0.36 ? 1 : 0), bateu = pulso ? dt > 0.3 && q7 < 2.5 : kf > 0.3;
+    const mao = { x: 196, y: chao - 4 - (tBate ? 0 : 10 + Math.abs(Math.sin(t * 3)) * 6) };
+    colono(110, chao, t, { quem: 'vinny', esc: 2.0, pose: 'parado', fase: 1.2 });
+    const C = colono(170, chao, t, { quem: 'voce', esc: 2.0, pose: 'agacha', mao });
+    R(mao.x - 3, mao.y - 2, 10, 5, '#c9ced9'); brilho(mao.x + 8, mao.y, 10, '#fff4c2', 0.6);
+    if (bateu) {
+      const desde = pulso ? q7 : (kf - 0.3) * 8, cor = pulso ? '#38e0bd' : COR.alerta;
+      for (let j = 0; j < 3; j++) { const rr2 = (desde * 70 + j * 30) % 200; A(clamp(1 - rr2 / 200), () => { g.strokeStyle = cor; g.lineWidth = 2; g.beginPath(); g.ellipse(200, chao + 4, rr2, rr2 * 0.18, 0, 0, Math.PI * 2); g.stroke(); }); }
+    }
+    // o verme debaixo do chão: fora do pulso, vira e vem; no pulso, passa reto
+    const hx = pulso ? 300 + dt * 18 : (kf > 0.32 ? 470 - (kf - 0.32) * 380 : 470), dir = pulso ? -1 : 1;
+    const pts = []; for (let i = 0; i < 12; i++) pts.push({ x: hx + i * 10 * dir, y: chao + 10 - Math.sin(i / 11 * Math.PI) * 15 });
+    verme(pts, 9, t, { chao, cabeca: false, t7: c.plano_ini }); jorro(hx + 50 * dir, chao, 0.5, t, 3, 1.3);
+    painel(150, 18, 180, 22, '#07060f'); R(154, 24, 172 * (q7 / 7), 10, '#1e5a4a'); R(154 + 172 * 0.0, 22, 3, 14, '#38e0bd');
+    rotulo('PULSO · 7 s', 240, 54, '#5ef2d0', 13);
+    if (bateu) rotulo(pulso ? 'NO PULSO · NADA' : 'FORA DO PULSO · ELE VEM', 240, 220, pulso ? COR.ok : COR.alerta, 20);
+  },
+  passoPulso(t, k, p, kf, c) {
+    // de lado, no túnel: três passos curtos enquanto as bolsas estão acesas; parados no escuro. 'erra': o seu pé desce antes da luz
+    const dt = t - c.plano_ini, q7 = ((dt % 7) + 7) % 7, n = Math.floor(dt / 7), chao = 214;
+    const erro = p.erra && kf > 0.4, aceso = q7 < 2.2;
+    const tr = erro ? (hash(Math.floor(t * 24), 5) - 0.5) * 4 : 0;
+    g.save(); g.translate(tr, 0);
+    R(-10, 0, PW + 20, PH, '#04030a');
+    g.fillStyle = '#1a1424'; g.beginPath(); g.moveTo(-10, chao); g.quadraticCurveTo(240, -60, PW + 10, chao); g.fill();
+    for (let i = 0; i < 16; i++) { const x = 10 + i * 31, y = 70 + Math.abs(i - 7.5) * 7; const on = aceso ? 0.3 + 0.7 * onda7(t, c.plano_ini) : 0.06; circ(x, y, 7, '#164a38'); A(on, () => circ(x - 1, y - 1, 5, '#38e0bd')); brilho(x, y, 18, '#38e0bd', on * 0.35); }
+    R(-10, chao, PW + 20, PH - chao, '#0e0a14'); R(-10, chao, PW + 20, 2, '#3a3050');
+    const andou = (n * 2.2 + Math.min(q7, 2.2)) * 11, base = 90 + (andou % 160);
+    const pB = base + 70, pV = base;
+    seg({ x: pV + 6, y: chao - 30 }, { x: pB - 6, y: chao - 30 }, 1.6, '#eef0f8');
+    const CV = colono(pV, chao, t, { quem: 'vinny', esc: 2.1, pose: aceso ? 'anda' : 'parado', fase: 1.5 });
+    const CB = colono(pB, chao, t, { quem: 'voce', esc: 2.1, pose: aceso || erro ? 'anda' : 'parado' });
+    feixe(CB.lamp.x, CB.lamp.y, 0.15, 160, 0.16, 0.22); feixe(CV.lamp.x, CV.lamp.y, 0.15, 120, 0.16, 0.16);
+    if (erro) for (let j = 0; j < 3; j++) { const rr2 = ((t - c.plano_ini) * 90 + j * 40) % 240; A(clamp(1 - rr2 / 240), () => { g.strokeStyle = COR.alerta; g.lineWidth = 2; g.beginPath(); g.ellipse(pB + 8, chao + 3, rr2, rr2 * 0.16, 0, 0, Math.PI * 2); g.stroke(); }); }
+    g.restore();
+    painel(150, 18, 180, 22, '#07060f'); R(154, 24, 172 * Math.min(1, q7 / 7), 10, aceso ? '#2fbf95' : '#2a2438'); R(154, 22, 172 * 2.2 / 7, 2, '#38e0bd');
+    if (erro) { if (Math.floor(t * 4) % 2) rotulo('FORA DO PULSO!', 240, 60, COR.alerta, 26); }
+    else rotulo(aceso ? 'LUZ · 3 PASSOS' : 'ESCURO · PARADOS', 240, 60, aceso ? '#5ef2d0' : '#8a8fa4', 18);
+  },
+  sonar(t, k, p, kf, c) {
+    // o intercom pega um ping grave do sul: não bate no pulso de 7 s (os vermes); bate quando quer (máquina da colônia)
+    const dt = t - c.plano_ini;
+    R(0, 0, PW, PH, '#04060b');
+    const cx = 240, cy = 262;
+    for (let r = 40; r <= 240; r += 40) A(0.5, () => { g.strokeStyle = '#123040'; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, r, Math.PI, 0); g.stroke(); });
+    for (let a = 0; a <= 6; a++) A(0.4, () => seg({ x: cx, y: cy }, { x: cx + Math.cos(Math.PI + a * Math.PI / 6) * 240, y: cy + Math.sin(Math.PI + a * Math.PI / 6) * 240 }, 1, '#123040'));
+    const PINGS = [0.4, 3.1, 4.6, 8.9, 10.2, 13.8, 17.5, 19.1, 23.6, 26.0];
+    for (const pt of PINGS) { const d = ((dt % 28) + 28) % 28 - pt; if (d < 0 || d > 3.2) continue; const r = d * 80;
+      A(clamp(1 - d / 3.2), () => { g.strokeStyle = '#8fe6ff'; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy + 40, r, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); });
+      if (d < 0.4) brilho(cx, PH, 80, '#8fe6ff', 0.6); }
+    for (let i = 0; i < 6; i++) { const on = onda7(t + i * 0.0, c.plano_ini) ; A(0.2 + 0.6 * on, () => circ(120 + i * 48, 120, 3, '#38e0bd')); }
+    rotulo('PULSO DOS VERMES · SEMPRE 7 s', 240, 100, '#38e0bd', 12);
+    // o intercom: a linha do sinal
+    painel(40, 20, 400, 46, '#07060f');
+    for (let x = 0; x < 392; x += 2) { const d = ((dt % 28) + 28) % 28, perto = PINGS.some((pt) => Math.abs(d - pt - x / 392 * 0.6) < 0.25); const a = perto ? Math.sin(x * 0.4) * 16 : (hash(x, Math.floor(t * 20)) - 0.5) * 3; R(44 + x, 43 - Math.abs(a), 2, Math.abs(a) * 2 + 1, perto ? '#8fe6ff' : '#3a3352'); }
+    rotulo('PING · SUL · IRREGULAR', 240, 170, '#8fe6ff', 20);
+    if (p.mapa) { painel(352, 120, 112, 96, '#07060f'); seg({ x: 408, y: 136 }, { x: 400, y: 206 }, 2, '#3a3352'); circ(408, 140, 3, COR.ouro); rotulo('VOCÊS', 408, 128, COR.ouro, 9); for (let j = 0; j < 3; j++) A(0.6, () => R(396 - j, 180 + j * 8, 9 + j * 2, 2, '#8fe6ff')); rotulo('↓ SUL', 408, 212, '#8fe6ff', 10); }
+  },
+  paredeRiscos(t, k, p, kf, c) {
+    // riscos de lápis na rocha do túnel, em grupos de 7, iguais aos da sua manga. 77. O último ainda solta poeira
+    const dt = t - c.plano_ini, e = p.perto || p.ultimo ? 1.5 : 1;
+    R(0, 0, PW, PH, '#0c0912');
+    for (let i = 0; i < 260; i++) A(0.5, () => R(hash(i, 941) * PW, hash(i, 942) * PH, 2 + hash(i, 943) * 6, 1, i % 3 ? '#1c1626' : '#241c30'));
+    const lx = 240 + Math.sin(t * 0.6) * 30, ly = 130 + Math.cos(t * 0.5) * 12;
+    luz(() => { const gr = g.createRadialGradient(lx, ly, 10, lx, ly, 230); gr.addColorStop(0, 'rgba(255,244,200,0.22)'); gr.addColorStop(1, 'rgba(255,244,200,0)'); g.fillStyle = gr; g.fillRect(0, 0, PW, PH); });
+    g.save(); g.translate(240, 135); g.scale(e, e); g.translate(-240, -135);
+    if (p.ultimo) g.translate(-120, -28);
+    if (p.laco) { g.translate(240, 135); g.scale(1.6, 1.6); g.translate(-240, -135); g.translate(30, 25); }
+    const conta = p.conta ? Math.floor(clamp(kf * 1.25) * 11 + 0.0001) : 11;
+    for (let gi = 0; gi < 11; gi++) {
+      const linha = gi < 6 ? 0 : 1, col = linha ? gi - 6 : gi, x0 = 60 + col * 62 + (linha ? 31 : 0), y0 = 70 + linha * 86;
+      const real = gi < conta;
+      for (let j = 0; j < 7; j++) {
+        const a = j < 6 ? { x: x0 + j * 7 + hash(gi, j) * 2, y: y0 } : { x: x0 - 4, y: y0 + 34 }, b = j < 6 ? { x: a.x + 2, y: y0 + 54 + hash(j, gi) * 4 } : { x: x0 + 44, y: y0 + 14 };
+        seg(a, b, 2, real ? '#9a96a8' : '#4a4658');
+        if (j === 6) { g.strokeStyle = real ? '#9a96a8' : '#4a4658'; g.lineWidth = 2; g.beginPath(); g.arc(b.x + 3, b.y - 2, 3.5, 0, Math.PI * 2); g.stroke();
+          if (p.laco && gi === 2) A(0.6 + 0.4 * Math.sin(t * 5), () => { g.strokeStyle = COR.alerta; g.lineWidth = 1.5; g.beginPath(); g.arc(b.x + 3, b.y - 2, 12, 0, Math.PI * 2); g.stroke(); }); }
+        if (gi === 10 && j === 6 && p.ultimo) {
+          A(0.6 + 0.4 * Math.sin(t * 5), () => { g.strokeStyle = COR.alerta; g.lineWidth = 2; g.beginPath(); g.ellipse((a.x + b.x) / 2, (a.y + b.y) / 2, 32, 18, 0, 0, Math.PI * 2); g.stroke(); });
+          if (p.poeira) for (let i = 0; i < 16; i++) { const q = (dt * 0.8 + hash(i, 951)) % 1, u = hash(i, 952); A(1 - q, () => R(lerp(a.x, b.x, u), lerp(a.y, b.y, u) + q * 60, 1.5, 1.5, '#c9b8a8')); }
+        }
+      }
+      if (p.conta && gi < conta && gi === conta - 1) rotulo(String((gi + 1) * 7), x0 + 18, y0 - 12, COR.ouro, 14);
+    }
+    g.restore();
+    if (p.laco) rotulo('A SUA LETRA', 240, 64, COR.alerta, 28);
+    else if (!p.ultimo) rotulo(p.conta ? String(conta * 7) : '77', 420, 220, COR.ouro, p.conta ? 30 : 22);
+  },
+  queda(t, k, p, kf, c) {
+    // a queda de verdade, em 3 planos: 'funil' (corte de lado: a areia afunda num redemoinho e engole os dois),
+    // 'cai' (dentro do poço: as paredes passam subindo, os dois girando, o céu virando um ponto lá em cima),
+    // 'tranco' (o cabo enrosca numa pedra: tranco seco, quique, e os dois ficam pendurados de cabeça para baixo)
+    const dt = t - c.plano_ini, fase = p.fase || 'funil';
+    const corpo = (x, y, a, quem, f, esc = 1.9) => {   // colono girado em torno do meio do corpo; devolve a lanterna no mundo
+      let L = null; girado(x, y, a, () => { const C = colono(x, y + 15 * esc, t, { quem, esc, pose: 'cai', fase: f }); L = C.lamp; });
+      const dx = L.x - x, dy = L.y - y; return { x: x + dx * Math.cos(a) - dy * Math.sin(a), y: y + dx * Math.sin(a) + dy * Math.cos(a), a };
+    };
+    if (fase === 'funil') {
+      kf = p.ini != null ? lerp(p.ini, p.fim, kf) : kf;   // a fala do funil pode vir em dois pedaços: a animação continua
+      const gr = g.createLinearGradient(0, 0, 0, 110); gr.addColorStop(0, "#05040c"); gr.addColorStop(1, "#1a1220"); g.fillStyle = gr; g.fillRect(0, 0, PW, PH);
+      for (let i = 0; i < 120; i++) R(hash(i, 731) * PW, hash(i, 732) * 96, 1, 1, i % 9 ? '#8a8aa0' : '#ffffff');
+      const S = 104, cx = 240, ab = saida(clamp(kf / 0.55)), prof = 112 * ab, larg = 40 + 160 * ab;
+      const yS = (x) => S + prof * Math.pow(Math.max(0, 1 - Math.abs(x - cx) / larg), 1.15);
+      // camadas de areia por baixo
+      g.fillStyle = '#3a2418'; g.beginPath(); g.moveTo(0, PH); for (let x = 0; x <= PW; x += 4) g.lineTo(x, yS(x)); g.lineTo(PW, PH); g.fill();
+      for (let j = 1; j < 6; j++) { g.strokeStyle = j % 2 ? '#4a2e1e' : '#2e1c12'; g.lineWidth = 1; g.beginPath(); for (let x = 0; x <= PW; x += 4) { const y = yS(x) + j * 18; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+      R(0, S - 1, PW, 1, '#6a4430'); for (let x = 0; x <= PW; x += 4) R(x, yS(x) - 1, 4, 2, '#7a5238');
+      // o buraco no fundo do funil e a areia escorrendo para dentro dele
+      const bur = clamp((kf - 0.2) / 0.3); if (bur > 0) { g.fillStyle = '#000'; g.beginPath(); g.ellipse(cx, S + prof - 2, 22 * bur, 8 * bur, 0, 0, Math.PI * 2); g.fill(); }
+      for (let i = 0; i < 90; i++) {
+        const q = ((dt * (0.5 + hash(i, 741) * 0.6) + hash(i, 742)) % 1), lado = i % 2 ? 1 : -1, x = cx + lado * larg * (1 - q) * (0.2 + 0.8 * hash(i, 743));
+        if (ab < 0.05) continue; A(0.8 * ab, () => R(x, yS(x) - 2 - hash(i, 744) * 3, 2, 1, '#a57250'));
+      }
+      for (let i = 0; i < 30; i++) { const q = ((dt * 1.3 + hash(i, 745)) % 1); if (bur > 0) A(0.7 * (1 - q), () => R(cx - 14 + hash(i, 746) * 28, S + prof + q * 60, 1.5, 3, '#a57250')); }
+      // os dois escorregando pela rampa, cada vez mais tortos, até sumirem no buraco
+      const esc = clamp((kf - 0.15) / 0.65), some = clamp((kf - 0.72) / 0.28);
+      const pos = [['voce', 150, -1, 0], ['vinny', 330, 1, 1.3]].map(([quem, x0, l, f]) => {
+        const x = lerp(x0, cx + l * 8, esc * esc), y = yS(x) - 28 + some * some * 120, a = l * (esc * 0.9 + some * 2.4) + Math.sin(t * 6 + f) * 0.08 * esc;
+        return { quem, x, y, a, f };
+      });
+      const L = pos.map(P => corpo(P.x, P.y, P.a, P.quem, P.f));
+      cabo({ x: pos[0].x + 6, y: pos[0].y + 4 }, { x: pos[1].x - 6, y: pos[1].y + 4 }, 8 + 6 * Math.sin(t * 5));
+      L.forEach(l => feixe(l.x, l.y, l.a - Math.PI / 2 + 0.6, 140, 0.18, 0.22));
+      if (some > 0) { g.fillStyle = '#3a2418'; g.fillRect(0, S + prof + 6, PW, PH); }   // a areia da frente esconde o que já caiu
+      for (let i = 0; i < 40; i++) { const q = ((dt * 0.8 + hash(i, 747)) % 1); A(0.5 * (1 - q) * ab, () => R(cx + (hash(i, 748) - 0.5) * larg * 1.6, S - q * 50, 2, 2, '#8a6048')); }   // poeira subindo
+      return;
+    }
+    // dentro do poço: as paredes de rocha passam subindo (a câmera cai junto com eles)
+    const vel = fase === 'cai' ? 260 : 260 * Math.max(0, 1 - clamp(dt / 0.35)), sobe = fase === 'cai' ? dt * 260 : 260 * 0.175;
+    R(0, 0, PW, PH, '#020104');
+    const ceuR = fase === 'cai' ? Math.max(4, 60 / (1 + dt * 1.2)) : 4;
+    brilho(240, 10, ceuR * 2, '#4a3a6a', 0.5); A(0.9, () => { g.fillStyle = '#1a1430'; g.beginPath(); g.ellipse(240, 6, ceuR * 1.6, ceuR * 0.5, 0, 0, Math.PI * 2); g.fill(); });
+    for (const [x0, x1, sem] of [[0, 110, 751], [370, PW, 761]]) {
+      g.fillStyle = '#1c1220'; g.fillRect(x0, 0, x1 - x0, PH);
+      for (let i = 0; i < 60; i++) {
+        const y = ((hash(i, sem) * 600 - sobe) % 600 + 600) % 600 - 160, w = 8 + hash(i, sem + 1) * 40, x = x0 === 0 ? x1 - w * hash(i, sem + 2) - 4 : x0 + w * hash(i, sem + 2) * 0.5;
+        R(x, y, w, 3 + hash(i, sem + 3) * 4, i % 3 ? '#2c1e2a' : '#3a2632');
+        if (vel > 120) A(0.35, () => R(x, y + 4, w * 0.6, vel * 0.08, '#2a1c28'));   // borrão da velocidade
+      }
+      const borda = x0 === 0 ? x1 : x0; for (let y = 0; y < PH; y += 6) R(borda - 2 + Math.sin((y + sobe) * 0.09) * 3, y, 4, 6, '#3e2a36');
+    }
+    for (let i = 0; i < 70; i++) {   // a areia que cai junto, um pouco mais devagar que eles: na tela, sobe
+      const y = ((hash(i, 771) * 400 - dt * vel * 0.4) % 300 + 300) % 300 - 15; A(0.6, () => R(120 + hash(i, 772) * 240, y, 1.5, 2 + vel * 0.02, '#8a6048'));
+    }
+    if (fase === 'cai') {
+      const P = [['voce', 200, 0, 3.1], ['vinny', 285, 1.6, -2.4]].map(([quem, x0, f, w]) => ({ quem, f, x: x0 + Math.sin(t * 1.7 + f) * 18, y: 140 + Math.cos(t * 2.1 + f) * 14, a: t * w + f }));
+      const L = P.map(Q => corpo(Q.x, Q.y, Q.a, Q.quem, Q.f));
+      cabo({ x: P[0].x, y: P[0].y }, { x: P[1].x, y: P[1].y }, 14 * Math.sin(t * 7));
+      L.forEach(l => feixe(l.x, l.y, l.a - Math.PI / 2, 150, 0.16, 0.25));
+      for (let i = 0; i < 18; i++) { const y = ((hash(i, 781) * 300 - dt * 520) % 300 + 300) % 300; A(0.25, () => R(130 + hash(i, 782) * 220, y, 1, 18, '#cfc3e0')); }   // riscos de vento
+      return;
+    }
+    // tranco: a pedra sobe e para; o cabo engancha nela; quique amortecido; viram de cabeça para baixo e balançam
+    const pedraY = lerp(PH + 30, 78, saida(clamp(dt / 0.35)));
+    g.fillStyle = '#3a2632'; g.beginPath(); g.moveTo(104, pedraY - 16); g.lineTo(190, pedraY - 6); g.lineTo(210, pedraY + 4); g.lineTo(186, pedraY + 12); g.lineTo(104, pedraY + 22); g.fill(); R(104, pedraY - 16, 86, 3, "#5a3e4c"); R(150, pedraY + 4, 30, 2, "#24161e");
+    const gancho = { x: 198, y: pedraY + 2 }, preso = dt > 0.35, dq = Math.max(0, dt - 0.35);
+    const quique = preso ? Math.exp(-dq * 3.2) * Math.sin(dq * 16) * 22 : 0, vira = saida(clamp(dq / 0.8));
+    if (preso && dq < 0.25) { const tr = (hash(Math.floor(t * 30), 5) - 0.5) * 8 * (1 - dq / 0.25); g.translate(tr, tr * 0.6); }   // a tela treme no tranco
+    if (preso && dq < 0.5) for (let i = 0; i < 16; i++) { const a = hash(i, 791) * Math.PI * 2, r = 4 + dq * 60 * hash(i, 792); A(1 - dq * 2, () => R(gancho.x + Math.cos(a) * r, gancho.y + Math.sin(a) * r, 2, 2, '#8a6048')); }
+    const P = [['voce', 205, 0, 70], ['vinny', 285, 1.4, 80]].map(([quem, x0, f, comp]) => {
+      const bal = preso ? Math.sin(t * 1.4 + f) * 0.14 * (0.4 + 0.6 * vira) : 0;
+      const x = preso ? gancho.x + Math.sin(bal + (x0 - 240) * 0.006) * comp + (x0 - gancho.x) * 0.15 : x0, y = preso ? gancho.y + comp + quique : 150;
+      return { quem, f, x, y, a: preso ? lerp(t * 2.6 + f, Math.PI, vira) + bal : t * 2.6 + f };
+    });
+    const L = P.map(Q => corpo(Q.x, Q.y, Q.a, Q.quem, Q.f));
+    if (preso) P.forEach(Q => cabo(gancho, { x: Q.x, y: Q.y - 16 * Math.cos(Q.a) }, 0));
+    else cabo({ x: P[0].x, y: P[0].y }, { x: P[1].x, y: P[1].y }, 10 * Math.sin(t * 7));
+    L.forEach(l => feixe(l.x, l.y, l.a - Math.PI / 2, 150, 0.16, 0.25));
+    if (preso && dq < 0.6) rotulo('TRANCO!', 300, 60, '#ffd166', 22);
+  },
   pergunta(t, k, p, kf, c) {
     const fimFala = c.palavras.length ? c.palavras[c.palavras.length - 1].f : c.inicio + 3;
     let mostra = clamp((t - fimFala + 0.3) / 0.6), mostraA = mostra, mostraB = mostra;
@@ -2832,6 +3162,18 @@ const FOCOS = {
   trajeVazio_buraco: { geral: [240, 150, 1], fundo: [250, 214, 2.0, 'fundo', 'luz', 'verde', 'pisca', 'sete'], buraco: [250, 200, 1.5, 'buraco', 'onde'] },
   trajeVazio: { geral: [240, 135, 1], visor: [212, 82, 2.0, 'visor', 'ninguém', 'escuro', 'dentro', 'vazio'], nome: [227, 128, 2.2, 'peito', 'faixa', 'nome', 'verde', 'vinny'],
     pulso: [330, 124, 2.3, 'pulso', 'relógio', 'hora', 'duas', 'parado'] },
+  // Parte 7
+  manga: { geral: [240, 135, 1], riscos: [290, 140, 1.6, 'risco', 'riscos', 'lápis', 'manga', 'conta', 'número'], luva: [400, 150, 1.8, 'luva', 'frio', 'escorrega'] },
+  toca: { geral: [240, 135, 1], fundo: [240, 118, 1.8, 'fundo', 'longe', 'vem', 'tremor', 'treme', 'acorda', 'parede', 'passo', 'alguma'], voces: [240, 200, 1.5, 'vocês', 'cabo', 'pendurados', 'lanterna'] },
+  toca_divide: { geral: [240, 130, 1], norte: [200, 128, 1.6, 'norte', 'esquerda', 'bolsas', 'ninho', 'pulsos', 'riscos'], sul: [280, 128, 1.6, 'sul', 'direita', 'ping', 'colônia', 'casa', 'superfície'] },
+  toca_passo: { geral: [240, 165, 1.1], sombra: [240, 196, 1.7, 'passo', 'alguma', 'tremor', 'vinte', 'atrás', 'perto', 'outro', 'parados'] },
+  queda: { geral: [240, 135, 1] },
+  toca_pendura: { geral: [240, 135, 1], voces: [240, 100, 1.5, 'cabo', 'pendurados', 'cabeça'] },
+  bolsa: { geral: [240, 135, 1], bolsa: [270, 128, 1.5, 'bolsa', 'verde', 'murcha', 'apaga', 'pulsar'], agulha: [180, 150, 1.6, 'agulha', 'mangueira', 'enfia', 'ponteiro'] },
+  teste: { geral: [240, 135, 1], mao: [200, 190, 1.8, 'lanterna', 'bate', 'rocha', 'batida'], verme: [360, 200, 1.6, 'tremor', 'responde', 'vem', 'reto', 'passa'] },
+  passoPulso: { geral: [240, 135, 1], pes: [230, 200, 1.6, 'passo', 'passos', 'pé', 'desce'], luz: [240, 80, 1.5, 'luz', 'bolsas', 'acesas'] },
+  sonar: { geral: [240, 135, 1], ping: [240, 200, 1.5, 'ping', 'sul', 'grave', 'sonar', 'máquina'], linha: [240, 44, 1.8, 'intercom', 'som'] },
+  paredeRiscos: { geral: [240, 135, 1], riscos: [240, 120, 1.4, 'riscos', 'grupos', 'conta', 'sete', 'setenta'] },
 };
 const FOCO_PADRAO = { geral: [240, 135, 1], esq: [165, 135, 1.6], dir: [315, 135, 1.6], centro: [240, 135, 2.0] };
 const TENSO = /^(urgent|tense|scared|breathless|shaky|panicked|alarmed|shouting|firm)/i;
@@ -3046,6 +3388,8 @@ const THUMBS = {
   },
 };
 function thumb(t, parte, frase) {
+  let sobe = 0, zoom = 1.16;   // "FRASE~300,1.4" = sobe o quadro 300 px e aproxima 1,4x (sujeito baixo no quadro)
+  if (frase.includes('~')) { const [f0, aj] = frase.split('~'); frase = f0; const [a1, a2] = aj.split(',').map(Number); sobe = a1 || 0; zoom = a2 || zoom; }
   if (frase.startsWith('@')) frase = frase.slice(1);   // "@FRASE" = thumb do quadro t, mesmo com arte própria
   else if (THUMBS[parte]) return THUMBS[parte](frase);
   const c = cenaEm(t);
@@ -3053,8 +3397,9 @@ function thumb(t, parte, frase) {
   POS = []; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
   (CENAS[c.cena] || CENAS.estatica)(t, k, c.p || {}, kf, c);
   ctx.fillStyle = COR.fundo; ctx.fillRect(0, 0, W, H);
-  ctx.drawImage(px, 0, 0, PW, PH, -W * 0.08, -H * 0.1, W * 1.16, H * 1.16);
-  CAM = { vx: PW * 0.08 / 1.16, vy: PH * 0.1 / 1.16, vw: PW / 1.16, vh: PH / 1.16 };
+  const ox = -W * (zoom - 1) / 2, oy = -H * (zoom - 1) / 2 - sobe;
+  ctx.drawImage(px, 0, 0, PW, PH, ox, oy, W * zoom, H * zoom);
+  CAM = { vx: -ox / W * PW / zoom, vy: -oy / H * PH / zoom, vw: PW / zoom, vh: PH / zoom };
   const vg = ctx.createRadialGradient(W * 0.62, H * 0.6, H * 0.2, W / 2, H / 2, H);
   vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.75)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = COR.ouro; ctx.fillRect(60, 60, 470, 130); ctx.fillStyle = '#05040a'; ctx.fillRect(72, 72, 446, 106);

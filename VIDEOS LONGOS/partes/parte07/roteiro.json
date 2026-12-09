@@ -1,0 +1,1225 @@
+{
+ "parte": 7,
+ "titulo": "Pisa no pulso",
+ "voce": "Batata",
+ "parceiro": "VinnY",
+ "_leia": "Escolha do público na Parte 6 (comentário do YouTube, 7/12): CORRER 1 x 0 ABRIR (@batata_fofo75 'Corre para o escuro'; a teoria do paradoxo dele NÃO entra, o dono tirou na Parte 6). Você é o Batata (parte ímpar): faixa laranja; o VinnY é o verde. Ninguém tira o traje. Blueprint aprovado pelo dono em 9/12 com o cruzamento do sonar da torre de vigia (ep. 16 dos Shorts). Cenas com '_nova' em p ainda não existem no longo.js: são desenhadas depois do roteiro aprovado (manga, toca, bolsa, teste, passoPulso, sonar, paredeRiscos; fatos corrida_ar, algas, mangueira, insight).",
+ "ritmo": "tenso",
+ "estabilidade": 0.0,
+ "voz_motor": "gemini",
+ "velocidade": 1.0,
+ "tempo_mult": 1.0,
+ "pausa_mult": 1.0,
+ "alonga_pausas": 1.3,
+ "emocao_colonos": false,
+ "mix_limpo": true,
+ "alien": true,
+ "sem_esticar": true,
+ "estilo_colonos": "tense, low voice",
+ "campos": {
+  "relogio_motivo": "O pulso de 7 s: cada risco na manga do Batata é um pulso. 9 minutos de ar = 77 riscos. O relógio do HUD e o contador à mão andam juntos até o contador ficar mais confiável que o HUD",
+  "plantado": "O lápis do caderno e o primeiro risco na manga (volta no fim: a parede do túnel tem riscos iguais, feitos antes deles). A baliza 4·1·7 deixada para trás. O 21º tremor do gancho",
+  "anomalia": "A areia atrás de vocês faz um tremor a mais do que os seus passos. Alguém (ou alguma coisa) anda no compasso de vocês",
+  "fatos_reais": [
+   "A sonda InSight registrou mais de 1.300 martemotos ouvindo o chão: em Marte, o chão leva vibração melhor que o ar fino leva som",
+   "Correndo, o corpo gasta várias vezes mais oxigênio que parado; ar acabando = andar devagar, não correr",
+   "As bolsas de ar das algas gigantes da Terra (pneumatocistos) guardam gás que a própria alga produz, com oxigênio dentro",
+   "Com o frio extremo, borracha e plástico endurecem e racham: mangueira e vedação são o ponto fraco de um traje"
+  ],
+  "loops": [
+   "Quem estava dentro da barraca, e por que a sombra parou no zíper quando vocês correram",
+   "Quem programou a baliza para piscar 4·1·7, se o pulso é a voz dos vermes",
+   "Os riscos na parede do túnel, contados em pulsos como os do Batata: quem contou antes, e o último risco está fresco",
+   "O 21º tremor: o que anda no compasso de vocês",
+   "A frase cortada da Vega: 'o segundo sinal do norte não é...'"
+  ],
+  "cruzamento": "Aprovado pelo dono (9/12): no túnel, o intercom pega o ping grave do sonar da torre de vigia que a colônia ergueu no ep. 16 dos Shorts. Sem voz, só o ping. Primeiro sinal de casa desde a Parte 1",
+  "twist": "Pisar no pulso funciona, mas o compasso que os protegia não é só dos vermes: a parede do túnel tem 77 riscos em grupos de 7, iguais aos do Batata, e o último ainda solta poeira. E o 21º tremor do começo volta, agora dentro do túnel, andando no pulso, atrás de vocês",
+  "pergunta": "Vocês seguem o ping para o sul, rumo à colônia, pisando no pulso com o ar contado... ou descem para o norte, de onde vêm os riscos e o pulso de todos os vermes?",
+  "referencias": "Técnicas (não histórias): Tremors (a regra da vibração vira jogo), A Quiet Place (sobreviver é obedecer à regra do som), Alien (o túnel úmido e vivo). Do estudo de tensão: gancho paradoxal, contador à mão, alívio com custo, regra por teste, dilema assimétrico",
+  "tensao": {
+   "alvo_min": 11,
+   "conexao_serie": "Avança o mistério 2 (o tique) e o 4 (os pulsos 4·1·7): o pulso de 7 s é a 'voz' dos vermes. Abre o fio de quem já passou pelos túneis contando pulsos. A barraca da primeira noite fica para trás, aberta como mistério",
+   "gancho_paradoxo": "Sol quinze, uma e cinquenta e oito. Você está caindo: a areia afunda num funil e engole os dois, presos pelo cabo, para dentro de um túnel de verme.",
+   "contador": {
+    "objeto": "Riscos de lápis na manga do traje, um a cada pulso de 7 s (o Batata conta; o VinnY confere pelo vasinho que pisca junto)",
+    "mede": "O ar que sobra (77 riscos = 9 min) e, entre um pulso e outro, se o chão treme fora do compasso (verme perto)",
+    "palavras": [
+     "risco",
+     "riscos",
+     "pulso"
+    ]
+   },
+   "alivios": [
+    {
+     "vitoria": "Fugindo para o escuro, o chão cede e vocês escorregam para um túnel de verme. Lá dentro, bolsas verdes nas paredes, como as bexigas das algas: o Batata fura uma com a agulha da mangueira e o ponteiro do ar sobe (de 0 H 04 para 0 H 40)",
+     "custo": "Cada bolsa furada apaga a luz dela e tira aquele pedaço do túnel do compasso: ao longe, a parede começa a tremer fora do pulso. Vocês acordaram o túnel. E a mangueira dividida trinca no frio: agora só um traje enche de cada vez"
+    },
+    {
+     "vitoria": "Pisando só na batida do pulso, o verme que vinha atrás passa direto por cima e some",
+     "custo": "Andar no pulso é devagar: um passo a cada 7 s. O ar que sobrava para 3 km agora dá para 1. E quem erra o passo chama todos"
+    }
+   ],
+   "regra_do_mundo": {
+    "teste": "O Batata bate a lanterna na rocha duas vezes: uma fora do pulso (a areia responde na hora, vindo) e outra exatamente na batida de 7 s (nada se mexe)",
+    "descoberta": "Os vermes não sentem o que treme junto com o pulso deles: o compasso de 7 s é a voz deles, e o que bate no ritmo some no meio dela. Pisar no pulso é ficar invisível",
+    "escala": "Se o pulso é a voz deles, então o tique da primeira noite, as luzes do lago, os veios do tubo e a baliza 4·1·7 são a mesma conversa. Não é um verme: é a planície inteira falando. E alguém ensinou uma baliza a falar essa língua"
+   },
+   "dilema": {
+    "a": {
+     "acao": "Seguir o ping para o sul e avisar a colônia",
+     "perda": "SUL: seguir o ping e avisar a colônia que a torre está chamando os vermes. Mas os vermes vão no mesmo caminho, atrás do ping"
+    },
+    "b": {
+     "acao": "Descer para o norte, atrás de quem escreve com a letra do Batata",
+     "risco": "NORTE: descer atrás de quem deixou 77 riscos com a letra do Batata (o lacinho) e o último ainda soltando poeira. É o ninho: cada furo acorda mais um"
+    }
+   }
+  }
+ },
+ "checklist": {},
+ "blocos": [
+  {
+   "id": "gancho",
+   "nome": "CAINDO",
+   "falas": [
+    {
+     "t": "[panicked] Sol quinze. [short pause] Uma e cinquenta e oito. [pause] Você está caindo.",
+     "c": "queda",
+     "p": {
+      "fase": "funil",
+      "ini": 0,
+      "fim": 0.35
+     },
+     "r": "SOL 15 · 01:58",
+     "h": {
+      "o2": "0 H 09",
+      "temp": -80,
+      "sinal": 0
+     },
+     "pausa": 0.2,
+     "sons": [
+      {
+       "s": "ronco",
+       "de": "inicio",
+       "t": 0.0,
+       "vol": 0.9
+      }
+     ]
+    },
+    {
+     "t": "[panicked] A areia afundou num funil debaixo dos seus pés. [short pause] Vocês escorregam juntos, ligados pelo cabo.",
+     "c": "queda",
+     "p": {
+      "fase": "funil",
+      "ini": 0.35,
+      "fim": 1
+     }
+    },
+    {
+     "t": "[panicked] E despencam no escuro.",
+     "c": "queda",
+     "p": {
+      "fase": "cai"
+     },
+     "sons": [
+      {
+       "s": "ronco",
+       "de": "inicio",
+       "t": 0.0,
+       "vol": 0.8
+      }
+     ]
+    },
+    {
+     "t": "[screaming] VinnY!",
+     "c": "queda",
+     "p": {
+      "fase": "cai"
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[breathless] O cabo engancha numa pedra. [pause] Um tranco seco.",
+     "c": "queda",
+     "p": {
+      "fase": "tranco"
+     },
+     "sons": [
+      {
+       "s": "batida",
+       "de": "inicio",
+       "t": 0.3,
+       "vol": 1.0
+      }
+     ],
+     "revela": true
+    },
+    {
+     "t": "[breathless] Vocês ficam pendurados, de cabeça para baixo, [short pause] dentro de um túnel redondo e liso. [pause] Cavado por alguma coisa do tamanho de um verme.",
+     "c": "toca",
+     "p": {
+      "_nova": true,
+      "pendura": true
+     }
+    },
+    {
+     "t": "[tense] Dois minutos antes, vocês corriam da barraca para o escuro. [pause] Você contou vinte passos. [short pause] A areia atrás de vocês tremeu vinte e uma vezes.",
+     "c": "chao",
+     "p": {
+      "tic": true
+     },
+     "sons": [
+      {
+       "s": "tic",
+       "de": "fim",
+       "t": 0.3,
+       "vol": 0.8
+      }
+     ]
+    },
+    {
+     "t": "[panicked whisper] Batata... [short pause] quanto ar a gente tem?",
+     "c": "toca",
+     "p": {
+      "_nova": true,
+      "pendura": true
+     },
+     "voz": "vinny",
+     "intercom": true
+    }
+   ]
+  },
+  {
+   "id": "contador",
+   "nome": "SETENTA E SETE RISCOS",
+   "falas": [
+    {
+     "t": "[tense] Nove minutos. [pause] Só que o relógio do traje mente desde o traje vazio. [short pause] Então você conta do seu jeito.",
+     "c": "item",
+     "p": {
+      "item": "cilindro",
+      "n": 2,
+      "rotulo": "9 MIN"
+     }
+    },
+    {
+     "t": "[tense] Você tira o lápis do caderno. [pause] E faz um risco na manga do traje.",
+     "c": "manga",
+     "p": {
+      "_nova": true,
+      "riscos": 1,
+      "limite": 77
+     },
+     "sons": [
+      {
+       "s": "clique",
+       "de": "fim",
+       "t": 0.2,
+       "vol": 0.5
+      }
+     ]
+    },
+    {
+     "t": "[tense] Cada risco é um pulso de sete segundos, VinnY. [pause] Nove minutos são setenta e sete riscos. [short pause] Quando eu chegar no setenta e sete, acabou o ar.",
+     "c": "manga",
+     "p": {
+      "_nova": true,
+      "riscos": 2,
+      "limite": 77
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[quietly] No sétimo risco de cada grupo, você faz um lacinho na ponta. [pause] Mania de escola. [short pause] Só você faz assim.",
+     "c": "manga",
+     "p": {
+      "_nova": true,
+      "riscos": 7,
+      "limite": 77,
+      "laco": true
+     }
+    },
+    {
+     "t": "[tense] Vocês soltam a fivela e descem do cabo. [pause] O chão do túnel é liso. [short pause] E está quente.",
+     "c": "toca",
+     "p": {
+      "_nova": true
+     },
+     "h": {
+      "o2": "0 H 08"
+     }
+    },
+    {
+     "t": "[scared] A gente corre? [short pause] Procura a saída?",
+     "c": "dupla",
+     "p": {
+      "caverna": true,
+      "olhar": true
+     },
+     "voz": "vinny",
+     "intercom": true
+    },
+    {
+     "t": "[breathless] Correndo, a gente gasta o ar em três minutos.",
+     "c": "dupla",
+     "p": {
+      "caverna": true
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[calm] Correndo, o corpo gasta várias vezes mais oxigênio do que parado. [pause] Com o ar acabando, a regra é andar devagar. [short pause] Nunca correr.",
+     "c": "fato",
+     "p": {
+      "fato": "corrida_ar",
+      "_nova": true
+     }
+    },
+    {
+     "t": "[tense] Então vocês andam. [pause] Devagar. [short pause] Risco doze. Faltam sessenta e cinco.",
+     "c": "manga",
+     "p": {
+      "_nova": true,
+      "riscos": 12,
+      "limite": 77
+     },
+     "h": {
+      "o2": "0 H 07"
+     }
+    },
+    {
+     "t": "[uneasy] A semente do VinnY, no vasinho preso ao cinto, está torta. [pause] Apontando para a parede do túnel.",
+     "c": "semente",
+     "p": {
+      "aponta": true,
+      "caverna": true
+     }
+    },
+    {
+     "t": "[whispers] Ela só aponta assim quando tem luz, Batata. [pause] Tem luz dentro da pedra.",
+     "c": "semente",
+     "p": {
+      "aponta": true,
+      "caverna": true
+     },
+     "voz": "vinny",
+     "intercom": true
+    }
+   ]
+  },
+  {
+   "id": "bolsas",
+   "nome": "AS BOLSAS VERDES",
+   "falas": [
+    {
+     "t": "[tense] Risco trinta e quatro. [pause] Faltam quarenta e três. [short pause] Cinco minutos de ar.",
+     "c": "manga",
+     "p": {
+      "_nova": true,
+      "riscos": 34,
+      "limite": 77
+     },
+     "r": "SOL 15 · 02:02",
+     "h": {
+      "o2": "0 H 05"
+     }
+    },
+    {
+     "t": "[uneasy] A lanterna acende a parede do túnel. [short pause] E a parede está cheia de bolsas. [pause] Verdes. Do tamanho de uma cabeça.",
+     "c": "toca",
+     "p": {
+      "_nova": true,
+      "bolsas": true
+     },
+     "revela": true
+    },
+    {
+     "t": "[whispers] Elas acendem juntas. [pause] A cada sete segundos.",
+     "c": "toca",
+     "p": {
+      "_nova": true,
+      "bolsas": true,
+      "pulsa": true
+     },
+     "sons": [
+      {
+       "s": "pulso",
+       "de": "fim",
+       "t": 0.2,
+       "vol": 0.6
+      }
+     ]
+    },
+    {
+     "t": "[quietly] Igual aos fios do jardim, lá no tubo de lava. [short pause] Os fios que faziam ar.",
+     "c": "dupla",
+     "p": {
+      "caverna": true
+     },
+     "voz": "vinny",
+     "intercom": true
+    },
+    {
+     "t": "[calm] Na Terra, as algas gigantes do mar têm bolsas de ar que boiam. [pause] O gás de dentro é feito pela própria alga. [short pause] E tem oxigênio.",
+     "c": "fato",
+     "p": {
+      "fato": "algas",
+      "_nova": true
+     }
+    },
+    {
+     "t": "[tense] Você é cientista. [pause] Sabe que é uma aposta. [short pause] Só que com quatro minutos de ar, toda aposta é boa.",
+     "c": "item",
+     "p": {
+      "item": "cilindro",
+      "n": 1,
+      "rotulo": "0 H 04"
+     },
+     "h": {
+      "o2": "0 H 04"
+     }
+    },
+    {
+     "t": "[tense] Você solta a mangueira de recarga do cinto. [pause] Na ponta, a agulha de encher pneu do rover.",
+     "c": "bolsa",
+     "p": {
+      "_nova": true,
+      "agulha": true
+     }
+    },
+    {
+     "t": "[whispers] E enfia a agulha na bolsa mais perto.",
+     "c": "bolsa",
+     "p": {
+      "_nova": true,
+      "fura": true
+     },
+     "sons": [
+      {
+       "s": "clique",
+       "de": "fim",
+       "t": 0.1,
+       "vol": 0.6
+      }
+     ],
+     "revela": true
+    },
+    {
+     "t": "[tense] A bolsa murcha devagar. [pause] E o ponteiro do seu ar treme. [short pause] Sobe. [pause] Sobe mais.",
+     "c": "recarga",
+     "p": {
+      "de": 4,
+      "ate": 22
+     },
+     "h": {
+      "o2": "0 H 22"
+     }
+    },
+    {
+     "t": "[breathless, relieved] Oxigênio, VinnY. [short pause] É oxigênio de verdade.",
+     "c": "dupla",
+     "p": {
+      "caverna": true,
+      "risoVoce": true
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[tense] Só que a bolsa furada apaga. [pause] E aquele pedaço de parede para de pulsar.",
+     "c": "bolsa",
+     "p": {
+      "_nova": true,
+      "apaga": true
+     }
+    },
+    {
+     "t": "[uneasy] Lá no fundo do túnel, a parede começa a tremer. [short pause] Fora do compasso. [pause] Como quem acorda.",
+     "c": "toca",
+     "p": {
+      "_nova": true,
+      "bolsas": true,
+      "treme": true
+     },
+     "sons": [
+      {
+       "s": "ronco",
+       "de": "inicio",
+       "t": 0.4,
+       "vol": 0.5
+      }
+     ]
+    },
+    {
+     "t": "[tense] Mais duas bolsas. [short pause] Depressa. [pause] O ar sobe para quarenta minutos.",
+     "c": "recarga",
+     "p": {
+      "ambos": true,
+      "de": 22,
+      "ate": 40
+     },
+     "h": {
+      "o2": "0 H 40"
+     }
+    },
+    {
+     "t": "[scared] Na terceira, a mangueira estala. [pause] O plástico endureceu no frio e trincou bem na divisão.",
+     "c": "bolsa",
+     "p": {
+      "_nova": true,
+      "trinca": true
+     },
+     "sons": [
+      {
+       "s": "fita",
+       "de": "fim",
+       "t": 0.1,
+       "vol": 0.7
+      }
+     ]
+    },
+    {
+     "t": "[calm] A oitenta abaixo de zero, borracha e plástico ficam duros como vidro. [pause] Mangueira e vedação são sempre o primeiro ponto a quebrar num traje.",
+     "c": "fato",
+     "p": {
+      "fato": "mangueira",
+      "_nova": true
+     }
+    },
+    {
+     "t": "[tense] Agora a mangueira só enche um traje de cada vez. [pause] E cada bolsa que vocês furam acorda mais um pedaço do túnel.",
+     "c": "toca",
+     "p": {
+      "_nova": true,
+      "bolsas": true,
+      "treme": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "teste",
+   "nome": "O TESTE DA LANTERNA",
+   "falas": [
+    {
+     "t": "[whispers] O tremor vem vindo pelo túnel. [pause] Na direção de vocês.",
+     "c": "toca",
+     "p": {
+      "_nova": true,
+      "treme": true,
+      "vem": true
+     },
+     "r": "SOL 15 · 02:05",
+     "h": {
+      "o2": "0 H 38"
+     },
+     "sons": [
+      {
+       "s": "ronco",
+       "de": "inicio",
+       "t": 0.2,
+       "vol": 0.8
+      }
+     ]
+    },
+    {
+     "t": "[panicked whisper] Corre, Batata?",
+     "c": "dupla",
+     "p": {
+      "caverna": true,
+      "olhar": true
+     },
+     "voz": "vinny",
+     "intercom": true
+    },
+    {
+     "t": "[whispers] Não. [short pause] Correr chama. [pause] Espera.",
+     "c": "dupla",
+     "p": {
+      "caverna": true
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[tense] Você conta os riscos de cabeça. [pause] As bolsas, o tique, tudo nesse túnel bate no mesmo compasso. [short pause] Menos o que vem caçando vocês.",
+     "c": "manga",
+     "p": {
+      "_nova": true,
+      "riscos": 60
+     }
+    },
+    {
+     "t": "[tense] Então você faz um teste. [pause] Bate a lanterna na rocha. [short pause] Fora do pulso.",
+     "c": "teste",
+     "p": {
+      "_nova": true,
+      "bate": "fora"
+     },
+     "sons": [
+      {
+       "s": "metal",
+       "de": "fim",
+       "t": 0.1,
+       "vol": 0.8
+      }
+     ]
+    },
+    {
+     "t": "[scared] O tremor responde na hora. [pause] Vira e vem. [short pause] Mais rápido.",
+     "c": "toca",
+     "p": {
+      "_nova": true,
+      "treme": true,
+      "vem": true
+     },
+     "sons": [
+      {
+       "s": "ronco",
+       "de": "inicio",
+       "t": 0.0,
+       "vol": 1.0
+      }
+     ],
+     "revela": true
+    },
+    {
+     "t": "[tense] Você espera a próxima batida das bolsas. [long pause] E bate a lanterna junto com ela. [short pause] No pulso.",
+     "c": "teste",
+     "p": {
+      "_nova": true,
+      "bate": "pulso"
+     },
+     "sons": [
+      {
+       "s": "metal",
+       "de": "fim",
+       "t": 0.0,
+       "vol": 0.8
+      },
+      {
+       "s": "pulso",
+       "de": "fim",
+       "t": 0.0,
+       "vol": 0.6
+      }
+     ]
+    },
+    {
+     "t": "[whispers] Nada. [pause] O tremor passa reto. [long pause] Como se a batida tivesse sumido no meio da voz dele.",
+     "c": "toca",
+     "p": {
+      "_nova": true,
+      "treme": true
+     },
+     "pausa": 0.8
+    },
+    {
+     "t": "[calm] A sonda InSight passou quatro anos em Marte ouvindo o chão. [pause] Registrou mais de mil e trezentos tremores. [short pause] No ar fino de lá, o som morre rápido. Pelo chão, ele viaja longe.",
+     "c": "fato",
+     "p": {
+      "fato": "insight",
+      "_nova": true
+     }
+    },
+    {
+     "t": "[whispers] VinnY. [pause] Eles não sentem o que treme junto com o pulso. [short pause] O pulso é a voz deles.",
+     "c": "dupla",
+     "p": {
+      "caverna": true,
+      "mede": true
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[whispers] Se a gente pisar só na batida, [pause] a gente some.",
+     "c": "dupla",
+     "p": {
+      "caverna": true
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[tense] Por isso vocês andam assim. [pause] Três passos curtos enquanto as bolsas estão acesas. [short pause] Depois, parados. [pause] Até a próxima luz.",
+     "c": "passoPulso",
+     "p": {
+      "_nova": true
+     },
+     "sons": [
+      {
+       "s": "pulso",
+       "de": "fim",
+       "t": 0.1,
+       "vol": 0.6
+      }
+     ]
+    },
+    {
+     "t": "[whispers] O verme passa por cima de vocês, dentro da rocha. [long pause] E vai embora.",
+     "c": "verme",
+     "p": {
+      "fase": "dorso",
+      "afunda": true
+     },
+     "sons": [
+      {
+       "s": "ronco",
+       "de": "inicio",
+       "t": 0.2,
+       "vol": 0.7
+      }
+     ],
+     "revela": true
+    },
+    {
+     "t": "[tense] Só que andar só com a luz acesa é devagar demais. [pause] Trinta e seis minutos de ar, nesse passo, dão para setecentos metros.",
+     "c": "item",
+     "p": {
+      "item": "cilindro",
+      "n": 2,
+      "rotulo": "700 M"
+     },
+     "h": {
+      "o2": "0 H 36"
+     }
+    },
+    {
+     "t": "[nervous laugh, whispering] Ótimo. [short pause] A gente virou dois metrônomos.",
+     "c": "dupla",
+     "p": {
+      "caverna": true,
+      "riso": true
+     },
+     "voz": "vinny",
+     "intercom": true
+    }
+   ]
+  },
+  {
+   "id": "ping",
+   "nome": "O PING DO SUL",
+   "falas": [
+    {
+     "t": "[uneasy] Risco noventa e quatro. [pause] No intercom, um som novo.",
+     "c": "manga",
+     "p": {
+      "_nova": true,
+      "riscos": 94
+     },
+     "r": "SOL 15 · 02:09",
+     "h": {
+      "o2": "0 H 34",
+      "sinal": 1
+     }
+    },
+    {
+     "t": "[whispers] Grave. Comprido. [pause] Vindo do sul.",
+     "c": "sonar",
+     "p": {
+      "_nova": true
+     },
+     "sons": [
+      {
+       "s": "bipe",
+       "de": "fim",
+       "t": 0.2,
+       "vol": 0.5
+      }
+     ]
+    },
+    {
+     "t": "[tense] Não é o pulso dos vermes. [pause] Ele não bate a cada sete segundos. [short pause] Bate quando quer.",
+     "c": "sonar",
+     "p": {
+      "_nova": true,
+      "onda": true
+     },
+     "sons": [
+      {
+       "s": "bipe",
+       "de": "fim",
+       "t": 0.3,
+       "vol": 0.5
+      }
+     ]
+    },
+    {
+     "t": "[quietly] Isso é máquina, Batata. [short pause] Coisa nossa.",
+     "c": "dupla",
+     "p": {
+      "caverna": true
+     },
+     "voz": "vinny",
+     "intercom": true
+    },
+    {
+     "t": "[calm] Você conhece esse som dos manuais da colônia. [pause] É um sonar. [short pause] Alguém está ouvindo o chão, lá no sul. [pause] Procurando o que anda debaixo dele.",
+     "c": "sonar",
+     "p": {
+      "_nova": true,
+      "onda": true,
+      "mapa": true
+     }
+    },
+    {
+     "t": "[tense] Desde a primeira noite, o rádio da base ficou mudo. [pause] E agora a colônia aparece. [short pause] Sem voz. Só um ping.",
+     "c": "radio",
+     "h": {
+      "sinal": 1
+     }
+    },
+    {
+     "t": "[whispers] Eles construíram alguma coisa, VinnY. [pause] Alguma coisa que escuta.",
+     "c": "dupla",
+     "p": {
+      "caverna": true,
+      "sorri": true
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[tense] Só que o ping não bate no pulso. [pause] E toda vez que ele passa, [short pause] a parede do túnel treme um pouco. [pause] Como quem vira a cabeça.",
+     "c": "toca",
+     "p": {
+      "_nova": true,
+      "treme": true
+     },
+     "sons": [
+      {
+       "s": "bipe",
+       "de": "inicio",
+       "t": 0.1,
+       "vol": 0.4
+      },
+      {
+       "s": "ronco",
+       "de": "fim",
+       "t": 0.2,
+       "vol": 0.4
+      }
+     ]
+    },
+    {
+     "t": "[tense] Os tremores começam a andar. [pause] Todos para o mesmo lado. [long pause] Para o sul.",
+     "c": "toca",
+     "p": {
+      "_nova": true,
+      "treme": true,
+      "vem": true
+     },
+     "sons": [
+      {
+       "s": "ronco",
+       "de": "inicio",
+       "t": 0.0,
+       "vol": 0.8
+      }
+     ],
+     "revela": true
+    },
+    {
+     "t": "[whispers] O sonar da colônia está ouvindo os vermes. [pause] E os vermes estão ouvindo o sonar. [long pause] A torre está chamando eles para casa.",
+     "c": "mapa",
+     "p": {
+      "pegadasNorte": true,
+      "_nova_vermes": true
+     },
+     "sons": [
+      {
+       "s": "bipe",
+       "de": "fim",
+       "t": 0.2,
+       "vol": 0.5
+      }
+     ]
+    },
+    {
+     "t": "[whispers] E ninguém lá sabe disso, VinnY. [pause] Só a gente.",
+     "c": "dupla",
+     "p": {
+      "caverna": true,
+      "olhar": true
+     },
+     "voz": "batata",
+     "intercom": true
+    }
+   ]
+  },
+  {
+   "id": "erro",
+   "nome": "O RISCO QUE FALTOU",
+   "falas": [
+    {
+     "t": "[tense] Luz, três passos. Escuro, parados. [pause] Risco cento e vinte. Cento e vinte e um.",
+     "c": "passoPulso",
+     "p": {
+      "_nova": true
+     },
+     "r": "SOL 15 · 02:12",
+     "h": {
+      "o2": "0 H 31"
+     }
+    },
+    {
+     "t": "[tense] O frio entra pelas luvas. [pause] O lápis escorrega. [short pause] E você perde a conta.",
+     "c": "manga",
+     "p": {
+      "_nova": true,
+      "riscos": 121,
+      "borrado": true
+     }
+    },
+    {
+     "t": "[scared] Cento e vinte e um ou cento e vinte e dois? [pause] Se o número está errado, o pulso também está.",
+     "c": "manga",
+     "p": {
+      "_nova": true,
+      "riscos": 121,
+      "duvida": true
+     }
+    },
+    {
+     "t": "[panicked] O seu pé desce. [long pause] Meio segundo antes da luz.",
+     "c": "passoPulso",
+     "p": {
+      "_nova": true,
+      "erra": true
+     },
+     "sons": [
+      {
+       "s": "batida",
+       "de": "fim",
+       "t": 0.0,
+       "vol": 0.7
+      }
+     ],
+     "revela": true
+    },
+    {
+     "t": "[urgent] O túnel inteiro responde. [pause] Na frente, atrás, em cima. [short pause] Tremores fora do compasso, vindo de todos os lados.",
+     "c": "toca",
+     "p": {
+      "_nova": true,
+      "treme": true,
+      "vem": true
+     },
+     "sons": [
+      {
+       "s": "ronco",
+       "de": "inicio",
+       "t": 0.0,
+       "vol": 1.0
+      }
+     ]
+    },
+    {
+     "t": "[panicked whisper] Para! [short pause] Não mexe nada!",
+     "c": "dupla",
+     "p": {
+      "caverna": true,
+      "olhar": true
+     },
+     "voz": "vinny",
+     "intercom": true
+    },
+    {
+     "t": "[tense] Vocês ficam de joelhos, parados. [pause] Um pulso. Dois. Três. [short pause] O ar escorrendo no ponteiro.",
+     "c": "ligados",
+     "p": {
+      "alerta": true
+     },
+     "h": {
+      "o2": "0 H 29"
+     }
+    },
+    {
+     "t": "[whispers] O VinnY põe a mão na sua manga. [pause] A semente dele acende junto com as bolsas, numa folha só. [short pause] Ele conta por ela.",
+     "c": "semente",
+     "p": {
+      "caverna": true,
+      "broto": true
+     }
+    },
+    {
+     "t": "[whispers] Agora, Batata. [pause] Passo.",
+     "c": "dupla",
+     "p": {
+      "caverna": true
+     },
+     "voz": "vinny",
+     "intercom": true
+    },
+    {
+     "t": "[tense] Vocês voltam para o compasso. [pause] Os tremores se afastam, um por um. [short pause] Mas o pulso que vocês perderam custou três minutos de ar.",
+     "c": "item",
+     "p": {
+      "item": "cilindro",
+      "n": 1,
+      "rotulo": "-3 MIN"
+     },
+     "h": {
+      "o2": "0 H 26"
+     }
+    },
+    {
+     "t": "[quietly] Esta noite, quem quase matou os dois não foi o verme. [pause] Foi a sua conta.",
+     "c": "caderno",
+     "p": {
+      "linhas": [
+       "SOL 15 · 02:16",
+       "perdi a conta.",
+       "o VinnY contou",
+       "pela semente.",
+       "-3 min de ar."
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "parede",
+   "nome": "SETENTA E SETE",
+   "falas": [
+    {
+     "t": "[uneasy] Mais adiante, a lanterna pega uma coisa na parede. [pause] Riscos.",
+     "c": "paredeRiscos",
+     "p": {
+      "_nova": true
+     },
+     "r": "SOL 15 · 02:24",
+     "h": {
+      "o2": "0 H 16"
+     },
+     "revela": true
+    },
+    {
+     "t": "[tense] Riscos de lápis na rocha. [short pause] Em grupos de sete. [pause] Iguais aos da sua manga.",
+     "c": "paredeRiscos",
+     "p": {
+      "_nova": true,
+      "perto": true
+     }
+    },
+    {
+     "t": "[whispers] Você conta. [long pause] Setenta e sete.",
+     "c": "paredeRiscos",
+     "p": {
+      "_nova": true,
+      "conta": true
+     },
+     "pausa": 0.8
+    },
+    {
+     "t": "[tense] Setenta e sete pulsos. [pause] Nove minutos de ar. [short pause] Alguém já esteve aqui, contando, com o mesmo tanto de ar que vocês tinham.",
+     "c": "manga",
+     "p": {
+      "_nova": true,
+      "riscos": 77,
+      "compara": true
+     }
+    },
+    {
+     "t": "[whispers] Aí você vê. [long pause] No sétimo risco de cada grupo, um lacinho na ponta.",
+     "c": "paredeRiscos",
+     "p": {
+      "_nova": true,
+      "laco": true
+     },
+     "pausa": 0.6,
+     "revela": true
+    },
+    {
+     "t": "[scared whisper] VinnY... [pause] essa letra é minha.",
+     "c": "paredeRiscos",
+     "p": {
+      "_nova": true,
+      "laco": true
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[scared] Batata... [pause] o último risco.",
+     "c": "paredeRiscos",
+     "p": {
+      "_nova": true,
+      "ultimo": true
+     },
+     "voz": "vinny",
+     "intercom": true
+    },
+    {
+     "t": "[whispers] O último risco ainda solta poeira. [long pause] Foi feito agora há pouco.",
+     "c": "paredeRiscos",
+     "p": {
+      "_nova": true,
+      "ultimo": true,
+      "poeira": true
+     },
+     "h": {
+      "o2": "0 H 15"
+     }
+    },
+    {
+     "t": "[uneasy] Atrás de vocês, no túnel, alguma coisa dá um passo. [pause] Na batida do pulso.",
+     "c": "toca",
+     "p": {
+      "_nova": true,
+      "passo": true
+     },
+     "sons": [
+      {
+       "s": "batida",
+       "de": "fim",
+       "t": 0.0,
+       "vol": 0.5
+      },
+      {
+       "s": "pulso",
+       "de": "fim",
+       "t": 0.0,
+       "vol": 0.5
+      }
+     ]
+    },
+    {
+     "t": "[whispers] Vocês dois estão parados. [long pause] Você conta: um passo. Outro. [short pause] É o tremor vinte e um.",
+     "c": "toca",
+     "p": {
+      "_nova": true,
+      "passo": true,
+      "sombra": true
+     },
+     "sons": [
+      {
+       "s": "batida",
+       "de": "fim",
+       "t": 0.0,
+       "vol": 0.5
+      }
+     ],
+     "revela": true
+    }
+   ]
+  },
+  {
+   "id": "final",
+   "nome": "O FIM DO COMPASSO",
+   "falas": [
+    {
+     "t": "[tense] Na frente de vocês, o túnel se divide em dois.",
+     "c": "toca",
+     "p": {
+      "_nova": true,
+      "divide": true
+     },
+     "r": "SOL 15 · 02:26",
+     "h": {
+      "o2": "0 H 14"
+     }
+    },
+    {
+     "t": "[tense] Pela direita, para o sul, o ping da colônia fica mais forte. [pause] Trezentos metros até a superfície, onde o rádio talvez alcance casa. [short pause] Catorze minutos de ar. Dá, se ninguém errar um passo.",
+     "c": "sonar",
+     "p": {
+      "_nova": true,
+      "onda": true,
+      "mapa": true
+     },
+     "sons": [
+      {
+       "s": "bipe",
+       "de": "fim",
+       "t": 0.2,
+       "vol": 0.5
+      }
+     ]
+    },
+    {
+     "t": "[uneasy] Pela esquerda, para o norte, as bolsas ficam mais fortes. [pause] Os riscos na parede descem por ali. [short pause] E todos os pulsos que vocês ouviram até hoje vêm dali de baixo.",
+     "c": "toca",
+     "p": {
+      "_nova": true,
+      "divide": true,
+      "norte": true
+     },
+     "sons": [
+      {
+       "s": "pulso",
+       "de": "fim",
+       "t": 0.2,
+       "vol": 0.7
+      }
+     ]
+    },
+    {
+     "t": "[whispers] O sul é casa, Batata. [pause] A gente avisa da torre. [short pause] Mas os vermes vão no mesmo caminho, atrás do ping.",
+     "c": "dupla",
+     "p": {
+      "caverna": true
+     },
+     "voz": "vinny",
+     "intercom": true
+    },
+    {
+     "t": "[whispers] E o norte é de onde vêm os riscos. [pause] Com a minha letra. [short pause] E cada furo nas bolsas acorda mais um.",
+     "c": "dupla",
+     "p": {
+      "caverna": true,
+      "olhar": true
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[tense] Atrás de vocês, o passo no pulso chega mais perto. [pause] Um. [short pause] Outro.",
+     "c": "toca",
+     "p": {
+      "_nova": true,
+      "passo": true,
+      "sombra": true
+     },
+     "sons": [
+      {
+       "s": "batida",
+       "de": "fim",
+       "t": 0.0,
+       "vol": 0.6
+      }
+     ]
+    },
+    {
+     "t": "[whispers] Você faz mais um risco na manga. [long pause] Vocês têm sete segundos para escolher.",
+     "c": "manga",
+     "p": {
+      "_nova": true,
+      "riscos": 240
+     },
+     "sons": [
+      {
+       "s": "pulso",
+       "de": "fim",
+       "t": 0.3,
+       "vol": 0.7
+      }
+     ]
+    },
+    {
+     "t": "[serious] Vocês seguem o ping para o sul, para avisar a colônia, com os vermes no mesmo caminho... [pause] ou descem para o norte, atrás de quem escreve com a sua letra?",
+     "c": "pergunta",
+     "p": {
+      "a": "SUL · AVISAR A COLÔNIA",
+      "b": "NORTE · SEGUIR A SUA LETRA"
+     }
+    }
+   ]
+  }
+ ]
+}
