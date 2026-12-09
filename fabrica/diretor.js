@@ -1029,6 +1029,14 @@ function discoEm(c, cx, cy, r, cor, achatado = 1) {
 const disco = (cx, cy, r, cor, ach) => discoEm(ctx, cx, cy, r, cor, ach);
 const ret = (x, y, w, h, cor) => { ctx.fillStyle = cor; ctx.fillRect(x, y, w, h); };
 
+// A torre de vigia aparece no mapa depois da cena 'decisao' do episódio em que foi erguida, e em todos os seguintes.
+function torreVigiaNoMapa(t) {
+  const d = PREDIOS.TORRE_VIGIA.desde;
+  if (EP.numero < d) return false;
+  if (EP.numero > d) return true;
+  const c = EP.cenas.find((x) => x.tipo === 'decisao');
+  return !c || t >= c.fim;
+}
 // O módulo de pouso fica azul depois da cena 'reforma' do episódio da pintura e em todos os seguintes.
 function moduloAzul(t) {
   const d = EP.modulo_azul_desde;
@@ -2626,6 +2634,7 @@ function desenhar(t) {
   desenharCanteiro(t);
   desenharObras(t);
   if (EP.mundo.praca) PREDIOS.desenharBandeiraDaPraca(ctx, EP.mundo.praca, t);   // bandeira da Terra/OMZ ao vento
+  if (torreVigiaNoMapa(t)) PREDIOS.desenharTorreVigia(ctx, t);   // votação do ep. 15 = SIM (lib/predios.ts, igual no site)
   desenharMapaDunas(t);
   desenharEsqueleto(t);
   desenharCasas(view, t, energia);

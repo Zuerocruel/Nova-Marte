@@ -1367,21 +1367,25 @@ function tomadaBoasVindas(t, k, cena) {
     R(px + hashT(i, 3) * pw - q * 60, chao - 8 - q * 70 - hashT(i, 4) * 50, 6 + q * 12, 4 + q * 8, '#eef0f8');
   }
   tx.globalAlpha = 1;
-  const novos = (cena.colonos || []).map((c) => colonoPorCodigo.get(c)).filter(Boolean).slice(0, 3).map(pessoaT);
+  const novos = (cena.colonos || []).map((c) => colonoPorCodigo.get(c)).filter(Boolean).slice(0, 4).map(pessoaT);
   if (!novos.length) novos.push(colonoQualquer(0));
-  const rs = [];
+  const rs = [], passo = novos.length > 3 ? 34 : 40;
   novos.forEach((p, i) => {
     const q = clamp((k - 0.26 - i * 0.12) / 0.38);
     if (q <= 0) return;
-    const x = lerp(px + pw / 2, TW * 0.54 - i * 40, suave(q)), parado = q >= 1;
-    rs.push({ p, r: ator(p.pal, { x, chao, dir: -1, anda: parado ? null : t * 11, alegre: parado,
+    const x = lerp(px + pw / 2, TW * 0.56 - i * passo, suave(q)), parado = q >= 1;
+    rs.push({ p, i, r: ator(p.pal, { x, chao, dir: -1, anda: parado ? null : t * 11, alegre: parado,
       maoF: parado && i === 0 ? { x: x - 20, y: chao - 92 + Math.sin(t * 9) * 6 } : null }, t, 3.2) });
   });
   const xv = TW * 0.17;
   ator(FUNDADOR_PAL.vega, { x: xv, chao, dir: 1, alegre: k > 0.45, maoF: k > 0.45 ? { x: xv + 22, y: chao - 92 + Math.sin(t * 9 + 1) * 6 } : null }, t, 3.2);
   return () => {
     texto('GENTE NOVA NA COLÔNIA', W / 2, 220, 42, COR.ouro, { maxW: W - 140 });
-    for (const { p, r } of rs) texto(p.nome, r.cab.x * TE, (r.cab.y - 12) * TE, 30, '#ffffff', { maxW: 420 });
+    // nomes em degraus (um mais alto que o outro) para não embolarem quando entram juntos
+    for (const { p, r, i } of rs) {
+      const y = (r.cab.y - 12) * TE - i * 44;
+      texto(p.nome, r.cab.x * TE, y, 28, '#ffffff', { maxW: 300 });
+    }
   };
 }
 
@@ -4282,6 +4286,513 @@ function tomadaVermeFoge(t, k) {
   }
   return () => { texto(k > 0.75 ? 'FORAM EMBORA!' : 'ODEIAM BARULHO', W / 2, 250, 52, k > 0.75 ? COR.ok : COR.ouro, { maxW: W - 100 }); };
 }
+// ---------------------------------------------------------------- ep. 16: redemoinho com animação própria
+// (alerta: nasce nas dunas e engole o que acha; solução: rota no radar → painéis deitados → o vento passa por cima)
+function colunaPoT(cx, base, alt, larg, t, n = 140, cor = ['#c98a5e', '#a86a44', '#e0b088']) {   // a coluna de poeira em espiral (grãos)
+  // o corpo do funil: faixas translúcidas que ondulam e giram (largo em cima, fino no pé)
+  for (let y = 0; y < alt; y += 4) {
+    const f = y / alt, w = lerp(larg * 0.1, larg * 0.5, Math.pow(f, 0.8)), sway = Math.sin(f * 6 + t * 1.5) * larg * 0.08;
+    const faixa = (Math.sin(f * 40 - t * 10) + 1) / 2;
+    tx.globalAlpha = 0.28 + 0.2 * faixa;
+    R(cx + sway - w, base - y - 4, w * 2, 4, faixa > 0.5 ? '#b47a52' : '#9a6242');
+  }
+  tx.globalAlpha = 1;
+  for (let i = 0; i < n; i++) {
+    const f = hashT(i, 301), a = t * (5 + f * 2) + hashT(i, 302) * Math.PI * 2;
+    const r = lerp(larg * 0.08, larg * 0.5, Math.pow(f, 0.8)) * (0.85 + 0.15 * Math.sin(t * 3 + i));
+    const x = cx + Math.cos(a) * r + Math.sin(f * 6 + t * 1.5) * larg * 0.08, y = base - f * alt;
+    const frente = Math.sin(a) > 0;
+    tx.globalAlpha = frente ? 0.85 : 0.4;
+    R(x, y, frente ? 3 : 2, frente ? 3 : 2, cor[i % cor.length]);
+  }
+  tx.globalAlpha = 0.35; tx.fillStyle = '#c98a5e';
+  tx.beginPath(); tx.ellipse(cx, base, larg * 0.45, larg * 0.1, 0, 0, Math.PI * 2); tx.fill();
+  tx.globalAlpha = 1;
+}
+function tomadaRedNasce(t, k) {
+  // ao longe, nas dunas: a areia do chão começa a girar em espiral, um fiapo sobe, engrossa e vira uma coluna
+  // que suga a areia das dunas; o anemômetro da borda gira cada vez mais rápido
+  TREMOR = k * 0.3;
+  ceuT(k * 0.2, k * 0.15); dunasLonge(t, 0.5, ['#d18a5c', '#c4643c']);
+  const base = TH * 0.6, cx = TW * 0.62 + Math.sin(t * 0.8) * 6, g = suave(clamp(k / 0.85));
+  R(0, base + 8, TW, TH - base, '#b0583a');
+  for (let i = 0; i < 26; i++) R(hashT(i, 310) * TW, base + 14 + hashT(i, 311) * (TH - base), 3, 2, '#8f4129');
+  for (let i = 0; i < 40; i++) {   // a areia do chão correndo em espiral até o pé da coluna
+    const q = (t * 0.9 + hashT(i, 312)) % 1, a = hashT(i, 313) * Math.PI * 2 + q * 5, r = (1 - q) * 70;
+    tx.globalAlpha = 0.7 * q; R(cx + Math.cos(a) * r, base + Math.sin(a) * r * 0.22, 2, 2, '#e8b48c'); tx.globalAlpha = 1;
+  }
+  colunaPoT(cx, base, lerp(18, 330, g), lerp(10, 90, g), t, Math.round(lerp(30, 170, g)));
+  // o anemômetro na borda, em primeiro plano: as conchas giram cada vez mais rápido
+  const ax = 40, ay = TH * 0.74, giro = t * lerp(2, 26, k);
+  R(ax - 2, ay, 4, TH - ay, '#6b6f86');
+  for (let j = 0; j < 3; j++) { const a = giro + j * 2.09, px = ax + Math.cos(a) * 16, py = ay + Math.sin(a) * 4; seg({ x: ax, y: ay }, { x: px, y: py }, 2, '#9aa0b5'); R(px - 4, py - 3, 8, 6, j ? '#e4e6f0' : '#e04f5f'); }
+  return () => {
+    texto(k < 0.45 ? 'A AREIA COMEÇOU A GIRAR' : 'NASCEU NAS DUNAS!', W / 2, 250, 46, k < 0.45 ? '#ffffff' : COR.alerta, { maxW: W - 100 });
+    texto(`VENTO ${Math.round(lerp(20, 150, k))} KM/H`, W / 2, 330, 32, COR.areia, { contorno: true });
+  };
+}
+function tomadaRedEngole(t, k) {
+  // na trilha das dunas: o redemoinho avança da direita; um barril, um caixote, uma lona e as pedras soltas sobem
+  // girando para dentro dele; ao fundo, à esquerda, os domos da colônia, bem no caminho
+  TREMOR = 0.3 + k;
+  ceuT(0.15 + k * 0.25, 0.2 + k * 0.2); dunasLonge(t, 0.52, ['#c98058', '#b0603c']);
+  const chao = TH * 0.66, fx = lerp(TW + 50, TW * 0.32, suave(k)), alt = 380, larg = 120;
+  chaoT(chao, '#a24c30');
+  for (let i = 0; i < 3; i++) {   // a colônia ao fundo, no caminho
+    const x = 6 + i * 34;
+    tx.fillStyle = '#e4e6f0'; tx.beginPath(); tx.arc(x + 14, chao - 2, 14, Math.PI, 0); tx.fill();
+    R(x + 10, chao - 8, 8, 6, '#ffe58a');
+  }
+  colunaPoT(fx, chao, alt, larg, t, 220);
+  vento(t, Math.round(20 + k * 40), 1 + k * 1.5);
+  const objs = [{ x: TW * 0.82, tipo: 'barril' }, { x: TW * 0.68, tipo: 'caixa' }, { x: TW * 0.56, tipo: 'lona' }, { x: TW * 0.9, tipo: 'pedra' }, { x: TW * 0.74, tipo: 'pedra' }];
+  objs.forEach((o, i) => {
+    const p = clamp((o.x + 40 - fx) / 140);   // 0 = no chão; 1 = já lá em cima
+    let x = o.x, y = chao - 6, rot = 0;
+    if (p > 0) { const a = t * 6 + i * 2; x = fx + Math.cos(a) * larg * lerp(0.25, 0.5, p); y = chao - 6 - saida(p) * alt * 0.8; rot = t * 8 + i; }
+    tx.save(); tx.translate(x, y); tx.rotate(rot);
+    if (o.tipo === 'barril') { R(-7, -10, 14, 20, '#e2603b'); R(-7, -6, 14, 2, '#a83d22'); R(-7, 4, 14, 2, '#a83d22'); }
+    else if (o.tipo === 'caixa') { R(-9, -8, 18, 16, '#c99a1f'); R(-9, -8, 18, 3, '#e0b84a'); seg({ x: -9, y: -8 }, { x: 9, y: 8 }, 1, '#8a6a14'); }
+    else if (o.tipo === 'lona') { tx.fillStyle = '#3fd0c9'; tx.beginPath(); tx.moveTo(-14, 0); tx.quadraticCurveTo(0, -12 + Math.sin(t * 20) * 6, 14, 0); tx.lineTo(10, 6); tx.lineTo(-12, 6); tx.fill(); }
+    else { R(-5, -4, 10, 8, '#6e4a3a'); R(-5, -4, 10, 2, '#8e6a5a'); }
+    tx.restore();
+  });
+  return () => {
+    texto('ENGOLINDO TUDO!', W / 2, 250, 52, COR.alerta, { maxW: W - 100 });
+    texto(`COLÔNIA A ${lerp(4, 0.8, k).toFixed(1).replace('.', ',')} KM`, W / 2, 330, 36, Math.floor(t * 3) % 2 ? COR.alerta : '#ffffff');
+  };
+}
+function tomadaRedRota(t, k) {
+  // na sala do rádio: o radar redondo mostra o redemoinho (mancha que gira); o herói arrasta o dedo e a linha
+  // pontilhada da rota sai dele e cruza a colônia até cair em cima da grade dos painéis, que pisca em vermelho
+  TREMOR = 0;
+  R(0, 0, TW, TH, '#1e1838');
+  for (let y = 0; y < TH; y += 24) R(0, y, TW, 1, '#262046');
+  const cx = TW * 0.5, cy = TH * 0.4, rr = 104;
+  R(cx - rr - 10, cy - rr - 10, rr * 2 + 20, rr * 2 + 20, '#2a2140'); R(cx - rr - 6, cy - rr - 6, rr * 2 + 12, rr * 2 + 12, '#4a4466');
+  tx.fillStyle = '#0a1a14'; tx.beginPath(); tx.arc(cx, cy, rr, 0, Math.PI * 2); tx.fill();
+  tx.save(); tx.beginPath(); tx.arc(cx, cy, rr, 0, Math.PI * 2); tx.clip();
+  for (let r = 26; r <= rr; r += 26) { tx.strokeStyle = '#1f5a3c'; tx.lineWidth = 1; tx.beginPath(); tx.arc(cx, cy, r, 0, Math.PI * 2); tx.stroke(); }
+  R(cx - rr, cy, rr * 2, 1, '#1f5a3c'); R(cx, cy - rr, 1, rr * 2, '#1f5a3c');
+  const va = t * 2.2;   // o feixe que varre
+  for (let j = 0; j < 14; j++) { tx.globalAlpha = 0.28 * (1 - j / 14); tx.strokeStyle = '#4ed37a'; tx.lineWidth = 3; tx.beginPath(); tx.moveTo(cx, cy); tx.lineTo(cx + Math.cos(va - j * 0.05) * rr, cy + Math.sin(va - j * 0.05) * rr); tx.stroke(); }
+  tx.globalAlpha = 1;
+  // a colônia no meio (domos) e a Fazenda Solar (grade) logo abaixo à esquerda
+  for (const [dx, dy] of [[0, 0], [14, 6], [-12, 8], [6, -12]]) R(cx + dx - 3, cy + dy - 3, 6, 6, '#8fe6ff');
+  const sx = cx - 52, sy = cy + 30, alvo = k > 0.62;
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) R(sx + i * 9, sy + j * 7, 7, 5, alvo && Math.floor(t * 5) % 2 ? '#ff4d4d' : '#3a7bd5');
+  // o redemoinho: mancha marrom que gira, no canto de cima à direita
+  const wx = cx + 70, wy = cy - 62;
+  for (let i = 0; i < 26; i++) { const a = t * 6 + i, r = 3 + (i % 6) * 2.4; R(wx + Math.cos(a) * r, wy + Math.sin(a) * r, 3, 3, i % 2 ? '#e8b48c' : '#c98a5e'); }
+  // a rota pontilhada, desenhada aos poucos do redemoinho até os painéis
+  const linha = clamp((k - 0.12) / 0.5), alx = sx + 16, aly = sy + 8;
+  for (let q = 0; q < linha; q += 0.04) { const x = lerp(wx, alx, q), y = lerp(wy, aly, q) + Math.sin(q * Math.PI) * 14; R(x - 1.5, y - 1.5, 3, 3, '#ffc83d'); }
+  if (alvo) { tx.strokeStyle = '#ff4d4d'; tx.lineWidth = 2; const p = 1 + Math.sin(t * 8) * 0.15; tx.strokeRect(sx - 6 * p, sy - 6 * p, 36 + 12 * p, 22 + 12 * p); }
+  tx.restore();
+  // o herói, de lado, arrastando o dedo na tela
+  const h = heroiDaTomada(), dedo = linha < 1 ? { x: lerp(wx, alx, linha), y: lerp(wy, aly, linha) + Math.sin(linha * Math.PI) * 14 } : { x: alx, y: aly };
+  const piso = TH * 0.95;
+  ator(h.pal, { x: TW * 0.16, chao: piso, dir: 1, maoF: { x: Math.min(dedo.x, TW * 0.16 + 50), y: Math.max(dedo.y, piso - 120) }, susto: alvo }, t, 4.2);
+  return () => {
+    texto(alvo ? 'VAI PASSAR NA FAZENDA SOLAR!' : 'A ROTA DO REDEMOINHO', W / 2, 1460, alvo ? 44 : 46, alvo ? COR.alerta : COR.ok, { maxW: W - 100 });
+  };
+}
+function tomadaRedDeita(t, k) {
+  // de lado, na Fazenda Solar: os painéis giram até ficarem deitados no chão, um a um; o robô-aranha passa atrás
+  // esticando o cabo por cima deles e o colono crava a estaca na ponta; o vento já começa a soprar
+  const chao = TH * 0.64, N = 4;
+  TREMOR = 0.1 + k * 0.3;
+  ceuT(0.1 + k * 0.2, 0.15 + k * 0.2); dunasLonge(t, 0.48, ['#c98058', '#b0603c']);
+  colunaPoT(TW * 0.92, TH * 0.48, 200, 60, t, 90);   // o redemoinho chegando lá atrás
+  chaoT(chao);
+  vento(t, Math.round(10 + k * 30), 0.8 + k);
+  for (let i = 0; i < N; i++) {
+    const px = 38 + i * 62, dq = suave(clamp((k - i * 0.13) / 0.25));
+    const ang = lerp(0.55, 0.02, dq), py = lerp(chao - 34, chao - 8, dq);
+    painelLadoT(px, py, 50, ang, 0, t, i, chao);
+  }
+  // o cabo: estica da esquerda para a direita, por cima dos painéis já deitados
+  const cabo = clamp((k - 0.55) / 0.35), cx1 = lerp(14, TW - 20, cabo);
+  if (cabo > 0) { seg({ x: 14, y: chao - 14 }, { x: cx1, y: chao - 14 }, 2, '#ffc83d'); R(10, chao - 18, 6, 20, '#6b6f86'); }
+  if (cabo > 0 && cabo < 1) aranhaT(cx1, chao - 52, t, true, null);
+  const c = colonoQualquer(220), xc = cabo >= 1 ? TW - 26 : 30 + Math.min(3, Math.floor(k * 6)) * 62 + 20;
+  const bate = (t * 1.8) % 1 < 0.5;
+  ator(c.pal, { x: xc, chao, dir: -1, agacha: 0.5, maoF: { x: xc - 14, y: chao - (bate ? 30 : 14) } }, t, 2.8);
+  if (cabo >= 1) R(TW - 24, chao - 18, 5, 18, '#6b6f86');
+  return () => {
+    texto(cabo > 0.2 ? 'AMARRADOS NO CHÃO' : 'DEITA OS PAINÉIS!', W / 2, 250, 50, COR.ouro, { maxW: W - 100 });
+  };
+}
+function tomadaRedPassa(t, k) {
+  // rente ao chão: os painéis deitados em primeiro plano; o redemoinho passa por cima da direita para a esquerda,
+  // a poeira corre por cima deles e eles só tremem no cabo; depois o céu limpa, o sol volta e eles levantam
+  const chao = TH * 0.7, passa = clamp((k - 0.08) / 0.6), fx = lerp(TW + 90, -100, passa);
+  const dentro = Math.max(0, 1 - Math.abs(fx - TW / 2) / 160), sobe = suave(clamp((k - 0.78) / 0.2));
+  TREMOR = dentro * 1.4;
+  ceuT(dentro * 0.45, dentro * 0.4); dunasLonge(t, 0.5, ['#c98058', '#b0603c']);
+  if (k > 0.7) { const s = clamp((k - 0.7) / 0.2); tx.globalAlpha = s; tx.fillStyle = '#fff4c8'; tx.beginPath(); tx.arc(TW * 0.78, TH * 0.18, 16, 0, Math.PI * 2); tx.fill(); tx.globalAlpha = 1; }
+  chaoT(chao);
+  colunaPoT(fx, chao, 420, 170, t, 240);
+  for (let i = 0; i < 5; i++) {
+    const px = 28 + i * 54, ang = lerp(0.02, 0.5, sobe) + (dentro > 0.2 ? Math.sin(t * 30 + i) * 0.03 : 0);
+    painelLadoT(px, lerp(chao - 8, chao - 30, sobe), 46, ang, 0, t, i, chao);
+  }
+  if (sobe < 0.5) seg({ x: 4, y: chao - 13 }, { x: TW - 4, y: chao - 13 }, 2, '#ffc83d');
+  if (dentro > 0.1) vento(t, Math.round(dentro * 60), 2.4);
+  return () => {
+    if (k > 0.72) texto('NENHUM PAINEL VOOU!', W / 2, 250, 52, COR.ok, { maxW: W - 100 });
+    else texto('PASSOU POR CIMA...', W / 2, 250, 46, '#ffffff', { maxW: W - 100 });
+  };
+}
+// ---------------------------------------------------------------- ep. 16: a torre de vigia (votação torre-vigia = SIM)
+function guardaT(x, chao, t, dir, P = {}, E = 2.8) {   // colono da guarda: capacete azul e colete amarelo
+  const c = colonoQualquer(P.i || 240), r = ator(c.pal, { x, chao, dir, ...P }, t, E);
+  R(r.cab.x - 3.4 * E, r.cab.y - 1.2 * E, 6.8 * E, 2.2 * E, '#2f63d8');
+  return r;
+}
+function torreTrelicaT(bx, base, alt, t, o = {}) {   // torre de treliça afinando para cima; cabine de vidro, radar e câmeras no topo
+  const cresce = o.cresce ?? 1, h = alt * cresce, wb = 34, wt = 14;
+  for (const s of [-1, 1]) seg({ x: bx + s * wb / 2, y: base }, { x: bx + s * lerp(wb, wt, cresce) / 2, y: base - h }, 3, '#9aa0b5');
+  for (let y = 0; y < h - 4; y += 16) {   // os X da treliça
+    const f0 = y / alt, f1 = Math.min(h, y + 16) / alt, w0 = lerp(wb, wt, f0) / 2, w1 = lerp(wb, wt, f1) / 2;
+    seg({ x: bx - w0, y: base - y }, { x: bx + w1, y: base - Math.min(h, y + 16) }, 1.5, '#6b6f86');
+    seg({ x: bx + w0, y: base - y }, { x: bx - w1, y: base - Math.min(h, y + 16) }, 1.5, '#6b6f86');
+    R(bx - w0, base - y - 1, w0 * 2, 2, '#c9ced9');
+  }
+  R(bx - wb / 2 - 4, base - 3, wb + 8, 5, '#4a4466');   // a sapata
+  if (o.cabine == null || o.cabine <= 0) return base - h;
+  const cy = o.cabineY ?? base - alt;   // a cabine octogonal de vidro (pode estar subindo no cabo)
+  R(bx - 22, cy - 22, 44, 22, '#3a2f63'); R(bx - 19, cy - 19, 38, 14, '#8fe6ff');
+  for (let i = 0; i < 4; i++) R(bx - 19 + i * 10, cy - 19, 2, 14, '#3a2f63');
+  tx.globalAlpha = 0.5; R(bx - 17, cy - 18, 6, 12, '#ffffff'); tx.globalAlpha = 1;
+  R(bx - 26, cy - 2, 52, 4, '#4a4466');   // a sacada em volta
+  // as câmeras nos 4 cantos (as de trás só aparecem pela metade), girando
+  for (const s of [-1, 1]) { const g = Math.sin(t * 1.6 + s) * 3; R(bx + s * 26 - 4 + g, cy - 8, 8, 5, '#2a2140'); R(bx + s * 26 + (s > 0 ? 2 : -4) + g, cy - 7, 2, 3, '#e04f5f'); }
+  R(bx - 4, cy - 30, 8, 8, '#e04f5f'); R(bx - 2, cy - 33, 4, 3, Math.floor(t * 3) % 2 ? '#ffffff' : '#ff8a8a');   // a sirene
+  if (o.radar !== false) {   // o radar do céu girando por cima
+    const a = t * 2.4, rw = Math.abs(Math.cos(a)) * 18 + 3;
+    R(bx - 1, cy - 44, 2, 12, '#6b6f86');
+    tx.fillStyle = '#e4e6f0'; tx.beginPath(); tx.ellipse(bx, cy - 46, rw, 6, 0, Math.PI, 0); tx.fill();
+    R(bx - 1, cy - 52, 2, 6, '#9aa0b5');
+  }
+  return cy;
+}
+function tomadaTorreSobe(t, k) {
+  // na borda da colônia: o robô-aranha sobe pela treliça soltando faíscas a cada lance soldado; com a torre de pé,
+  // o guincho puxa a cabine de vidro pelo cabo até o topo, e ela encaixa
+  TREMOR = 0;
+  ceuT(0.05); dunasLonge(t, 0.56, ['#d18a5c', '#b8603c']);
+  const chao = TH * 0.82, bx = TW * 0.5, alt = 250;
+  chaoT(chao);
+  casinhaT(-24, chao - 30, 0, t); casinhaT(TW - 52, chao - 36, 0, t);
+  const cresce = suave(clamp(k / 0.55)), cab = suave(clamp((k - 0.55) / 0.38));
+  const topo = torreTrelicaT(bx, chao, alt, t, { cresce, cabine: cab > 0 ? 1 : 0, cabineY: lerp(chao - 10, chao - alt, cab), radar: cab >= 1 });
+  if (cresce < 1) {   // o robô soldando no lance de cima
+    aranhaT(bx + 10, topo + 6, t, false, null);
+    for (let i = 0; i < 6; i++) { const q = (t * 3 + i / 6) % 1; R(bx + (hashT(i, 370) - 0.5) * 30 * q, topo + q * 30, 2, 2, i % 2 ? '#fff4a0' : '#ffc83d'); }
+  }
+  if (cab > 0 && cab < 1) { seg({ x: bx, y: chao - alt - 8 }, { x: bx, y: lerp(chao - 10, chao - alt, cab) - 22 }, 1, '#2a2140'); R(bx - 6, chao - alt - 12, 12, 6, '#ffc83d'); }   // o cabo do guincho
+  guardaT(bx - 70, chao, t, 1, { cabeca: -3, alegre: k > 0.95 });
+  return () => {
+    texto(cab > 0 ? 'A CABINE SOBE' : 'TORRE DE VIGIA', W / 2, 240, 50, COR.ouro, { maxW: W - 100 });
+    texto(`${Math.round(lerp(0, 25, cresce))} METROS`, W / 2, 320, 36, '#ffffff');
+  };
+}
+function tomadaTorreBaixo(t, k) {
+  // em corte, debaixo da torre: três sondas furam o chão (uma reta e duas inclinadas); das pontas saem ondas de
+  // sonar que varrem o subsolo; lá longe, a onda volta de um verminho, e a tela marca o alvo
+  TREMOR = 0;
+  ceuT(0.05);
+  const sup = TH * 0.3, bx = TW * 0.5;
+  soloCorteT(sup, t);
+  torreTrelicaT(bx, sup + 2, 300, t, { cabine: 0 });
+  const fura = saida(clamp(k / 0.35));
+  const sondas = [[0, 1], [-0.75, 0.66], [0.75, 0.66]].map(([dx, dy]) => ({ x: bx + dx * 150 * fura, y: sup + dy * 150 * fura }));
+  for (const s of sondas) { seg({ x: bx, y: sup + 4 }, s, 3, '#c9ced9'); R(s.x - 3, s.y - 3, 6, 6, '#ffc83d'); }
+  if (fura >= 1) for (const [i, s] of sondas.entries()) for (let r = 0; r < 3; r++) {
+    const q = (t * 0.9 + r / 3 + i * 0.2) % 1;
+    tx.globalAlpha = 0.6 * (1 - q); tx.strokeStyle = '#3fd0c9'; tx.lineWidth = 2;
+    tx.beginPath(); tx.arc(s.x, s.y, 6 + q * 90, 0, Math.PI * 2); tx.stroke(); tx.globalAlpha = 1;
+  }
+  const acha = k > 0.6, vx = TW * 0.84, vy = TH * 0.86;
+  if (acha) {
+    vermeT(vx, vy, t, 1, -1, 1.6);
+    tx.strokeStyle = Math.floor(t * 5) % 2 ? '#ff4d4d' : '#ffffff'; tx.lineWidth = 2; tx.strokeRect(vx - 22, vy - 14, 40, 28);
+  }
+  guardaT(bx - 60, sup, t, 1, { cabeca: 3 }, 2.4);
+  return () => {
+    texto('VIGIA LÁ EMBAIXO', W / 2, 240, 50, COR.agua, { maxW: W - 100 });
+    if (acha) texto('ALVO A 300 M', W / 2, 1540, 40, COR.alerta, { maxW: W - 100 });
+  };
+}
+function tomadaTorreCima(t, k) {
+  // 1) a cabine contra o céu: o radar de cima gira e o feixe acha um meteoro riscando lá no alto;
+  // 2) a câmera sobe e olha de cima: a colônia redonda, a torre na borda e os 4 cones das câmeras girando, 360°
+  TREMOR = 0;
+  if (k < 0.5) {
+    const q = k / 0.5;
+    ceuT(0.25); for (let i = 0; i < 30; i++) R(hashT(i, 380) * TW, hashT(i, 381) * TH * 0.5, 1, 1, '#fff4c8');
+    const bx = TW * 0.5, cy = TH * 0.66;
+    torreTrelicaT(bx, TH + 140, TH + 140 - cy, t, { cabine: 1, cabineY: cy });
+    const a = -Math.PI / 2 + Math.sin(t * 1.4) * 0.9;   // o feixe do radar varrendo o céu
+    tx.globalAlpha = 0.22; tx.fillStyle = '#4ed37a'; tx.beginPath(); tx.moveTo(bx, cy - 46);
+    tx.lineTo(bx + Math.cos(a - 0.12) * 400, cy - 46 + Math.sin(a - 0.12) * 400); tx.lineTo(bx + Math.cos(a + 0.12) * 400, cy - 46 + Math.sin(a + 0.12) * 400); tx.fill(); tx.globalAlpha = 1;
+    if (q > 0.45) {   // o meteoro riscando, marcado
+      const mx = lerp(TW * 0.9, TW * 0.6, (q - 0.45) / 0.55), my = lerp(TH * 0.08, TH * 0.2, (q - 0.45) / 0.55);
+      for (let j = 0; j < 12; j++) { tx.globalAlpha = 1 - j / 12; R(mx + j * 4, my - j * 1.6, 3, 3, '#fff4c8'); } tx.globalAlpha = 1;
+      tx.strokeStyle = '#ff4d4d'; tx.lineWidth = 2; tx.strokeRect(mx - 12, my - 12, 24, 24);
+    }
+    return () => { texto('VIGIA O CÉU', W / 2, 240, 54, COR.ok, { maxW: W - 100 }); if (q > 0.45) texto('METEORO DETECTADO', W / 2, 320, 32, COR.alerta, { maxW: W - 100 }); };
+  }
+  // de cima: a colônia é um disco de casinhas; a torre fica na borda; os 4 cones giram juntos e cobrem tudo
+  R(0, 0, TW, TH, '#a24c30');
+  for (let i = 0; i < 70; i++) R(hashT(i, 382) * TW, hashT(i, 383) * TH, 2, 2, '#8f4129');
+  const cx = TW * 0.5, cy = TH * 0.5;
+  for (let i = 0; i < 26; i++) { const a = hashT(i, 384) * Math.PI * 2, d = 20 + hashT(i, 385) * 80; R(cx + Math.cos(a) * d - 4, cy + Math.sin(a) * d - 4, 8, 8, i % 3 ? '#e4e6f0' : '#e04f5f'); }
+  tx.fillStyle = '#3f7bff'; tx.beginPath(); tx.arc(cx, cy, 10, 0, Math.PI * 2); tx.fill();   // o módulo azul
+  const tx0 = cx - 92, ty0 = cy - 92, gira = t * 1.2;
+  for (let j = 0; j < 4; j++) {
+    const a = gira + j * Math.PI / 2;
+    tx.globalAlpha = 0.22; tx.fillStyle = j % 2 ? '#ffc83d' : '#8fe6ff'; tx.beginPath(); tx.moveTo(tx0, ty0);
+    tx.arc(tx0, ty0, 260, a - 0.55, a + 0.55); tx.closePath(); tx.fill(); tx.globalAlpha = 1;
+  }
+  R(tx0 - 7, ty0 - 7, 14, 14, '#3a2f63'); R(tx0 - 4, ty0 - 4, 8, 8, '#8fe6ff'); R(tx0 - 1, ty0 - 1, 2, 2, '#e04f5f');
+  return () => { texto('TODOS OS LADOS', W / 2, 240, 52, COR.ouro, { maxW: W - 100 }); texto('360°', W / 2, 330, 64, '#ffffff'); };
+}
+function tomadaTorreTeste(t, k) {
+  // fim de tarde, plano aberto: a sirene da cabine toca, os fachos vermelhos giram, os anéis do som se espalham,
+  // as janelas acendem e os guardas fazem joinha
+  const toca = k > 0.15;
+  TREMOR = toca ? 0.15 : 0;
+  ceuT(0.35); dunasLonge(t, 0.6, ['#8a4a34', '#6a3a2e']);
+  const chao = TH * 0.82, bx = TW * 0.5;
+  chaoT(chao, '#8a3e26', '#6e2e1a');
+  for (let i = 0; i < 4; i++) { const x = i < 2 ? -14 + i * 56 : TW - 126 + (i - 2) * 60; casinhaT(x, chao + 4 - (i % 2) * 6, 0, t); if (toca) { tx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 10 + i); R(x + 38, chao - 38 - (i % 2) * 6, 24, 20, '#fff4a0'); tx.globalAlpha = 1; } }
+  const cy = torreTrelicaT(bx, chao, 260, t, { cabine: 1 }), sy = cy - 26;
+  if (toca) {
+    const a = t * 5;
+    for (const s of [0, Math.PI]) {
+      const d = Math.cos(a + s); tx.globalAlpha = 0.28 * Math.abs(d); tx.fillStyle = '#ff4d4d';
+      tx.beginPath(); tx.moveTo(bx, sy); tx.lineTo(bx + d * 260, sy - 30); tx.lineTo(bx + d * 260, sy + 40); tx.fill(); tx.globalAlpha = 1;
+    }
+    for (let r = 0; r < 3; r++) { const q = (t * 1.4 + r / 3) % 1; tx.globalAlpha = 0.6 * (1 - q); tx.strokeStyle = '#ffc83d'; tx.lineWidth = 2; tx.beginPath(); tx.arc(bx, sy, 16 + q * 120, 0, Math.PI * 2); tx.stroke(); tx.globalAlpha = 1; }
+  }
+  const ok = k > 0.6;
+  guardaT(bx - 66, chao, t, 1, { i: 250, alegre: ok, maoF: ok ? { x: bx - 52, y: chao - 46 } : null }, 2.6);
+  guardaT(bx + 66, chao, t, -1, { i: 251, alegre: ok, susto: !ok && toca, maoF: ok ? { x: bx + 52, y: chao - 46 } : null }, 2.6);
+  return () => {
+    texto(ok ? 'TESTE APROVADO!' : 'PRIMEIRO TESTE', W / 2, 240, 52, ok ? COR.ok : COR.alerta, { maxW: W - 100 });
+    if (toca) texto('UÓÓÓÓÓÓ!', W / 2, 330, 40, '#ffffff', { maxW: W - 100 });
+  };
+}
+// ---------------------------------------------------------------- ep. 16: final da Enfermaria (cenas originais 3 e 4)
+function tomadaEnfRemedios(t, k, cena) {
+  // a farmácia: a Lia tira os vidrinhos da caixa, a etiquetadora cospe a etiqueta, ela cola e põe na prateleira;
+  // a prateleira vai enchendo de cores, da esquerda para a direita, de cima para baixo
+  TREMOR = 0;
+  R(0, 0, TW, TH, '#e6f2f2'); for (let y = 30; y < TH * 0.7; y += 34) R(0, y, TW, 1, '#d0e2e2');
+  const piso = TH * 0.74; R(0, piso, TW, TH - piso, '#3a3442');
+  const px = 22, py = 70, pw = 170, linhas = 4, por = 7, cores = ['#e04f5f', '#3fd0c9', '#ffc83d', '#4ed37a', '#9b59b6', '#3a7bd5'];
+  R(px - 6, py - 10, pw + 12, linhas * 52 + 14, '#c9ced9');
+  const cheios = Math.floor(clamp(k / 0.92) * linhas * por);
+  for (let l = 0; l < linhas; l++) {
+    const y = py + l * 52 + 36; R(px - 6, y, pw + 12, 5, '#9aa0b5');
+    for (let j = 0; j < por; j++) {
+      const n = l * por + j; if (n >= cheios) continue;
+      const vx = px + 6 + j * 23, cor = cores[(n * 7) % cores.length];
+      R(vx, y - 22, 14, 22, '#f4f6fb'); R(vx + 1, y - 14, 12, 13, cor); R(vx + 2, y - 26, 10, 5, '#4a4466');
+      R(vx + 1, y - 12, 12, 5, '#ffffff'); R(vx + 3, y - 10, 8, 1, '#6b6f86');   // a etiqueta
+    }
+  }
+  // a etiquetadora na bancada e a fita de etiqueta saindo
+  const bk = TH * 0.62; R(150, bk, TW - 150, 10, '#9aa0b5'); R(150, bk + 10, 6, piso - bk - 10, '#6b6f86');
+  R(214, bk - 20, 36, 20, '#4a4466'); R(218, bk - 16, 10, 4, '#4ed37a');
+  const ciclo = (t * 0.8) % 1; R(206 - ciclo * 14, bk - 9, ciclo * 14, 5, '#ffffff');
+  R(160, bk - 18, 40, 18, '#c99a1f'); R(160, bk - 18, 40, 3, '#e0b84a');   // a caixa dos remédios
+  const mao = ciclo < 0.5 ? { x: 176, y: bk - 22 } : { x: lerp(176, px + 6 + (cheios % por) * 23 + 7, (ciclo - 0.5) * 2), y: lerp(bk - 22, py + Math.floor(cheios / por) * 52 + 20, (ciclo - 0.5) * 2) };
+  ator(FUNDADOR_PAL.lia, { x: 206, chao: piso, dir: -1, maoF: mao, alegre: k > 0.9 }, t, 3);
+  R(mao.x - 3, mao.y - 6, 7, 10, '#f4f6fb'); R(mao.x - 2, mao.y - 2, 5, 5, cores[cheios % cores.length]);
+  return placaEtapa(k > 0.9 ? 'FARMÁCIA PRONTA!' : 'CADA UM NO SEU LUGAR', cena, t, 200);
+}
+function tomadaEnfAberta(t, k) {
+  // de frente: a fachada branca com a cruz vermelha; as duas portas da câmara de ar se abrem (vapor), a luz de
+  // dentro acende, a Lia aparece na porta e chama, e a fila de colonos anda e entra, um por um
+  TREMOR = 0;
+  ceuT(0.05); dunasLonge(t, 0.5, ['#d18a5c', '#b8603c']);
+  const chao = TH * 0.72, fx = TW * 0.5;
+  chaoT(chao);
+  R(fx - 100, chao - 150, 200, 150, '#eef0f8'); R(fx - 100, chao - 150, 200, 6, '#ffffff'); R(fx - 104, chao - 156, 208, 8, '#c9ced9');
+  R(fx - 15, chao - 140, 30, 10, '#e2263a'); R(fx - 5, chao - 150, 10, 30, '#e2263a');   // a cruz
+  const abre = suave(clamp(k / 0.25)), dw = 26;
+  R(fx - dw, chao - 70, dw * 2, 70, abre > 0 ? '#fff4c8' : '#2a2140');   // o vão aceso
+  R(fx - dw - abre * dw, chao - 70, dw, 70, '#c9ced9'); R(fx + abre * dw, chao - 70, dw, 70, '#c9ced9');   // as folhas correndo
+  R(fx - dw - abre * dw + dw - 3, chao - 40, 2, 8, '#6b6f86'); R(fx + abre * dw + 1, chao - 40, 2, 8, '#6b6f86');
+  if (abre > 0 && abre < 1) for (let i = 0; i < 10; i++) { const q = (t * 1.5 + i / 10) % 1; tx.globalAlpha = 0.5 * (1 - q); R(fx - 10 + (hashT(i, 340) - 0.5) * 50 * q, chao - 20 - q * 40, 8, 6, '#ffffff'); tx.globalAlpha = 1; }
+  R(fx - 104, chao - 90, 26, 18, '#8fe6ff'); R(fx + 78, chao - 90, 26, 18, '#8fe6ff');
+  if (abre >= 1) ator(FUNDADOR_PAL.lia, { x: fx + 6, chao: chao - 2, dir: -1, alegre: true, maoF: { x: fx - 10, y: chao - 52 + Math.sin(t * 8) * 4 } }, t, 2.6);
+  const N = 5, anda = clamp((k - 0.3) / 0.65) * 3.2;
+  for (let i = N - 1; i >= 0; i--) {   // a fila, do mais longe (à esquerda) até a porta; quem chega some lá dentro
+    const pos = i - anda; if (pos < -0.4) continue;
+    const x = fx - 40 - pos * 30, c = colonoQualquer(260 + i);
+    ator(c.pal, { x, chao, dir: 1, anda: Math.floor(anda) !== anda && pos < N ? t * 10 : null, alegre: pos < 1 }, t, 2.6);
+  }
+  return () => {
+    texto(k > 0.22 ? 'ENFERMARIA ABERTA!' : 'PORTAS SELADAS', W / 2, 230, 56, k > 0.22 ? COR.ok : '#ffffff', { maxW: W - 100 });
+    if (k > 0.45) texto('PRIMEIRA CONSULTA', W / 2, 310, 32, COR.ouro, { maxW: W - 100 });
+  };
+}
+// ---------------------------------------------------------------- ep. 16: fundação do Abrigo Antirradiação (exclusiva)
+// Sem rolo, ímã, aspirador, sacos, estacas, laser, concreto, micro-ondas ou basalto: um robô raspador de lâmina
+// descasca a poeira até a rocha, e um enxame de robozinhos imprime a laje em favo de mel.
+function tomadaAbrRaspa(t, k) {
+  // de lado, ao pé da colina: o robô empurra a lâmina; à frente, a camada fofa de poeira; a lâmina descasca e a
+  // poeira enrola num rolo que cresce na frente dela; atrás aparece a rocha cinza rachada. No fim, o monte de poeira
+  TREMOR = 0.12;
+  ceuT(0.04); dunasLonge(t, 0.46, ['#d18a5c', '#b8603c']);
+  tx.fillStyle = '#9e4a2e'; tx.beginPath(); tx.moveTo(TW * 0.4, TH * 0.6); tx.quadraticCurveTo(TW * 0.85, TH * 0.22, TW + 40, TH * 0.6); tx.fill();   // a colina atrás
+  const chao = TH * 0.62, lx = lerp(TW - 30, 40, suave(k));
+  R(0, chao + 12, TW, TH - chao, '#5a4a52');   // a rocha firme por baixo
+  for (let x = lx + 10; x < TW; x += 22) { seg({ x, y: chao + 12 }, { x: x + 6, y: chao + 30 + hashT(x, 350) * 10 }, 1, '#3a3038'); }   // rachaduras da rocha
+  R(lx + 10, chao + 12, TW, 2, '#7a6a72');
+  R(0, chao, lx, 14, '#c98a5e'); for (let x = 0; x < lx; x += 4) R(x, chao - 1 - Math.abs(Math.sin(x * 0.3)) * 3, 4, 3, '#d9a07a');   // a camada fofa ainda à frente
+  const rolo = 6 + k * 16;   // a poeira enrolando na frente da lâmina
+  tx.fillStyle = '#c98a5e'; tx.beginPath(); tx.arc(lx - rolo * 0.6, chao + 12 - rolo, rolo, 0, Math.PI * 2); tx.fill();
+  for (let j = 0; j < 8; j++) { const a = -t * 6 + j; R(lx - rolo * 0.6 + Math.cos(a) * rolo * 0.7, chao + 12 - rolo + Math.sin(a) * rolo * 0.7, 3, 3, '#a86a44'); }
+  R(lx - 4, chao - 22, 8, 36, '#ffc83d'); R(lx - 4, chao - 22, 8, 3, '#fff4a0'); for (let y = chao - 18; y < chao + 12; y += 8) R(lx - 4, y, 8, 2, '#2a2140');   // a lâmina listrada
+  seg({ x: lx + 4, y: chao - 6 }, { x: lx + 34, y: chao - 4 }, 4, '#4a4466');
+  roboGrandeT(lx + 56, chao + 12, t, 1.1, { dir: -1, olho: '#8fe6ff' });
+  for (let i = 0; i < 10; i++) { const q = (t * 1.3 + i / 10) % 1; tx.globalAlpha = 0.4 * (1 - q); R(lx - 10 - q * 30, chao - 10 - q * 40, 8 + q * 10, 6 + q * 6, '#e0b088'); tx.globalAlpha = 1; }
+  return placaFund(k > 0.85 ? 'ROCHA FIRME À MOSTRA!' : 'RASPANDO A POEIRA', t, k > 0.85 ? COR.ok : COR.ouro);
+}
+function tomadaAbrFavo(t, k) {
+  // vista de cima: na rocha raspada, uma grade de hexágonos vai sendo impressa pelos robozinhos (bicos que
+  // pingam regolito); cada camada nova fica mais clara e alta, até a laje inteira virar um favo de mel
+  TREMOR = 0;
+  R(0, 0, TW, TH, '#5a4a52');
+  for (let i = 0; i < 60; i++) R(hashT(i, 360) * TW, hashT(i, 361) * TH, 3, 2, '#4a3a42');
+  const r = 15, dx = r * 1.73, dy = r * 1.5, cols = Math.ceil(TW / dx) + 1, rows = Math.ceil((TH * 0.8) / dy);
+  const y0 = TH * 0.14, total = cols * rows, camadas = 3, prog = clamp(k / 0.95) * camadas;
+  const hexa = (cx, cy, rr, cor) => { tx.fillStyle = cor; tx.beginPath(); for (let a = 0; a < 6; a++) { const q = Math.PI / 6 + a * Math.PI / 3; tx.lineTo(cx + Math.cos(q) * rr, cy + Math.sin(q) * rr); } tx.closePath(); tx.fill(); };
+  const robos = [];
+  for (let n = 0; n < total; n++) {
+    const j = Math.floor(n / cols), i = n % cols, cx = i * dx + (j % 2 ? dx / 2 : 0), cy = y0 + j * dy;
+    const ordem = (n * 37) % total / total;   // cada célula tem a sua vez em cada camada (o enxame espalhado)
+    const c = Math.min(camadas, Math.max(0, Math.floor(prog) + (prog % 1 > ordem ? 1 : 0)));
+    if (c > 0) {
+      hexa(cx + 2, cy + 3, r - 1, '#2a2028');
+      hexa(cx, cy, r - 1, ['#8a6a5a', '#a8806a', '#c9a07e'][c - 1]);
+      hexa(cx, cy, r - 6, '#5a4a52');   // o oco do favo
+    }
+    if (Math.abs(prog % 1 - ordem) < 0.025 && prog < camadas) robos.push({ x: cx, y: cy });
+  }
+  for (const [n, b] of robos.slice(0, 8).entries()) {   // os robozinhos: corpo redondo, patinhas e o bico pingando
+    for (let p = 0; p < 4; p++) { const a = p * Math.PI / 2 + Math.PI / 4 + Math.sin(t * 12 + n + p) * 0.2; seg({ x: b.x, y: b.y }, { x: b.x + Math.cos(a) * 11, y: b.y + Math.sin(a) * 11 }, 2, '#2a2140'); }
+    R(b.x - 6, b.y - 6, 12, 12, '#e2603b'); R(b.x - 2, b.y - 2, 4, 4, '#8fe6ff');
+    if (Math.floor(t * 10 + n) % 2) R(b.x - 1, b.y + 7, 2, 3, '#e0b088');
+  }
+  return placaFund(k > 0.85 ? 'LAJE DE FAVO PRONTA!' : `CAMADA ${Math.min(camadas, Math.floor(prog) + 1)} DE ${camadas}`, t, k > 0.85 ? COR.ok : COR.ouro);
+}
+// ---------------------------------------------------------------- ep. 16: tempestade de poeira global (problema do dia)
+function tomadaTempMuralha(t, k) {
+  // na planície: uma muralha marrom de poeira, alta como montanha, cresce no horizonte e avança; o sol vai
+  // sumindo atrás dela e o dia vira noite ao meio-dia; os grãos chegam primeiro, voando na frente
+  const avanca = suave(k), sol = 1 - clamp((k - 0.35) / 0.45);
+  TREMOR = k * 0.6;
+  ceuT(0.05 + k * 0.6, k * 0.3);
+  tx.globalAlpha = sol; tx.fillStyle = '#fff4c8'; tx.beginPath(); tx.arc(TW * 0.3, TH * 0.22, 18, 0, Math.PI * 2); tx.fill(); tx.globalAlpha = 1;
+  const topo = lerp(TH * 0.5, TH * 0.04, avanca), frente = lerp(TH * 0.52, TH * 0.66, avanca);
+  for (let c = 0; c < 4; c++) {   // camadas da muralha, cada uma com a borda de cima fervendo
+    tx.fillStyle = ['#7a4a34', '#8e5a3e', '#a86a44', '#b97c52'][c];
+    tx.beginPath(); tx.moveTo(0, frente + c * 8);
+    for (let x = 0; x <= TW; x += 6) tx.lineTo(x, topo + c * 26 - Math.abs(Math.sin(x * 0.05 + t * (1 + c * 0.3) + c)) * (20 + c * 4) - Math.sin(x * 0.013 + c) * 18);
+    tx.lineTo(TW, frente + c * 8); tx.fill();
+  }
+  const chao = TH * 0.68;
+  chaoT(chao, '#9a4a2e', '#7e3a24');
+  for (let i = 0; i < 3; i++) { const x = 30 + i * 80; tx.fillStyle = '#e4e6f0'; tx.beginPath(); tx.arc(x + 20, chao + 4, 20, Math.PI, 0); tx.fill(); R(x + 15, chao - 6, 10, 8, k > 0.7 ? '#ffe58a' : '#9aa0b5'); }
+  vento(t, Math.round(10 + k * 50), 0.8 + k * 2, '#c98a5e');
+  if (k > 0.75) { tx.globalAlpha = (k - 0.75) * 2.4; R(0, 0, TW, TH, '#5a3424'); tx.globalAlpha = 1; }
+  return () => {
+    texto(k > 0.6 ? 'O DIA VIROU NOITE' : 'TEMPESTADE DE POEIRA!', W / 2, 250, 50, k > 0.6 ? '#ffffff' : COR.alerta, { maxW: W - 100 });
+    texto(`SOL: ${Math.round(sol * 100)}%`, W / 2, 330, 36, COR.areia, { contorno: true });
+  };
+}
+function tomadaTempPlaneta(t, k) {
+  // da órbita: Marte girando; a mancha marrom nasce num ponto e se espalha por cima das crateras e dos polos até
+  // cobrir o planeta quase todo; um pontinho azul marca a colônia, engolida no meio
+  TREMOR = 0;
+  R(0, 0, TW, TH, '#0a0818');
+  for (let i = 0; i < 80; i++) R(hashT(i, 390) * TW, hashT(i, 391) * TH, 1, 1, i % 5 ? '#8a86a8' : '#ffffff');
+  const cx = TW / 2, cy = TH * 0.52, rr = 100;
+  tx.save(); tx.beginPath(); tx.arc(cx, cy, rr, 0, Math.PI * 2); tx.clip();
+  R(cx - rr, cy - rr, rr * 2, rr * 2, '#c4643c');
+  for (let i = 0; i < 14; i++) { const x = cx - rr + ((hashT(i, 392) * rr * 2 + t * 6) % (rr * 2)), y = cy - rr + hashT(i, 393) * rr * 2; tx.fillStyle = '#a24c30'; tx.beginPath(); tx.arc(x, y, 4 + hashT(i, 394) * 9, 0, Math.PI * 2); tx.fill(); }
+  R(cx - rr, cy - rr, rr * 2, 16, '#f0e6e0'); R(cx - rr, cy + rr - 12, rr * 2, 12, '#f0e6e0');   // os polos
+  const col = { x: cx + 20, y: cy + 10 };
+  const espalha = saida(clamp(k / 0.85)) * rr * 2.3;
+  for (let i = 0; i < 40; i++) {   // a tempestade: muitos borrões que crescem a partir do ponto de origem
+    const a = hashT(i, 395) * Math.PI * 2, d = hashT(i, 396) * espalha * 0.75, r = 10 + hashT(i, 397) * 30 * (0.4 + k);
+    tx.globalAlpha = 0.75; tx.fillStyle = i % 2 ? '#a8805e' : '#8e6a4e';
+    tx.beginPath(); tx.arc(cx - 40 + Math.cos(a + t * 0.2) * d, cy - 30 + Math.sin(a + t * 0.2) * d, r, 0, Math.PI * 2); tx.fill();
+  }
+  tx.globalAlpha = 1;
+  const g = tx.createRadialGradient(cx - 30, cy - 30, 10, cx, cy, rr);   // sombra de esfera
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.55)'); tx.fillStyle = g; tx.fillRect(cx - rr, cy - rr, rr * 2, rr * 2);
+  tx.restore();
+  R(col.x - 2, col.y - 2, 4, 4, Math.floor(t * 4) % 2 ? '#3fd0c9' : '#ffffff');
+  if (k > 0.3) { tx.strokeStyle = '#3fd0c9'; tx.lineWidth = 1; tx.strokeRect(col.x - 8, col.y - 8, 16, 16); }
+  return () => {
+    texto('O PLANETA INTEIRO', W / 2, 250, 50, '#ffffff', { maxW: W - 100 });
+    texto(`COBERTO: ${Math.round(clamp(k / 0.85) * 92)}%`, W / 2, 1560, 44, COR.alerta, { maxW: W - 100 });
+  };
+}
+function tomadaTempEconomia(t, k) {
+  // na sala de energia, à luz de emergência: o herói desce as alavancas uma a uma; cada uma apaga um prédio no
+  // painel da colônia; só ficam verdes os essenciais (oxigênio, estufa, enfermaria, aquecedor)
+  TREMOR = 0;
+  R(0, 0, TW, TH, '#1a1428');
+  tx.globalAlpha = 0.18 + 0.06 * Math.sin(t * 3); R(0, 0, TW, TH, '#e04f5f'); tx.globalAlpha = 1;   // luz de emergência
+  const piso = TH * 0.86; R(0, piso, TW, TH - piso, '#2a2236');
+  // o painel com os prédios da colônia
+  const px = 20, py = 60, itens = [['OXIGÊNIO', 1], ['LUZ DA PRAÇA', 0], ['ESTUFA', 1], ['OFICINA', 0], ['ENFERMARIA', 1], ['CANTINA', 0], ['AQUECEDOR', 1], ['ANTENA', 0]];
+  R(px - 6, py - 6, TW - 28, itens.length * 24 + 12, '#3a2f63'); R(px - 3, py - 3, TW - 34, itens.length * 24 + 6, '#0a0a18');
+  const desliga = clamp((k - 0.1) / 0.7) * 4;
+  let n = 0;
+  itens.forEach(([nome, vital], i) => {
+    const y = py + i * 24, apagado = !vital && n++ < desliga;
+    R(px + 4, y + 4, 12, 12, apagado ? '#3a3448' : vital ? '#4ed37a' : '#ffc83d');
+    if (!apagado && vital) { tx.globalAlpha = 0.3; R(px + 1, y + 1, 18, 18, '#4ed37a'); tx.globalAlpha = 1; }
+    for (let j = 0; j < nome.length; j++) R(px + 24 + j * 6, y + 8, 4, 4, apagado ? '#3a3448' : '#c9ced9');   // o "texto" do rótulo em blocos
+  });
+  // as alavancas na bancada e o herói descendo uma por vez
+  const by = TH * 0.66; R(10, by, TW - 20, 10, '#6b6f86');
+  for (let i = 0; i < 4; i++) { const x = 40 + i * 50, baixa = desliga > i + 0.5; R(x - 3, by - 2, 6, 6, '#2a2140'); seg({ x, y: by }, { x: x + (baixa ? 10 : -10), y: by - 22 }, 3, '#9aa0b5'); R(x + (baixa ? 8 : -12), by - 26, 6, 6, '#e04f5f'); }
+  const h = heroiDaTomada(), at = Math.min(3, Math.floor(desliga)), ax = 40 + at * 50;
+  ator(h.pal, { x: ax + 30, chao: piso, dir: -1, maoF: { x: ax + 4, y: by - 22 + ((t * 2) % 1) * 10 } }, t, 3.2);
+  return () => { texto('MODO ECONOMIA', W / 2, 1130, 54, COR.ouro, { maxW: W - 100 }); texto('SÓ O ESSENCIAL LIGADO', W / 2, 1200, 30, COR.ok, { maxW: W - 100 }); };
+}
+function tomadaTempReserva(t, k) {
+  // a colônia de noite, no meio da tempestade marrom: quase tudo apagado, só as janelas do essencial acesas;
+  // em primeiro plano, a fileira de baterias: o nível cai e depois para, firme, e o mostrador fica verde
+  TREMOR = 0.3;
+  ceuT(0.8, 0.5);
+  const chao = TH * 0.55;
+  R(0, chao, TW, TH - chao, '#5a3424');
+  for (let i = 0; i < 4; i++) { const x = 10 + i * 66; R(x, chao - 34, 50, 34, '#5a5a6a'); R(x + 18, chao - 26, 14, 10, i % 2 ? '#2a2236' : '#7ee8a8'); }
+  vento(t, 70, 2.6, '#a8805e');
+  const nivel = lerp(1, 0.42, saida(clamp(k / 0.55))), firme = k > 0.6;
+  for (let i = 0; i < 5; i++) {   // as baterias em fila
+    const bx = 18 + i * 48, by = TH * 0.66, bh = 110;
+    R(bx, by, 38, bh, '#3a2f63'); R(bx + 12, by - 6, 14, 6, '#6b6f86');
+    const h = (bh - 8) * nivel;
+    R(bx + 4, by + 4 + (bh - 8 - h), 30, h, firme ? '#4ed37a' : nivel < 0.6 ? '#ffc83d' : '#3fd0c9');
+    for (let j = 1; j < 5; j++) R(bx + 4, by + 4 + j * (bh - 8) / 5, 30, 1, '#1a1428');
+  }
+  return () => {
+    texto(firme ? 'A RESERVA AGUENTA!' : 'RESERVA DE ENERGIA', W / 2, 250, 50, firme ? COR.ok : '#ffffff', { maxW: W - 100 });
+    texto(`${Math.round(nivel * 100)}%`, W / 2, 340, 80, firme ? COR.ok : COR.ouro);
+  };
+}
 function trechosDasEtapas(m, inteiro = false) {
   const ws = m.palavras || [], fi = ws.length ? ws[0].i : m.fala_inicio, ff = ws.length ? ws[ws.length - 1].f : m.fim;
   return (m.tomadas || []).map((e, j, arr) => [
@@ -4296,12 +4807,20 @@ function prepararTomadas() {
   if (EP.curto) { prepararTomadasCurtas(); return; }
   const add = (ini, fim, tipo, cena) => { if (fim - ini > 0.8) TOMADAS.push({ ini, fim, tipo, cena }); };
   const prob = EP.cenas.find((c) => c.tipo === 'problema'), sol = EP.cenas.find((c) => c.tipo === 'solucao');
-  const redemoinho = EP.problema && EP.problema.id === 'redemoinho';
+  const redNovo = EP.problema && EP.problema.id === 'redemoinho' && sol && /deita os pain/i.test(sol.fala);   // ep. 16
+  const redemoinho = EP.problema && EP.problema.id === 'redemoinho' && !redNovo;
+  const tempGlobal = EP.problema && EP.problema.id === 'tempestade-global' && sol && /economia/i.test(sol.fala);   // ep. 16
   const roboCarga = EP.problema && EP.problema.id === 'robo-carga-parado';
   const besCerca = EP.problema && EP.problema.id === 'besouros-ferrugem' && sol && /cerca/i.test(sol.fala);   // ep. 13
   const solarPo = EP.problema && EP.problema.id === 'paineis-poeira' && sol && /sacud/i.test(sol.fala);   // ep. 14
   const vermes = EP.problema && EP.problema.id === 'vermes-areia' && sol && /emissores/i.test(sol.fala);   // ep. 15
-  if (prob && vermes) {   // "Rachaduras no solo e um barulho grave lá embaixo: vermes de areia rondando a colônia."
+  if (prob && tempGlobal) {   // "Tempestade de poeira! Pode durar semanas e cobrir o planeta inteiro."
+    const co = palavraEm(prob, /^cobrir/i) ?? prob.fala_inicio + (prob.fim - prob.fala_inicio) * 0.6;
+    add(prob.fala_inicio + 0.3, co - 0.4, 'tempMuralha', prob); add(co - 0.4, prob.fim - 0.2, 'tempPlaneta', prob);
+  } else if (prob && redNovo) {   // "Um redemoinho de poeira nasceu nas dunas e está engolindo tudo pelo caminho, direto para a colônia."
+    const en = palavraEm(prob, /^engolindo/i) ?? prob.fala_inicio + (prob.fim - prob.fala_inicio) * 0.55;
+    add(prob.fala_inicio + 0.3, en - 0.4, 'redNasce', prob); add(en - 0.4, prob.fim - 0.2, 'redEngole', prob);
+  } else if (prob && vermes) {   // "Rachaduras no solo e um barulho grave lá embaixo: vermes de areia rondando a colônia."
     const vm = palavraEm(prob, /^vermes/i) ?? prob.fala_inicio + (prob.fim - prob.fala_inicio) * 0.6;
     add(prob.fala_inicio + 0.3, vm - 0.05, 'vermeRacha', prob); add(vm - 0.05, prob.fim - 0.2, 'vermeTunel', prob);
   } else if (prob && solarPo) {   // "A energia da Fazenda Solar caiu quarenta por cento. Uma camada de poeira cobriu os painéis."
@@ -4319,7 +4838,16 @@ function prepararTomadas() {
     const a = prob.fala_inicio + 1.4, d = prob.fim - a;
     add(a, a + d * 0.45, 'monitor', prob); add(a + d * 0.45, prob.fim - 0.25, ehVentania() ? 'ventania' : 'alarme', prob);
   }
-  if (sol && redemoinho) {   // alerta no telescópio → corrida para dentro → abrigo tremendo → varrer a poeira
+  if (sol && tempGlobal) {   // "{heroi} coloca a colônia em modo de economia: só o essencial fica ligado. A reserva aguenta."
+    const a = palavraEm(sol, /^coloca/i) ?? sol.fala_inicio + (sol.fim - sol.fala_inicio) * 0.4;
+    const rs = palavraEm(sol, /^reserva/i, a) ?? a + (sol.fim - a) * 0.7;
+    add(a - 0.8, rs - 0.5, 'tempEconomia', sol); add(rs - 0.5, sol.fim - 0.2, 'tempReserva', sol);
+  } else if (sol && redNovo) {   // "{heroi} traça a rota do redemoinho no radar: ele vai passar bem em cima da Fazenda Solar. A equipe deita os painéis no chão, e o vento passa por cima sem levar nenhum."
+    const tr = palavraEm(sol, /^tra[cç]a/i) ?? sol.fala_inicio + (sol.fim - sol.fala_inicio) * 0.3;
+    const eq = palavraEm(sol, /^equipe/i, tr) ?? tr + (sol.fim - tr) * 0.5;
+    const ve = palavraEm(sol, /^vento/i, eq) ?? eq + (sol.fim - eq) * 0.5;
+    add(tr - 0.6, eq - 0.3, 'redRota', sol); add(eq - 0.3, ve - 0.3, 'redDeita', sol); add(ve - 0.3, sol.fim - 0.2, 'redPassa', sol);
+  } else if (sol && redemoinho) {   // alerta no telescópio → corrida para dentro → abrigo tremendo → varrer a poeira
     const foco = sol.focos.find((f) => f.alvo.startsWith('colono:'));
     const a = Math.max(sol.fala_inicio + 1.2, foco ? foco.t + 0.9 : 0);
     const todo = palavraEm(sol, /^todo/i, a) ?? a + (sol.fim - a) * 0.4;
@@ -4455,7 +4983,11 @@ function desenharTomada(tm, t) {
                   cantPlaca: tomadaCantPlaca, cantSalada: tomadaCantSalada, cantMesa: tomadaCantMesa, enfIma: tomadaEnfIma, enfBasalto: tomadaEnfBasalto,
                   vermeRacha: tomadaVermeRacha, vermeTunel: tomadaVermeTunel, vermeEmissor: tomadaVermeEmissor, vermeFoge: tomadaVermeFoge,
                   enfPlacas: tomadaEnfPlacas, enfFiltro: tomadaEnfFiltro, enfAgua: tomadaEnfAgua, enfIsola: tomadaEnfIsola, enfCruz: tomadaEnfCruz, enfScanner: tomadaEnfScanner,
-                  aguaCano: tomadaAguaCano, aguaSolda: tomadaAguaSolda, aguaNivel: tomadaAguaNivel };
+                  aguaCano: tomadaAguaCano, aguaSolda: tomadaAguaSolda, aguaNivel: tomadaAguaNivel,
+                  redNasce: tomadaRedNasce, redEngole: tomadaRedEngole, redRota: tomadaRedRota, redDeita: tomadaRedDeita, redPassa: tomadaRedPassa,
+                  torreSobe: tomadaTorreSobe, torreBaixo: tomadaTorreBaixo, torreCima: tomadaTorreCima, torreTeste: tomadaTorreTeste,
+                  tempMuralha: tomadaTempMuralha, tempPlaneta: tomadaTempPlaneta, tempEconomia: tomadaTempEconomia, tempReserva: tomadaTempReserva,
+                  enfRemedios: tomadaEnfRemedios, enfAberta: tomadaEnfAberta, abrRaspa: tomadaAbrRaspa, abrFavo: tomadaAbrFavo };
   const fn = tm.tipo.startsWith('cctv:') ? comCCTV(extraFn[tm.tipo.slice(5)], 'CAM 03 · CANTEIRO') : extraFn[tm.tipo];
   const extra = fn(t, k, tm.cena, tm);
   tx.globalAlpha = 1;

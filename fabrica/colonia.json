@@ -1065,7 +1065,7 @@
             ]
           },
           {
-            "fala": "Doutora Lia organiza os remédios e testa o scanner médico.",
+            "fala": "Doutora Lia arruma a farmácia: cada remédio com etiqueta e lugar na prateleira.",
             "acao": "construir",
             "camera": {
               "alvo": "ator:lia",
@@ -1080,10 +1080,11 @@
             "progresso": [
               0.6,
               1
-            ]
+            ],
+            "tomada": "enfRemedios"
           },
           {
-            "fala": "Enfermaria aberta! Daqui para a frente, ninguém na colônia fica sem cuidado.",
+            "fala": "Enfermaria aberta! As portas seladas se abrem, e a primeira consulta já tem fila.",
             "acao": "ligar",
             "camera": {
               "alvo": "colonia",
@@ -1092,7 +1093,8 @@
             "progresso": [
               1,
               1
-            ]
+            ],
+            "tomada": "enfAberta"
           }
         ],
         "fundacao": {
@@ -1249,7 +1251,21 @@
               1
             ]
           }
-        ]
+        ],
+        "fundacao": {
+          "abre": "Já começou o Abrigo Antirradiação.",
+          "etapas": [
+            {
+              "tomada": "abrRaspa",
+              "fala": "Um robô raspador arranca a poeira até a rocha."
+            },
+            {
+              "tomada": "abrFavo",
+              "fala": "Robozinhos imprimem a laje em favo de mel."
+            }
+          ],
+          "fecha": "Laje pronta, {pct} por cento!"
+        }
       }
     },
     {

@@ -1,5 +1,6 @@
 {
-  "_leia": "Clima de Marte e Problemas do Dia (usados por fabrica/eventos.py). Cada episódio é um dia na colônia. As estações seguem a ordem da Terra, mas comprimidas e muito mais extremas: o episódio 1 foi o pouso, no começo da primavera. 'episodios' é quantos episódios a estação dura (em Marte de verdade: primavera 194 sóis, verão 178, outono 142, inverno 154; aqui é proporcional, comprimido). Os problemas NÃO mexem no tempo das obras: são resolvidos no mesmo episódio, em paralelo. Marcadores nas falas: {heroi} (colono ou fundador que resolve, a câmera vai até ele), {temp} (temperatura falada), {estacao} (nome da estação). 'requer' = obra que precisa estar concluída. 'peso' = chance por estação (padrão 1; 0 = nunca). 'obras_da_categoria': quando a obra da categoria está pronta, os problemas dela ficam mais raros (peso × 'fator_protecao') e a câmera vai até a obra. 'alvo_com': obra que, pronta, vira o lugar do problema. 'reacao' (opcional): como a colônia reage no vídeo durante a solução — 'abrigar' (todos entram no módulo e saem quando o perigo passa), 'recolher' (cada um corre para casa) ou 'heroi' (só quem resolve vai até o lugar). Sem 'reacao': clima/ataque na colônia = recolher; o resto = heroi.",
+  "_leia": "Primavera encurtada para 15 episódios a pedido do dono (verão começa no ep. 16). Clima de Marte e Problemas do Dia (usados por fabrica/eventos.py). Cada episódio é um dia na colônia. As estações seguem a ordem da Terra, mas comprimidas e muito mais extremas: o episódio 1 foi o pouso, no começo da primavera. 'episodios' é quantos episódios a estação dura (em Marte de verdade: primavera 194 sóis, verão 178, outono 142, inverno 154; aqui é proporcional, comprimido). Os problemas NÃO mexem no tempo das obras: são resolvidos no mesmo episódio, em paralelo. Marcadores nas falas: {heroi} (colono ou fundador que resolve, a câmera vai até ele), {temp} (temperatura falada), {estacao} (nome da estação). 'requer' = obra que precisa estar concluída. 'peso' = chance por estação (padrão 1; 0 = nunca). 'obras_da_categoria': quando a obra da categoria está pronta, os problemas dela ficam mais raros (peso × 'fator_protecao') e a câmera vai até a obra. 'alvo_com': obra que, pronta, vira o lugar do problema. 'reacao' (opcional): como a colônia reage no vídeo durante a solução — 'abrigar' (todos entram no módulo e saem quando o perigo passa), 'recolher' (cada um corre para casa) ou 'heroi' (só quem resolve vai até o lugar). Sem 'reacao': clima/ataque na colônia = recolher; o resto = heroi.",
+  "forcar_problema": {"16": "tempestade-global", "_": "ep. 16: o dono pediu outro problema (era o redemoinho) e o começo do verão"},
   "inicio": {
     "estacao": "primavera",
     "dia": 1
@@ -9,7 +10,7 @@
       "id": "primavera",
       "nome": "Primavera",
       "falado": "primavera marciana",
-      "episodios": 34,
+      "episodios": 15,
       "temp": [
         -75,
         -20
@@ -390,12 +391,15 @@
       },
       "alerta": [
         "Redemoinho de poeira à vista! Uma coluna de quilômetros de altura vem direto para a colônia.",
-        "O radar mostra um redemoinho de poeira gigante girando na nossa direção."
+        "O radar mostra um redemoinho de poeira gigante girando na nossa direção.",
+        "Um redemoinho de poeira nasceu nas dunas e está engolindo tudo pelo caminho, direto para a colônia."
       ],
       "solucao": [
         "{heroi} recolhe as ferramentas e prende tudo que pode voar. O redemoinho passa, e a colônia fica de pé.",
-        "{heroi} vê o redemoinho pelo telescópio e dá o alerta a tempo. Todo mundo corre para dentro e espera o vento passar. Depois, só poeira para varrer."
-      ]
+        "{heroi} vê o redemoinho pelo telescópio e dá o alerta a tempo. Todo mundo corre para dentro e espera o vento passar. Depois, só poeira para varrer.",
+        "{heroi} traça a rota do redemoinho no radar: ele vai passar bem em cima da Fazenda Solar. A equipe deita os painéis no chão, e o vento passa por cima sem levar nenhum."
+      ],
+      "variante_desde": {"16": [2, 2], "_": "da próxima vez que o redemoinho vier: alerta e solução com animação própria (redNasce/redEngole, redRota/redDeita/redPassa)"}
     },
     {
       "id": "geiser-co2", "isca": "O CHÃO DE MARTE EXPLODIU!",
@@ -433,7 +437,7 @@
         "Tempestade de poeira! Pode durar semanas e cobrir o planeta inteiro."
       ],
       "solucao": [
-        "{heroi} coloca a colônia em modo de economia: só o essencial fica ligado. A reserva aguenta.",
+        "{heroi} coloca a colônia em modo de economia: só o essencial fica ligado. As baterias descem... e param. A reserva aguenta.",
         "{heroi} organiza turnos e desliga tudo que não é vital. A colônia atravessa a escuridão."
       ]
     },

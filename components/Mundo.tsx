@@ -11,7 +11,7 @@ import {
   desenharBandeira, desenharCapsulaGrande, desenharComercio, desenharFoguete, desenharOutdoor, desenharRover,
   disco, iconeDoProduto, spriteContornado, spriteEstatua, spriteMapa,
 } from '@/lib/colonia-arte';
-import { desenharRobo } from '@/lib/predios';
+import { TORRE_VIGIA, desenharRobo, desenharTorreVigia } from '@/lib/predios';
 import { achados, definirLugares, melhoriasDaCasa, portaDe, registrarCargo, situacao, situacaoAndarilho, situacaoFundador, situacaoRoboOficina, descricaoRobo,
          virarParaConversar, type Achado, type Situacao } from '@/lib/vida';
 import { descricaoPet, situacaoPet } from '@/lib/pet';
@@ -427,6 +427,7 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
         desenharTrilha(ctx, e.base, e.praca ? e.praca.y : CENTRO.y + 6);
         if ((e.episodio?.numero ?? 0) >= TRILHA_DUNAS_DESDE) desenharTrilhaDunas(ctx, e.base, t);   // o que o rover achou (ep. 6)
         if (e.praca) desenharPraca(ctx, e.praca, t);
+        if ((e.episodio?.numero ?? 0) >= TORRE_VIGIA.desde) desenharTorreVigia(ctx, t);   // votação do ep. 15 = SIM
         const energia = e.obras.some((o) => o.tipo === 'solar' && o.status === 'concluida');
         for (const o of e.obras) {
           if (o.status === 'planejada' && o !== obraAtual) continue;

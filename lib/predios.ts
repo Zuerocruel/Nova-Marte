@@ -689,3 +689,32 @@ export function desenharBandeiraDaPraca(c, p, t) {
     else if (dobra > 0.75) A(c, 0.12, () => R(c, fx + x, fy + dy, 1, BH, '#ffffff'));
   }
 }
+
+/** Torre de vigia (votação 'torre-vigia' do ep. 15 = SIM; erguida no ep. 16): canto noroeste da borda da colônia,
+ * depois da curva do primeiro anel. Em casas. Treliça com cabine de vidro; vigia embaixo (sondas no chão, ondas de
+ * sonar), em cima (radar do céu girando) e em volta (4 câmeras com os cones girando, 360°). */
+export const TORRE_VIGIA = { x: -12, y: -25, desde: 16 };
+export function desenharTorreVigia(c, t) {
+  const mx = TORRE_VIGIA.x * CASA + 8, base = TORRE_VIGIA.y * CASA + 14, alt = 34, topo = base - alt;
+  // em volta: os 4 cones das câmeras girando juntos, bem fraquinhos no chão
+  for (let j = 0; j < 4; j++) {
+    const a = t * 0.8 + j * Math.PI / 2;
+    A(c, 0.07, () => { c.fillStyle = j % 2 ? '#ffc83d' : '#8fe6ff'; c.beginPath(); c.moveTo(mx, base); c.arc(mx, base, 70, a - 0.4, a + 0.4); c.closePath(); c.fill(); });
+  }
+  // embaixo: as ondas do sonar saindo das sondas
+  for (let r = 0; r < 2; r++) { const q = (t * 0.5 + r / 2) % 1; A(c, 0.35 * (1 - q), () => { c.strokeStyle = '#3fd0c9'; c.lineWidth = 1; c.beginPath(); c.ellipse(mx, base, 6 + q * 26, 2 + q * 9, 0, 0, Math.PI * 2); c.stroke(); }); }
+  sombra(c, mx + 4, base + 1, 10);
+  // a treliça afinando para cima
+  for (let y = 0; y <= alt; y++) { const w = Math.round(10 - (y / alt) * 6); R(c, mx - w / 2, base - y, 1, 1, '#9aa0b5'); R(c, mx + w / 2 - 1, base - y, 1, 1, '#9aa0b5'); if (y % 6 === 0) R(c, mx - w / 2, base - y, w, 1, '#6b6f86'); else { const f = (y % 6) / 6; R(c, mx - w / 2 + Math.round(f * (w - 1)), base - y, 1, 1, '#6b6f86'); } }
+  R(c, mx - 7, base - 1, 14, 2, '#4a4466');
+  // a cabine de vidro com sacada
+  R(c, mx - 6, topo - 6, 12, 6, '#3a2f63'); R(c, mx - 5, topo - 5, 10, 3, '#8fe6ff'); R(c, mx - 4, topo - 5, 2, 3, '#ffffff');
+  R(c, mx - 8, topo, 16, 1, '#4a4466');
+  for (const s of [-1, 1]) R(c, mx + s * 8 - 1, topo - 3, 2, 2, '#2a2140');   // câmeras dos lados
+  // a sirene e o radar do céu girando por cima
+  const pisca = Math.floor(t * 3) % 2 === 0;
+  R(c, mx - 1, topo - 8, 2, 2, pisca ? '#ff4d4d' : '#a83d22');
+  if (pisca) A(c, 0.3, () => D(c, mx, topo - 7, 4, '#ff4d4d', 1));
+  const rw = Math.max(1, Math.round(Math.abs(Math.cos(t * 2.4)) * 5));
+  R(c, mx, topo - 11, 1, 3, '#6b6f86'); R(c, mx - rw, topo - 12, rw * 2 + 1, 1, '#e4e6f0'); R(c, mx - rw + 1, topo - 13, Math.max(1, rw * 2 - 1), 1, '#c9ced9');
+}

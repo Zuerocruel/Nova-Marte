@@ -112,6 +112,9 @@ def escolher(n: int, d: dict, hist: list[dict] | None = None) -> dict | None:
         evs = marte()["furia"]["eventos"]
         pid = marte()["furia"]["por_opcao"].get(furia.get("opcao") or "") or evs[furia["pedido"] % len(evs)]
         p = next(x for x in marte()["problemas"] if x["id"] == pid)
+    elif str(n) in (marte().get("forcar_problema") or {}):   # o dono escolheu o problema deste episódio
+        pid = marte()["forcar_problema"][str(n)]
+        p = next(x for x in marte()["problemas"] if x["id"] == pid)
     else:
         opcoes = candidatos(est, concluidas, hist) or candidatos(est, concluidas, hist[:1]) \
             or candidatos(est, concluidas, [])
@@ -148,10 +151,16 @@ def escolher(n: int, d: dict, hist: list[dict] | None = None) -> dict | None:
     obra_cat = marte().get("obras_da_categoria", {}).get(p["categoria"])
     if alvo in ("base", "colonia") and obra_cat in concluidas:
         alvo = f"obra:{obra_cat}"
+    alerta, solucao = rnd.choice(p["alerta"]), rnd.choice(p["solucao"])
+    # problema que volta: o episódio pode fixar a fala nova (com animação própria) em vez do sorteio
+    vs = {int(k): v for k, v in (p.get("variante_desde") or {}).items() if k.isdigit() and int(k) <= n}
+    fixo = vs[max(vs)] if vs else None
+    if fixo:
+        alerta, solucao = p["alerta"][fixo[0]], p["solucao"][fixo[1]]
     reacao = p.get("reacao") or ("recolher" if p["categoria"] in ("clima", "ataque") and alvo == "colonia" else "heroi")
     return {"id": p["id"], "categoria": p["categoria"], "titulo": p["titulo"], "isca": p.get("isca"), "reacao": reacao,
             "rotulo": marte()["categorias"][p["categoria"]], "alvo": alvo,
-            "alerta": rnd.choice(p["alerta"]), "solucao": rnd.choice(p["solucao"]), "heroi": heroi,
+            "alerta": alerta, "solucao": solucao, "heroi": heroi,
             **({"furia": {"pedido": furia["pedido"], "codigo": furia["codigo"], "nome": furia["nome"],
                           "falado": furia["falado"]}} if furia else {})}
 

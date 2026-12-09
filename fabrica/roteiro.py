@@ -472,8 +472,12 @@ def montar(d: dict, ritmo: bool = False) -> dict:
                        "a primeira nave acaba de pousar no planeta vermelho.")
     else:
         f = Fala().add(rnd.choice(ABERTURAS).format(n=extenso(n)))
-        f.add(f" {est['falado'].capitalize()}, dia {extenso(dia_est)}. Lá fora, {eventos.temp_falada(temp, extenso)}.")
-        if (dia_est == 1 or rnd.random() < 0.35) and not ritmo:   # 1º dia da estação sempre ganha a frase do clima
+        if dia_est == 1:   # 1º dia da estação: anuncia a virada, curto (ep. 16: começou o verão)
+            art = "a" if est["id"] == "primavera" else "o"
+            f.add(f" Começou {art} {est['falado']}! Lá fora, {eventos.temp_falada(temp, extenso)}.")
+        else:
+            f.add(f" {est['falado'].capitalize()}, dia {extenso(dia_est)}. Lá fora, {eventos.temp_falada(temp, extenso)}.")
+        if dia_est > 1 and rnd.random() < 0.35 and not ritmo:   # às vezes, a frase do clima
             f.add(" " + rnd.choice(est["frases"]))
         if ritmo:   # curta: o gancho do vídeo é o problema, que vem antes
             f = Fala().add(f"Operação Marte Zero, episódio {extenso(n)}. {est['falado'].capitalize()}, "
@@ -572,19 +576,26 @@ def montar(d: dict, ritmo: bool = False) -> dict:
     if novos_and:
         cargos = config.cargos()
         um = len(novos_and) == 1
+        # pedido do dono (ep. 16): agradece → diz a FUNÇÃO de cada um (cargos.json "funcao") → agradece → orienta sobre o site
         f = Fala().add(rnd.choice(["Chegou pelos comentários: ", "Entrou pelos comentários: "] if um else
-                                  ["Chegaram pelos comentários: ", "Entraram pela votação: "]))
-        f.lista([(handle_falado(a["handle"]) + (f" {cargos[a['cargo']]['equipe']}" if a.get("cargo") in cargos else ""),
-                  f"andarilho:{a['handle']}") for a in novos_and])
-        # agradece o comentário (dono, ep. 14) e convida para o site sem repetir "ainda sem casa"
-        f.add(rnd.choice(["! Obrigado pelo comentário: a partir de hoje, você faz parte da colônia. "
-                          "Quer uma cápsula só sua e um cargo? É só se cadastrar no site.",
-                          "! Valeu demais pelo comentário! O crachá e o capacete já estão te esperando. "
-                          "A cápsula e o cargo saem com o cadastro no site."] if um else
-                         ["! Obrigado pelos comentários: a partir de hoje, vocês fazem parte da colônia. "
-                          "Quem se cadastrar no site ganha uma cápsula e um cargo.",
-                          "! Valeu demais pelos comentários! Os crachás e os capacetes já estão separados. "
-                          "A cápsula e o cargo saem com o cadastro no site."]))
+                                  ["Chegaram pelos comentários: ", "Entraram pelos comentários: "]))
+        f.lista([(handle_falado(a["handle"]), f"andarilho:{a['handle']}") for a in novos_and])
+        f.add("! Valeu demais pelo comentário!" if um else "! Valeu demais pelos comentários!")
+        grupos: dict[str, list] = {}
+        for a in novos_and:
+            grupos.setdefault(a.get("cargo") if a.get("cargo") in cargos else "", []).append(a)
+        for cg, gs in grupos.items():
+            nomes = " e ".join(handle_falado(a["handle"]) for a in gs) if len(gs) <= 2 else                 ", ".join(handle_falado(a["handle"]) for a in gs[:-1]) + " e " + handle_falado(gs[-1]["handle"])
+            if not cg:
+                f.add(f" {nomes} {'ajuda' if len(gs) == 1 else 'ajudam'} onde a colônia precisar.")
+            elif um or len(grupos) == 1:
+                eq = cargos[cg]["equipe"]
+                onde = "Na " + eq[3:] if eq.startswith("da ") else "No " + eq[3:] if eq.startswith("do ") else "Como " + eq
+                f.add(f" {onde}, a função {'sua' if um else 'de vocês'} é {cargos[cg]['funcao']}.")
+            else:
+                f.add(f" A função de {nomes}: {cargos[cg]['funcao']}.")
+        f.add(rnd.choice([" Obrigado por fazer parte da colônia! No site, o cadastro dá uma cápsula só sua para morar."] if um else
+                         [" Obrigado por fazerem parte da colônia! No site, cada cadastro ganha uma cápsula para morar."]))
         cenas.append(cena("andarilhos", "andarilhos", f, camera={"alvo": "colonia", "zoom": 4.5}))
 
     # 4. compras pagas (o item aparece na casa de quem comprou)
