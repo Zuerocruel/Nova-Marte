@@ -4,6 +4,7 @@ import { textoPublico } from '@/lib/texto';
 import colonia from '@/fabrica/colonia.json';
 import marte from '@/fabrica/marte.json';
 import { loteDaVila, posCratera, varianteDaCapsula } from '@/lib/mundo';
+import NOMES_ANDARILHOS from '@/lib/nomes_andarilhos.json';
 
 /**
  * Estado da colônia para o "Mundo ao vivo": a MESMA geometria do vídeo (fabrica/colonia.json),
@@ -39,7 +40,7 @@ export type EstadoColonia = {
   andarilhos: AndarilhoNoMapa[];   // entraram pelos comentários dizendo a profissão; ainda sem casa (migração 017)
 };
 
-export type AndarilhoNoMapa = { handle: string; rede: string; cargo: string | null; seed: number };
+export type AndarilhoNoMapa = { handle: string; rede: string; cargo: string | null; seed: number; nome?: string | null };
 
 /** "BuracoNegrote" → "Cratera BuracoNegrote" (quem já escreveu "Cratera ..." fica como escreveu). Igual a fabrica/episodio.py. */
 function nomeExibicao(nome: string): string {
@@ -148,7 +149,9 @@ export async function estadoColonia(): Promise<EstadoColonia> {
 
   // andarilhos: quem comentou com a profissão e ainda não se cadastrou (sem a tabela 017, nenhum)
   const andDb = await db().from('andarilhos').select('handle, rede, cargo, seed').is('personagem_codigo', null).order('id').limit(300);
-  const andarilhos: AndarilhoNoMapa[] = andDb.error ? [] : (andDb.data ?? []) as AndarilhoNoMapa[];
+  // nome de exibição escolhido pelo dono (o @ real continua o mesmo: é por ele que o cadastro liga o andarilho)
+  const andarilhos: AndarilhoNoMapa[] = (andDb.error ? [] : (andDb.data ?? []) as AndarilhoNoMapa[])
+    .map((a) => ({ ...a, nome: (NOMES_ANDARILHOS as Record<string, string>)[`${a.rede}:${a.handle.toLowerCase()}`] ?? null }));
 
   return {
     base: colonia.base,

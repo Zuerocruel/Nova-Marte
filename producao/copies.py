@@ -104,7 +104,7 @@ def chegadas(d: dict, rede: str) -> list[str]:
     if novos_and:
         out.append("🎒 Entrou pelos comentários (valeu pelo comentário!):" if len(novos_and) == 1 else
                    "🎒 Entraram pelos comentários (valeu pelos comentários!):")
-        out += [linha(a.get("cargo"), _quem(a["handle"], a["handle"], a["rede"], rede)) for a in novos_and[:8]]
+        out += [linha(a.get("cargo"), _quem(a.get("nome") or a["handle"], a["handle"], a["rede"], rede)) for a in novos_and[:8]]
     return out
 
 

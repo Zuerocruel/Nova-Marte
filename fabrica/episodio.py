@@ -240,9 +240,17 @@ def seed_do_handle(handle: str) -> int:
     return h
 
 
+def nome_do_andarilho(rede: str, handle: str) -> str | None:
+    """Nome de exibição escolhido pelo dono (lib/nomes_andarilhos.json, "rede:@" → nome); o @ real não muda."""
+    arq = config.FABRICA.parent / "lib" / "nomes_andarilhos.json"
+    nomes = config.ler_json(arq) if arq.exists() else {}
+    return nomes.get(f"{rede}:{handle.lower()}")
+
+
 def andarilho_publico(a: dict, novo: bool = False) -> dict:
     cargo = (config.cargos().get(a.get("cargo") or "") or {})
-    return {"handle": a["handle"], "rede": a["rede"], "cargo": a.get("cargo"), "cargo_nome": cargo.get("nome"),
+    return {"handle": a["handle"], "nome": nome_do_andarilho(a["rede"], a["handle"]), "rede": a["rede"],
+            "cargo": a.get("cargo"), "cargo_nome": cargo.get("nome"),
             "emoji": cargo.get("emoji"), "seed": int(a.get("seed") or seed_do_handle(a["handle"])), "novo": novo}
 
 
@@ -266,10 +274,15 @@ def andarilhos(db: "Supabase") -> list[dict]:
 
 def juntar_andarilhos(d: dict, do_correio: list[dict]) -> list[dict]:
     """Acrescenta em dados.json quem disse a profissão nos comentários deste episódio (novo=True)."""
-    ja = {(a["rede"], a["handle"].lower()) for a in d.get("andarilhos", [])}
+    # o mesmo @ já é andarilho (em qualquer rede) ou colono cadastrado → não entra de novo
+    ja = {a["handle"].lower() for a in d.get("andarilhos", [])}
     colonos = set(d.get("handles_colonos", []))
-    novos = [andarilho_publico(a, novo=True) for a in do_correio
-             if (a["rede"], a["handle"].lower()) not in ja and a["handle"].lower() not in colonos]
+    novos = []
+    for a in do_correio:
+        h = a["handle"].lower()
+        if h not in ja and h not in colonos:
+            ja.add(h)
+            novos.append(andarilho_publico(a, novo=True))
     d["andarilhos"] = d.get("andarilhos", []) + novos
     # quem chega hoje já conta na população de hoje (o anterior fica igual): "33 → 34" na cena da população
     d["populacao"] = d.get("populacao", 0) + len(novos)

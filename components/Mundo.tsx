@@ -713,7 +713,7 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
             }
             if (zoom >= 5 || ehSel) {   // nome igual ao dos outros colonos (só com zoom): quem só comentou não ganha destaque,
               // apenas o quadradinho discreto da rede de onde veio, antes do nome (pedido do dono)
-              const s = Math.min(12, 2.6 * zoom) / zoom, nome = `@${a.handle}`;
+              const s = Math.min(12, 2.6 * zoom) / zoom, nome = `@${a.nome || a.handle}`;
               ctx.font = `${s}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
               ctx.fillText(nome, ax, ay + 6, CASA * 1.6);
               if (corRede) {
@@ -1086,7 +1086,7 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
 
           {andarilhoSel && !selecionado && (
             <div className="ficha">
-              <strong>@{andarilhoSel.handle}</strong> · chegou pelos comentários do {NOME_REDE[andarilhoSel.rede] ?? andarilhoSel.rede}<br />
+              <strong>@{andarilhoSel.nome || andarilhoSel.handle}</strong> · chegou pelos comentários do {NOME_REDE[andarilhoSel.rede] ?? andarilhoSel.rede}<br />
               {cargoDe(andarilhoSel.cargo) && <span className="selo-cargo" style={{ margin: '4px 0' }}>{cargoDe(andarilhoSel.cargo)!.emoji} {cargoDe(andarilhoSel.cargo)!.nome}</span>}
               {cargoDe(andarilhoSel.cargo) && <br />}
               {fazendo && <span style={{ color: 'var(--areia)' }}>Agora: {fazendo}<br /></span>}

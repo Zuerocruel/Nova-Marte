@@ -579,13 +579,14 @@ def montar(d: dict, ritmo: bool = False) -> dict:
         # pedido do dono (ep. 16): agradece → diz a FUNÇÃO de cada um (cargos.json "funcao") → agradece → orienta sobre o site
         f = Fala().add(rnd.choice(["Chegou pelos comentários: ", "Entrou pelos comentários: "] if um else
                                   ["Chegaram pelos comentários: ", "Entraram pelos comentários: "]))
-        f.lista([(handle_falado(a["handle"]), f"andarilho:{a['handle']}") for a in novos_and])
+        f.lista([(handle_falado(a.get("nome") or a["handle"]), f"andarilho:{a['handle']}") for a in novos_and])
         f.add("! Valeu demais pelo comentário!" if um else "! Valeu demais pelos comentários!")
         grupos: dict[str, list] = {}
         for a in novos_and:
             grupos.setdefault(a.get("cargo") if a.get("cargo") in cargos else "", []).append(a)
         for cg, gs in grupos.items():
-            nomes = " e ".join(handle_falado(a["handle"]) for a in gs) if len(gs) <= 2 else                 ", ".join(handle_falado(a["handle"]) for a in gs[:-1]) + " e " + handle_falado(gs[-1]["handle"])
+            fal = lambda a: handle_falado(a.get("nome") or a["handle"])
+            nomes = " e ".join(fal(a) for a in gs) if len(gs) <= 2 else ", ".join(fal(a) for a in gs[:-1]) + " e " + fal(gs[-1])
             if not cg:
                 f.add(f" {nomes} {'ajuda' if len(gs) == 1 else 'ajudam'} onde a colônia precisar.")
             elif um or len(grupos) == 1:

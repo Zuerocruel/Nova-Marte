@@ -2420,9 +2420,9 @@ function cartao(cena, t, cam) {
       const a = ANDARILHOS.find((x) => `andarilho:${x.handle}` === f.alvo);
       if (!a) return;
       ctx.globalAlpha = a ? fadeCena(cena, t) * clamp((t - f.t) / 0.3) : 0;
-      texto(`@${a.handle}`, W / 2, 400 + i * 92 - sobe, 30, COR.texto, { maxW: W - 160 });
+      texto(`@${a.nome || a.handle}`, W / 2, 400 + i * 92 - sobe, 30, COR.texto, { maxW: W - 160 });
       // fonte pixel é monoespaçada (1 em por letra): o quadradinho da rede fica logo antes do @
-      marcaRede(a.rede, W / 2 - Math.min(W - 160, (a.handle.length + 1) * 30) / 2 - 22, 400 + i * 92 - sobe - 11, 12);
+      marcaRede(a.rede, W / 2 - Math.min(W - 160, ((a.nome || a.handle).length + 1) * 30) / 2 - 22, 400 + i * 92 - sobe - 11, 12);
       if (a.cargo_nome) texto(a.cargo_nome.toUpperCase(), W / 2, 436 + i * 92 - sobe, 18, COR.agua, { contorno: false, maxW: W - 160 });
     });
   } else if (cena.tipo === 'cratera') {

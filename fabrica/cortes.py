@@ -85,7 +85,7 @@ def _andarilhos(d: dict, rnd: random.Random) -> dict | None:
     if not novos:
         return None
     f = R.Fala().add(rnd.choice(["E pelos comentários chegou: ", "Entrou pelos comentários: "]))
-    f.lista([(R.handle_falado(a["handle"]), f"andarilho:{a['handle']}") for a in novos]).add("!")
+    f.lista([(R.handle_falado(a.get("nome") or a["handle"]), f"andarilho:{a['handle']}") for a in novos]).add("!")
     return R.cena("andarilhos", "andarilhos", f, camera={"alvo": "colonia", "zoom": 4.5})
 
 

@@ -8,7 +8,8 @@ Instagram e no TikTok com a conta da série; depois a coleta roda sozinha, sem j
     python redes_web.py --episodio 6 --ver      # o mesmo, com a janela aberta (para conferir)
 
 Só LÊ: abre o perfil, acha o vídeo do episódio pela legenda e lê os comentários da página. Nunca curte, responde
-ou publica. Vale só o vídeo do episódio (não o carrossel, não os POVs).
+ou publica. Vale o vídeo do episódio (não o carrossel, não os POVs) e os posts FIXADOS no perfil (tutoriais),
+que vêm com "origem": "fixado" (não contam voto; servem para achar colonos novos).
 """
 from __future__ import annotations
 
@@ -46,7 +47,10 @@ JS_IG_COMENTARIOS = r"""() => {
 }"""
 
 JS_TT_COMENTARIOS = r"""() => {
-  const nomes = [...document.querySelectorAll('[data-e2e="comment-username-1"]')].map((e) => e.innerText.trim());
+  // o @ vem do link do perfil (o texto é o NOME de exibição: "Jacaré Né" em vez de jacar.n, e repetiria a pessoa)
+  const arroba = (e) => { const a = e.closest('a') || e.querySelector('a');
+    const m = a && (a.getAttribute('href') || '').match(/@([^/?#]+)/); return m ? decodeURIComponent(m[1]) : e.innerText.trim(); };
+  const nomes = [...document.querySelectorAll('[data-e2e="comment-username-1"]')].map(arroba);
   const textos = [...document.querySelectorAll('[data-e2e="comment-level-1"]')].map((e) => e.innerText.trim());
   return textos.map((texto, i) => ({ autor: (nomes[i] || '').replace(/^@/, ''), texto }));
 }"""
@@ -87,50 +91,72 @@ async def _contexto(pw, ver: bool):
     raise SystemExit("Nenhum navegador encontrado (Chrome, Edge ou: python -m playwright install chromium)")
 
 
+async def _ig_ler_post(pg, codigo: str) -> list[str]:
+    """Abre um post do Instagram e devolve as linhas da legenda."""
+    await pg.goto(f"https://www.instagram.com/p/{codigo}/", wait_until="domcontentloaded")
+    await pg.wait_for_timeout(3000)
+    legenda = await pg.evaluate("""() => (document.querySelector('main') || document.body).innerText.slice(0, 600)""")
+    linhas = [x for x in legenda.splitlines() if x.strip() and x.strip() not in ("operacaomartezero", "Áudio original")
+              and not re.fullmatch(r"\d+ ?(s|min|h|d|sem)", x.strip())]
+    return linhas
+
+
+async def _ig_comentarios(pg, linhas: list[str], origem: str | None) -> list[dict]:
+    for _ in range(8):   # "Carregar mais comentários"
+        mais = pg.locator('svg[aria-label="Carregar mais comentários"], svg[aria-label="Load more comments"]')
+        if not await mais.count():
+            break
+        await mais.first.click()
+        await pg.wait_for_timeout(1500)
+    itens = await pg.evaluate(JS_IG_COMENTARIOS)
+    return [{"rede": "instagram", "id": f"ig:{x['id']}", "autor": x["autor"], "texto": x["texto"], "curtidas": 0,
+             "em": x.get("em"), "post": (linhas[0] if linhas else "")[:60], **({"origem": origem} if origem else {})}
+            for x in itens if x["autor"] != "operacaomartezero"]
+
+
 async def _instagram(ctx, n: int, alvo: str | None) -> tuple[list[dict], str]:
+    """Comentários do vídeo do episódio n + dos posts FIXADOS no perfil (tutoriais: origem "fixado")."""
     pg = await ctx.new_page()
     await pg.goto(IG_PERFIL, wait_until="domcontentloaded")
     await pg.wait_for_timeout(4000)
     if "accounts/login" in pg.url or await pg.locator('input[name="password"]').count():
         return [], "Instagram: o navegador da fábrica não está logado (rode: python redes_web.py --login)"
-    links = await pg.evaluate("""() => [...new Set([...document.querySelectorAll('a[href*="/reel/"],a[href*="/p/"]')]
-        .map(a => a.getAttribute('href')).filter(h => /\\/(p|reel)\\/[\\w-]+\\/?$/.test(h)))].slice(0, 12)""")
-    for href in links:
-        codigo = href.rstrip("/").split("/")[-1]
-        await pg.goto(f"https://www.instagram.com/p/{codigo}/", wait_until="domcontentloaded")
-        await pg.wait_for_timeout(3000)
-        legenda = await pg.evaluate("""() => { const t = (document.querySelector('main') || document.body).innerText;
-            const i = t.indexOf('operacaomartezero', 20); return t.slice(0, 600); }""")
-        linhas = [x for x in legenda.splitlines() if x.strip() and x.strip() not in ("operacaomartezero", "Áudio original")
-                  and not re.fullmatch(r"\d+ ?(s|min|h|d|sem)", x.strip())]
-        if not linhas or not e_do_episodio(linhas[0] + " " + " ".join(linhas[1:3]), alvo, n):
+    grade = await pg.evaluate(r"""() => { const vistos = new Set(), out = [];
+        for (const a of document.querySelectorAll('a[href*="/reel/"],a[href*="/p/"]')) {
+          const h = a.getAttribute('href');
+          if (!/\/(p|reel)\/[\w-]+\/?$/.test(h) || vistos.has(h)) continue;
+          vistos.add(h);
+          const fixado = [...a.querySelectorAll('svg[aria-label]')].some(s => /fixad|pinned/i.test(s.getAttribute('aria-label')));
+          out.push({ h, fixado });
+        }
+        return out.slice(0, 12); }""")
+    codigo_de = lambda h: h.rstrip("/").split("/")[-1]
+    out, achou, n_fix = [], False, 0
+    for g in grade:
+        if g["fixado"]:
             continue
-        for _ in range(8):   # "Carregar mais comentários"
-            mais = pg.locator('svg[aria-label="Carregar mais comentários"], svg[aria-label="Load more comments"]')
-            if not await mais.count():
-                break
-            await mais.first.click()
-            await pg.wait_for_timeout(1500)
-        itens = await pg.evaluate(JS_IG_COMENTARIOS)
-        out = [{"rede": "instagram", "id": f"ig:{x['id']}", "autor": x["autor"], "texto": x["texto"], "curtidas": 0,
-                "em": x.get("em"), "post": linhas[0][:60]} for x in itens if x["autor"] != "operacaomartezero"]
-        return out, f"Instagram: {len(out)} comentários (episódio {n}, pelo site)"
-    return [], f"Instagram: não achei o vídeo do episódio {n} no perfil"
+        linhas = await _ig_ler_post(pg, codigo_de(g["h"]))
+        if linhas and e_do_episodio(linhas[0] + " " + " ".join(linhas[1:3]), alvo, n):
+            out += await _ig_comentarios(pg, linhas, None)
+            achou = True
+            break
+    if not achou:
+        return [], f"Instagram: não achei o vídeo do episódio {n} no perfil"
+    do_ep = len(out)
+    for g in grade:
+        if g["fixado"]:
+            linhas = await _ig_ler_post(pg, codigo_de(g["h"]))
+            out += await _ig_comentarios(pg, linhas, "fixado")
+            n_fix += 1
+    return out, (f"Instagram: {do_ep} comentários (episódio {n}, pelo site) + {len(out) - do_ep} nos {n_fix} posts fixados")
 
 
-async def _tiktok(ctx, n: int, alvo: str | None) -> tuple[list[dict], str]:
-    pg = await ctx.new_page()
-    await pg.goto(TT_PERFIL, wait_until="domcontentloaded")
-    await pg.wait_for_timeout(6000)
-    videos = await pg.evaluate("""() => [...document.querySelectorAll('[data-e2e="user-post-item"] a[href*="/video/"]')]
-        .map(a => ({ href: a.getAttribute('href'), alt: (a.querySelector('img') || {}).alt || '' }))""")
-    if not videos:
-        return [], "TikTok: não consegui ver os vídeos do perfil (login? rode: python redes_web.py --login)"
-    alvo_v = next((v for v in videos if e_do_episodio(v["alt"], alvo, n)), None)
-    if not alvo_v:
-        return [], f"TikTok: não achei o vídeo do episódio {n} no perfil"
-    # abrir o link direto falha às vezes: clicar no vídeo da grade (navegação de dentro do site) funciona
-    await pg.locator(f'[data-e2e="user-post-item"] a[href="{alvo_v["href"]}"]').first.click()
+async def _tt_comentarios(pg, video: dict, origem: str | None) -> list[dict]:
+    """Abre o vídeo pela grade do perfil (link direto falha às vezes) e lê os comentários."""
+    if "/@operacaomartezero" not in pg.url or "/video/" in pg.url:
+        await pg.goto(TT_PERFIL, wait_until="domcontentloaded")
+        await pg.wait_for_timeout(6000)
+    await pg.locator(f'[data-e2e="user-post-item"] a[href="{video["href"]}"]').first.click()
     await pg.wait_for_timeout(5000)
     for _ in range(6):   # rola a lista de comentários para carregar mais
         await pg.mouse.wheel(0, 2500)
@@ -140,10 +166,34 @@ async def _tiktok(ctx, n: int, alvo: str | None) -> tuple[list[dict], str]:
     for x in itens:
         if not x["autor"] or x["autor"].lower() in ("operacaomartezero", "operao.marte.zero"):
             continue
-        h = hashlib.sha1(f"{alvo_v['href']}|{x['autor']}|{x['texto']}".encode()).hexdigest()[:16]
+        h = hashlib.sha1(f"{video['href']}|{x['autor']}|{x['texto']}".encode()).hexdigest()[:16]
         out.append({"rede": "tiktok", "id": f"tt:{h}", "autor": x["autor"], "texto": x["texto"], "curtidas": 0,
-                    "em": None, "post": alvo_v["alt"][:60]})
-    return out, f"TikTok: {len(out)} comentários (episódio {n}, pelo site)"
+                    "em": None, "post": video["alt"][:60], **({"origem": origem} if origem else {})})
+    await pg.goto(TT_PERFIL, wait_until="domcontentloaded")   # volta à grade para o próximo
+    await pg.wait_for_timeout(6000)
+    return out
+
+
+async def _tiktok(ctx, n: int, alvo: str | None) -> tuple[list[dict], str]:
+    """Comentários do vídeo do episódio n + dos vídeos FIXADOS no perfil (tutoriais: origem "fixado")."""
+    pg = await ctx.new_page()
+    await pg.goto(TT_PERFIL, wait_until="domcontentloaded")
+    await pg.wait_for_timeout(6000)
+    videos = await pg.evaluate("""() => [...document.querySelectorAll('[data-e2e="user-post-item"]')].map(it => {
+        const a = it.querySelector('a[href*="/video/"]');
+        return a && { href: a.getAttribute('href'), alt: (a.querySelector('img') || {}).alt || '',
+                      fixado: [...it.querySelectorAll('[data-e2e="video-card-badge"]')].some(b => /fixad|pinned/i.test(b.innerText)) };
+      }).filter(Boolean)""")
+    if not videos:
+        return [], "TikTok: não consegui ver os vídeos do perfil (login? rode: python redes_web.py --login)"
+    alvo_v = next((v for v in videos if not v["fixado"] and e_do_episodio(v["alt"], alvo, n)), None)
+    if not alvo_v:
+        return [], f"TikTok: não achei o vídeo do episódio {n} no perfil"
+    out = await _tt_comentarios(pg, alvo_v, None)
+    do_ep, fixados = len(out), [v for v in videos if v["fixado"]]
+    for v in fixados:
+        out += await _tt_comentarios(pg, v, "fixado")
+    return out, f"TikTok: {do_ep} comentários (episódio {n}, pelo site) + {len(out) - do_ep} nos {len(fixados)} vídeos fixados"
 
 
 async def _coletar(n: int, ver: bool) -> tuple[list[dict], list[str]]:

@@ -1151,7 +1151,7 @@ function curtoChegada(t, k, cena) {
   const quem = ((cena && cena.focos) || []).map((f) => {
     const [tipo, id] = f.alvo.split(':');
     if (tipo === 'colono') { const c = colonoPorCodigo.get(id); return c ? { nome: c.nome, seed: c.seed, and: false } : null; }
-    if (tipo === 'andarilho') { const a = (EP.mundo.andarilhos || []).find((x) => x.handle === f.alvo.slice(10)); return a ? { nome: '@' + a.handle, seed: a.seed, and: true, rede: a.rede } : null; }
+    if (tipo === 'andarilho') { const a = (EP.mundo.andarilhos || []).find((x) => x.handle === f.alvo.slice(10)); return a ? { nome: '@' + (a.nome || a.handle), seed: a.seed, and: true, rede: a.rede } : null; }
     return null;
   }).filter(Boolean).slice(0, 4);
   if (!quem.length) quem.push({ nome: heroiDaTomada().nome, seed: 1, and: false });
@@ -1235,7 +1235,7 @@ function ttCCTV(t, k) {
 function ttCracha(t, k, cena) {
   const quem = ((cena && cena.focos) || []).map((f) => {
     const [tipo, id] = f.alvo.split(':');
-    if (tipo === 'andarilho') { const a = (EP.mundo.andarilhos || []).find((x) => x.handle === f.alvo.slice(10)); return a && { nome: '@' + a.handle, seed: a.seed, rede: a.rede, and: true }; }
+    if (tipo === 'andarilho') { const a = (EP.mundo.andarilhos || []).find((x) => x.handle === f.alvo.slice(10)); return a && { nome: '@' + (a.nome || a.handle), seed: a.seed, rede: a.rede, and: true }; }
     if (tipo === 'colono') { const c = colonoPorCodigo.get(id); return c && { nome: c.nome, seed: c.seed, and: false }; }
     return null;
   }).filter(Boolean);
@@ -2908,7 +2908,7 @@ function quemFundador(id) {
 function pessoaDoFoco(alvo) {
   const [tipo, ...resto] = alvo.split(':'), id = resto.join(':');
   if (tipo === 'colono' || tipo === 'compra') { const c = colonoPorCodigo.get(id.split(':')[0]); return c ? { ...pessoaT(c), mostra: true } : null; }
-  if (tipo === 'andarilho') { const a = (EP.mundo.andarilhos || []).find((x) => x.handle === id); return a ? { nome: '@' + a.handle, pal: paletaDe(a.seed || 7), mostra: true } : null; }
+  if (tipo === 'andarilho') { const a = (EP.mundo.andarilhos || []).find((x) => x.handle === id); return a ? { nome: '@' + (a.nome || a.handle), pal: paletaDe(a.seed || 7), mostra: true } : null; }
   if (tipo === 'fundador') return quemFundador(id);
   return null;
 }
