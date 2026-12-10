@@ -627,23 +627,24 @@ export const ROBOS: { nome: string; afazer: AfazerRobo; v: number }[] = [
   { nome: 'R-03 Espanador', afazer: 'paineis', v: 13 },
   { nome: 'R-04 Rodinha', afazer: 'varrer', v: 17 },
 ];
-export function descricaoRobo(af: AfazerRobo, fase: FaseRobo): string {
+export function descricaoRobo(af: AfazerRobo, fase: FaseRobo, turbo = false): string {
   if (fase === 'recarga') return 'dentro da oficina, recarregando a bateria';
   if (fase === 'manutencao') return 'dentro da oficina, na ponte rolante (manutenção)';
   if (fase === 'saindo') return 'saindo da oficina para o turno';
   if (fase === 'entrando' || fase === 'voltando') return 'voltando para a oficina';
   const faz = { carga: 'levando caixas de material para a obra', carga_pesada: 'levando a carga pesada para a obra',
-                paineis: 'tirando a poeira dos painéis solares', varrer: 'varrendo a poeira da praça' }[af];
+                paineis: turbo ? 'limpando os painéis solares com a escova turbo' : 'tirando a poeira dos painéis solares', varrer: 'varrendo a poeira da praça' }[af];
   return fase === 'indo' ? `a caminho: ${faz}` : faz;
 }
-export function situacaoRoboOficina(i: number, porta: P, obra: P, paineis: Lugar | null, praca: Lugar | null, agoraS: number) {
+/** turbo: o R-03 Espanador turbinado (ep. 17) anda e limpa mais rápido. */
+export function situacaoRoboOficina(i: number, porta: P, obra: P, paineis: Lugar | null, praca: Lugar | null, agoraS: number, turbo = false) {
   const rb = ROBOS[i % ROBOS.length];
   let af = rb.afazer;
   if (af === 'paineis' && !paineis) af = 'carga';
   if (af === 'varrer' && !praca) af = 'carga';
   const BL = 300, tt = agoraS + i * 73, bloco = Math.floor(tt / BL);
   let u = tt - bloco * BL;
-  const r = (n: number) => h01(9100 + i, bloco, n), v = rb.v;
+  const r = (n: number) => h01(9100 + i, bloco, n), v = rb.v * (turbo && rb.afazer === 'paineis' ? 1.6 : 1);
   const fora = { x: porta.x + (i - 1.5) * 5, y: porta.y + 3 }, dentro = { x: porta.x, y: porta.y - 8 };
   const zona = af === 'paineis' ? paineis : af === 'varrer' ? praca : null;
   const alvo = zona ? { x: (zona.x + zona.w / 2) * CASA, y: (zona.y + zona.h) * CASA - 4 } : { x: obra.x + (i - 1.5) * 6, y: obra.y };

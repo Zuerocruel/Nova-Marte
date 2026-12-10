@@ -70,7 +70,10 @@ ELEVEN_AJUSTES = {             # narrador grave, firme e claro
 # ou VOZ_MOTOR=gemini no .env.local. O Gemini não devolve tempos por palavra: a legenda sai do texto,
 # encaixada nas pausas reais do áudio (voz.tempos_por_pausas).
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta"
-GEMINI_MODELO = "gemini-3.8-flash-tts"
+GEMINI_MODELO = os.environ.get("GEMINI_MODELO") or "gemini-3.8-flash-tts"
+# quando a cota do dia do modelo principal acaba, a voz continua neste (pedido do dono, 10/12/2026).
+# Para usar só o Lite num episódio: GEMINI_MODELO=gemini-3.8-flash-lite-tts python fabricar.py ...
+GEMINI_MODELO_RESERVA = "gemini-3.8-flash-lite-tts"
 GEMINI_VOZ = "Charon"            # narrador: a mais parecida com o Mark entre 13 vozes masculinas testadas
 # o dono preferiu a Charon crua (testes t_puro/t_rapido/teste_gemini) ao filtro que imitava o Mark
 # (pitch 0.92 + treble -6 dB): só iguala o volume ao do Mark (-26,8 LUFS)

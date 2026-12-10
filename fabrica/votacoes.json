@@ -203,10 +203,30 @@
       "id": "robos-escova",
       "tela": "ROBÔS-ESCOVA NOS PAINÉIS?",
       "fala": "Depois da tempestade, os painéis solares vão ficar cobertos de poeira. Fazemos robôs-escova para limpar? O Abrigo atrasa um pouco. Comenta SIM ou NÃO.",
-      "sim": "Vocês decidiram: SIM. A oficina vai montar robôs-escova para limpar os painéis solares todo dia.",
+      "sim": "Vocês decidiram: SIM, o Espanador vai ser turbinado.",
       "nao": "Vocês decidiram: NÃO. Sem robôs: a limpeza dos painéis fica na mão da equipe de Energia, de vassoura e balde.",
       "camera": {
         "alvo": "colonia"
+      },
+      "cena_sim": {
+        "fala": "Dito e feito: o Espanador ganhou escova-rolo e soprador turbo. Com um ajudante a menos, a equipe garante: o Abrigo termina hoje!",
+        "camera": {
+          "alvo": "colonia",
+          "zoom": 3.4
+        },
+        "tomadas": [
+          {
+            "tipo": "escovaTurbo",
+            "fala_ate": "soprador"
+          },
+          {
+            "tipo": "escovaLimpa",
+            "fala_ate": "Com um"
+          },
+          {
+            "tipo": "escovaPromete"
+          }
+        ]
       }
     }
   ],

@@ -1222,7 +1222,7 @@
             ]
           },
           {
-            "fala": "Doutora Lia mede a radiação lá dentro: quase nada passa.",
+            "fala": "Doutora Lia testa o dosímetro: lá fora, ele apita sem parar. Lá dentro, silêncio.",
             "acao": "construir",
             "camera": {
               "alvo": "ator:lia",
@@ -1237,10 +1237,11 @@
             "progresso": [
               0.6,
               1
-            ]
+            ],
+            "tomada": "abrDosimetro"
           },
           {
-            "fala": "Abrigo pronto! Na próxima tempestade solar, a colônia inteira tem para onde correr.",
+            "fala": "Abrigo pronto! No simulado, a sirene toca, e todo mundo entra em menos de um minuto.",
             "acao": "ligar",
             "camera": {
               "alvo": "colonia",
@@ -1249,7 +1250,8 @@
             "progresso": [
               1,
               1
-            ]
+            ],
+            "tomada": "abrSimulado"
           }
         ],
         "fundacao": {
@@ -1265,7 +1267,36 @@
             }
           ],
           "fecha": "Laje pronta, {pct} por cento!"
-        }
+        },
+        "etapas": [
+          {
+            "de": 0.15,
+            "ate": 0.35,
+            "tomada": "abrSacos",
+            "fala": "Paredes de sacos de regolito, com um metro de espessura."
+          },
+          {
+            "de": 0.35,
+            "ate": 0.6,
+            "tomada": "abrCupula",
+            "fala": "No teto, um balão vira a fôrma. A esteira cobre de regolito, o balão murcha, e a cúpula fica de pé.",
+            "tomadas": [
+              {
+                "tipo": "abrBalao",
+                "fala_ate": "A esteira"
+              },
+              {
+                "tipo": "abrCupula"
+              }
+            ]
+          },
+          {
+            "de": 0.6,
+            "ate": 0.8,
+            "tomada": "abrZigue",
+            "fala": "Na entrada, zigue-zague: a radiação só anda reto."
+          }
+        ]
       }
     },
     {
@@ -1361,7 +1392,21 @@
               1
             ]
           }
-        ]
+        ],
+        "fundacao": {
+          "abre": "E já começou o Laboratório.",
+          "etapas": [
+            {
+              "tomada": "labEco",
+              "fala": "Um robô escuta o eco do chão até achar rocha firme."
+            },
+            {
+              "tomada": "labMolas",
+              "fala": "A laje vai em molas: tremor nenhum balança os microscópios."
+            }
+          ],
+          "fecha": "Fundação: {pct} por cento!"
+        }
       }
     }
   ]

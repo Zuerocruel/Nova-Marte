@@ -75,7 +75,7 @@ def main() -> None:
 
     if faz("voz"):
         print(f"3/7 voz ({'Google Gemini' if voz.motor_de_voz(a.voz) == 'gemini' else 'ElevenLabs'})")
-        config.gravar_json(pasta / "voz.json", voz.gerar_falas(r, a.sem_voz, a.voz))
+        config.gravar_json(pasta / "voz.json", voz.respirar(r, voz.gerar_falas(r, a.sem_voz, a.voz)))
     falas = config.ler_json(pasta / "voz.json")
 
     if faz("tempo"):

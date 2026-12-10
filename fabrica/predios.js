@@ -569,7 +569,9 @@ function detalhesDoModulo(c, cx, y, t, azul) {
 // ------------------------------------------------------------------ robôs
 // Modelos: 'tatu' (carga, amarelo, esteira), 'formiga' (comprido, laranja, 6 rodas), 'espanador' (alto, branco,
 // limpa painéis), 'rodinha' (redondo, verde, varre o chão). (x, y) = ponto no chão, embaixo do robô.
-// o = { dir: 1|-1, anda, carregado, trabalhando, solda, vis }
+// o = { dir: 1|-1, anda, carregado, trabalhando, solda, vis, turbo (só o espanador: a versão turbinada) }
+/** O R-03 Espanador foi turbinado no ep. 17 (votação dos robôs-escova = SIM): escova-rolo e soprador. */
+const ESPANADOR_TURBO = { desde: 17 };
 function desenharRobo(c, modelo, x, y, t, o = {}) {
   const d = o.dir || 1, anda = !!o.anda, X = Math.round(x), Y = Math.round(y);
   const passo = anda ? Math.floor(t * 10) % 3 : 0;
@@ -605,10 +607,29 @@ function desenharRobo(c, modelo, x, y, t, o = {}) {
     R(c, X - 1 + (d > 0 ? 1 : -1), Y - 16, 1, 1, olho); R(c, X + 1 + (d > 0 ? 0 : -1), Y - 16, 1, 1, olho);
     R(c, X - 4, Y - 17, 1, 3, '#3fd0c9'); R(c, X + 3, Y - 17, 1, 3, '#3fd0c9');
     const br = o.trabalhando ? Math.round(Math.sin(t * 9) * 2) : 0;
-    linha(c, X + d * 3, Y - 10, X + d * 7, Y - 9 + br, '#9aa0b5');
-    R(c, X + d * 7 - 1, Y - 12 + br, 2, 4, '#3fd0c9'); R(c, X + d * 8 + (d > 0 ? 0 : -1), Y - 12 + br, 1, 4, '#ffc83d');
-    R(c, X - d * 4 - (d > 0 ? 0 : 0), Y - 10, 1, 3, '#9aa0b5');
-    if (o.trabalhando && pisca(t, 6)) { R(c, X + d * 9, Y - 14 + br, 1, 1, '#e8b48c'); R(c, X + d * 10, Y - 15 + br, 1, 1, '#e8b48c'); }
+    if (!o.turbo) {
+      linha(c, X + d * 3, Y - 10, X + d * 7, Y - 9 + br, '#9aa0b5');
+      R(c, X + d * 7 - 1, Y - 12 + br, 2, 4, '#3fd0c9'); R(c, X + d * 8 + (d > 0 ? 0 : -1), Y - 12 + br, 1, 4, '#ffc83d');
+      R(c, X - d * 4 - (d > 0 ? 0 : 0), Y - 10, 1, 3, '#9aa0b5');
+      if (o.trabalhando && pisca(t, 6)) { R(c, X + d * 9, Y - 14 + br, 1, 1, '#e8b48c'); R(c, X + d * 10, Y - 15 + br, 1, 1, '#e8b48c'); }
+    } else {
+      // TURBO (votação do ep. 16 = SIM): faixa de alerta, soprador nas costas soltando ar, braço mais longo com uma
+      // escova-rolo girando e a sirene do capacete piscando quando trabalha
+      for (let k = 0; k < 6; k++) R(c, X - 3 + k, Y - 6, 1, 1, k % 2 ? '#1b1530' : '#ffc83d');
+      const sx = X - d * 5 - (d > 0 ? 1 : 0);
+      R(c, sx, Y - 15, 3, 8, '#6b6f86'); R(c, sx, Y - 15, 3, 1, '#9aa0b5'); R(c, sx + 1, Y - 13, 1, 4, '#4a4d60');
+      R(c, X - d * 7 - (d > 0 ? 0 : 1), Y - 9, 2, 2, '#2a2140');   // o bocal do soprador
+      if (anda || o.trabalhando) for (let j = 0; j < 3; j++) {
+        const q = (t * 3 + j / 3) % 1;
+        A(c, 0.55 * (1 - q), () => R(c, X - d * (8 + q * 9) - (d > 0 ? 1 : 0), Y - 9 - Math.round(q * 2), 2, 2, '#e8d8c8'));
+      }
+      linha(c, X + d * 3, Y - 10, X + d * 9, Y - 9 + br, '#9aa0b5');
+      const rx0 = X + d * 9 - 1, g = Math.floor(t * (o.trabalhando ? 24 : 6)) % 3;
+      R(c, rx0, Y - 14 + br, 3, 8, '#3fd0c9'); R(c, rx0 + (d > 0 ? 2 : 0), Y - 14 + br, 1, 8, '#1f9a94');
+      for (let s = 0; s < 3; s++) R(c, rx0, Y - 14 + br + ((s * 3 + g) % 8), 3, 1, '#ffc83d');   // as cerdas girando
+      R(c, X - 1, Y - 20, 2, 2, o.trabalhando && pisca(t, 5) ? '#e04f5f' : pisca(t, 5) ? '#3f7bff' : '#7a2a2a');
+      if (o.trabalhando) for (let j = 0; j < 3; j++) if (pisca(t, 7, j)) R(c, X + d * (11 + j), Y - 15 + br - j, 1, 1, '#e8b48c');
+    }
   } else if (modelo === 'rodinha') {
     elipse(c, X, Y - 3, 6, 2, '#1f7a4d');
     elipse(c, X, Y - 4, 6, 2, '#2bb673'); elipse(c, X - 1, Y - 5, 4, 1, '#7ee8a8');
@@ -720,5 +741,5 @@ function desenharTorreVigia(c, t) {
   R(c, mx, topo - 11, 1, 3, '#6b6f86'); R(c, mx - rw, topo - 12, rw * 2 + 1, 1, '#e4e6f0'); R(c, mx - rw + 1, topo - 13, Math.max(1, rw * 2 - 1), 1, '#c9ced9');
 }
 
-return { retanguloDoPredio, predioEmObra, PINTORES, desenharPredio, detalhesDoModulo, desenharRobo, desenharBandeiraDaPraca, TORRE_VIGIA, desenharTorreVigia };
+return { retanguloDoPredio, predioEmObra, PINTORES, desenharPredio, detalhesDoModulo, ESPANADOR_TURBO, desenharRobo, desenharBandeiraDaPraca, TORRE_VIGIA, desenharTorreVigia };
 })();

@@ -280,7 +280,10 @@ def gerar_voz(falas: list[dict], sem_voz: bool, motor: str = "elevenlabs") -> di
 # vai só o texto, com as [marcas] trocadas por pontuação. A cota grátis é de poucos pedidos por dia, então as falas
 # de uma mesma voz vão juntas num pedido só e o áudio é cortado de volta nas pausas entre elas.
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta"
-GEMINI_MODELO = "gemini-3.8-flash-tts"
+GEMINI_MODELO = os.environ.get("GEMINI_MODELO") or "gemini-3.8-flash-tts"
+# quando a cota do dia do modelo principal acaba, a voz continua neste (pedido do dono, 10/12/2026)
+GEMINI_MODELO_RESERVA = "gemini-3.8-flash-lite-tts"
+GEMINI_MODELO_PRINCIPAL = GEMINI_MODELO
 GEMINI_VOZES = {"narrador": "Charon", "batata": "Puck", "vinny": "Iapetus", "vega": "Kore"}
 GEMINI_FILTRO = "loudnorm=I=-17:TP=-2:LRA=11"   # o nível do narrador das Partes 1–4 (ElevenLabs, ~-17 LUFS)
 # juntar falas num pedido só (economiza a cota grátis, mas o corte nas pausas às vezes erra a fala): só com GEMINI_JUNTAR=1
@@ -325,10 +328,16 @@ def emocao_gemini(f: dict) -> bool:
     return (EMOCAO_COLONOS or bool(ESTILO_COLONOS)) and f["voz"].split("_")[0] != "narrador"
 
 
-def chave_gemini(f: dict) -> str:
+def chave_gemini(f: dict, modelo: str | None = None) -> str:
+    """Chave do cache. Sem modelo: a de uma fala já gerada no principal ou no reserva; senão, a do modelo em uso."""
+    if modelo is None:
+        for m in dict.fromkeys([GEMINI_MODELO_PRINCIPAL, GEMINI_MODELO_RESERVA]):
+            if (CACHE / f"{chave_gemini(f, m)}.json").exists():
+                return chave_gemini(f, m)
+        modelo = GEMINI_MODELO
     v = GEMINI_VOZES[f["voz"].split("_")[0]]
     extra = ["pt-BR"] if emocao_gemini(f) else []   # falas novas dos colonos: idioma fixo (o cache antigo não tinha)
-    return hashlib.sha1(json.dumps(["gemini", v, GEMINI_MODELO, GEMINI_FILTRO, texto_gemini(f["texto"], emocao_gemini(f)), *extra],
+    return hashlib.sha1(json.dumps(["gemini", v, modelo, GEMINI_FILTRO, texto_gemini(f["texto"], emocao_gemini(f)), *extra],
                                    ensure_ascii=False).encode()).hexdigest()[:20]
 
 
@@ -337,6 +346,7 @@ def chave_de(f: dict, motor: str) -> str:
 
 
 def gemini_sintetizar(s, voz: str, texto: str) -> tuple[bytes, int]:
+    global GEMINI_MODELO
     import requests
     corpo = {"contents": [{"parts": [{"text": texto}]}],
              "generationConfig": {"responseModalities": ["AUDIO"],
@@ -351,6 +361,10 @@ def gemini_sintetizar(s, voz: str, texto: str) -> tuple[bytes, int]:
         if r.status_code == 429:
             m = re.search(r'"retryDelay":\s*"(\d+)', r.text)
             espera = int(m.group(1)) + 2 if m else None
+            if (espera is None or espera > 120) and GEMINI_MODELO != GEMINI_MODELO_RESERVA:
+                print(f"    cota do dia do {GEMINI_MODELO} acabou: continuando no {GEMINI_MODELO_RESERVA}")
+                GEMINI_MODELO = GEMINI_MODELO_RESERVA
+                continue
             if espera is None or espera > 120:
                 raise SystemExit("Gemini: cota do AI Studio esgotada por hoje. As falas já geradas ficam no cache "
                                  "(motor/cache_voz); rode de novo amanhã ou ative o faturamento.\n" + r.text[:400])
@@ -509,7 +523,7 @@ def gerar_voz_gemini(falas: list[dict]) -> dict:
             raise SystemExit(f"  lote {n_lote}: não achei as pausas entre as falas ({bruto})")
         limites = [0.0] + cortes + [dur]
         for f, txt, a, b in zip(fs, textos, limites, limites[1:]):
-            h = chave_gemini(f)
+            h = chave_gemini(f, GEMINI_MODELO)   # o modelo que de fato falou (pode ter virado o reserva)
             mp3 = CACHE / f"{h}.mp3"
             corta = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04"
             ff("-ss", f"{a:.3f}", "-to", f"{b:.3f}", "-i", bruto, "-af", f"{corta},areverse,{corta},areverse,{GEMINI_FILTRO}",

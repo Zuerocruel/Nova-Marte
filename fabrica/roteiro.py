@@ -176,7 +176,7 @@ def nome_falado(nome: str) -> str:
 def handle_falado(handle: str) -> str:
     """"@bombeira_ana" → "bombeira ana" (a voz não lê _ . nem números soltos)."""
     # o YouTube põe um sufixo automático no @ ("CamilaSantos-m5y"): a voz fala só o nome
-    t = re.sub(r"-[a-z0-9]{3,4}$", "", handle.lstrip("@")) if re.search(r"-(?=[a-z0-9]*\d)[a-z0-9]{3,4}$", handle) else handle.lstrip("@")
+    t = re.sub(r"-[a-z0-9]{3,5}$", "", handle.lstrip("@")) if re.search(r"-(?=[a-z0-9]*\d)[a-z0-9]{3,5}$", handle) else handle.lstrip("@")
     t = re.sub(r"[_.\-]+", " ", t)
     t = re.sub(r"\d+", " ", t)
     return nome_falado(re.sub(r"\s+", " ", t).strip()) or handle
@@ -434,6 +434,9 @@ def cenas_da_missao(d: dict, obra: dict, missao: dict, p0: int, p1: int, rnd: ra
         return g
 
     mao = gen(MAO_DE_OBRA_UM if pop - antes == 1 else MAO_DE_OBRA_MAIS if pop > antes else MAO_DE_OBRA_IGUAL)
+    # 09/12 (ep. 17, duração ≤178 s): quando a colônia cresceu, a cena da população já diz "N a mais que ontem";
+    # a fala da mão de obra só repetiria o número, então sai
+    reforco = [] if pop > antes else [generica(mao, "construir", "obra", 5, [a, a])]
     if p0 == 0 and p1 >= 100:          # colônia grande: a obra inteira num dia (cenas originais)
         return [original(i) for i in range(5)]
     if p0 == 0:                        # primeiro dia da obra, ela continua amanhã
@@ -441,11 +444,9 @@ def cenas_da_missao(d: dict, obra: dict, missao: dict, p0: int, p1: int, rnd: ra
                 construir(meio, b, gen(AVANCO), depois=AVANCO_CURTO.format(**fmt) if etapas else ""),
                 generica(gen(FIM_DO_DIA), "construir", "colonia", 3.2, [b, b])]
     if p1 >= 100:                      # dia da conclusão: fecha com as cenas originais (ligar)
-        return [generica(gen(RETOMAR), "apresentar", "obra", 4.5, [a, a]),
-                generica(mao, "construir", "obra", 5, [a, a]),
+        return [generica(gen(RETOMAR), "apresentar", "obra", 4.5, [a, a])] + reforco + [
                 acabar(a, meio), original(3, [meio, 1]), original(4, [1, 1])]
-    return [generica(gen(RETOMAR), "apresentar", "obra", 4.5, [a, a]),   # dia do meio
-            generica(mao, "construir", "obra", 5, [a, a]),
+    return [generica(gen(RETOMAR), "apresentar", "obra", 4.5, [a, a])] + reforco + [   # dia do meio
             construir(a, meio, gen(CONSTRUIR)),
             construir(meio, b, gen(AVANCO), depois=AVANCO_CURTO.format(**fmt)),
             generica(gen(FIM_DO_DIA), "construir", "colonia", 3.2, [b, b])]
@@ -492,15 +493,14 @@ def montar(d: dict, ritmo: bool = False) -> dict:
         f.lista([(x.get("falado", x["nome"]), f"fundador:{x['id']}") for x in fund]).add(".")
     elif pop > antes:
         novos = pop - antes
-        f.add(f"A colônia não para de crescer: já somos {plural(pop, 'colono', 'colonos')}. ")
-        f.add("Um novo colono chegou desde o último episódio." if novos == 1 else
-              f"{extenso(novos).capitalize()} novos colonos chegaram desde o último episódio.")
+        f.add(f"A colônia não para de crescer: já somos {plural(pop, 'colono', 'colonos')}, ")
+        f.add("um a mais que ontem." if novos == 1 else f"{extenso(novos)} a mais que ontem.")
     else:
         f.add(f"A população segue firme: {plural(pop, 'colono', 'colonos')} na Operação Marte Zero.")
     fora = d.get("na_expedicao") or []
     if fora:   # a colônia sabe que eles saíram: a conta já vem sem eles, e a fala diz por quê
         nomes = fora[0] if len(fora) == 1 else ", ".join(fora[:-1]) + " e " + fora[-1]
-        f.add(f" {nomes} {'segue' if len(fora) == 1 else 'seguem'} na Expedição Norte, fora dessa conta.")
+        f.add(f" {nomes} {'está' if len(fora) == 1 else 'estão'} fora, na Expedição Norte.")
     cenas.append(cena("populacao", "populacao", f, camera={"alvo": "colonia", "zoom": 3.0},
                       contagem=[antes, pop]))
 
@@ -584,7 +584,7 @@ def montar(d: dict, ritmo: bool = False) -> dict:
         grupos: dict[str, list] = {}
         for a in novos_and:
             grupos.setdefault(a.get("cargo") if a.get("cargo") in cargos else "", []).append(a)
-        for cg, gs in grupos.items():
+        for gi, (cg, gs) in enumerate(grupos.items()):
             fal = lambda a: handle_falado(a.get("nome") or a["handle"])
             nomes = " e ".join(fal(a) for a in gs) if len(gs) <= 2 else ", ".join(fal(a) for a in gs[:-1]) + " e " + fal(gs[-1])
             if not cg:
@@ -594,7 +594,7 @@ def montar(d: dict, ritmo: bool = False) -> dict:
                 onde = "Na " + eq[3:] if eq.startswith("da ") else "No " + eq[3:] if eq.startswith("do ") else "Como " + eq
                 f.add(f" {onde}, a função {'sua' if um else 'de vocês'} é {cargos[cg]['funcao']}.")
             else:
-                f.add(f" A função de {nomes}: {cargos[cg]['funcao']}.")
+                f.add(f" A função de {nomes}: {cargos[cg]['funcao']}." if gi == 0 else f" {nomes}: {cargos[cg]['funcao']}.")   # 09/12: mais curto
         f.add(rnd.choice([" Obrigado por fazer parte da colônia! No site, o cadastro dá uma cápsula só sua para morar."] if um else
                          [" Obrigado por fazerem parte da colônia! No site, cada cadastro ganha uma cápsula para morar."]))
         cenas.append(cena("andarilhos", "andarilhos", f, camera={"alvo": "colonia", "zoom": 4.5}))

@@ -214,7 +214,8 @@ function slideBoletim(info) {
     y += 172;
   }
   if (info.problema) linha('PROBLEMA DO DIA', info.problema.titulo.toUpperCase(), COR.alerta, (yy) => {
-    escrever(`RESOLVIDO POR ${(info.problema.heroi || '').toUpperCase()}`, w - 110, yy + 46, 20, COR.ok, { alinhar: 'right', contorno: false, sombra: false });
+    // numa linha própria, embaixo do problema: com nome comprido (ep. 17, Chapeuzinho_Vermelho) ficava por cima do título
+    escrever(`RESOLVIDO POR ${(info.problema.heroi || '').toUpperCase()}`, 110, yy + 134, 20, COR.ok, { alinhar: 'left', contorno: false, sombra: false, maxW: w - 220 });
   });
   escrever('EPISÓDIO NOVO TODO DIA', w / 2, h - 50, 30, COR.ouro);
   return png();

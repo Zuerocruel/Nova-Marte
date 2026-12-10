@@ -21,6 +21,7 @@ import json
 import re
 import subprocess
 import time
+from pathlib import Path
 
 import requests
 
@@ -134,6 +135,7 @@ class Gemini:
         if not chave:
             raise ErroVoz("Falta GEMINI_API_KEY no .env.local. Crie a chave em aistudio.google.com/apikey "
                           "(Get API key → Create API key) e cole no .env.local como GEMINI_API_KEY=...")
+        self.modelo = config.GEMINI_MODELO
         self.s = requests.Session()
         self.s.headers.update({"x-goog-api-key": chave, "Content-Type": "application/json",
                                "User-Agent": config.USER_AGENT})
@@ -143,8 +145,8 @@ class Gemini:
         corpo = {"contents": [{"parts": [{"text": f"{estilo}:\n{texto}" if estilo else texto}]}],
                  "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
                      "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voz}}}}}
-        url = f"{config.GEMINI_URL}/models/{config.GEMINI_MODELO}:generateContent"
         for tentativa in range(8):
+            url = f"{config.GEMINI_URL}/models/{self.modelo}:generateContent"
             try:
                 r = self.s.post(url, json=corpo, timeout=240)
             except requests.RequestException as e:
@@ -155,6 +157,10 @@ class Gemini:
                 # o Google diz quanto esperar (retryDelay); espera curta = limite por minuto, senão é a cota do dia
                 m = re.search(r'"retryDelay":\s*"(\d+)', r.text)
                 espera = int(m.group(1)) + 2 if m else None
+                if (espera is None or espera > 120) and self.modelo != config.GEMINI_MODELO_RESERVA:
+                    print(f"    cota do dia do {self.modelo} acabou: continuando no {config.GEMINI_MODELO_RESERVA}")
+                    self.modelo = config.GEMINI_MODELO_RESERVA
+                    continue
                 if espera is None or espera > 120:
                     raise ErroVoz("Gemini: cota do AI Studio esgotada por hoje. As falas já geradas ficam no cache; "
                                   "rode de novo depois (ou ative o faturamento no AI Studio).\n" + r.text[:600])
@@ -216,9 +222,14 @@ def pcm_para_mp3(pcm: bytes, taxa: int, destino) -> None:
     """PCM → MP3 44,1 kHz, sem o silêncio do começo e do fim (e sem o ruído que o Gemini põe no fim)."""
     pcm = sem_ruido_final(pcm, taxa)
     corta = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04"
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", str(taxa), "-ac", "1", "-i", "pipe:0",
-                    "-af", f"{corta},areverse,{corta},areverse,{config.GEMINI_FILTRO}", "-ar", "44100", "-b:a", "128k", str(destino)],
-                   input=pcm, check=True)
+    tratado = subprocess.run(["ffmpeg", "-v", "error", "-f", "s16le", "-ar", str(taxa), "-ac", "1", "-i", "pipe:0",
+                              "-af", f"{corta},areverse,{corta},areverse,{config.GEMINI_FILTRO}", "-ar", "44100",
+                              "-f", "s16le", "-ac", "1", "-"], input=pcm, capture_output=True, check=True).stdout
+    # de novo depois do volume igualado: no Flash Lite a pausa antes do ruído não é silenciosa o bastante no áudio cru
+    # e o "chiado de rádio" escapava (dono, 10/12/2026)
+    tratado = sem_ruido_final(tratado, 44100)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", "44100", "-ac", "1", "-i", "pipe:0",
+                    "-b:a", "128k", str(destino)], input=tratado, check=True)
 
 
 def silencios(caminho, minimo: float = 0.16) -> list[tuple[float, float]]:
@@ -417,24 +428,88 @@ def gerar_falas_gemini(roteiro: dict) -> dict:
         personagem = config.GEMINI_VOZES_PERSONAGENS.get(c.get("voz") or "")
         nome = personagem or config.GEMINI_VOZ
         estilo = config.GEMINI_ESTILO_PERSONAGEM if personagem else config.GEMINI_ESTILO
-        h = chave_cache(f"gemini:{nome}", c["fala"], config.GEMINI_MODELO, {"estilo": estilo, "filtro": config.GEMINI_FILTRO, "fim": "sem_ruido"})
-        mp3, meta = config.CACHE_VOZ / f"{h}.mp3", config.CACHE_VOZ / f"{h}.json"
-        if meta.exists() and mp3.exists():
+        chave_de = lambda modelo: chave_cache(f"gemini:{nome}", c["fala"], modelo,
+                                              {"estilo": estilo, "filtro": config.GEMINI_FILTRO, "fim": "sem_ruido"})
+        # vale o cache de qualquer dos dois modelos (o principal primeiro)
+        modelos = list(dict.fromkeys([config.GEMINI_MODELO, config.GEMINI_MODELO_RESERVA]))
+        h = next((chave_de(m) for m in modelos
+                  if (config.CACHE_VOZ / f"{chave_de(m)}.json").exists() and (config.CACHE_VOZ / f"{chave_de(m)}.mp3").exists()), None)
+        if h:
             print(f"  [{c['id']}] cache")
+            mp3, meta = config.CACHE_VOZ / f"{h}.mp3", config.CACHE_VOZ / f"{h}.json"
         else:
-            print(f"  [{c['id']}] gerando no Gemini ({len(c['fala'])} caracteres)…")
             api = api or Gemini()
+            print(f"  [{c['id']}] gerando no Gemini ({len(c['fala'])} caracteres)…")
             pcm, taxa = api.sintetizar(nome, c["fala"], estilo)
+            h = chave_de(api.modelo)   # o modelo que de fato falou (pode ter virado o reserva)
+            mp3, meta = config.CACHE_VOZ / f"{h}.mp3", config.CACHE_VOZ / f"{h}.json"
             pcm_para_mp3(pcm, taxa, mp3)
             dur = round(duracao_mp3(mp3), 3)
             ini, fim = tempos_por_pausas(c["fala"], dur, silencios(mp3))
             config.gravar_json(meta, {"texto": c["fala"], "voz": {"voice_id": f"gemini:{nome}", "nome": nome},
-                                      "motor": "gemini", "duracao": dur, "caracteres": list(c["fala"]),
+                                      "motor": "gemini", "modelo": api.modelo, "duracao": dur, "caracteres": list(c["fala"]),
                                       "inicio_caracteres": ini, "fim_caracteres": fim})
         m = config.ler_json(meta)
         falas[c["id"]] = {"duracao": m["duracao"], "audio": str(mp3), "inicio_caracteres": m["inicio_caracteres"],
                           "total_caracteres": len(c["fala"]),
                           "palavras": palavras_de(m["caracteres"], m["inicio_caracteres"], m["fim_caracteres"])}
+    return falas
+
+
+# ---------------------------------------------------------------- respiros
+def respirar(roteiro: dict, falas: dict) -> dict:
+    """Cenas com "respiros" (segundos, um por troca de tomada): abre um silêncio na fala bem na pausa entre um passo
+    e o seguinte, para a animação de cada passo ter tempo de acontecer (dono, ep. 17: "a construção está muito
+    rápida, mal dá pra entender"). As palavras depois do corte andam junto; a troca de tomada (trechosDasEtapas)
+    segue o tempo da palavra, não a fração do texto."""
+    for c in roteiro["cenas"]:
+        resp, tms = c.get("respiros"), c.get("tomadas") or []
+        f = falas.get(c["id"])
+        if not resp or not f or len(tms) < 2:
+            continue
+        texto, ws = c["fala"], f["palavras"]
+        pos, posicoes = 0, []
+        for w in ws:   # onde cada palavra começa no texto
+            i = texto.find(w["p"], pos)
+            i = pos if i < 0 else i
+            posicoes.append(i)
+            pos = i + len(w["p"])
+        pausas = silencios(f["audio"], 0.08) if f.get("audio") else []
+        cortes = []   # (tempo do corte, segundos de silêncio)
+        for tm, seg in zip(tms[1:], resp):
+            alvo = tm["frac"][0] * len(texto)
+            k = next((j for j, p0 in enumerate(posicoes) if p0 >= alvo - 1), len(ws) - 1)
+            if k == 0 or seg <= 0:
+                continue
+            t = (ws[k - 1]["f"] + ws[k]["i"]) / 2
+            if pausas:   # cai no meio da pausa real mais perto
+                a, b = min(pausas, key=lambda pb: abs((pb[0] + pb[1]) / 2 - t))
+                if abs((a + b) / 2 - t) < 0.6:
+                    t = (a + b) / 2
+            cortes.append((t, float(seg)))
+        if not cortes:
+            continue
+        mais = lambda x: x + sum(sg for tc, sg in cortes if x >= tc)
+        f["palavras"] = [{**w, "i": round(mais(w["i"]), 3), "f": round(mais(w["f"]), 3)} for w in ws]
+        f["inicio_caracteres"] = [round(mais(x), 3) for x in f.get("inicio_caracteres") or []]
+        f["duracao"] = round(f["duracao"] + sum(sg for _, sg in cortes), 3)
+        if f.get("audio"):
+            orig = Path(f["audio"])
+            marca = hashlib.sha1(json.dumps([round(x, 3) for par in cortes for x in par]).encode()).hexdigest()[:8]
+            dest = orig.with_name(f"{orig.stem}_resp{marca}.mp3")
+            if not dest.exists():
+                pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", str(orig), "-f", "s16le", "-ac", "1", "-ar", "44100", "-"],
+                                     capture_output=True, check=True).stdout
+                partes, ant = [], 0
+                for tc, sg in cortes:
+                    b = int(tc * 44100) * 2
+                    partes += [pcm[ant:b], bytes(int(sg * 44100) * 2)]
+                    ant = b
+                partes.append(pcm[ant:])
+                subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", "44100", "-ac", "1", "-i", "pipe:0",
+                                "-b:a", "128k", str(dest)], input=b"".join(partes), check=True)
+            f["audio"] = str(dest)
+        print(f"  [{c['id']}] respiros: " + ", ".join(f"+{sg:g}s em {tc:.1f}s" for tc, sg in cortes))
     return falas
 
 

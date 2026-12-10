@@ -11,7 +11,7 @@ import {
   desenharBandeira, desenharCapsulaGrande, desenharComercio, desenharFoguete, desenharOutdoor, desenharRover,
   disco, iconeDoProduto, spriteContornado, spriteEstatua, spriteMapa,
 } from '@/lib/colonia-arte';
-import { TORRE_VIGIA, desenharRobo, desenharTorreVigia } from '@/lib/predios';
+import { ESPANADOR_TURBO, TORRE_VIGIA, desenharRobo, desenharTorreVigia } from '@/lib/predios';
 import { achados, definirLugares, melhoriasDaCasa, portaDe, registrarCargo, situacao, situacaoAndarilho, situacaoFundador, situacaoRoboOficina, descricaoRobo,
          virarParaConversar, type Achado, type Situacao } from '@/lib/vida';
 import { descricaoPet, situacaoPet } from '@/lib/pet';
@@ -598,8 +598,9 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
           : { x: (e.base.x + e.base.w / 2) * CASA, y: (e.base.y + e.base.h) * CASA + 6 };
         const solar = e.obras.find((o) => o.tipo === 'solar' && o.status === 'concluida') ?? null;
         let dentroN = 0;
+        const turbo = (e.episodio?.numero ?? 0) >= ESPANADOR_TURBO.desde;   // R-03 turbinado (votação do ep. 16 = SIM)
         for (let i = 0; i < 4; i++) {
-          const sr = situacaoRoboOficina(i, porta, para, solar, e.praca ?? null, agoraS);
+          const sr = situacaoRoboOficina(i, porta, para, solar, e.praca ?? null, agoraS, turbo);
           if (sr.visivel <= 0) { dentroN++; continue; }   // dentro da oficina
           const rx = sr.x, ry = sr.y;
           if (rx < camX - 30 || rx > camX + w / zoom + 30 || ry < camY - 30 || ry > camY + h / zoom + 30) continue;
@@ -608,13 +609,13 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
             desenha: () => {
               // R-01 Tatu (carga), R-02 Formiga (6 rodas), R-03 Espanador (limpa os painéis), R-04 Rodinha (varre o chão)
               desenharRobo(ctx, (['tatu', 'formiga', 'espanador', 'rodinha'] as const)[i], rx, ry, t,
-                { dir: sr.dir, anda: sr.andando, carregado: sr.carregado, trabalhando: sr.fase === 'trabalhando', vis: sr.visivel });
+                { dir: sr.dir, anda: sr.andando, carregado: sr.carregado, trabalhando: sr.fase === 'trabalhando', vis: sr.visivel, turbo: turbo && i === 2 });
               ctx.globalAlpha = 1;
               if (zoom >= 5) {   // com zoom: nome do robô e o que ele está fazendo
                 const sz = Math.min(12, 2.4 * zoom) / zoom;
                 ctx.font = `${sz}px system-ui, sans-serif`; ctx.textAlign = 'center';
                 ctx.fillStyle = '#ffc83d'; ctx.fillText(sr.nome, rx, ry + 5, CASA * 2.4);
-                ctx.fillStyle = '#c9ced9'; ctx.fillText(descricaoRobo(sr.afazer, sr.fase), rx, ry + 5 + sz * 1.1, CASA * 3.4);
+                ctx.fillStyle = '#c9ced9'; ctx.fillText(descricaoRobo(sr.afazer, sr.fase, turbo), rx, ry + 5 + sz * 1.1, CASA * 3.4);
               }
             },
           });
