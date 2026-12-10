@@ -283,6 +283,53 @@ ROTEIROS["comando"] = {
                 "Cada seguidor vira colono na Operação Marte Zero. Link na bio 👆\n\n"
                 "#operacaomartezero #marte #pixelart #comoefeito #colonizarmarte"),
 }
+ROTEIROS["abrigo"] = {
+    "nome": "Abrigo Antirradiação",
+    # cena toda própria (construcao_abrigo.js), seguindo a obra contada nos eps. 16 e 17 (colonia.json → abrigo)
+    "etapas": [
+        {"id": "abertura", "min": 6,
+         "fala": "Como se constrói um abrigo contra a radiação em Marte, do zero? Volta comigo para o primeiro dia do Abrigo Antirradiação."},
+        {"id": "raspar", "etapa": 1, "sol": 1, "titulo": "ATÉ A ROCHA", "sub": "Demarcar e raspar em espiral", "min": 20,
+         "fala": "Etapa um: aplainar. A Comandante Vega demarca o abrigo atrás da colina, longe do vento. "
+                 "Aí um robô raspador anda em espiral e arranca a poeira fofa… até aparecer a rocha firme."},
+        {"id": "favo", "etapa": 2, "sol": 3, "titulo": "LAJE EM FAVO DE MEL", "sub": "Três robôs-aranha impressores", "min": 18,
+         "fala": "Etapa dois: a fundação. Três robozinhos imprimem a laje em favo de mel, hexágono por hexágono, igual às abelhas. "
+                 "Fica leve e muito forte. Depois, cada buraquinho é enchido com regolito."},
+        {"id": "sacos", "etapa": 3, "sol": 5, "titulo": "PAREDES DE SACOS", "sub": "Um metro de regolito", "min": 24,
+         "fala": "Etapa três: as paredes. Uma lança giratória enche um saco com regolito, a areia de Marte, e solta no lugar. "
+                 "A cada volta, a parede sobe mais uma fiada. Os colonos socam cada saco, e um arame farpado prende uma fiada na outra. "
+                 "Um metro de espessura!"},
+        {"id": "cupula", "etapa": 4, "sol": 8, "titulo": "A CÚPULA", "sub": "Um balão vira a fôrma do teto", "min": 24,
+         "fala": "Etapa quatro: o teto. Um balão gigante enche em cima das paredes e vira a fôrma. "
+                 "A esteira joga regolito por cima, faixa por faixa. Quando a casca endurece, o balão murcha… e a cúpula fica de pé sozinha."},
+        {"id": "zigue", "etapa": 5, "sol": 10, "titulo": "ENTRADA EM ZIGUE-ZAGUE", "sub": "A radiação só anda reto", "min": 21,
+         "fala": "Etapa cinco: a entrada. Os sacos passam de mão em mão, e a entrada sai em zigue-zague. "
+                 "A radiação só anda em linha reta: bate na parede e para. Quem entra faz a curva. A radiação, não."},
+        {"id": "dosimetro", "etapa": 6, "sol": 11, "titulo": "O TESTE", "sub": "Dosímetro na mão da Dra. Lia", "min": 17,
+         "fala": "Etapa seis: o teste. A doutora Lia liga o dosímetro. Lá fora, ele apita sem parar. "
+                 "Ela entra, faz as curvas… e lá dentro, silêncio."},
+        {"id": "simulado", "sol": 12, "titulo": "SIMULADO", "sub": "Alerta de tempestade solar", "min": 17,
+         "fala": "Hora do simulado! A sirene toca, como se uma tempestade solar estivesse chegando. "
+                 "Todo mundo larga o que está fazendo e corre para o abrigo. Menos de um minuto, e ninguém ficou para fora."},
+        {"id": "voo", "sol": 12, "min": 8,
+         "fala": "Abrigo Antirradiação: da poeira fofa a um escudo de regolito, com a mão de cada colono."},
+        {"id": "convite", "min": 6,
+         "fala": "Qual construção você quer ver sendo feita na próxima? Comenta aí. E cada seguidor vira colono em Marte."},
+    ],
+    # capa: instante da cena (s, na linha do tempo sem voz), enquadramento e título (ajustar com --previa)
+    "capa": {"t": 100.0, "plano": {"tx": 0.0, "ty": 0.0, "tz": 2.0, "zoom": 34, "pitch": 0.36},
+             "linhas": [["COMO SE CONSTRÓI", 50, "#ffffff"], ["UM ABRIGO", 84, "#ffd04a"],
+                        ["ANTIRRADIAÇÃO", 66, "#ff8ae0"], ["EM MARTE?", 84, "#ffd04a"]],
+             "thumb": {"y0": 560, "plano": {"tx": 0.0, "ty": 0.0, "tz": 1.9, "zoom": 30, "pitch": 0.36},
+                       "linhas": [["ABRIGO ANTIRRADIAÇÃO", 54, "#ff8ae0"], ["EM MARTE", 72, "#ffd04a"]]}},
+    "legenda": ("Como se constrói um ABRIGO CONTRA A RADIAÇÃO em Marte? ☢️🚀 Da poeira fofa até o simulado de tempestade solar, "
+                "etapa por etapa: robô raspador em espiral até a rocha, laje em favo de mel impressa por robôs-aranha, "
+                "paredes de sacos de regolito com 1 metro de espessura, cúpula feita em cima de um balão e a entrada em zigue-zague "
+                "(a radiação só anda reto!). Com os colonos de verdade trabalhando na obra.\n\n"
+                "Qual construção você quer ver na próxima? Comenta! 👇\n"
+                "Cada seguidor vira colono na Operação Marte Zero. Link na bio 👆\n\n"
+                "#operacaomartezero #marte #pixelart #radiacao #colonizarmarte"),
+}
 INICIO_FALA = 0.45     # respiro entre o começo da etapa e a narração
 SOBRA = 0.9            # respiro depois da fala
 

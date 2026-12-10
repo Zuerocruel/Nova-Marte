@@ -203,7 +203,7 @@ def sem_ruido_final(pcm: bytes, taxa: int) -> bytes:
             while j - 1 >= 0 and quieto[j - 1]:
                 j -= 1
             if i - j + 1 >= 5 and i < n - 1 and n - 1 - i <= 30:
-                corte = j + 6
+                corte = min(j + 6, i + 1)   # nunca passa do fim do silêncio (senão sobra o começo do chiado)
                 break
             i = j - 1
         else:
