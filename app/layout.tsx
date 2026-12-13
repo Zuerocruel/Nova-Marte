@@ -5,6 +5,7 @@ import BloqueioInspecao from '@/components/BloqueioInspecao';
 import Entrada from '@/components/Entrada';
 import Navegacao from '@/components/Navegacao';
 import './globals.css';
+import './loja.css';
 
 // tema novo (13/12/2026): títulos em Rajdhani, texto em Inter (as variáveis mantêm os nomes antigos)
 const pixel = Rajdhani({ weight: ['600', '700'], subsets: ['latin'], variable: '--font-pixel', display: 'swap' });

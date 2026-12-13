@@ -149,10 +149,10 @@ const ITENS = {
   bandeira: { desenhar() {
     peca(250, 760, 20, (q) => ARTE.habitacaoNova(q, -9, -16, '#3f8efc', true, 20, T));
     sombraChao(700, 880, 120, 26);
-    peca(640, 880, 34, (q) => ARTE.bandeiraNova(q, 0, 0, T, [LARANJA, '#f5f3ef', '#45d3c8']));
+    peca(600, 890, 30, (q) => ARTE.bandeiraNova(q, 0, 0, T, [LARANJA, '#f5f3ef', '#45d3c8']));
   } },
   'capsula-comercio': { desenhar() {
-    peca(540, 860, 38, (q) => ARTE.comercioNovo(q, 0, 0, T, LARANJA));
+    peca(540, 870, 31, (q) => ARTE.comercioNovo(q, 0, 0, T, LARANJA));
     peca(220, 890, 22, (q) => ARTE.caixaNova(q, 0, 0, LARANJA));
     peca(860, 900, 20, (q) => ARTE.caixaNova(q, 0, 0, '#3f8efc'));
   } },
@@ -192,7 +192,7 @@ const ITENS = {
     }
     // parede de poeira vindo da esquerda
     const p = c.createLinearGradient(0, 0, 520, 0); p.addColorStop(0, 'rgba(200,110,60,0.85)'); p.addColorStop(1, 'rgba(200,110,60,0)');
-    c.fillStyle = p; c.fillRect(0, 260, 520, 700);
+    c.fillStyle = p; for (let i = 0; i < 16; i++) { c.globalAlpha = 0.16; c.beginPath(); c.ellipse(hashN(i, 31) * 240, 420 + hashN(i, 32) * 420, 170 + hashN(i, 33) * 130, 90 + hashN(i, 34) * 70, 0, 0, 7); c.fill(); } c.globalAlpha = 1;
     peca(700, 700, 18, (q) => ARTE.habitacaoNova(q, -9, -16, LARANJA, true, 18, T));
     // placa de alerta
     c.fillStyle = '#8a92a2'; c.fillRect(296, 560, 16, 330);
@@ -224,7 +224,7 @@ const ITENS = {
     peca(540, 830, 30, (q) => ARTE.roverNovo(q, 0, 0, 1, T, false, LARANJA));
   } },
   'seu-foguete': { desenhar() {
-    peca(540, 940, 28, (q) => ARTE.fogueteNovo(q, 0, 0, T, '#3f8efc'));
+    peca(540, 930, 25, (q) => ARTE.fogueteNovo(q, 0, 0, T, '#3f8efc'));
   } },
   'traje-espacial': { desenhar() {
     pedestal(540, 930, 360);
@@ -236,47 +236,12 @@ const ITENS = {
 for (const tj of (window.TRAJES_PAGOS || [])) {
   ITENS[tj.slug] = { desenhar() {
     pedestal(540, 930, 360);
-    const o = tj.traje, largo = (o.acessorios || []).includes('visor-largo');
-    astronauta(540, 905, 46, 's', 'parado', { acento: o.corpo, acento2: o.calca || o.corpo, traje: o.corpo, visor: largo ? o.detalhe : undefined });
-    acessorios(o);
+    const o = tj.traje;
+    astronauta(540, 905, 46, 's', 'parado', { acento: o.corpo, especial: o });   // os acessórios vêm da arte nova, iguais aos do mapa
     texto(tj.nome.toUpperCase(), 540, 990, 52, '#ffffff', { brilho: o.cor || LARANJA });
   } };
 }
 
-// acessórios dos trajes pagos (piscadela, nunca cópia): capacete em (540, 450) r≈88 na escala 46 do pedestal
-function acessorios(o) {
-  const ac = o.acessorios || [], HX = 540, HY = 452, HR = 86;
-  if (ac.includes('blocos')) {   // tampo de grama em blocos sobre o capacete
-    for (let i = 0; i < 6; i++) {
-      const x = HX - 96 + i * 32, y = HY - HR - 20 + (i % 2) * 6;
-      for (const [dy, top, lado] of [[0, '#7fd35a', '#4f9a34'], [30, '#9a6a40', '#6b4426']]) {
-        c.fillStyle = lado; c.fillRect(x, y + dy, 32, 30); c.fillStyle = top; c.fillRect(x, y + dy, 32, 8);
-        c.strokeStyle = 'rgba(0,0,0,0.25)'; c.lineWidth = 2; c.strokeRect(x, y + dy, 32, 30);
-      }
-    }
-  }
-  if (ac.includes('meia-bola')) {   // metade de cima do capacete vermelha, faixa escura e botão
-    c.save(); c.beginPath(); c.arc(HX, HY, HR + 2, 0, Math.PI * 2); c.clip();
-    const g = c.createLinearGradient(HX - HR, HY - HR, HX + HR, HY); g.addColorStop(0, '#ff6a6a'); g.addColorStop(1, '#b8232e');
-    c.fillStyle = g; c.fillRect(HX - HR - 4, HY - HR - 4, HR * 2 + 8, HR * 0.62);
-    c.fillStyle = '#1b1e24'; c.fillRect(HX - HR - 4, HY - HR * 0.38 - 4, HR * 2 + 8, 12); c.restore();
-    c.fillStyle = '#1b1e24'; c.beginPath(); c.arc(HX, HY - HR * 0.38 + 2, 18, 0, 7); c.fill();
-    c.fillStyle = '#f5f3ef'; c.beginPath(); c.arc(HX, HY - HR * 0.38 + 2, 11, 0, 7); c.fill();
-  }
-  if (ac.includes('chamas')) {   // chamas subindo das botas
-    for (const bx of [500, 580]) for (let i = 0; i < 4; i++) {
-      const x = bx - 30 + i * 20, h = 46 + (i % 2) * 26;
-      const g = c.createLinearGradient(0, 905, 0, 905 - h); g.addColorStop(0, '#ff7a2f'); g.addColorStop(1, 'rgba(255,216,74,0.2)');
-      c.fillStyle = g; c.beginPath(); c.moveTo(x - 10, 905); c.quadraticCurveTo(x - 6, 905 - h * 0.5, x, 905 - h); c.quadraticCurveTo(x + 6, 905 - h * 0.5, x + 10, 905); c.closePath(); c.fill();
-    }
-  }
-  if (ac.includes('tempestade')) {   // redemoinho roxo brilhando no peito e raios
-    c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = '#c792ff'; c.lineWidth = 5; c.shadowColor = '#c792ff'; c.shadowBlur = 20;
-    c.beginPath(); for (let k = 0; k < 60; k++) { const a = k * 0.32, r = 4 + k * 0.9; c.lineTo(540 + Math.cos(a) * r, 640 + Math.sin(a) * r * 0.7); } c.stroke();
-    c.lineWidth = 4; c.beginPath(); c.moveTo(380, 300); c.lineTo(350, 360); c.lineTo(372, 360); c.lineTo(340, 430); c.stroke();
-    c.beginPath(); c.moveTo(720, 280); c.lineTo(696, 330); c.lineTo(716, 330); c.lineTo(690, 390); c.stroke(); c.restore();
-  }
-}
 function coracao(x, y, r) {
   c.save(); c.translate(x, y); c.fillStyle = '#ff6b8a'; c.shadowColor = '#ff6b8a'; c.shadowBlur = r;
   c.beginPath(); c.moveTo(0, r * 0.35); c.bezierCurveTo(-r, -r * 0.3, -r * 0.5, -r, 0, -r * 0.45); c.bezierCurveTo(r * 0.5, -r, r, -r * 0.3, 0, r * 0.35); c.fill(); c.restore();

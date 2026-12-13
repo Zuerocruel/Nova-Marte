@@ -307,52 +307,66 @@ function sombraElip(k, x, y, rx, ry) { elipse(k, x + rx * 0.22, y + ry * 0.2, rx
 // ================================================================== CÁPSULA DA VILA (2x2 casas = 32 px)
 /** Corpo da cápsula de pouso (desenho em coordenadas de 32 px de largura, centro em x=16), já com a variante no topo. */
 function corpoCapsula(k, variante, cor, luz) {
-  for (const [px, pe] of [[5, 1], [27, -1], [10, 0.4], [22, -0.4]]) {   // trem de pouso
-    linha(k, px + pe * 3, 22, px - pe * 2, 29, 0.9, PAL.metalEsc); elipse(k, px - pe * 2, 29.3, 1.8, 0.7, PAL.grafite);
+  for (const [px, pe] of [[5, 1], [27, -1], [10, 0.4], [22, -0.4]]) {   // trem de pouso com amortecedor
+    linha(k, px + pe * 3, 22, px - pe * 2, 29, 1, '#4a505e'); linha(k, px + pe * 2.2, 23.8, px - pe * 0.6, 27, 0.5, '#c3c9d5'); elipse(k, px - pe * 2, 29.4, 2, 0.8, '#2a2d35'); elipse(k, px - pe * 2, 29.1, 1.6, 0.55, '#6d7484');
   }
-  elipse(k, 16, 24, 12.5, 3.6, PAL.grafiteEsc);   // escudo térmico
-  k.beginPath(); k.moveTo(3.6, 23.4); k.lineTo(9.5, 2.5); k.lineTo(22.5, 2.5); k.lineTo(28.4, 23.4); k.closePath();
-  const g = k.createLinearGradient(3, 0, 29, 0);
-  g.addColorStop(0, '#f4f6fa'); g.addColorStop(0.42, '#dfe3ea'); g.addColorStop(1, '#9aa2b2');
-  k.fillStyle = g; k.fill();
-  elipse(k, 16, 23.4, 12.4, 3.2, '#c3c9d4');
-  for (const px of [10.5, 16, 21.5]) { k.strokeStyle = 'rgba(100,108,125,0.35)'; k.lineWidth = 0.3; k.beginPath(); k.moveTo(px, 3); k.lineTo(px + (px - 16) * 0.55, 23); k.stroke(); }
-  k.save(); k.beginPath(); k.moveTo(3.6, 23.4); k.lineTo(9.5, 2.5); k.lineTo(22.5, 2.5); k.lineTo(28.4, 23.4); k.closePath(); k.clip();
-  k.strokeStyle = 'rgba(90,98,115,0.28)'; k.lineWidth = 0.22;
-  for (let yy = 6; yy < 24; yy += 3.4) { k.beginPath(); k.moveTo(0, yy); k.lineTo(32, yy); k.stroke(); }
-  const q = k.createLinearGradient(0, 14, 0, 24); q.addColorStop(0, 'rgba(60,40,30,0)'); q.addColorStop(1, 'rgba(60,40,30,0.4)');
-  k.fillStyle = q; k.fillRect(0, 14, 32, 10);
-  k.restore();
-  k.save(); k.beginPath(); k.moveTo(3.6, 23.4); k.lineTo(9.5, 2.5); k.lineTo(22.5, 2.5); k.lineTo(28.4, 23.4); k.closePath(); k.clip(); ret(k, 0, 5.2, 32, 1.3, PAL.laranja); ret(k, 0, 6.5, 32, 0.25, '#9a4412'); ret(k, 0, 19.8, 32, 4, '#3a3d45'); k.restore();
-  k.strokeStyle = 'rgba(18,20,26,0.75)'; k.lineWidth = 0.35; k.beginPath(); k.moveTo(3.6, 23.4); k.lineTo(9.5, 2.5); k.lineTo(22.5, 2.5); k.lineTo(28.4, 23.4); k.stroke();
-  for (const [px, py] of [[7.4, 11], [24.6, 11]]) { arred(k, px - 1, py - 1, 2, 2.4, 0.5, PAL.metalEsc); elipse(k, px, py + 1.4, 0.6, 0.3, PAL.grafiteEsc); }
-  k.beginPath(); k.moveTo(5.6, 16.6); k.lineTo(26.4, 16.6); k.lineTo(26.6, 17.3); k.lineTo(5.4, 17.3); k.closePath(); k.fillStyle = cor; k.fill();
+  elipse(k, 16, 25, 12.6, 3.5, '#16181d'); elipse(k, 16, 24.4, 12.8, 3.4, '#4b3a33');   // escudo térmico
+  const meia = (y) => 6.5 + (y - 2.5) * 5.95 / 20.9;   // meia largura do cone em cada altura
+  const cone = () => { k.beginPath(); k.moveTo(16 - meia(23.4), 23.4); k.lineTo(9.5, 2.5); k.lineTo(22.5, 2.5); k.lineTo(16 + meia(23.4), 23.4); k.ellipse(16, 23.4, meia(23.4), 3, 0, 0, Math.PI); k.closePath(); };
+  const anel = (y0, h, q) => {   // faixa que acompanha a curva do casco
+    const a = meia(y0), b = meia(y0 + h); k.fillStyle = q;
+    k.beginPath(); k.moveTo(16 - a, y0); k.quadraticCurveTo(16, y0 + a * 0.44, 16 + a, y0); k.lineTo(16 + b, y0 + h); k.quadraticCurveTo(16, y0 + h + b * 0.44, 16 - b, y0 + h); k.closePath(); k.fill();
+  };
+  const emenda = (yy) => { const a = meia(yy); k.beginPath(); k.moveTo(16 - a, yy); k.quadraticCurveTo(16, yy + a * 0.44, 16 + a, yy); k.stroke(); };
+  cone(); k.fillStyle = grad(k, 4, 0, 28, 0, '#d5dae3', '#ffffff', '#eef1f5', '#c9cfda', '#8a92a3'); k.fill();
+  k.save(); cone(); k.clip();
+  k.strokeStyle = 'rgba(90,98,115,0.34)'; k.lineWidth = 0.22;
+  for (const px of [-0.72, -0.36, 0.36, 0.72]) { k.beginPath(); k.moveTo(16 + px * 6.5, 2.5); k.lineTo(16 + px * 13, 26); k.stroke(); }
+  for (const yy of [8.4, 12, 15.6]) emenda(yy);
+  anel(4.4, 1.5, PAL.laranja); anel(5.9, 0.25, '#9a4412'); anel(16.2, 0.9, cor);
+  anel(18.6, 6.4, '#3d4048');   // ladrilhos térmicos
+  k.strokeStyle = 'rgba(150,158,175,0.28)'; k.lineWidth = 0.18; for (const yy of [20, 21.6]) emenda(yy);
+  k.save(); k.beginPath(); k.moveTo(0, 18.6); k.quadraticCurveTo(16, 24, 32, 18.6); k.lineTo(32, 30); k.lineTo(0, 30); k.closePath(); k.clip();
+  for (let i = -7; i <= 7; i++) { k.beginPath(); k.moveTo(16 + i * 1.6, 18.6); k.lineTo(16 + i * 1.8, 27); k.stroke(); } k.restore();
+  ret(k, 0, 15, 32, 12, grad(k, 0, 15, 0, 26, 'rgba(90,50,30,0)', 'rgba(120,62,36,0.42)'));   // poeira subindo da base
+  poli(k, [[10.6, 2.5], [11.5, 2.5], [8, 18], [6.6, 18]], 'rgba(255,255,255,0.4)');
+  k.restore(); cone(); tracar(k, 0.34);
+  for (const s of [-1, 1]) { arred(k, 16 + s * 7.6 - 1.1, 8.4, 2.2, 2.6, 0.5, '#5d6575'); for (const yy of [9.1, 10.3]) elipse(k, 16 + s * 7.6, yy, 0.5, 0.36, '#16181d'); }   // propulsores de manobra
   if (variante === 'estufa') {   // cúpula de vidro com a horta dentro
-    elipse(k, 16, 2.6, 7.4, 2.3, '#5d6575');
-    k.save(); k.beginPath(); k.ellipse(16, 2.4, 7, 6, 0, Math.PI, Math.PI * 2); k.closePath(); k.clip();
-    k.fillStyle = '#2f5a3a'; k.fillRect(8, -4, 16, 7);
-    for (let i = 0; i < 6; i++) elipse(k, 10.4 + i * 2.2, 1.6 - (i % 2) * 1.2, 1.3, 1.1, i % 2 ? '#5fb84a' : '#86c95c');
-    k.fillStyle = 'rgba(200,240,255,0.35)'; k.fillRect(8, -4, 16, 7);
-    k.restore();
-    k.strokeStyle = 'rgba(235,240,248,0.85)'; k.lineWidth = 0.3; k.beginPath(); k.ellipse(16, 2.4, 7, 6, 0, Math.PI, Math.PI * 2); k.stroke();
-    k.beginPath(); k.moveTo(16, -3.6); k.lineTo(16, 2.4); k.moveTo(11.5, -2.2); k.lineTo(12.5, 2.4); k.moveTo(20.5, -2.2); k.lineTo(19.5, 2.4); k.stroke();
-    elipse(k, 13.4, -1.8, 1.8, 0.8, 'rgba(255,255,255,0.45)');
+    elipse(k, 16, 2.8, 8, 2.4, '#4a505e'); elipse(k, 16, 2.4, 7.5, 2.1, '#a6adbb');
+    const dom = () => { k.beginPath(); k.ellipse(16, 2.4, 7.2, 8, 0, Math.PI, Math.PI * 2); k.ellipse(16, 2.4, 7.2, 1.9, 0, 0, Math.PI); k.closePath(); };
+    k.save(); dom(); k.clip();
+    ret(k, 8, -7, 16, 12, grad(k, 0, -6, 0, 4, '#7fb7a0', '#2f6a44')); ret(k, 8, 1.4, 16, 3, '#4a2f1e');
+    for (let i = 0; i < 9; i++) {
+      const px = 9.6 + i * 1.6, h = 2.4 + ((i * 7) % 4) * 0.8;
+      linha(k, px, 2, px, 2 - h, 0.3, '#3f8a3a'); elipse(k, px - 0.5, 1.6 - h * 0.6, 1, 0.6, '#5fb84a'); elipse(k, px + 0.5, 1 - h * 0.9, 0.9, 0.6, '#8ed567'); if (i % 3 === 1) elipse(k, px, 1 - h * 0.4, 0.45, 0.45, '#ff5a3c');
+    }
+    ret(k, 10, -3.8, 12, 0.35, '#ffb4e6'); ret(k, 8, -4, 16, 8, 'rgba(255,150,220,0.16)'); ret(k, 8, -7, 16, 12, 'rgba(210,245,255,0.2)'); k.restore();
+    k.strokeStyle = 'rgba(240,246,252,0.9)'; k.lineWidth = 0.34; dom(); k.stroke(); k.lineWidth = 0.26;
+    for (const px of [-4.6, 0, 4.6]) { k.beginPath(); k.moveTo(16 + px, 3.6); k.quadraticCurveTo(16 + px * 1.05, -3, 16, -5.6); k.stroke(); }
+    k.strokeStyle = 'rgba(255,255,255,0.8)'; k.lineWidth = 0.6; k.lineCap = 'round'; k.beginPath(); k.ellipse(16, 2.4, 5.7, 6.4, 0, Math.PI * 1.12, Math.PI * 1.36); k.stroke();
+    arred(k, 15, -6.5, 2, 1, 0.4, '#8a92a2');
   } else if (variante === 'observatorio') {   // cúpula com a fenda aberta e o telescópio
-    elipse(k, 16, 2.6, 7, 2.2, '#8a92a2');
-    k.fillStyle = '#e4e8ef'; k.beginPath(); k.ellipse(16, 2.4, 6.6, 5.6, 0, Math.PI, Math.PI * 2); k.closePath(); k.fill();
-    k.fillStyle = '#b4bac7'; k.beginPath(); k.ellipse(16, 2.4, 6.6, 5.6, 0, Math.PI * 1.55, Math.PI * 2); k.lineTo(16, 2.4); k.closePath(); k.fill();
-    poli(k, [[14.8, -3.2], [17.2, -3.2], [17.6, 2.4], [14.4, 2.4]], PAL.grafiteEsc);
-    linha(k, 16, 1, 18.6, -4.8, 1.1, '#c3c9d4'); elipse(k, 18.8, -5.1, 0.7, 0.5, '#0f1c2e');
-    parabolica(k, 26.5, 3, 2.2, -0.6);
-  } else {   // clássica: anel de acoplagem e a antena
-    elipse(k, 16, 2.5, 6.5, 2.1, PAL.metal); elipse(k, 16, 2.1, 4.6, 1.4, PAL.grafite); elipse(k, 16, 1.8, 3, 0.8, PAL.metalEsc);
-    linha(k, 21, 2.4, 22.5, -4.5, 0.35, PAL.metalEsc); elipse(k, 22.5, -4.7, 0.45, 0.45, PAL.vermelho);
+    elipse(k, 16, 2.8, 8, 2.3, '#4a505e'); elipse(k, 16, 2.3, 7.4, 2, '#a6adbb');
+    k.fillStyle = grad(k, 9, 0, 23, 0, '#e4e8ef', '#ffffff', '#c9cfda', '#8a92a3'); k.beginPath(); k.ellipse(16, 2.3, 7, 8, 0, Math.PI, Math.PI * 2); k.ellipse(16, 2.3, 7, 1.7, 0, 0, Math.PI); k.closePath(); k.fill(); tracar(k, 0.3);
+    k.strokeStyle = 'rgba(90,98,115,0.4)'; k.lineWidth = 0.2; for (const px of [-5, 4.8]) { k.beginPath(); k.moveTo(16 + px, 3.4); k.quadraticCurveTo(16 + px, -3, 16, -5.6); k.stroke(); }
+    poli(k, [[14, -5.4], [17.4, -5.6], [18.6, 3.2], [13.4, 3.2]], '#14161b');
+    k.save(); k.translate(16, 1.2); k.rotate(0.42); arred(k, -1.25, -8.6, 2.5, 8.4, 0.5, grad(k, -1.2, 0, 1.2, 0, '#f4f6fa', '#c3c9d5', '#6d7484')); ret(k, -1.25, -6.4, 2.5, 0.8, PAL.laranja); arred(k, -1.5, -9.2, 3, 1, 0.4, '#3a3f4b'); elipse(k, 0, -9.1, 1.1, 0.4, '#5fa8e8'); k.restore();
+    parabolica(k, 26.2, 5, 2.4, -0.6);
+  } else {   // clássica: anel de acoplagem, paraquedas recolhido e antenas
+    arred(k, 9.4, -0.2, 13.2, 3.2, 1.2, metalCinza(k, 9.4, 22.6)); moldura(k, 9.4, -0.2, 13.2, 3.2, 1.2, 0.26);
+    elipse(k, 16, 0, 6.2, 1.6, '#c3c9d5'); elipse(k, 16, -0.2, 4.6, 1.15, '#3a3f4b'); elipse(k, 16, -0.4, 3.4, 0.8, '#8a92a2'); elipse(k, 16, -0.5, 1.8, 0.42, PAL.laranja);
+    for (let i = 0; i < 6; i++) ret(k, 10.6 + i * 2.1, 1.6, 0.8, 0.9, '#2a2d35');
+    linha(k, 21.4, -0.2, 22.8, -7.6, 0.35, '#5d6575'); elipse(k, 22.8, -7.8, 0.5, 0.5, PAL.vermelho); linha(k, 10.8, 0, 10, -4, 0.28, '#5d6575');
   }
-  arred(k, 12.2, 8.6, 7.6, 9.4, 2.4, PAL.amarelo); arred(k, 12.6, 9, 6.8, 8.6, 2.2, PAL.metal); arred(k, 13.3, 9.7, 5.4, 7.2, 1.8, PAL.grafite);
-  for (const yy of [10.4, 15.6]) ret(k, 12.3, yy, 0.7, 1, PAL.metalEsc);
-  elipse(k, 16, 12, 1.8, 1.5, luz ? '#ffcf7a' : PAL.vidro); elipse(k, 15.4, 11.5, 0.6, 0.45, 'rgba(255,255,255,0.6)');
-  ret(k, 13.3, 16.2, 5.4, 0.6, PAL.amarelo);
-  elipse(k, 23, 13, 1.4, 1.6, PAL.metalEsc); elipse(k, 23, 13, 1, 1.2, luz ? '#ffcf7a' : PAL.vidro);
+  // escotilha com visor, volante e corrimãos
+  arred(k, 11.8, 8, 8.4, 10.8, 2.6, '#5d6575'); arred(k, 12.3, 8.5, 7.4, 9.8, 2.3, grad(k, 12, 0, 20, 0, '#ffd66e', '#f2c230', '#c8941a')); arred(k, 13, 9.2, 6, 8.6, 1.9, grad(k, 13, 0, 19, 0, '#eef1f6', '#b4bac7')); moldura(k, 11.8, 8, 8.4, 10.8, 2.6, 0.26);
+  if (luz) elipse(k, 16, 12, 3, 2.7, 'rgba(255,207,122,0.35)');
+  elipse(k, 16, 12, 2, 1.8, '#4a505e'); elipse(k, 16, 12, 1.6, 1.42, luz ? '#ffd58a' : PAL.vidro); elipse(k, 15.4, 11.4, 0.6, 0.4, 'rgba(255,255,255,0.85)');
+  elipse(k, 16, 15.9, 0.95, 0.95, '#5d6575'); elipse(k, 16, 15.9, 0.62, 0.62, '#b4bac7'); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.78; linha(k, 16, 15.9, 16 + Math.cos(a) * 0.75, 15.9 + Math.sin(a) * 0.75, 0.22, '#4a505e'); }
+  for (const s of [-1, 1]) linha(k, 16 + s * 5, 11, 16 + s * 5.5, 17, 0.32, '#f2c230');
+  for (const s of [-1, 1]) { const px = 16 + s * 7.7; if (luz) elipse(k, px, 13.6, 2.1, 2.1, 'rgba(255,207,122,0.28)'); elipse(k, px, 13.6, 1.4, 1.6, '#5d6575'); elipse(k, px, 13.6, 1.05, 1.22, luz ? '#ffcf7a' : PAL.vidro); elipse(k, px - 0.3, 13.1, 0.35, 0.3, 'rgba(255,255,255,0.8)'); }
+  for (let i = 0; i < 4; i++) arred(k, 14.4 - i * 0.2, 20.8 + i * 1.9, 3.2 + i * 0.4, 0.7, 0.25, '#c3c9d5');   // escadinha
 }
 /** Plataforma de pouso do lote: placa de regolito sinterizado com o anel de pouso, marcas amarelas e o caminho até a porta. */
 function plataformaCapsula(k) {
@@ -372,7 +386,8 @@ function plataformaCapsula(k) {
  * (duas cápsulas menores ligadas por um túnel pressurizado). `cor` = cor do dono; `luz` = tem gente em casa. */
 export function capsulaNova(c, x, y, variante, cor, luz, esc, t) {
   const caixa = { x: -4, y: -14, w: 42, h: 50 };
-  desenharGuardado(c, x, y, `cap3|${variante}|${cor}|${luz ? 1 : 0}`, caixa, esc, (k) => {
+  esc = Math.max(esc, nitidez(c));
+  desenharGuardado(c, x, y, `cap4|${variante}|${cor}|${luz ? 1 : 0}`, caixa, esc, (k) => {
     plataformaCapsula(k);
     if (variante === 'dupla') {   // a de trás primeiro, depois o túnel, depois a da frente
       const uma = (dx, dy) => { k.save(); k.translate(16 + dx, 26 + dy); k.scale(0.6, 0.6); k.translate(-16, -29); sombraElip(k, 16, 29, 13, 4.2); corpoCapsula(k, 'classica', cor, luz); k.restore(); };
@@ -496,7 +511,8 @@ function pintarLab(k, p) {
  * Colono de traje, com esqueleto 2D: capacete, tronco, braços e antebraços, mãos, coxas, pernas, botas e mochila.
  * dir4: 's' de frente, 'n' de costas, 'l' para a direita, 'o' para a esquerda (pela direção em que anda).
  * acao: 'anda' | 'parado' | 'trabalho' | 'escava' | 'tablet' | 'carga' | 'agacha' | 'conversa' | 'ceu'.
- * cores: { acento (cor do cadastro), acento2, traje (corpo do traje comprado), visor (cor do visor), luxo }.
+ * cores: { acento (cor do cadastro), acento2, traje (corpo do traje comprado), visor (cor do visor), luxo,
+ *   especial (traje especial da loja, lib/trajes-pagos.json: { corpo, detalhe, calca, acessorios }) }.
  * detalhe: false = versão simplificada para quando o boneco é pequeno na tela (menos peças).
  * Âncora = os pés (y do chão). Altura ~ 14 px do mundo.
  */
@@ -506,7 +522,7 @@ export function astronautaNovo(c, x, y, dir4, acao, fase, cores, detalhe, t) {
     const voltas = ((fase % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
     const quadro = acao === 'anda' ? Math.floor(voltas / (Math.PI / 2)) : 0;
     const ac = acao === 'anda' || acao === 'carga' || acao === 'agacha' || acao === 'escava' ? acao : 'parado';
-    const chave = `al|${dir4}|${ac}|${quadro}|${cores.acento}|${cores.acento2}|${cores.traje || ''}|${cores.luxo ? 1 : 0}|${cores.carga || ''}`;
+    const chave = `al|${dir4}|${ac}|${quadro}|${cores.acento}|${cores.acento2}|${cores.traje || ''}|${cores.luxo ? 1 : 0}|${cores.carga || ''}|${cores.especial ? cores.especial.corpo + cores.especial.acessorios : ''}`;
     desenharGuardado(c, x, y, chave, { x: -7, y: -16, w: 14, h: 18 }, 2, (q) => {
       q.save(); q.scale(ESC_COLONO, ESC_COLONO); astro(q, 0, 0, dir4, ac, quadro * Math.PI / 2 + Math.PI / 4, cores, false, 0); q.restore();
     });
@@ -519,12 +535,14 @@ export function astronautaNovo(c, x, y, dir4, acao, fase, cores, detalhe, t) {
 function astro(c, x, y, dir4, acao, fase, cores, detalhe, t) {
   // o TRAJE tem as cores escolhidas no cadastro (dono 11/12): roupa = tronco e braços, calça = pernas.
   // Traje comprado na loja (cores.traje) cobre tudo. Capacete e mochila ficam claros para dar contraste.
-  const ac = cores.acento || PAL.laranja, ac2 = cores.acento2 || ac;
-  const corpo = cores.traje || ac, corpoS = tom(corpo, 0.72);
-  const calca = cores.traje || ac2, calcaS = tom(calca, 0.72);
-  const casco = cores.traje || PAL.branco, cascoS = cores.traje ? tom(cores.traje, 0.72) : PAL.brancoSombra;
+  const esp = cores.especial || null, tem = (a) => !!esp && (esp.acessorios || []).includes(a);
+  const ac = esp ? esp.detalhe : cores.acento || PAL.laranja, ac2 = cores.acento2 || ac;
+  const corpo = (esp && esp.corpo) || cores.traje || ac, corpoS = tom(corpo, 0.72);
+  const calca = (esp && (esp.calca || esp.corpo)) || cores.traje || ac2, calcaS = tom(calca, 0.72);
+  const cascoCor = esp ? (tem('meia-bola') ? null : esp.corpo) : cores.traje;
+  const casco = cascoCor || PAL.branco, cascoS = cascoCor ? tom(cascoCor, 0.72) : PAL.brancoSombra;
   const junta = tom(corpo, 0.5), bota = '#454b5a', luva = '#dfe3ea';
-  const visor = cores.luxo ? '#b98914' : cores.visor || '#16213a';
+  const visor = cores.luxo ? '#b98914' : tem('visor-largo') ? esp.corpo : tem('tempestade') ? '#2b1a52' : cores.visor || '#16213a';
   const lado = dir4 === 'l' || dir4 === 'o', d = dir4 === 'o' ? -1 : 1;
   const anda = acao === 'anda', agacha = acao === 'agacha' || acao === 'escava';
   const ph = fase;
@@ -586,13 +604,70 @@ function astro(c, x, y, dir4, acao, fase, cores, detalhe, t) {
     if (lado) {
       arred(c, x - 1.8, ombY - 0.5, 3.6, hipY - ombY + 1.5, 1.3, corpoS);
       arred(c, x - 1.8 + (d > 0 ? 0 : 1.2), ombY - 0.5, 2.4, hipY - ombY + 1.3, 1.2, corpo);
-      if (detalhe) ret(c, x + d * 0.8 - 0.45, ombY + 1, 0.9, 1.4, '#e8ebf1');
+      if (detalhe && (!esp || tem('visor-largo'))) ret(c, x + d * 0.8 - 0.45, ombY + 1, 0.9, 1.4, '#e8ebf1');
     } else {
       arred(c, x - 2.3, ombY - 0.5, 4.6, hipY - ombY + 1.5, 1.4, corpoS);
       arred(c, x - 2.3, ombY - 0.5, 3.4, hipY - ombY + 1.3, 1.3, corpo);
-      if (dir4 === 's') { arred(c, x - 1.1, ombY + 0.7, 2.2, 1.7, 0.4, '#e8ebf1'); if (detalhe) { elipse(c, x - 0.5, ombY + 1.2, 0.25, 0.25, PAL.verde); elipse(c, x + 0.4, ombY + 1.2, 0.25, 0.25, Math.floor(t * 2 + x) % 2 ? PAL.vermelho : '#7a2030'); } }
+      if (dir4 === 's' && (!esp || tem('visor-largo'))) { arred(c, x - 1.1, ombY + 0.7, 2.2, 1.7, 0.4, '#e8ebf1'); if (detalhe) { elipse(c, x - 0.5, ombY + 1.2, 0.25, 0.25, PAL.verde); elipse(c, x + 0.4, ombY + 1.2, 0.25, 0.25, Math.floor(t * 2 + x) % 2 ? PAL.vermelho : '#7a2030'); } }
     }
     ret(c, x - (lado ? 1.8 : 2.3), hipY - 0.3, lado ? 3.6 : 4.6, 0.7, junta);   // cinto
+    if (esp) roupaEspecial();
+  };
+  // estampa do traje especial sobre o tronco (o recorte acompanha a largura de frente e de lado)
+  const roupaEspecial = () => {
+    const m = lado ? 1.7 : 2.2, y0 = ombY - 0.3, h = hipY - ombY;
+    if (tem('blocos')) {   // terra em blocos, com a faixa de grama nos ombros
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) if ((i * 3 + j * 5) % 4 < 2) ret(c, x - m + i * m * 0.5, y0 + 1 + j * h * 0.26, m * 0.5, h * 0.26, (i + j) % 2 ? '#a8743f' : '#6f4a2c');
+      ret(c, x - m, y0 - 0.1, m * 2, 0.8, esp.detalhe); for (let i = 0; i < 4; i++) if (i % 2 === 0) ret(c, x - m + i * m * 0.5, y0 + 0.7, m * 0.5, 0.5, esp.detalhe);
+    }
+    if (tem('chamas')) {   // camuflado do deserto e colete
+      for (const [a, b, r] of [[-0.6, 0.2, 0.75], [0.5, 0.45, 0.85], [-0.2, 0.72, 0.7], [0.7, 0.9, 0.5]]) elipse(c, x + a * m, y0 + b * h, r, r * 0.6, a < 0 ? '#7d5a2a' : '#8f4a22');
+      if (dir4 === 's') { arred(c, x - 1.3, y0 + 0.9, 2.6, 2, 0.35, '#3d3a30'); ret(c, x - 1, y0 + 1.5, 0.9, 1, '#5b5646'); ret(c, x + 0.15, y0 + 1.5, 0.9, 1, '#5b5646'); }
+    }
+    if (tem('meia-bola')) {   // jaqueta: gola vermelha, zíper e mangas de outra cor
+      ret(c, x - m, y0, m * 2, 1.3, esp.detalhe); if (dir4 === 's') ret(c, x - 0.15, y0, 0.3, h, '#2a2f3a');
+    }
+    if (tem('tempestade')) {   // raio aceso no peito
+      ret(c, x - m, hipY - 1.1, m * 2, 0.35, esp.detalhe);
+      if (dir4 !== 'n') { elipse(c, x, y0 + 1.7, 1.5, 1.4, 'rgba(199,146,255,0.35)'); c.fillStyle = '#f0deff'; c.beginPath(); c.moveTo(x + 0.45, y0 + 0.5); c.lineTo(x - 0.75, y0 + 1.95); c.lineTo(x - 0.05, y0 + 1.95); c.lineTo(x - 0.4, y0 + 3.1); c.lineTo(x + 0.8, y0 + 1.5); c.lineTo(x + 0.1, y0 + 1.5); c.closePath(); c.fill(); }
+    }
+  };
+  // capacete do traje especial, por cima do casco e em volta do visor
+  const capaceteEspecial = (r) => {
+    const vx = x + (lado ? d * 0.75 : 0);
+    if (tem('blocos')) {   // capacete quadrado: grama em cima, terra nos lados
+      const a = r + 0.15, b = 0.9; ret(c, x - a, cabY - a, a * 2, a * 2 - 0.3, '#8b5e38');
+      for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) if ((i * 7 + j * 3) % 5 < 2) ret(c, x - a + i * a * 0.4, cabY - a + j * a * 0.38, a * 0.4, a * 0.38, (i + j) % 2 ? '#a4713f' : '#714a2b');
+      ret(c, x - a - 0.15, cabY - a - 0.5, a * 2 + 0.3, 1.1, '#78cf57'); ret(c, x - a - 0.15, cabY - a + 0.2, a * 2 + 0.3, 0.4, '#5fb84a');
+      for (let i = 0; i < 5; i += 2) ret(c, x - a + i * a * 0.4, cabY - a + 0.6, a * 0.4, 0.5, '#5fb84a');
+      if (dir4 !== 'n') { const w = lado ? 2.3 : 3.2, vx0 = lado ? (d > 0 ? x + a - w : x - a) : x - w / 2; ret(c, vx0 - 0.2, cabY - 0.75, w + 0.4, 2.1, '#4a2f1c'); ret(c, vx0, cabY - 0.55, w, 1.7, '#16213a'); ret(c, vx0 + 0.25, cabY - 0.35, b, 0.45, 'rgba(190,225,255,0.8)'); }
+    }
+    if (tem('visor-largo') && dir4 !== 'n') {   // visor largo e claro
+      const w = lado ? 1.75 : 2.05; arred(c, vx - w - 0.2, cabY - 1.05, w * 2 + 0.4, 2.2, 1.1, '#7a1a22'); arred(c, vx - w, cabY - 0.85, w * 2, 1.8, 0.9, '#5fa9d6'); arred(c, vx - w + 0.1, cabY - 0.8, w * 2 - 0.5, 1.2, 0.6, esp.detalhe); arred(c, vx - w * 0.6, cabY - 0.6, w * 0.8, 0.4, 0.2, '#ffffff');
+    }
+    if (tem('meia-bola')) {   // capacete em duas cores com faixa e botão
+      c.fillStyle = esp.detalhe; c.beginPath(); c.arc(x, cabY, r + 0.05, Math.PI * 1.16, Math.PI * 1.84); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.35)'; c.beginPath(); c.ellipse(x - 0.8, cabY - 1.5, 0.8, 0.35, -0.5, 0, 7); c.fill();
+      if (dir4 !== 'n') { elipse(c, vx, cabY + 0.25, lado ? 1.25 : 1.75, 1.3, '#16213a'); elipse(c, vx - 0.5, cabY - 0.2, 0.6, 0.38, 'rgba(190,225,255,0.8)'); }
+      ret(c, x - r, cabY - 1.2, r * 2, 0.42, '#22262f'); if (dir4 !== 'n') { const bx = x + (lado ? d * 1.3 : 0.95); arred(c, bx - 0.6, cabY - 1.5, 1.2, 0.9, 0.3, '#22262f'); arred(c, bx - 0.4, cabY - 1.3, 0.8, 0.5, 0.2, '#ffe9a8'); }   // lanterna de exploração
+    }
+    if (tem('chamas')) {   // capacete tático com óculos e chamas pintadas
+      c.fillStyle = '#6b4a24'; c.beginPath(); c.arc(x, cabY - 0.2, r + 0.2, Math.PI, Math.PI * 2); c.closePath(); c.fill(); ret(c, x - r - 0.35, cabY - 0.45, r * 2 + 0.7, 0.5, '#4c3418');
+      for (let i = -1; i <= 1; i++) { c.fillStyle = esp.detalhe; c.beginPath(); c.moveTo(x + i * 1.2 - 0.6, cabY - 0.45); c.quadraticCurveTo(x + i * 1.2 - 0.6, cabY - 1.4, x + i * 1.2 + 0.1, cabY - 2); c.quadraticCurveTo(x + i * 1.2 + 0.7, cabY - 1.2, x + i * 1.2 + 0.6, cabY - 0.45); c.closePath(); c.fill(); elipse(c, x + i * 1.2 + 0.05, cabY - 0.8, 0.25, 0.4, '#ffd84a'); }
+    }
+    if (tem('tempestade')) {   // cristas e contorno aceso no visor
+      for (const s of lado ? [-d] : [-1, 1]) { c.fillStyle = esp.detalhe; c.beginPath(); c.moveTo(x + s * 1.5, cabY - 1.5); c.lineTo(x + s * 2.9, cabY - 2.9); c.lineTo(x + s * 2.2, cabY - 0.6); c.closePath(); c.fill(); }
+      if (dir4 !== 'n') { c.strokeStyle = esp.detalhe; c.lineWidth = 0.3; c.beginPath(); c.ellipse(vx, cabY + 0.15, lado ? 1.25 : 1.75, 1.35, 0, 0, Math.PI * 2); c.stroke(); }
+    }
+  };
+  // picareta nas costas (traje da tempestade): por trás do corpo, ou por cima quando está de costas
+  const picareta = () => {
+    const s = lado ? -d : 1, bx = x + (lado ? -d * 2.4 : 0);
+    linha(c, bx - s * 2.6, hipY + 0.6, bx + s * 2.9, ombY - 2.9, 0.55, '#8a6a4a');
+    c.strokeStyle = esp.detalhe; c.lineWidth = 0.85; c.lineCap = 'round'; c.beginPath(); c.moveTo(bx + s * 0.6, ombY - 4.1); c.quadraticCurveTo(bx + s * 3.6, ombY - 4.2, bx + s * 4, ombY - 0.7); c.stroke();
+  };
+  const fogoNosPes = () => {
+    for (const p of pes) for (let i = -1; i <= 1; i++) { const h = 1.3 + 0.5 * Math.sin(t * 9 + i * 2 + p.s); c.fillStyle = i ? 'rgba(255,122,47,0.85)' : 'rgba(255,206,84,0.95)'; c.beginPath(); c.moveTo(p.fx + i * 0.65 - 0.4, p.fy); c.quadraticCurveTo(p.fx + i * 0.65 - 0.35, p.fy - h * 0.6, p.fx + i * 0.65, p.fy - h); c.quadraticCurveTo(p.fx + i * 0.65 + 0.35, p.fy - h * 0.6, p.fx + i * 0.65 + 0.4, p.fy); c.closePath(); c.fill(); }
   };
   const mochila = () => {
     if (lado) { arred(c, x - d * 2.9 - (d > 0 ? 0 : 1.6), ombY - 0.6, 1.6, 4.6, 0.6, '#c6cbd6'); ret(c, x - d * 2.9 - (d > 0 ? 0 : 1.6), ombY - 0.6, 1.6, 0.6, PAL.metal); }
@@ -626,7 +701,16 @@ function astro(c, x, y, dir4, acao, fase, cores, detalhe, t) {
       if (detalhe) elipse(c, vx - 0.5 * (lado ? -d : 1), cabY - 0.35, vw * 0.38, 0.42, 'rgba(190,225,255,0.75)');   // reflexo
       else elipse(c, vx - 0.4, cabY - 0.3, 0.45, 0.3, 'rgba(190,225,255,0.7)');
     }
+    if (esp) capaceteEspecial(r);
     ret(c, x - 1.4, cabY + 1.9, 2.8, 0.7, ac);   // anel do pescoço na cor do cadastro
+    if (cores.luxo) {   // Traje Espacial da loja: redoma de vidro com aro dourado, ombreiras e faixas
+      if (!lado) for (const s of [-1, 1]) { elipse(c, x + s * 2.15, ombY + 0.1, 1.05, 0.75, '#d9a21f'); elipse(c, x + s * 2.15 - 0.2, ombY - 0.12, 0.6, 0.35, '#ffe08a'); }
+      ret(c, x - (lado ? 1.8 : 2.3), hipY - 1.1, lado ? 3.6 : 4.6, 0.4, '#f2c230');
+      elipse(c, x, cabY - 0.1, r + 0.75, r + 0.7, 'rgba(190,230,255,0.16)');
+      c.strokeStyle = 'rgba(235,248,255,0.85)'; c.lineWidth = 0.26; c.beginPath(); c.ellipse(x, cabY - 0.1, r + 0.75, r + 0.7, 0, 0, Math.PI * 2); c.stroke();
+      c.strokeStyle = '#ffffff'; c.lineWidth = 0.4; c.lineCap = 'round'; c.beginPath(); c.ellipse(x, cabY - 0.1, r + 0.25, r + 0.2, 0, Math.PI * 1.1, Math.PI * 1.38); c.stroke();
+      arred(c, x - 2, cabY + 2.1, 4, 0.75, 0.35, '#e2ad2c'); ret(c, x - 1.6, cabY + 2.2, 1.6, 0.22, '#fff1b0');
+    }
     if (detalhe && dir4 !== 's') {   // mangueira da mochila até o capacete
       c.strokeStyle = '#7c8396'; c.lineWidth = 0.4; c.beginPath();
       const sx = lado ? x - d * 2.2 : x + 1.4;
@@ -637,16 +721,18 @@ function astro(c, x, y, dir4, acao, fase, cores, detalhe, t) {
   // ordem das peças: o que fica atrás primeiro
   if (lado) {
     const farS = -1, nearS = 1;
+    if (tem('tempestade')) picareta();
     braco(farS, corpoS, 1.05); perna(farS, calcaS, 1.3);
     mochila(); tronco(); perna(nearS, calca, 1.35);
     capacete(); braco(nearS, corpo, 1.15);
   } else if (dir4 === 'n') {
     perna(-1, calcaS, 1.3); perna(1, calcaS, 1.3); braco(-1, corpoS, 1.1); braco(1, corpoS, 1.1);
-    tronco(); capacete(); mochila();
+    tronco(); capacete(); mochila(); if (tem('tempestade')) picareta();
   } else {
-    mochila(); perna(-1, calca, 1.3); perna(1, calcaS, 1.3); tronco(); capacete();
+    if (tem('tempestade')) picareta(); mochila(); perna(-1, calca, 1.3); perna(1, calcaS, 1.3); tronco(); capacete();
     braco(-1, corpo, 1.1); braco(1, corpoS, 1.1);
   }
+  if (tem('chamas')) fogoNosPes();
   // o que tem na mão
   if (acao === 'carga') {
     const cx0 = x + (lado ? d * 2.6 : 0), cy0 = ombY - 1.6;
@@ -1574,206 +1660,449 @@ export function crateraBatizadaNova(c, px, py, r, id) {
     rochaNova(c, px + Math.cos(a) * d, py + Math.sin(a) * d * 0.62, 1 + hash2(id, k, 5) * 1.6, id + k);
   }
   const mx = px + r * 0.72, my = py - r * 0.5;
-  linha(c, mx, my, mx, my - 9, 0.45, PAL.metal);
-  poli(c, [[mx, my - 9], [mx + 5, my - 7.8], [mx, my - 6.4]], PAL.amarelo);
-  elipse(c, mx, my, 1.2, 0.5, 'rgba(40,12,6,0.3)');
+  elipse(c, mx + 0.5, my + 0.2, 2.2, 0.7, 'rgba(40,12,6,0.35)'); elipse(c, mx, my - 0.1, 1.4, 0.55, '#5d6575');
+  linha(c, mx, my, mx, my - 11.4, 0.6, '#5d6575'); linha(c, mx - 0.1, my - 0.4, mx - 0.1, my - 11.2, 0.28, '#e8ebf1');
+  c.fillStyle = '#f2c230'; c.beginPath(); c.moveTo(mx + 0.2, my - 11.2); c.quadraticCurveTo(mx + 2.6, my - 12.2, mx + 4, my - 10.9); c.quadraticCurveTo(mx + 5, my - 10.2, mx + 6.2, my - 10.7);
+  c.lineTo(mx + 5.4, my - 9.2); c.lineTo(mx + 6.2, my - 7.6); c.quadraticCurveTo(mx + 4.6, my - 7, mx + 3.6, my - 7.8); c.quadraticCurveTo(mx + 2, my - 8.8, mx + 0.2, my - 7.7); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(90,60,10,0.6)'; c.lineWidth = 0.2; c.stroke();
+  arred(c, mx - 2.6, my - 5.4, 5.2, 2.5, 0.35, '#23262d'); c.strokeStyle = PAL.laranja; c.lineWidth = 0.28; c.strokeRect(mx - 2.3, my - 5.1, 4.6, 1.9);
+  ret(c, mx - 1.5, my - 4.5, 3, 0.28, '#ffe9c8'); ret(c, mx - 1, my - 3.9, 2, 0.28, '#ffe9c8');
 }
 
-// ================================================================== ROVER DO COLONO
-/** Rover pressurizado de 6 rodas (suspensão balancim: as rodas sobem e descem no terreno), cabine de vidro com o
- * motorista de capacete na cor dele, antena, farol e poeira atrás. Pés das rodas em (x, y); dir = para onde vai. */
+// ================================================================== ITENS DA LOJA (modelos novos, dono 13/12/2026)
+// O MESMO desenho serve ao mapa ao vivo, à loja e aos vídeos. O que fica parado é pintado uma vez e guardado na
+// resolução em que aparece; só luzes, tecido, rodas e holograma são desenhados a cada quadro.
+const TRACO = 'rgba(18,20,26,0.75)';
+/** Resolução da peça guardada pela ampliação real do canvas (a loja mostra os objetos bem maiores que o mapa). */
+function nitidez(c) { const m = c.getTransform(), z = Math.hypot(m.a, m.b); return z > 14 ? 22 : z > 7 ? 12 : faixaDoZoom(z); }
+function grad(k, x0, y0, x1, y1, ...cores) { const g = k.createLinearGradient(x0, y0, x1, y1); cores.forEach((q, i) => g.addColorStop(i / (cores.length - 1), q)); return g; }
+/** Superfície curva clara vista de frente: luz à esquerda, sombra à direita. */
+const metalBranco = (k, x0, x1) => grad(k, x0, 0, x1, 0, '#d5dae3', '#ffffff', '#eceff4', '#c3c9d5', '#8f97a8');
+const metalCinza = (k, x0, x1) => grad(k, x0, 0, x1, 0, '#7d8596', '#c3c9d5', '#8a92a2', '#4a505e');
+function tracar(k, larg = 0.28) { k.strokeStyle = TRACO; k.lineWidth = larg; k.lineJoin = 'round'; k.stroke(); }
+/** Retângulo arredondado só no traço. */
+function moldura(k, x, y, w, h, r, larg) { k.beginPath(); k.roundRect(x, y, w, h, r); tracar(k, larg); }
+/** Sapata redonda de concreto onde os itens do quintal são montados (topo em y). */
+function sapata(k, x, y, rx, ry, h = 1.1) {
+  elipse(k, x + rx * 0.16, y + h + ry * 0.2, rx * 1.08, ry * 1.08, PAL.sombra);
+  k.fillStyle = grad(k, x - rx, 0, x + rx, 0, '#5d626d', '#3f434c', '#2a2d34');
+  k.beginPath(); k.ellipse(x, y + h, rx, ry, 0, 0, Math.PI); k.lineTo(x - rx, y); k.ellipse(x, y, rx, ry, 0, Math.PI, 0, true); k.closePath(); k.fill();
+  elipse(k, x, y, rx, ry, grad(k, x - rx, y - ry, x + rx, y + ry, '#a4a9b4', '#7c818d', '#62666f'));
+  k.beginPath(); k.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); tracar(k, 0.22);
+}
+
+// ---------------------------------------------------------------- rover
+/** Rover pressurizado de 6 rodas (as rodas sobem e descem no terreno), para-brisa panorâmico com o motorista de
+ * capacete na cor dele, bagageiro, painel solar e poeira atrás. Pés das rodas em (x, y); dir = para onde vai. */
 export function roverNovo(c, x, y, dir, t, andando, motorista) {
-  const d = dir < 0 ? -1 : 1;
+  const d = dir < 0 ? -1 : 1, esc = nitidez(c);
   c.save(); c.translate(x, y); c.scale(d, 1);
   sombraElip(c, 0, 0.3, 13, 2.2);
-  if (andando) for (let i = 0; i < 4; i++) {   // poeira saindo de trás
-    const q = (t * 2.2 + i / 4) % 1; c.globalAlpha = 0.45 * (1 - q);
-    elipse(c, -13 - q * 9, -2 - q * 4, 1.2 + q * 2.4, 1 + q * 1.6, '#e8b48c');
+  const alfa = c.globalAlpha;
+  if (andando) for (let i = 0; i < 5; i++) {   // poeira saindo de trás
+    const q = (t * 2 + i / 5) % 1; c.globalAlpha = alfa * 0.4 * (1 - q);
+    elipse(c, -12 - q * 10, -1.6 - q * 4, 1.2 + q * 2.8, 1 + q * 1.8, '#e8b48c');
   }
-  c.globalAlpha = 1;
-  const sac = andando ? Math.sin(t * 13) * 0.35 : 0;
-  // suspensão e rodas (as de trás um pouco mais escuras: estão do lado de lá)
-  for (const [rx, fase] of [[-9, 0], [0, 2], [9, 4]]) {
-    const ry = -2.2 + (andando ? Math.sin(t * 11 + fase) * 0.35 : 0);
-    linha(c, rx, ry, rx * 0.6, -6.2 + sac, 0.8, PAL.metalEsc);
-    elipse(c, rx, ry, 2.3, 2.3, '#2b2f38'); elipse(c, rx, ry, 1.3, 1.3, '#6d7484');
-    const a = andando ? t * 9 : 0;
-    for (let i = 0; i < 3; i++) linha(c, rx, ry, rx + Math.cos(a + i * 2.09) * 1.25, ry + Math.sin(a + i * 2.09) * 1.25, 0.35, '#9aa2b2');
-  }
-  // chassi e cabine
+  c.globalAlpha = alfa;
+  const sac = andando ? Math.sin(t * 13) * 0.3 : 0, giro = andando ? t * 9 : 0.3;
+  const RODAS = [[-8.4, 0], [0, 2], [8.4, 4]];
+  for (const [rx, f] of RODAS) desenharRoda(c, rx + 1.7, -3.5 + (andando ? Math.sin(t * 11 + f + 1) * 0.25 : 0), 2.5, giro, true, esc);
   c.translate(0, sac);
-  arred(c, -12, -9.5, 24, 4.4, 1.4, '#a9b0be');
-  arred(c, -12, -10.4, 24, 2.4, 1.2, '#e8ebf1');
-  ret(c, -12, -7.2, 24, 0.7, PAL.laranja);
-  for (let i = 0; i < 3; i++) ret(c, -10 + i * 3.4, -6.4, 2, 0.6, PAL.grafite);   // grade lateral
-  const g = c.createLinearGradient(0, -18, 0, -10);
-  g.addColorStop(0, '#f6f8fb'); g.addColorStop(1, '#c3c9d4');
-  c.fillStyle = g; c.beginPath(); c.moveTo(-9, -10.4); c.lineTo(-8, -16.5); c.quadraticCurveTo(-1, -18.6, 5, -16.4); c.lineTo(10.5, -10.4); c.closePath(); c.fill();
-  // janela da frente (vidro escuro com reflexo) e o motorista
-  c.fillStyle = '#1d3550'; c.beginPath(); c.moveTo(3.2, -16); c.lineTo(9.6, -10.8); c.lineTo(3, -10.8); c.closePath(); c.fill();
-  if (motorista) {
-    elipse(c, 4.6, -12.6, 1.7, 1.7, '#eef1f6'); elipse(c, 5.2, -12.6, 1.05, 0.9, '#0f1c2e');
-    ret(c, 3.2, -11.2, 2.8, 0.5, motorista);
-  }
-  c.fillStyle = 'rgba(190,230,255,0.35)'; c.beginPath(); c.moveTo(3.8, -15.4); c.lineTo(5.6, -13.9); c.lineTo(4.2, -13.9); c.closePath(); c.fill();
-  janelas(c, -6.5, -15, 2, 3.4, 2.2, 1.6, false);
-  porta(c, -1.2, -15.2, 2.6, 4.2);
-  linha(c, -7.5, -16.6, -8.5, -22, 0.35, PAL.metalEsc); elipse(c, -8.5, -22.2, 0.5, 0.5, Math.floor(t * 2) % 2 ? PAL.vermelho : '#7a1d1d');
-  parabolica(c, -4.5, -18.2, 1.5);
-  elipse(c, 11.6, -9, 0.8, 0.6, '#fff4cf');   // farol
-  if (andando) { c.globalAlpha = 0.18; c.fillStyle = '#fff4cf'; c.beginPath(); c.moveTo(12, -9); c.lineTo(22, -12); c.lineTo(22, -5); c.closePath(); c.fill(); c.globalAlpha = 1; }
+  desenharGuardado(c, 0, 0, `rover2|${motorista || ''}`, { x: -15, y: -25, w: 30, h: 25 }, esc, (k) => corpoRover(k, motorista));
+  elipse(c, -10.4, -23.3, 0.45, 0.45, Math.floor(t * 2) % 2 ? PAL.vermelho : '#7a1d1d');
+  c.translate(0, -sac);
+  for (const [rx, f] of RODAS) desenharRoda(c, rx, -2.8 + (andando ? Math.sin(t * 11 + f) * 0.3 : 0), 2.8, giro, false, esc);
+  if (andando) { c.fillStyle = grad(c, 12, 0, 25, 0, 'rgba(255,244,207,0.38)', 'rgba(255,244,207,0)'); c.beginPath(); c.moveTo(12.4, -9.6); c.lineTo(25, -12.5); c.lineTo(25, -3); c.closePath(); c.fill(); }
   c.restore();
 }
-
-// ================================================================== ITENS DA LOJA, no quintal do dono
-/** Minifoguete na plataforma de lançamento com a faixa na cor do dono, luz piscando no bico e vapor. Pés em (x, y). */
-export function fogueteNovo(c, x, y, t, cor) {
-  sombraElip(c, x + 1, y, 7, 1.8);
-  arred(c, x - 7, y - 2.4, 14, 2.4, 0.6, PAL.grafite); ret(c, x - 7, y - 2.4, 14, 0.6, '#8a92a2');
-  for (let i = 0; i < 5; i++) ret(c, x - 6.5 + i * 3, y - 1.2, 1.5, 0.6, i % 2 ? PAL.grafite : PAL.amarelo);
-  linha(c, x + 5.5, y - 2.4, x + 5.5, y - 22, 0.7, PAL.metalEsc); linha(c, x + 5.5, y - 18, x + 2.2, y - 18, 0.4, PAL.metalEsc);   // torre de serviço
-  const g = c.createLinearGradient(x - 2.6, 0, x + 2.6, 0); g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#eef0f4'); g.addColorStop(1, '#b4bac7');
-  c.fillStyle = g; arred(c, x - 2.6, y - 21, 5.2, 16, 1, g);
-  c.fillStyle = '#e8742a'; c.beginPath(); c.moveTo(x - 2.6, y - 20.6); c.quadraticCurveTo(x, y - 28.5, x + 2.6, y - 20.6); c.closePath(); c.fill();
-  ret(c, x - 2.6, y - 13, 5.2, 1.6, cor);
-  elipse(c, x, y - 17.4, 1.1, 1.1, PAL.grafite); elipse(c, x - 0.3, y - 17.7, 0.45, 0.45, '#9fe0ff');
-  for (const s of [-1, 1]) { c.fillStyle = '#c64f24'; c.beginPath(); c.moveTo(x + s * 2.6, y - 10); c.lineTo(x + s * 4.4, y - 4.6); c.lineTo(x + s * 2.6, y - 5.4); c.closePath(); c.fill(); }
-  ret(c, x - 1.6, y - 5.2, 3.2, 1.6, PAL.grafiteEsc);
-  if (Math.floor(t * 1.5) % 2 === 0) elipse(c, x, y - 28, 0.5, 0.5, PAL.vermelho);
-  for (let i = 0; i < 2; i++) { const q = (t * 0.7 + i / 2) % 1; c.globalAlpha = 0.35 * (1 - q); elipse(c, x + (i ? 3 : -3) * (0.4 + q), y - 3 - q * 2, 1.2 + q * 2, 0.8 + q, '#ffffff'); }
-  c.globalAlpha = 1;
+function desenharRoda(c, x, y, r, giro, longe, esc) {
+  c.save(); c.translate(x, y); c.rotate(giro);
+  desenharGuardado(c, 0, 0, `roda|${r}|${longe ? 1 : 0}`, { x: -r - 0.4, y: -r - 0.4, w: 2 * r + 0.8, h: 2 * r + 0.8 }, esc, (k) => {
+    k.fillStyle = longe ? '#17191e' : '#24272e';
+    for (let i = 0; i < 16; i++) { k.save(); k.rotate(i * Math.PI / 8); k.fillRect(-0.3, -r - 0.12, 0.6, 0.7); k.restore(); }   // garras da malha de aço
+    elipse(k, 0, 0, r - 0.1, r - 0.1, longe ? '#1d2026' : '#30343d');
+    if (longe) { elipse(k, 0, 0, r * 0.55, r * 0.55, '#33373f'); return; }
+    elipse(k, 0, 0, r * 0.72, r * 0.72, '#1c1f25'); elipse(k, 0, 0, r * 0.64, r * 0.64, '#a6adbb');
+    k.fillStyle = '#4a505e';
+    for (let i = 0; i < 5; i++) { k.save(); k.rotate(i * Math.PI * 0.4); k.beginPath(); k.moveTo(-0.25, -0.6); k.lineTo(0.25, -0.6); k.lineTo(0.55, -r * 0.58); k.lineTo(-0.55, -r * 0.58); k.closePath(); k.fill(); k.restore(); }
+    elipse(k, 0, 0, 0.62, 0.62, '#e8ebf1'); elipse(k, 0, 0, 0.3, 0.3, PAL.laranja);
+  });
+  c.restore();
 }
-/** Outdoor holográfico: duas colunas, projetor e o painel com o texto do comprador (corre se for comprido). */
+function corpoRover(k, motorista) {
+  // suspensão e assoalho
+  for (const rx of [-8.4, 0, 8.4]) linha(k, rx, -3, rx * 0.72, -7, 0.9, '#4a505e');
+  arred(k, -11, -8, 22.4, 2.4, 0.8, grad(k, 0, -8, 0, -5.6, '#4a505e', '#23262d'));
+  // tanque de oxigênio atrás
+  arred(k, -13.6, -13, 3, 6.2, 1.2, grad(k, -13.6, 0, -10.6, 0, '#7fa9d8', '#3d6ea8', '#274a74')); moldura(k, -13.6, -13, 3, 6.2, 1.2, 0.2); ret(k, -13.6, -10.4, 3, 0.5, '#e8ebf1');
+  // casco pressurizado
+  const casco = () => {
+    k.beginPath(); k.moveTo(-11.6, -7.2); k.lineTo(-11.6, -14.4); k.quadraticCurveTo(-11.5, -17.6, -8.2, -17.8); k.lineTo(3, -17.8); k.quadraticCurveTo(5.4, -17.7, 7, -15.9);
+    k.lineTo(11.2, -11.6); k.quadraticCurveTo(13, -10.6, 13, -8.8); k.quadraticCurveTo(13, -7, 11.6, -7); k.closePath();
+  };
+  casco(); k.fillStyle = grad(k, 0, -18, 0, -7, '#ffffff', '#f0f2f6', '#cdd3dd', '#9aa2b2'); k.fill();
+  k.save(); casco(); k.clip();
+  ret(k, -13, -10.6, 28, 1.2, PAL.laranja); ret(k, -13, -9.4, 28, 0.25, '#9a4412');
+  ret(k, -13, -8.4, 28, 2, 'rgba(60,40,30,0.28)');   // poeira na barra
+  ret(k, -11, -17.3, 14, 0.5, 'rgba(255,255,255,0.55)');
+  k.restore(); casco(); tracar(k, 0.32);
+  k.strokeStyle = 'rgba(80,88,104,0.45)'; k.lineWidth = 0.2; for (const sx of [-7.4, -1.1]) { k.beginPath(); k.moveTo(sx, -17.5); k.lineTo(sx, -10.7); k.stroke(); }
+  // para-lamas
+  for (const rx of [-8.4, 0, 8.4]) {
+    k.fillStyle = '#2a2d35'; k.beginPath(); k.ellipse(rx, -4, 3.5, 3.6, 0, Math.PI, 0); k.closePath(); k.fill();
+    k.strokeStyle = '#b4bac7'; k.lineWidth = 0.5; k.beginPath(); k.ellipse(rx, -4, 3.5, 3.6, 0, Math.PI * 1.04, Math.PI * 1.96); k.stroke();
+  }
+  // porta com visor e escotilha
+  arred(k, -6.5, -16.4, 4.6, 8.4, 1.1, '#8a92a2'); arred(k, -6.1, -16, 3.8, 7.6, 0.9, grad(k, -6, 0, -2, 0, '#f4f6fa', '#c9cfda'));
+  elipse(k, -4.2, -13.6, 1.35, 1.35, '#4a505e'); elipse(k, -4.2, -13.6, 1.02, 1.02, '#1d3550'); elipse(k, -4.5, -14, 0.4, 0.28, 'rgba(220,240,255,0.8)');
+  ret(k, -3.3, -10.2, 0.8, 0.28, '#3a3f4b');
+  elipse(k, -9.6, -13.6, 1.1, 1.1, '#4a505e'); elipse(k, -9.6, -13.6, 0.8, 0.8, '#1d3550'); elipse(k, -9.85, -13.9, 0.3, 0.22, 'rgba(220,240,255,0.8)');
+  // para-brisa panorâmico e o motorista lá dentro
+  const vidro = () => { k.beginPath(); k.moveTo(0.1, -16.8); k.lineTo(2.9, -16.8); k.quadraticCurveTo(4.8, -16.7, 6.1, -15.3); k.lineTo(9.8, -11.5); k.lineTo(0.9, -11.5); k.quadraticCurveTo(0.1, -11.5, 0.1, -12.2); k.closePath(); };
+  vidro(); k.fillStyle = grad(k, 0, -17, 6, -11, '#36597e', '#1d3550', '#101d30'); k.fill();
+  k.save(); vidro(); k.clip();
+  if (motorista) {
+    arred(k, 1.6, -13.2, 4.2, 3, 1, motorista); elipse(k, 3.8, -14, 1.75, 1.7, '#eef1f6'); elipse(k, 4.5, -13.9, 1.1, 1, '#14233a'); elipse(k, 4.7, -14.3, 0.4, 0.22, 'rgba(200,230,255,0.8)');
+    linha(k, 5, -12.4, 6.8, -12.2, 0.6, motorista); linha(k, 6.9, -13, 7.5, -11.6, 0.35, '#8a92a2');
+  }
+  k.fillStyle = 'rgba(200,232,255,0.28)'; k.beginPath(); k.moveTo(0.6, -11); k.lineTo(3.2, -17); k.lineTo(4.4, -17); k.lineTo(1.9, -11); k.closePath(); k.fill();
+  k.restore(); vidro(); tracar(k, 0.3);
+  // teto: painel solar, caixa amarrada e barra de luz
+  arred(k, -9.6, -19, 7, 0.7, 0.2, '#5d6575');
+  k.fillStyle = grad(k, -10, -20.6, -3, -19, '#5f9be0', '#1f4f8a'); k.beginPath(); k.moveTo(-9.2, -20.4); k.lineTo(-3.6, -20.4); k.lineTo(-2.9, -19); k.lineTo(-9.9, -19); k.closePath(); k.fill(); tracar(k, 0.2);
+  k.strokeStyle = 'rgba(210,230,255,0.55)'; k.lineWidth = 0.14; for (const sx of [-7.9, -6.4, -5]) { k.beginPath(); k.moveTo(sx, -20.4); k.lineTo(sx - 0.25, -19); k.stroke(); }
+  arred(k, -1.9, -20.4, 2.6, 2.6, 0.3, '#b07a3c'); ret(k, -1.9, -20.4, 2.6, 0.5, '#d39a58'); ret(k, -0.9, -20.4, 0.5, 2.6, '#6b4724');
+  arred(k, 2.2, -18.7, 2.6, 0.9, 0.35, '#3a3f4b'); for (const sx of [2.7, 3.5, 4.3]) elipse(k, sx, -18.3, 0.3, 0.3, '#ffe9a8');
+  linha(k, -10.4, -17.2, -10.4, -23.2, 0.3, PAL.metalEsc);
+  // para-choque e farol
+  arred(k, 11.2, -7.4, 2.4, 1.4, 0.5, '#3a3f4b'); elipse(k, 12, -9.6, 0.95, 0.75, '#4a505e'); elipse(k, 12.2, -9.6, 0.7, 0.55, '#fff4cf');
+}
+
+// ---------------------------------------------------------------- foguete
+/** Minifoguete na plataforma de lançamento: coifa laranja, faixa na cor do dono, escotilha, aletas, torre de serviço
+ * com passarela, luzes piscando e vapor saindo do motor. Pés em (x, y). */
+export function fogueteNovo(c, x, y, t, cor) {
+  desenharGuardado(c, x, y, `foguete2|${cor}`, { x: -11, y: -33, w: 23, h: 37 }, nitidez(c), (k) => {
+    sapata(k, 0, -0.6, 8.6, 2.5, 1.3);
+    k.strokeStyle = PAL.amarelo; k.lineWidth = 0.4; k.setLineDash([1.3, 0.9]); k.beginPath(); k.ellipse(0, -0.6, 7.3, 1.95, 0, 0, Math.PI * 2); k.stroke(); k.setLineDash([]);
+    // torre treliçada e passarelas
+    const tx = 5.4; ret(k, tx, -26, 0.5, 25, '#a6adbb'); ret(k, tx + 2, -26, 0.5, 25, '#5d6575');
+    k.strokeStyle = '#8a92a2'; k.lineCap = 'butt'; k.lineWidth = 0.22;
+    for (let q = -25.4; q < -2; q += 2.4) { k.beginPath(); k.moveTo(tx + 0.3, q); k.lineTo(tx + 2.2, q + 2.4); k.moveTo(tx + 0.3, q); k.lineTo(tx + 2.2, q); k.stroke(); }
+    arred(k, tx - 0.5, -26.9, 3.5, 1, 0.3, '#4a505e');
+    for (const py of [-20.2, -11]) { arred(k, 2, py, 4, 0.8, 0.2, PAL.laranja); ret(k, 2, py + 0.8, 4, 0.2, '#7a3a12'); }
+    linha(k, 5.4, -15, 2.8, -13.4, 0.35, '#2a2d35');   // mangueira de combustível
+    // motor e apoios
+    k.fillStyle = grad(k, -2, 0, 2, 0, '#6d7484', '#3a3f4b', '#1b1d23'); k.beginPath(); k.moveTo(-1.3, -5.6); k.lineTo(1.3, -5.6); k.lineTo(2, -2.4); k.lineTo(-2, -2.4); k.closePath(); k.fill();
+    elipse(k, 0, -2.4, 2, 0.5, '#15171c');
+    for (const s of [-1, 1]) { linha(k, s * 2.8, -6, s * 4.6, -0.9, 0.5, '#5d6575'); elipse(k, s * 4.6, -0.7, 0.9, 0.35, '#3a3f4b'); }
+    for (const s of [-1, 1]) {   // aletas
+      k.fillStyle = s < 0 ? '#f0813f' : '#b34a1c'; k.beginPath(); k.moveTo(s * 2.6, -12.4); k.quadraticCurveTo(s * 5.3, -9.6, s * 5.5, -4.2); k.lineTo(s * 4.3, -4.9); k.quadraticCurveTo(s * 3.6, -5.8, s * 2.6, -5.8); k.closePath(); k.fill(); tracar(k, 0.24);
+    }
+    // corpo e coifa
+    const corpo = () => {
+      k.beginPath(); k.moveTo(-2.4, -5.2); k.quadraticCurveTo(-3.2, -8, -3.1, -20.4); k.quadraticCurveTo(-2.7, -27, 0, -31); k.quadraticCurveTo(2.7, -27, 3.1, -20.4); k.quadraticCurveTo(3.2, -8, 2.4, -5.2); k.quadraticCurveTo(0, -4.5, -2.4, -5.2); k.closePath();
+    };
+    corpo(); k.fillStyle = metalBranco(k, -3.2, 3.2); k.fill();
+    k.save(); corpo(); k.clip();
+    const faixa = (y0, h, q) => { k.fillStyle = q; k.beginPath(); k.moveTo(-4, y0); k.quadraticCurveTo(0, y0 + 0.9, 4, y0); k.lineTo(4, y0 + h); k.quadraticCurveTo(0, y0 + h + 0.9, -4, y0 + h); k.closePath(); k.fill(); };
+    faixa(-34, 11, grad(k, -3, 0, 3, 0, '#e26a2a', '#ff9a5c', '#e8742a', '#9c3f14')); faixa(-22.9, 0.35, '#7a3a12');
+    faixa(-14.6, 2.5, cor); faixa(-11.9, 0.45, cor); faixa(-7.4, 3.4, '#3a3f4b');
+    ret(k, 1.5, -31, 2, 27, 'rgba(16,18,24,0.2)'); ret(k, -2, -30, 0.6, 24, 'rgba(255,255,255,0.35)');
+    k.strokeStyle = 'rgba(80,88,104,0.4)'; k.lineWidth = 0.16; for (const yy of [-21.5, -16.2, -9.6]) { k.beginPath(); k.moveTo(-4, yy); k.quadraticCurveTo(0, yy + 0.9, 4, yy); k.stroke(); }
+    k.restore(); corpo(); tracar(k, 0.3);
+    // escotilha, porta e aleta da frente
+    elipse(k, 0, -18.4, 1.5, 1.5, '#5d6575'); elipse(k, 0, -18.4, 1.12, 1.12, '#1d3550'); elipse(k, -0.3, -18.8, 0.5, 0.34, '#bfe6ff');
+    arred(k, -0.8, -10.9, 1.6, 2.6, 0.5, '#8a92a2'); arred(k, -0.55, -10.6, 1.1, 2, 0.35, '#d9dde5');
+    k.fillStyle = '#e8742a'; k.beginPath(); k.moveTo(-0.35, -8); k.lineTo(0.35, -8); k.lineTo(0.5, -2.8); k.lineTo(-0.5, -2.8); k.closePath(); k.fill(); tracar(k, 0.18);
+    linha(k, 0, -31, 0, -32, 0.22, '#5d6575');
+  });
+  const liga = Math.floor(t * 1.5) % 2 === 0, alfa = c.globalAlpha;
+  if (liga) { elipse(c, x, y - 32.2, 1, 1, 'rgba(255,90,79,0.3)'); elipse(c, x, y - 32.2, 0.45, 0.45, PAL.vermelho); }
+  elipse(c, x + 7.2, y - 27.3, 0.4, 0.4, liga ? '#7a1d1d' : PAL.vermelho);
+  for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + 0.5; elipse(c, x + Math.cos(a) * 8, y - 0.6 + Math.sin(a) * 2.2, 0.32, 0.24, (i + Math.floor(t * 3)) % 6 < 2 ? '#fff1b8' : '#8a6a30'); }   // balizas da plataforma
+  for (let i = 0; i < 4; i++) { const q = (t * 0.45 + i / 4) % 1, s = i % 2 ? 1 : -1; c.globalAlpha = alfa * 0.34 * (1 - q); elipse(c, x + s * (1 + q * 5), y - 2 - q * 1.6, 0.9 + q * 2.2, 0.6 + q * 1.2, '#ffffff'); }
+  c.globalAlpha = alfa;
+}
+
+// ---------------------------------------------------------------- outdoor
+const linhasOutdoor = new Map();
+/** Quebra o texto do comprador em até 3 linhas que caibam no holograma; null = comprido demais, então ele corre. */
+function quebrarOutdoor(c, msg, largura) {
+  let r = linhasOutdoor.get(msg); if (r !== undefined) return r;
+  const palavras = msg.split(/\s+/).filter(Boolean); r = null;
+  for (const [n, tam] of [[1, 5.4], [1, 4.4], [2, 4], [1, 3.6], [1, 3], [2, 3.2], [2, 2.7], [3, 2.5], [4, 2.15]]) {
+    c.font = `bold ${tam}px system-ui, sans-serif`;
+    const ls = []; let at = '';
+    for (const p of palavras) { const j = at ? at + ' ' + p : p; if (c.measureText(j).width <= largura) at = j; else { if (at) ls.push(at); at = p; } }
+    if (at) ls.push(at);
+    if (ls.length <= n && ls.every((l) => c.measureText(l).width <= largura)) { r = { ls, tam }; break; }
+  }
+  if (linhasOutdoor.size > 300) linhasOutdoor.clear();
+  linhasOutdoor.set(msg, r); return r;
+}
+/** Outdoor holográfico: base com projetores, dois mastros com suporte e o painel de luz com o texto do comprador. */
 export function outdoorNovo(c, x, y, t, texto) {
-  sombraElip(c, x + 1, y, 11, 1.8);
-  for (const px of [x - 6.5, x + 6.5]) { const g = c.createLinearGradient(px - 0.8, 0, px + 0.8, 0); g.addColorStop(0, '#9aa2b2'); g.addColorStop(1, '#4a5060'); c.fillStyle = g; c.fillRect(px - 0.8, y - 11, 1.6, 11); }
-  arred(c, x - 9, y - 2.4, 18, 2.4, 0.6, PAL.grafite); elipse(c, x, y - 2.4, 1.2, 0.5, '#3fd0c9');
-  const pisca = Math.floor(t * 6) % 23 === 0 ? 0.45 : 1;
-  c.save(); c.globalAlpha = 0.18 * pisca; c.fillStyle = '#3fd0c9';
-  c.beginPath(); c.moveTo(x, y - 2.6); c.lineTo(x - 10, y - 11); c.lineTo(x + 10, y - 11); c.closePath(); c.fill();
-  c.globalAlpha = 0.82 * pisca;
-  const g = c.createLinearGradient(0, y - 22, 0, y - 11); g.addColorStop(0, 'rgba(20,90,110,0.95)'); g.addColorStop(1, 'rgba(10,50,70,0.95)');
-  arred(c, x - 11, y - 22, 22, 11, 0.8, g);
-  c.strokeStyle = '#59e3dc'; c.lineWidth = 0.4; c.strokeRect(x - 10.8, y - 21.8, 21.6, 10.6);
-  c.fillStyle = 'rgba(89,227,220,0.12)'; for (let i = 1; i < 10; i += 1.5) c.fillRect(x - 10.6, y - 22 + i, 21.2, 0.35);
+  desenharGuardado(c, x, y, 'outdoor2', { x: -14, y: -26, w: 29, h: 30 }, nitidez(c), (k) => {
+    sombraElip(k, 0.5, 0.2, 11.4, 2);
+    arred(k, -10, -2.2, 20, 2.8, 0.8, grad(k, 0, -2.2, 0, 0.6, '#5d6575', '#2a2d35')); moldura(k, -10, -2.2, 20, 2.8, 0.8, 0.24);
+    poli(k, [[-9, -3.5], [9, -3.5], [10, -2.1], [-10, -2.1]], grad(k, 0, -3.6, 0, -2, '#c3c9d5', '#7d8596'));
+    for (let i = 0; i < 10; i++) poli(k, [[-9.4 + i * 1.9, 0.2], [-8.5 + i * 1.9, 0.2], [-7.8 + i * 1.9, -0.7], [-8.7 + i * 1.9, -0.7]], i % 2 ? '#2a2d35' : PAL.amarelo);
+    for (const s of [-1, 1]) {   // mastros, escoras e cantoneiras que seguram o painel
+      const mx = s * 7.4, ex = s * 11.6;
+      k.fillStyle = metalCinza(k, mx - 0.9, mx + 0.9); k.fillRect(mx - 0.8, -12, 1.6, 9.2); moldura(k, mx - 0.8, -12, 1.6, 9.2, 0.1, 0.2);
+      ret(k, mx - 1.1, -7.6, 2.2, 0.8, PAL.laranja); linha(k, s * 6.6, -4, s * 4.4, -2.8, 0.6, '#5d6575'); arred(k, mx - 2, -11.6, 4, 1.4, 0.5, '#4a505e');
+      arred(k, ex - 0.6, -22.4, 1.2, 11.8, 0.5, metalCinza(k, ex - 0.6, ex + 0.6)); moldura(k, ex - 0.6, -22.4, 1.2, 11.8, 0.5, 0.18);
+      ret(k, ex - 0.2, -20.6, 0.4, 2.2, '#59e3dc'); ret(k, ex - 0.2, -14.2, 0.4, 2.2, '#59e3dc');
+    }
+    arred(k, -12.2, -23.3, 24.4, 1.4, 0.6, grad(k, 0, -23.3, 0, -21.9, '#d5dae3', '#7d8596')); moldura(k, -12.2, -23.3, 24.4, 1.4, 0.6, 0.22);
+    for (const s of [-6.5, 0, 6.5]) { linha(k, s, -23.2, s, -24.6, 0.3, '#5d6575'); arred(k, s - 1, -25.2, 2, 0.8, 0.3, '#3a3f4b'); }   // refletores
+    for (const s of [-4, 0, 4]) { elipse(k, s, -3, 1.4, 0.55, '#23262d'); elipse(k, s, -3.1, 1, 0.36, '#8ff5ee'); }   // projetores
+  });
+  const pisca = Math.floor(t * 6) % 41 === 0 ? 0.55 : 1;
+  c.save();
+  c.globalAlpha = 0.22 * pisca; poli(c, [[x - 4.6, y - 3.1], [x - 11, y - 11], [x + 11, y - 11], [x + 4.6, y - 3.1]], grad(c, 0, y - 3, 0, y - 11, '#59e3dc', 'rgba(89,227,220,0.1)'));
   c.globalAlpha = pisca;
-  const msg = (texto || 'OPERAÇÃO MARTE ZERO').toUpperCase();
-  c.font = 'bold 3px system-ui, sans-serif'; c.textBaseline = 'middle'; c.fillStyle = '#eafffd';
-  const larg = c.measureText(msg).width;
-  if (larg <= 19.5) { c.textAlign = 'center'; c.fillText(msg, x, y - 16.4); }
-  else { c.beginPath(); c.rect(x - 10.4, y - 21.6, 20.8, 10.2); c.clip(); const passo = (t * 6) % (larg + 22); c.textAlign = 'left'; c.fillText(msg, x + 10 - passo, y - 16.4); }
+  ret(c, x - 11, y - 22, 22, 11, grad(c, 0, y - 22, 0, y - 11, 'rgba(14,62,80,0.94)', 'rgba(8,38,54,0.94)'));
+  c.fillStyle = 'rgba(120,240,232,0.08)'; for (let i = 0.4; i < 11; i += 1) c.fillRect(x - 11, y - 22 + i, 22, 0.35);
+  const varre = (t * 2.2) % 14; if (varre < 10.2) ret(c, x - 11, y - 22 + varre, 22, 0.8, 'rgba(160,250,244,0.14)');   // linha de varredura
+  c.strokeStyle = '#7af0e8'; c.lineWidth = 0.3; c.lineCap = 'butt';
+  for (const [sx, sy] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]) { const px = x + sx * 10.3, py = y - 21.3 + sy * 9.6, v = sy ? -1 : 1; c.beginPath(); c.moveTo(px - sx * 2, py); c.lineTo(px, py); c.lineTo(px, py + v * 1.8); c.stroke(); }
+  const msg = (texto || 'OPERAÇÃO MARTE ZERO').toUpperCase().trim(), q = quebrarOutdoor(c, msg, 19.4);
+  c.textBaseline = 'middle'; c.fillStyle = '#f0fffe';
+  if (q) { c.font = `bold ${q.tam}px system-ui, sans-serif`; c.textAlign = 'center'; q.ls.forEach((l, i) => c.fillText(l, x, y - 16.4 + (i - (q.ls.length - 1) / 2) * q.tam * 1.12)); }
+  else { c.font = 'bold 3px system-ui, sans-serif'; const larg = c.measureText(msg).width; c.beginPath(); c.rect(x - 10, y - 21.6, 20, 10.2); c.clip(); c.textAlign = 'left'; c.fillText(msg, x + 10 - ((t * 6) % (larg + 22)), y - 16.4); }
   c.restore(); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
 }
-/** Bandeira no mastro, tremulando com dobras e sombra. cores = listras de cima para baixo. Pé do mastro em (x, y). */
-export function bandeiraNova(c, x, y, t, cores) {
-  sombraElip(c, x + 1, y, 2.2, 0.8);
-  elipse(c, x, y - 0.3, 1.4, 0.6, PAL.grafite);
-  const g = c.createLinearGradient(x - 0.4, 0, x + 0.4, 0); g.addColorStop(0, '#f2f4f8'); g.addColorStop(1, '#8a92a2');
-  c.fillStyle = g; c.fillRect(x - 0.4, y - 19, 0.8, 19);
-  elipse(c, x, y - 19.2, 0.6, 0.6, '#ffd85a');
-  const N = 14, L = 11, A = 6.6;
+
+// ---------------------------------------------------------------- bandeira
+/** Pintura do pano (w x h). `pais` = código da opção comprada; países com desenho próprio saem com ele, o resto em listras. */
+function panoBandeira(k, w, h, cores, pais) {
+  const hz = (...l) => l.forEach((q, i) => ret(k, 0, h * i / l.length, w, h / l.length + 0.05, q));
+  const estrela = (cx, cy, r, q) => { k.fillStyle = q; k.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.4 : r; k.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } k.closePath(); k.fill(); };
+  const EM_PE = {   // listras verticais
+    it: ['#009246', '#ffffff', '#ce2b37'], fr: ['#0055a4', '#ffffff', '#ef4135'], mx: ['#006847', '#ffffff', '#ce1126'], pe: ['#d91023', '#ffffff', '#d91023'],
+    be: ['#1d1d1b', '#fdda24', '#ef3340'], ie: ['#169b62', '#ffffff', '#ff883e'], ng: ['#008751', '#ffffff', '#008751'], ro: ['#002b7f', '#fcd116', '#ce1126'],
+  };
+  if (EM_PE[pais]) { EM_PE[pais].forEach((q, i) => ret(k, w * i / 3, 0, w / 3 + 0.05, h, q)); return; }
+  if (pais === 'br') {
+    ret(k, 0, 0, w, h, '#169a44'); poli(k, [[w * 0.09, h / 2], [w / 2, h * 0.1], [w * 0.91, h / 2], [w / 2, h * 0.9]], '#f8dc1a');
+    elipse(k, w / 2, h / 2, h * 0.25, h * 0.25, '#22408f'); k.save(); k.beginPath(); k.arc(w / 2, h / 2, h * 0.25, 0, 7); k.clip();
+    k.strokeStyle = '#ffffff'; k.lineWidth = h * 0.05; k.beginPath(); k.arc(w * 0.44, h * 0.98, h * 0.52, -Math.PI * 0.75, -Math.PI * 0.1); k.stroke();
+    for (const [a, b] of [[-0.1, 0.1], [0.06, 0.14], [-0.02, 0.18], [0.12, 0.06], [0.05, -0.13]]) elipse(k, w / 2 + a * h, h / 2 + b * h, h * 0.016, h * 0.016, '#ffffff');
+    k.restore(); return;
+  }
+  if (pais === 'pt') {
+    ret(k, 0, 0, w, h, '#da291c'); ret(k, 0, 0, w * 0.4, h, '#046a38'); elipse(k, w * 0.4, h / 2, h * 0.21, h * 0.21, '#ffe000');
+    arred(k, w * 0.4 - h * 0.11, h * 0.37, h * 0.22, h * 0.26, h * 0.05, '#ffffff'); arred(k, w * 0.4 - h * 0.07, h * 0.41, h * 0.14, h * 0.17, h * 0.04, '#1f3f8a'); return;
+  }
+  if (pais === 'us') {
+    for (let i = 0; i < 13; i++) ret(k, 0, h * i / 13, w, h / 13 + 0.02, i % 2 ? '#ffffff' : '#b22234');
+    ret(k, 0, 0, w * 0.42, h * 7 / 13, '#3c3b6e'); for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) elipse(k, w * (0.05 + i * 0.08), h * (0.08 + j * 0.125), h * 0.022, h * 0.022, '#ffffff'); return;
+  }
+  if (pais === 'jp') { ret(k, 0, 0, w, h, '#ffffff'); elipse(k, w / 2, h / 2, h * 0.3, h * 0.3, '#bc002d'); return; }
+  if (pais === 'cl') { hz('#ffffff', '#d52b1e'); ret(k, 0, 0, w / 3, h / 2, '#0039a6'); estrela(w / 6, h / 4, h * 0.15, '#ffffff'); return; }
+  if (pais === 'es') { ret(k, 0, 0, w, h, '#aa151b'); ret(k, 0, h / 4, w, h / 2, '#f1bf00'); return; }
+  if (pais === 'co') { hz('#fcd116', '#fcd116', '#003893', '#ce1126'); return; }
+  if (pais === 'ar') { hz('#74acdf', '#ffffff', '#74acdf'); elipse(k, w / 2, h / 2, h * 0.1, h * 0.1, '#f6b40e'); return; }
+  if (pais === 'uy') { for (let i = 0; i < 9; i++) ret(k, 0, h * i / 9, w, h / 9 + 0.02, i % 2 ? '#0038a8' : '#ffffff'); ret(k, 0, 0, w * 0.38, h * 5 / 9, '#ffffff'); elipse(k, w * 0.19, h * 0.27, h * 0.15, h * 0.15, '#f6b40e'); return; }
+  if (pais === 'ca') {
+    ret(k, 0, 0, w, h, '#ffffff'); ret(k, 0, 0, w / 4, h, '#d80621'); ret(k, w * 0.75, 0, w / 4, h, '#d80621');
+    poli(k, [[0, -0.3], [0.07, -0.16], [0.14, -0.19], [0.12, 0], [0.24, -0.06], [0.2, 0.06], [0.1, 0.16], [0.02, 0.15], [0.02, 0.28], [-0.02, 0.28], [-0.02, 0.15], [-0.1, 0.16], [-0.2, 0.06], [-0.24, -0.06], [-0.12, 0], [-0.14, -0.19], [-0.07, -0.16]].map(([a, b]) => [w / 2 + a * h, h / 2 + b * h]), '#d80621'); return;
+  }
+  if (pais === 'gb') {
+    ret(k, 0, 0, w, h, '#012169'); k.save(); k.beginPath(); k.rect(0, 0, w, h); k.clip(); k.lineCap = 'butt';
+    for (const [l, q] of [[0.2, '#ffffff'], [0.08, '#c8102e']]) { k.strokeStyle = q; k.lineWidth = h * l; k.beginPath(); k.moveTo(0, 0); k.lineTo(w, h); k.moveTo(w, 0); k.lineTo(0, h); k.stroke(); }
+    ret(k, w / 2 - h * 0.17, 0, h * 0.34, h, '#ffffff'); ret(k, 0, h * 0.33, w, h * 0.34, '#ffffff'); ret(k, w / 2 - h * 0.1, 0, h * 0.2, h, '#c8102e'); ret(k, 0, h * 0.4, w, h * 0.2, '#c8102e'); k.restore(); return;
+  }
+  hz(...cores);
+}
+/** Bandeira no mastro, com o pano ondulando em dobras de luz e sombra. cores = listras (de cima para baixo);
+ * `pais` = opção comprada, para os países com desenho próprio. Pé do mastro em (x, y). */
+export function bandeiraNova(c, x, y, t, cores, pais) {
+  const esc = nitidez(c), W = 12.4, A = 8, TOPO = y - 23;
+  desenharGuardado(c, x, y, 'mastro2', { x: -5, y: -26, w: 11, h: 30 }, esc, (k) => {
+    sapata(k, 0, -0.4, 3.3, 1.15, 0.9); elipse(k, 0, -0.7, 1.5, 0.55, '#3a3f4b');
+    for (const a of [0.4, 1.3, 2.2, 3.4, 4.6, 5.6]) elipse(k, Math.cos(a) * 2.4, -0.4 + Math.sin(a) * 0.8, 0.2, 0.14, '#33373f');
+    ret(k, -0.45, -23.8, 0.9, 23.2, metalBranco(k, -0.5, 0.5)); moldura(k, -0.45, -23.8, 0.9, 23.2, 0.1, 0.16);
+    ret(k, -0.75, -2.2, 1.5, 1.3, '#5d6575'); ret(k, -0.6, -9, 1.2, 0.5, PAL.laranja); linha(k, 0.65, -22.6, 0.65, -6, 0.12, '#e8e0d0'); arred(k, 0.35, -6.6, 0.9, 0.5, 0.2, '#4a505e');
+    elipse(k, 0, -24.5, 0.95, 0.95, '#c8912a'); elipse(k, -0.2, -24.8, 0.55, 0.5, '#ffe08a');
+  });
+  const pano = guardado(`pano|${pais || ''}|${cores.join()}`, { x: 0, y: 0, w: W, h: A }, Math.max(4, esc), (k) => panoBandeira(k, W, A, cores, pais));
+  const N = esc < 2 ? 8 : esc < 8 ? 26 : 62, pw = pano.width / N, l = W * 0.96 / N;
+  const onda = (f) => (Math.sin(t * 4.2 - f * 5.2) * 1.15 + Math.sin(t * 6.1 - f * 8) * 0.25) * Math.pow(f, 0.8);
   for (let i = 0; i < N; i++) {
-    const f0 = i / N, f1 = (i + 1) / N;
-    const o0 = Math.sin(t * 5 - f0 * 4.2) * 1.1 * f0, o1 = Math.sin(t * 5 - f1 * 4.2) * 1.1 * f1;
-    const luz = 0.82 + 0.3 * Math.cos(t * 5 - f0 * 4.2);
-    for (let j = 0; j < cores.length; j++) {
-      const h = A / cores.length, y0 = y - 18 + j * h;
-      c.fillStyle = cores[j][0] === '#' ? tom(cores[j], Math.min(1.15, luz)) : cores[j];
-      c.beginPath(); c.moveTo(x + 0.4 + f0 * L, y0 + o0); c.lineTo(x + 0.4 + f1 * L + 0.05, y0 + o1); c.lineTo(x + 0.4 + f1 * L + 0.05, y0 + h + o1 + 0.05); c.lineTo(x + 0.4 + f0 * L, y0 + h + o0 + 0.05); c.closePath(); c.fill();
-    }
+    const f = i / N, o = onda(f + 0.5 / N), x0 = x + 0.5 + f * W * 0.96;
+    c.drawImage(pano, i * pw, 0, pw, pano.height, x0, TOPO + o, l + 0.06, A);
+    const luz = Math.cos(t * 4.2 - f * 5.2) * Math.min(1, f * 3);
+    ret(c, x0, TOPO + o, l + 0.02, A, luz > 0 ? `rgba(255,255,255,${(0.2 * luz).toFixed(3)})` : `rgba(10,12,30,${(-0.3 * luz).toFixed(3)})`);
   }
 }
-/** Quiosque de comércio: módulo com toldo na cor do dono, balcão, vitrine iluminada e a plaquinha. Pés em (x, y). */
+
+// ---------------------------------------------------------------- comércio
+/** Quiosque de comércio: módulo pressurizado com toldo na cor do dono, balcão, prateleiras acesas, cardápio, fio de
+ * luzes e caixote de colheita. Pés em (x, y). */
 export function comercioNovo(c, x, y, t, cor) {
-  sombraElip(c, x + 1, y, 9, 1.8);
-  bloco(c, x - 8, y - 13, 16, 3.4, 9.6, '#eef1f6', '#b4bac7', 0.8);
-  const luz = 0.75 + 0.25 * Math.sin(t * 2);
-  ret(c, x - 6.4, y - 8, 12.8, 3.6, `rgba(255,214,144,${luz})`);
-  for (let i = 0; i < 4; i++) elipse(c, x - 4.8 + i * 3.2, y - 6.6, 0.8, 0.8, ['#e04f5f', '#5fb84a', '#3f8efc', '#ffc83d'][i]);
-  arred(c, x - 9, y - 4.4, 18, 1.8, 0.4, '#8a6a4e'); ret(c, x - 9, y - 4.4, 18, 0.5, '#b08a68');
-  for (let i = 0; i < 8; i++) {   // toldo listrado com caimento
-    c.fillStyle = i % 2 ? '#f6f8fb' : cor;
-    c.beginPath(); c.moveTo(x - 9 + i * 2.25, y - 12.4); c.lineTo(x - 9 + (i + 1) * 2.25, y - 12.4); c.lineTo(x - 9.4 + (i + 1) * 2.35, y - 9.4); c.lineTo(x - 9.4 + i * 2.35, y - 9.4); c.closePath(); c.fill();
+  desenharGuardado(c, x, y, `comercio2|${cor}`, { x: -14, y: -24, w: 29, h: 28 }, nitidez(c), (k) => {
+    sombraElip(k, 0.6, 0.2, 11, 2.1);
+    arred(k, -9.6, -1.3, 19.2, 1.9, 0.5, grad(k, 0, -1.3, 0, 0.6, '#6d7484', '#2a2d35'));
+    arred(k, -9, -14.6, 18, 13.6, 1.8, metalBranco(k, -9, 9)); moldura(k, -9, -14.6, 18, 13.6, 1.8, 0.3);
+    // interior aceso com duas prateleiras
+    arred(k, -7.2, -11.6, 14.4, 6.2, 0.5, grad(k, 0, -11.6, 0, -5.4, '#fff0c2', '#ffc46a', '#b9702c'));
+    for (const py of [-8.6, -5.9]) ret(k, -7.2, py, 14.4, 0.35, '#7a4f22');
+    const prod = ['#e04f5f', '#5fb84a', '#f4b400', '#3f8efc', '#e8742a', '#86c95c'];
+    for (let i = 0; i < 8; i++) {
+      const px = -6.3 + i * 1.8;
+      if (i % 3 === 0) { arred(k, px - 0.5, -9.95, 1, 1.35, 0.25, prod[i % 6]); ret(k, px - 0.25, -10.25, 0.5, 0.35, '#e8ebf1'); } else if (i % 3 === 1) elipse(k, px, -9.15, 0.6, 0.55, prod[i % 6]); else arred(k, px - 0.6, -9.6, 1.2, 1, 0.15, prod[i % 6]);
+    }
+    for (let i = 0; i < 7; i++) elipse(k, -5.6 + i * 1.9, -6.45, 0.62, 0.55, prod[(i * 2 + 1) % 6]);
+    k.strokeStyle = '#4a505e'; k.lineWidth = 0.45; k.beginPath(); k.roundRect(-7.2, -11.6, 14.4, 6.2, 0.5); k.stroke();
+    // balcão de madeira
+    arred(k, -8.2, -4.4, 16.4, 3.4, 0.3, grad(k, 0, -4.4, 0, -1, '#a9754a', '#6e4526')); for (let i = 1; i < 6; i++) ret(k, -8.2 + i * 2.73, -4.2, 0.18, 3.1, 'rgba(50,26,12,0.5)');
+    arred(k, -9.4, -5.6, 18.8, 1.4, 0.4, grad(k, 0, -5.6, 0, -4.2, '#e2b27e', '#a8733f')); moldura(k, -9.4, -5.6, 18.8, 1.4, 0.4, 0.2);
+    arred(k, 4.2, -7.2, 2, 1.7, 0.3, '#3a3f4b'); ret(k, 4.5, -6.9, 1.4, 0.7, '#8ff5ee'); arred(k, -5.8, -6.8, 1.1, 1.2, 0.25, '#f5f3ef'); elipse(k, -4.6, -6.2, 0.3, 0.35, '#f5f3ef');
+    // toldo listrado com barrado ondulado
+    const n = 9, L = 21.6, x0 = -L / 2;
+    for (let i = 0; i < n; i++) {
+      const a = x0 + 1.2 + i * (L - 2.4) / n, b = a + (L - 2.4) / n, a2 = x0 + i * L / n, b2 = a2 + L / n;
+      k.fillStyle = i % 2 ? '#f6f3ec' : cor; k.beginPath(); k.moveTo(a, -15); k.lineTo(b, -15); k.lineTo(b2, -11.2); k.quadraticCurveTo((a2 + b2) / 2, -9.2, a2, -11.2); k.closePath(); k.fill();
+      k.fillStyle = 'rgba(20,12,8,0.16)'; k.beginPath(); k.moveTo(a2, -11.9); k.lineTo(b2, -11.9); k.lineTo(b2, -11.2); k.quadraticCurveTo((a2 + b2) / 2, -9.2, a2, -11.2); k.closePath(); k.fill();
+    }
+    poli(k, [[x0 + 1.2, -15], [-x0 - 1.2, -15], [-x0, -11.2], [x0, -11.2]], grad(k, 0, -15, 0, -11, 'rgba(255,255,255,0.35)', 'rgba(255,255,255,0)'));
+    k.beginPath(); k.moveTo(x0, -11.2); k.lineTo(x0 + 1.2, -15); k.lineTo(-x0 - 1.2, -15); k.lineTo(-x0, -11.2); tracar(k, 0.26);
+    // teto: painel solar, exaustor e letreiro com a xícara
+    arred(k, -8.6, -16.2, 17.2, 1.4, 0.5, grad(k, 0, -16.2, 0, -14.8, '#eef1f6', '#a6adbb')); moldura(k, -8.6, -16.2, 17.2, 1.4, 0.5, 0.2);
+    poli(k, [[-7.8, -18], [-3.6, -18], [-3.1, -16.4], [-8.3, -16.4]], '#2a5f9e'); k.strokeStyle = 'rgba(210,230,255,0.6)'; k.lineWidth = 0.13; for (const sx of [-6.8, -5.7, -4.6]) { k.beginPath(); k.moveTo(sx, -18); k.lineTo(sx - 0.1, -16.4); k.stroke(); }
+    arred(k, 5.6, -18.6, 2, 2.5, 0.4, metalCinza(k, 5.6, 7.6)); arred(k, 5.2, -19.1, 2.8, 0.8, 0.3, '#3a3f4b');
+    linha(k, -1.2, -16, -1.2, -18, 0.35, '#5d6575'); linha(k, 3.2, -16, 3.2, -18, 0.35, '#5d6575');
+    arred(k, -2.4, -22.4, 6.8, 4.6, 0.9, '#23262d'); k.strokeStyle = PAL.amarelo; k.lineWidth = 0.35; k.beginPath(); k.roundRect(-2.4, -22.4, 6.8, 4.6, 0.9); k.stroke();
+    arred(k, -0.5, -20.7, 2.4, 1.9, 0.6, '#ffe1a0'); k.strokeStyle = '#ffe1a0'; k.lineWidth = 0.32; k.beginPath(); k.arc(2.1, -19.9, 0.55, -Math.PI / 2, Math.PI / 2); k.stroke();
+    k.lineWidth = 0.2; for (const vx of [0.2, 1.2]) { k.beginPath(); k.moveTo(vx, -21); k.quadraticCurveTo(vx + 0.4, -21.4, vx, -21.8); k.stroke(); }
+    // cavalete com o cardápio e caixote de colheita
+    k.save(); k.translate(-11.6, 0.4); poli(k, [[-1.4, 0], [-1, -5], [1.3, -5], [1.8, 0]], '#8a5a34'); poli(k, [[-1, -0.8], [-0.7, -4.6], [1, -4.6], [1.35, -0.8]], '#23262d'); for (let i = 0; i < 4; i++) ret(k, -0.5, -4 + i * 0.75, i % 2 ? 1 : 1.3, 0.25, i ? '#d9d4c8' : PAL.amarelo); k.restore();
+    for (let i = 0; i < 4; i++) elipse(k, 10.2 + i * 0.95, -2.9, 0.65, 0.6, i % 2 ? '#e04f3a' : '#5fb84a');
+    arred(k, 9.6, -2.6, 4, 3, 0.25, '#a9754a'); for (const yy of [-1.8, -0.8]) ret(k, 9.6, yy, 4, 0.2, '#5f3a1e'); moldura(k, 9.6, -2.6, 4, 3, 0.25, 0.18);
+  });
+  for (let i = 0; i < 8; i++) {   // fio de luzes
+    const f = i / 7, lx = x - 10 + f * 20, ly = y - 8.9 + Math.sin(f * Math.PI * 3) * 0.25, on = 0.55 + 0.45 * Math.sin(t * 2.4 + i * 1.7);
+    elipse(c, lx, ly, 0.85, 0.85, `rgba(255,214,130,${(0.28 * on).toFixed(3)})`); elipse(c, lx, ly, 0.34, 0.4, on > 0.4 ? '#fff0bf' : '#d9a850');
   }
-  arred(c, x - 3, y - 16.4, 6, 2.4, 0.5, PAL.amarelo); ret(c, x - 1.6, y - 15.6, 3.2, 0.8, '#8a3a1a');
+  const alfa = c.globalAlpha;
+  for (let i = 0; i < 2; i++) { const q = (t * 0.35 + i / 2) % 1; c.globalAlpha = alfa * 0.28 * (1 - q); elipse(c, x + 6.6 + q * 1.6, y - 19.6 - q * 4, 0.6 + q * 1.3, 0.5 + q, '#ffffff'); }
+  c.globalAlpha = alfa;
 }
-/** Estátua dourada do colono (astronauta de braço erguido com a bandeirinha) num pedestal de pedra. Pés em (x, y). */
+
+// ---------------------------------------------------------------- monumento
+/** Estátua dourada do colono (astronauta de braço erguido) num pedestal de pedra em degraus, com placa e refletores. */
 export function estatuaNova(c, x, y, seed, esc) {
-  desenharGuardado(c, x, y, 'estatua|' + seed, { x: -11, y: -33, w: 22, h: 36 }, esc, (k) => {
-    sombraElip(k, 1, 0, 7, 1.8);
-    bloco(k, -6, -5, 12, 2.4, 3.4, '#cfc6bd', '#8f857c', 0.6);
-    bloco(k, -4.6, -7, 9.2, 1.6, 1.4, '#e4dcd2', '#a39890', 0.4);
-    k.save();
-    k.translate(0, -6.5);
-    const tmp = document.createElement('canvas'); tmp.width = 120; tmp.height = 160;
-    const q = tmp.getContext('2d'); q.scale(8, 8); q.translate(7.5, 19);
-    astronautaNovo(q, 0, 0, 's', 'ceu', 0, { acento: '#888', acento2: '#888' }, true, 0);
-    q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-atop';
-    const g = q.createLinearGradient(0, 0, 120, 160); g.addColorStop(0, '#fff1b0'); g.addColorStop(0.45, '#e2ad2c'); g.addColorStop(1, '#8a5c0c');
-    q.globalAlpha = 0.82; q.fillStyle = g; q.fillRect(0, 0, 120, 160);
-    k.drawImage(tmp, -9, -22.8, 18, 24);
-    k.restore();
+  desenharGuardado(c, x, y, 'estatua2', { x: -11, y: -34, w: 23, h: 38 }, Math.max(esc || 1, nitidez(c)), (k) => {
+    const degrau = (yy, rx, ry, h) => {
+      k.fillStyle = grad(k, -rx, 0, rx, 0, '#b9ada1', '#e9e0d5', '#b3a699', '#74675c'); k.beginPath(); k.ellipse(0, yy + h, rx, ry, 0, 0, Math.PI); k.lineTo(-rx, yy); k.ellipse(0, yy, rx, ry, 0, Math.PI, 0, true); k.closePath(); k.fill(); tracar(k, 0.2);
+      elipse(k, 0, yy, rx, ry, grad(k, -rx, 0, rx, 0, '#f4ece2', '#d8cdc1', '#a99c90')); k.beginPath(); k.ellipse(0, yy, rx, ry, 0, 0, Math.PI * 2); tracar(k, 0.16);
+    };
+    sombraElip(k, 1, 0.4, 8.6, 2.3);
+    degrau(-1.6, 8, 2.1, 1.6); degrau(-3, 6.4, 1.7, 1.4); degrau(-8, 4.6, 1.25, 4.6);
+    arred(k, -2.6, -6.2, 5.2, 2.4, 0.3, '#8a5c0c'); arred(k, -2.35, -5.95, 4.7, 1.9, 0.2, grad(k, -2, 0, 2.4, 0, '#ffe9a0', '#d79f2a', '#a8741a')); for (const yy of [-5.5, -4.8]) ret(k, -1.5, yy, 3, 0.25, '#7a500c');
+    for (const s of [-1, 1]) {   // refletores no pé
+      arred(k, s * 5.6 - 0.7, -3.4, 1.4, 1, 0.3, '#3a3f4b'); elipse(k, s * 5.4, -3.4, 0.55, 0.3, '#fff1c0');
+      poli(k, [[s * 5.8, -3.4], [s * 4.9, -3.4], [s * -1, -18], [s * 4, -20]], grad(k, s * 5.4, -3.4, s * 1.5, -17, 'rgba(255,232,170,0.3)', 'rgba(255,232,170,0)'));
+    }
+    // o colono: mesmo esqueleto do mapa, banhado a ouro
+    const E = 22, tmp = novoCanvas(16 * E, 20 * E), q = tmp.getContext('2d'); q.scale(E, E); q.translate(8, 19); q.scale(1.16, 1.16);
+    astro(q, 0, 0, 's', 'ceu', 0, { acento: '#d6d6d6', acento2: '#b4b4b4' }, true, 0.2);
+    const forma = novoCanvas(tmp.width, tmp.height); forma.getContext('2d').drawImage(tmp, 0, 0);
+    q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'multiply'; ret(q, 0, 0, tmp.width, tmp.height, '#ffc73d');
+    q.globalCompositeOperation = 'screen'; ret(q, 0, 0, tmp.width, tmp.height, grad(q, 0, 0, tmp.width, tmp.height, '#b98420', '#5a3a08', '#1c0f00'));
+    q.globalCompositeOperation = 'destination-in'; q.drawImage(forma, 0, 0);
+    k.drawImage(tmp, -8, -27, 16, 20);
   });
 }
-/** Caixa de suprimentos (item genérico da loja): caixote metálico com cintas na cor do dono e a marca OMZ. */
+
+// ---------------------------------------------------------------- caixa
+/** Caixa de suprimentos (item genérico da loja): caixote metálico com cantoneiras e cintas na cor do dono. */
 export function caixaNova(c, x, y, cor) {
-  sombraElip(c, x + 1, y, 5, 1.2);
-  bloco(c, x - 4, y - 7.4, 8, 2.6, 4.8, '#d9dde5', '#9aa2b2', 0.6);
-  ret(c, x - 0.6, y - 7.4, 1.2, 7.4, cor); ret(c, x - 4, y - 3.6, 8, 0.8, cor);
-  rotulo(c, x - 3.6, y - 1.2, 'OMZ', 1.5, '#3a4150');
+  desenharGuardado(c, x, y, `caixa2|${cor}`, { x: -7, y: -11, w: 15, h: 13 }, nitidez(c), (k) => {
+    sombraElip(k, 0.6, 0, 5.4, 1.3);
+    arred(k, -4.6, -6, 9.2, 6, 0.5, grad(k, 0, -6, 0, 0, '#d5dae3', '#8a92a2')); poli(k, [[-3.8, -8.6], [3.8, -8.6], [4.6, -5.8], [-4.6, -5.8]], '#eef1f6');
+    ret(k, -2.9, -6, 1, 6, cor); ret(k, 1.9, -6, 1, 6, cor); poli(k, [[-2.5, -8.6], [-1.7, -8.6], [-1.9, -5.8], [-2.9, -5.8]], tom(cor, 1.25)); poli(k, [[1.7, -8.6], [2.5, -8.6], [2.9, -5.8], [1.9, -5.8]], tom(cor, 1.25));
+    for (const [a, b] of [[-4.6, -6], [3.5, -6], [-4.6, -1.1], [3.5, -1.1]]) arred(k, a, b, 1.1, 1.1, 0.2, '#4a505e');
+    arred(k, -1.2, -4.4, 2.4, 2, 0.3, '#3a3f4b'); rotulo(k, -0.95, -3.05, 'OMZ', 0.95, '#ffd98a');
+    moldura(k, -4.6, -6, 9.2, 6, 0.5, 0.24); k.beginPath(); k.moveTo(-4.6, -5.8); k.lineTo(-3.8, -8.6); k.lineTo(3.8, -8.6); k.lineTo(4.6, -5.8); tracar(k, 0.24);
+  });
 }
 
 // ================================================================== PETS (cachorro, gato e macaco) de capacete
-const PELOS = {
-  cachorro: [['#f2b46a', '#9a5418', '#fff0d8'], ['#55506e', '#2e2a45', '#f3eefe'], ['#b4bccf', '#6b7390', '#f3f5fb'], ['#f3eefe', '#7a6a8a', '#ffffff']],
-  gato: [['#f0a04b', '#b8641c', '#fff3e0'], ['#3e3852', '#1f1b2e', '#f3eefe'], ['#a9aec2', '#5f6680', '#f3f5fb'], ['#f1e4cc', '#5a3f33', '#fffaf0']],
-  macaco: [['#6b4329', '#3e2416', '#f2c9a0'], ['#f0a030', '#b86a10', '#ffd9a0'], ['#8d8d9e', '#55556a', '#ecdccb']],
+const PELOS = {   // pelo, sombra do pelo, focinho e barriga
+  cachorro: [['#eba758', '#9a5418', '#fff0d8'], ['#6a6488', '#2e2a45', '#f3eefe'], ['#b4bccf', '#6b7390', '#f7f9fd'], ['#f3eefe', '#8d7a6a', '#ffffff']],
+  gato: [['#f0a04b', '#b8641c', '#fff3e0'], ['#4a4462', '#1f1b2e', '#f3eefe'], ['#a9aec2', '#5f6680', '#f3f5fb'], ['#f1e4cc', '#5a3f33', '#fffaf0']],
+  macaco: [['#7a4d30', '#3e2416', '#f2c9a0'], ['#e8962c', '#a85c10', '#ffd9a0'], ['#8d8d9e', '#55556a', '#ecdccb']],
 };
-/** Pet do colono no traje de Marte: corpo com pelagem do dono (seed), patas animadas pela pose, rabo da espécie,
- * a bolha de vidro em volta da cabeça e a coleira azul. Mesmas poses de lib/pet.ts. Pés em (x, y). */
+/** Pet do colono de traje: pelagem pelo dono (seed), colete branco e laranja com mochilinha de oxigênio, botinhas,
+ * bolha de vidro em volta da cabeça e rabo da espécie. Mesmas poses de lib/pet.ts. Pés em (x, y). */
 export function petNovo(c, x, y, o) {
   const esp = PELOS[o.especie] ? o.especie : 'cachorro', L = PELOS[esp], [C, cs, w] = L[Math.abs(Math.floor(o.seed || 0)) % L.length];
   const d = o.dir < 0 ? -1 : 1, t = o.t, pose = o.pose, pulo = o.pulo || 0;
+  const orelha = (hx, hy, frente) => {
+    if (esp === 'gato') {
+      const s = frente ? 1 : -1; poli(c, [[hx + s * 0.8 - 0.8, hy - 1], [hx + s * 0.8 - 0.1, hy - 3], [hx + s * 0.8 + 0.8, hy - 1]], frente ? C : cs);
+      if (frente) poli(c, [[hx + 0.35, hy - 1.2], [hx + 0.72, hy - 2.4], [hx + 1.2, hy - 1.2]], '#e79a92');
+    } else if (esp === 'macaco') { if (!frente) { elipse(c, hx - 1.8, hy - 0.15, 0.85, 0.95, cs); elipse(c, hx - 1.8, hy - 0.1, 0.5, 0.6, w); } }
+    else if (frente) { c.fillStyle = cs; c.beginPath(); c.moveTo(hx - 1.3, hy - 1.4); c.quadraticCurveTo(hx - 2.5, hy - 0.6, hx - 1.9, hy + 1.2); c.quadraticCurveTo(hx - 0.9, hy + 1.2, hx - 0.5, hy - 1); c.closePath(); c.fill(); }
+  };
+  const cabeca = (hx, hy, dorme) => {
+    orelha(hx, hy, false);
+    elipse(c, hx, hy, 1.95, 1.75, cs); elipse(c, hx - 0.08, hy - 0.12, 1.8, 1.6, C); elipse(c, hx - 0.5, hy - 1, 0.9, 0.4, tom(C, 1.25));
+    if (esp === 'macaco') { elipse(c, hx + 0.55, hy + 0.05, 1.25, 1.2, w); elipse(c, hx + 0.8, hy + 0.65, 1.05, 0.7, tom(w, 1.2)); }
+    else if (esp === 'gato') { elipse(c, hx + 0.95, hy + 0.5, 0.85, 0.6, w); for (const s of [0, 0.35]) linha(c, hx + 0.9, hy + 0.5 + s, hx - 0.4, hy + 0.4 + s * 1.6, 0.1, 'rgba(255,255,255,0.65)'); for (const s of [-0.5, 0.1]) linha(c, hx + s, hy - 1.5, hx + s + 0.1, hy - 0.95, 0.28, cs); }
+    else { elipse(c, hx + 1.35, hy + 0.5, 1.05, 0.72, w); elipse(c, hx + 0.45, hy - 0.45, 0.7, 0.68, w); }
+    orelha(hx, hy, true);
+    const ox = hx + (esp === 'macaco' ? 0.35 : 0.5), oy = hy - 0.25;
+    if (dorme) linha(c, ox - 0.35, oy + 0.1, ox + 0.35, oy + 0.1, 0.24, '#151018');
+    else {
+      const pisca = Math.sin(t * 1.7 + (o.seed || 0)) > 0.985;
+      for (const q of esp === 'macaco' ? [ox, ox + 0.95] : [ox]) { elipse(c, q, oy, 0.36, pisca ? 0.06 : 0.42, '#151018'); if (!pisca) elipse(c, q + 0.1, oy - 0.15, 0.13, 0.13, '#ffffff'); }
+    }
+    if (esp === 'macaco') { elipse(c, hx + 1.2, hy + 0.35, 0.16, 0.1, cs); c.strokeStyle = cs; c.lineWidth = 0.18; c.beginPath(); c.arc(hx + 0.9, hy + 0.65, 0.5, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke(); }
+    else if (esp === 'gato') elipse(c, hx + 1.5, hy + 0.22, 0.2, 0.16, '#d9737a');
+    else { elipse(c, hx + 2.2, hy + 0.22, 0.34, 0.26, '#151018'); if (!dorme) elipse(c, hx + 1.5, hy + 1.2, 0.3, 0.35 + Math.abs(Math.sin(t * 8)) * 0.12, '#f07a86'); }
+    // bolha de vidro com aro
+    const bx = hx + 0.25, by = hy - 0.35;
+    elipse(c, bx, by, 3, 2.95, 'rgba(200,235,255,0.14)');
+    c.strokeStyle = 'rgba(235,248,255,0.8)'; c.lineWidth = 0.28; c.beginPath(); c.ellipse(bx, by, 3, 2.95, 0, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 0.42; c.lineCap = 'round'; c.beginPath(); c.ellipse(bx, by, 2.4, 2.35, 0, Math.PI * 1.08, Math.PI * 1.36); c.stroke();
+  };
   c.save(); c.translate(x, y); c.scale(d * 0.9, 0.9);
-  sombraElip(c, 0, 0.2, 3.6 - pulo * 0.2, 0.9);
+  sombraElip(c, 0, 0.2, 4 - pulo * 0.2, 0.95);
   c.translate(0, -pulo);
+  const rabo = (caminho, larg) => { c.lineCap = 'round'; c.lineJoin = 'round'; for (const [l, q] of [[larg + 0.35, cs], [larg, C]]) { c.strokeStyle = q; c.lineWidth = l; c.beginPath(); caminho(); c.stroke(); } };
   if (pose === 'dormindo') {
-    elipse(c, 0, -1.6, 3.6, 1.8, C); elipse(c, -0.4, -2.2, 2.4, 0.9, tom(C, 1.15));
-    elipse(c, 2.4, -1.6, 1.6, 1.4, C); elipse(c, 2.6, -1.6, 2.3, 2.1, 'rgba(200,235,255,0.25)');
-    linha(c, -3.4, -1, -1.4, 0.2, 0.9, cs);
-    c.restore(); return;
+    const r = Math.sin(t * 1.6) * 0.1;
+    elipse(c, -0.6, -1.6, 3.7, 1.95 + r, cs); elipse(c, -0.7, -1.8, 3.5, 1.75 + r, C); arred(c, -2.6, -3.5 - r, 3.2, 2.6, 1, '#eef1f6'); ret(c, -2.6, -2.4 - r, 3.2, 0.5, PAL.laranja);
+    rabo(() => { c.moveTo(-4, -1); c.quadraticCurveTo(-3.6, 0.3, -0.6, -0.1); }, 0.75);
+    cabeca(2.7, -1.9, true); c.restore(); return;
   }
   const corre = pose === 'correndo', anda = pose === 'andando' || corre;
   const ph = t * (corre ? 16 : 10), sent = pose === 'sentado' || pose === 'coco';
-  const corpoY = sent ? -3 : -3.4, inclina = sent ? -0.35 : pose === 'comendo' ? 0.15 : 0;
-  // rabo
-  c.strokeStyle = cs; c.lineWidth = esp === 'gato' ? 0.7 : 0.9; c.lineCap = 'round'; c.beginPath();
-  if (esp === 'macaco') { c.moveTo(-2.8, corpoY); c.quadraticCurveTo(-6, corpoY - 1, -5.4, corpoY - 4.4); c.quadraticCurveTo(-5, corpoY - 6, -3.8, corpoY - 5.2); }
-  else if (esp === 'gato') { const a = Math.sin(t * 2) * 0.8; c.moveTo(-2.8, corpoY); c.quadraticCurveTo(-5.2, corpoY - 1, -4.6 + a, corpoY - 4.4); }
-  else { const a = Math.sin(t * (anda ? 14 : 9)) * 1.1; c.moveTo(-2.8, corpoY - 0.4); c.lineTo(-4.4 + a * 0.4, corpoY - 2.4 + a * 0.3); }
-  c.stroke();
-  // patas (as de lá mais escuras)
-  for (const [px, fase, lado] of [[-1.8, 0, 0], [1.8, Math.PI, 0], [-1.4, Math.PI, 1], [2.2, 0, 1]]) {
-    const sw = anda ? Math.sin(ph + fase) * (corre ? 1.4 : 0.9) : 0;
-    let pe = { x: px + sw, y: 0 }, top = { x: px, y: corpoY + 0.6 };
-    if (sent && px < 0) { pe = { x: px + 0.8, y: -0.4 }; }
+  const corpoY = (sent ? -3.2 : -3.7) + (anda ? Math.abs(Math.sin(ph)) * 0.25 : 0), inclina = sent ? -0.42 : pose === 'comendo' ? 0.15 : 0;
+  if (esp === 'macaco') { const a = Math.sin(t * 1.8) * 0.4; rabo(() => { c.moveTo(-2.8, corpoY); c.bezierCurveTo(-7, corpoY + 0.6, -7 + a, corpoY - 5.4, -4.6 + a, corpoY - 5.2); c.quadraticCurveTo(-3.4 + a, corpoY - 4.6, -4.4 + a, corpoY - 3.8); }, 0.7); }
+  else if (esp === 'gato') { const a = Math.sin(t * 2) * 0.9; rabo(() => { c.moveTo(-2.8, corpoY); c.bezierCurveTo(-5.8, corpoY, -3.6 + a, corpoY - 3.4, -5 + a, corpoY - 5); }, 0.75); }
+  else { const a = Math.sin(t * (anda ? 14 : 9)) * 1.1; rabo(() => { c.moveTo(-2.8, corpoY - 0.4); c.quadraticCurveTo(-4.4, corpoY - 1, -4.5 + a * 0.6, corpoY - 3.2); }, 0.95); }
+  // patas com botinha (as de lá mais escuras)
+  for (const [px, fase, lado] of [[-1.4, Math.PI, 1], [2.3, 0, 1], [-1.9, 0, 0], [1.9, Math.PI, 0]]) {
+    const sw = anda ? Math.sin(ph + fase) * (corre ? 1.5 : 0.95) : 0, sobe = anda ? Math.max(0, Math.cos(ph + fase)) * 0.6 : 0;
+    let pe = { x: px + sw, y: -sobe };
+    if (sent && px < 0) pe = { x: px + 1, y: -0.1 };
     if (pose === 'xixi' && px < 0 && lado) pe = { x: px - 1.8, y: corpoY + 0.4 };
     if (pose === 'cocando' && px > 0 && lado === 0) pe = { x: px + 0.6, y: corpoY - 2.6 + Math.sin(t * 20) * 0.4 };
-    linha(c, top.x, top.y, pe.x, pe.y, 0.9, lado ? cs : tom(C, 0.85));
+    linha(c, px, corpoY + 0.6, pe.x, pe.y - 0.8, 1.1, lado ? cs : C); arred(c, pe.x - 0.65, pe.y - 1, 1.6, 1.05, 0.42, lado ? '#3a3f4b' : '#5d6575'); if (!lado) ret(c, pe.x - 0.6, pe.y - 1.05, 1.2, 0.28, PAL.laranja);
   }
   c.save(); c.translate(0, corpoY); c.rotate(inclina);
-  elipse(c, 0, 0, 3.2, 1.7, C); elipse(c, 0.2, 0.6, 2.4, 0.9, w); elipse(c, -0.3, -0.7, 2.2, 0.6, tom(C, 1.15));
-  // cabeça na bolha de vidro
-  const hx = 3, hy = pose === 'comendo' ? 1.6 : -1.6;
-  ret(c, 1.6, -0.6, 1.2, 0.7, '#3f8efc');   // coleira
-  elipse(c, hx, hy, 1.7, 1.5, C);
-  if (esp === 'macaco') { elipse(c, hx + 0.5, hy + 0.2, 1.2, 1.1, w); elipse(c, hx - 1, hy - 0.8, 0.6, 0.6, cs); }
-  else if (esp === 'gato') { c.fillStyle = cs; c.beginPath(); c.moveTo(hx - 1.2, hy - 0.8); c.lineTo(hx - 0.8, hy - 2.5); c.lineTo(hx - 0.1, hy - 1.2); c.closePath(); c.fill(); elipse(c, hx + 1.2, hy + 0.3, 0.7, 0.5, w); }
-  else { elipse(c, hx + 1.4, hy + 0.4, 1, 0.7, w); elipse(c, hx - 0.8, hy - 0.4, 0.6, 1.1, cs); }
-  elipse(c, hx + 0.7, hy - 0.4, 0.28, 0.28, '#151018'); elipse(c, hx + 2.2, hy + 0.3, 0.25, 0.22, '#151018');
-  c.fillStyle = 'rgba(200,235,255,0.22)'; c.beginPath(); c.arc(hx + 0.3, hy, 2.5, 0, Math.PI * 2); c.fill();
-  c.strokeStyle = 'rgba(235,248,255,0.65)'; c.lineWidth = 0.3; c.stroke();
-  elipse(c, hx - 0.6, hy - 1.4, 0.7, 0.35, 'rgba(255,255,255,0.7)');
+  elipse(c, 0, 0.1, 3.4, 1.95, cs); elipse(c, -0.1, -0.08, 3.25, 1.75, C); elipse(c, 0.3, 0.85, 2.2, 0.75, w);
+  // colete, faixa, mochilinha e luz
+  arred(c, -1.7, -2.05, 3.5, 3.6, 1.1, '#c3c9d5'); arred(c, -1.7, -2.05, 3.2, 3.1, 1.1, '#f4f6fa');
+  ret(c, -1.7, -0.55, 3.5, 0.6, PAL.laranja); arred(c, -1.5, -3.1, 2.5, 1.3, 0.45, '#7d8596'); arred(c, -1.5, -3.1, 2.5, 0.5, 0.25, '#b4bac7'); elipse(c, 0.65, -2.35, 0.2, 0.2, Math.floor(t * 2) % 2 ? PAL.verde : '#1f5c35');
+  arred(c, 1.6, -1.5, 1, 2, 0.45, '#3f8efc');   // coleira
+  c.save(); c.translate(3.1, pose === 'comendo' ? 1 : -2.1); c.rotate(-inclina); cabeca(0, 0, false); c.restore();
   c.restore();
   c.restore();
 }

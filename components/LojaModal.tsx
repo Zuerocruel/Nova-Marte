@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { PET_MACACO, type Opcao } from '@/lib/opcoes';
-import type { EspeciePet } from '@/lib/pet-arte';
-import { PreviaCapsula, PreviaPet, PreviaRover } from './PreviasLoja';
+import { ondeAparece, temLote } from '@/lib/vitrine';
+import VitrineItem from './VitrineItem';
 
 /**
  * Botão chamativo "Comprar para a colônia" do Mundo ao vivo + pop-up centralizado.
@@ -30,6 +30,7 @@ export default function LojaModal({ semBotao = false }: { semBotao?: boolean }) 
   const [item, setItem] = useState<Produto | null>(null);
   const [opcao, setOpcao] = useState('');
   const [texto, setTexto] = useState('');
+  const [noLote, setNoLote] = useState(false);   // prévia: o item de perto ou montado no mapa
   const caixa = useRef<HTMLDivElement>(null);
   const [pedido, setPedido] = useState<string | null>(null);   // slug pedido pela /loja antes da lista chegar
 
@@ -38,10 +39,14 @@ export default function LojaModal({ semBotao = false }: { semBotao?: boolean }) 
     window.addEventListener('loja:abrir', abrir);
     return () => window.removeEventListener('loja:abrir', abrir);
   }, []);
+  useEffect(() => {   // /loja#item (volta do /comprar sem opção escolhida) abre o item
+    const slug = decodeURIComponent(window.location.hash.slice(1));
+    if (semBotao && slug && !slug.startsWith('sec-')) { setAberto(true); setPedido(slug); }
+  }, [semBotao]);
   useEffect(() => {
     if (!pedido || !produtos) return;
     const p = produtos.find((x) => x.slug === pedido);
-    if (p) escolher(p);
+    if (p) escolher(p); else if (semBotao) setAberto(false);
     setPedido(null);
   }, [pedido, produtos]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -54,23 +59,23 @@ export default function LojaModal({ semBotao = false }: { semBotao?: boolean }) 
     if (!aberto) return;
     const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') fechar(); };
     document.addEventListener('keydown', tecla);
-    const antes = document.body.style.overflow;
+    const antes = document.body.style.overflow, quem = document.activeElement as HTMLElement | null;
+    caixa.current?.focus();
     document.body.style.overflow = 'hidden';
-    return () => { document.removeEventListener('keydown', tecla); document.body.style.overflow = antes; };
+    return () => { document.removeEventListener('keydown', tecla); document.body.style.overflow = antes; quem?.focus?.({ preventScroll: true }); };
   }, [aberto]);
 
   function fechar() { setAberto(false); setItem(null); setPedido(null); }
   function escolher(p: Produto) {
-    setItem(p); setOpcao(''); setTexto('');
+    setItem(p); setOpcao(''); setTexto(''); setNoLote(false);
     caixa.current?.scrollTo({ top: 0 });
   }
 
   // pet: a espécie escolhida decide o produto (macaco = produto próprio, preço próprio)
   const macaco = produtos?.find((p) => p.slug === PET_MACACO) ?? null;
   const ehPet = item?.slug === 'pet-do-colono';
-  const especie: EspeciePet = ehPet ? (opcao === 'macaco' ? 'macaco' : opcao === 'gato' ? 'gato' : 'cachorro') : 'cachorro';
   const comprando = ehPet && opcao === 'macaco' && macaco ? macaco : item;
-  const opcoesPet: Opcao[] = ehPet ? [...(item?.opcoes ?? []), { valor: 'macaco', rotulo: '🐒 Macaco' }] : [];
+  const opcoesPet: Opcao[] = ehPet ? [...(item?.opcoes ?? []), { valor: 'macaco', rotulo: 'Macaco' }] : [];
   const limite = item ? LIMITE_TEXTO[item.slug] ?? 120 : 120;
   // o outdoor sempre pede o texto (a pergunta também vem do banco: migração 010)
   const pergunta = item ? item.pergunta_texto ?? (TEXTO_OBRIGATORIO.has(item.slug) ? 'Texto do outdoor (até 40 letras)' : null) : null;
@@ -88,103 +93,102 @@ export default function LojaModal({ semBotao = false }: { semBotao?: boolean }) 
     <>
       {!semBotao && (
         <button type="button" className="btn-comprar-vivo" onClick={() => setAberto(true)}>
-          🛒 COMPRAR PARA A COLÔNIA
+          Comprar para a colônia
           <small>cápsula · foguete · rover · pet · outdoor · eventos</small>
         </button>
       )}
 
       {aberto && (
-        <div className="modal-fundo" onMouseDown={(e) => { if (e.target === e.currentTarget) fechar(); }}>
-          <div className="modal-caixa" role="dialog" aria-modal="true" aria-label="Comprar para a colônia" ref={caixa}>
-            <button type="button" className="modal-fechar" aria-label="Fechar" onClick={fechar}>×</button>
+        <div className="lj-fundo" onMouseDown={(e) => { if (e.target === e.currentTarget) fechar(); }}>
+          <div className="lj-caixa" role="dialog" aria-modal="true" aria-label={item ? item.nome : 'Comprar para a colônia'} ref={caixa} tabIndex={-1}>
+            <button type="button" className="lj-fechar" aria-label="Fechar" onClick={fechar}>×</button>
 
-            {!item ? (
-              <>
-                <h2 className="modal-titulo">Loja da colônia</h2>
-                <p className="mudo" style={{ marginTop: 0 }}>Escolha um item: ele aparece na sua casa no mapa e no próximo episódio.</p>
-                {!produtos && <p className="mudo">Carregando…</p>}
-                <div className="modal-grade">
+            {!item ? (pedido ? <div className="lj-lista"><p>Carregando…</p></div> : (
+              <div className="lj-lista">
+                <h2>Loja da colônia</h2>
+                <p>Escolha um item para ver de perto e montar no seu lote.</p>
+                {!produtos && <p>Carregando…</p>}
+                <div>
                   {produtos?.filter((p) => p.slug !== PET_MACACO).map((p) => (
-                    <button type="button" key={p.slug} className="modal-produto" onClick={() => escolher(p)}>
-                      {p.imagem_url ? <img src={p.imagem_url} alt="" loading="lazy" /> : <span className="sem-img" />}
+                    <button type="button" key={p.slug} onClick={() => escolher(p)}>
+                      <VitrineItem slug={p.slug} nome="" />
                       <b>{p.nome}</b>
-                      <span className="preco-mini">{p.tipo === 'gratis' ? 'GRÁTIS' : reais(p.preco_centavos)}</span>
+                      <span className="lj-preco">{p.tipo === 'gratis' ? 'Grátis' : reais(p.preco_centavos)}</span>
                     </button>
                   ))}
                 </div>
-              </>
-            ) : (
-              <form onSubmit={(e) => { e.preventDefault(); if (!faltaOpcao && !faltaTexto) window.location.href = destino; }}>
-                <button type="button" className="link" onClick={() => setItem(null)}>← todos os itens</button>
-                <h2 className="modal-titulo">{item.nome}</h2>
-
-                {item.slug === 'outdoor-holografico' ? (
-                  <div className="outdoor-previa" aria-label="Prévia do outdoor">
-                    <img src="/itens/outdoor-holografico-vazio.png" alt="" />
-                    <div className="outdoor-tela"><span>{texto.trim() || 'SEU TEXTO AQUI'}</span></div>
-                  </div>
-                ) : item.slug === 'capsula-habitacional' && item.opcoes.length > 0 ? (
-                  <PreviaCapsula variante={opcao || item.opcoes[0].valor} />
-                ) : ehPet ? (
-                  <PreviaPet especie={especie} />
-                ) : item.slug === 'rover' ? (
-                  <PreviaRover />
-                ) : item.imagem_url && <img className="modal-img" src={item.imagem_url} alt="" />}
-
-                {item.descricao && <p style={{ fontSize: 19 }}>{item.descricao}</p>}
-
-                {ehPet && (
-                  <>
-                    <label htmlFor="modal-opcao">Qual bicho?</label>
-                    <div className="modal-opcoes opcoes-pet" id="modal-opcao" role="radiogroup">
-                      {opcoesPet.map((o) => {
-                        const indisponivel = o.valor === 'macaco' && !macaco;
-                        const preco = o.valor === 'macaco' ? (macaco?.preco_centavos ?? 800) : item.preco_centavos;
-                        return (
-                          <button type="button" key={o.valor} role="radio" aria-checked={opcao === o.valor} disabled={indisponivel}
-                            className={opcao === o.valor ? 'ativa' : ''} onClick={() => setOpcao(o.valor)}>
-                            {o.rotulo}<small>{indisponivel ? 'em breve' : reais(preco)}{o.valor === 'macaco' ? ' · exótico' : ''}</small>
-                          </button>
-                        );
-                      })}
+              </div>
+            )) : (
+              <form className="lj-ficha" onSubmit={(e) => { e.preventDefault(); if (!faltaOpcao && !faltaTexto) window.location.href = destino; }}>
+                <div className="lj-mostra">
+                  <VitrineItem slug={item.slug} nome={item.nome} opcao={opcao || undefined} texto={texto} noLote={noLote} />
+                  {temLote(item.slug) && (
+                    <div className="lj-visao" role="group" aria-label="Como ver o item">
+                      <button type="button" aria-pressed={!noLote} onClick={() => setNoLote(false)}>De perto</button>
+                      <button type="button" aria-pressed={noLote} onClick={() => setNoLote(true)}>No mapa</button>
                     </div>
-                  </>
-                )}
-                {!ehPet && item.opcoes.length > 0 && (
-                  <>
-                    <label htmlFor="modal-opcao">{item.slug === 'eventos-furia-marte' ? 'Qual evento?' : item.slug === 'capsula-habitacional' ? 'Qual cápsula?' : item.slug === 'bandeira' ? 'Qual bandeira?' : 'Escolha:'}</label>
-                    {item.opcoes.length > 12 ? (   // muitas opções (ex.: ~200 países da bandeira): lista suspensa
-                      <select id="modal-opcao" value={opcao} onChange={(e) => setOpcao(e.target.value)} required>
-                        <option value="">Escolha…</option>
-                        {item.opcoes.map((o) => <option key={o.valor} value={o.valor}>{o.rotulo}</option>)}
-                      </select>
-                    ) : (
-                      <div className="modal-opcoes" id="modal-opcao" role="radiogroup">
-                        {item.opcoes.map((o) => (
-                          <button type="button" key={o.valor} role="radio" aria-checked={opcao === o.valor}
-                            className={opcao === o.valor ? 'ativa' : ''} onClick={() => setOpcao(o.valor)}>{o.rotulo}</button>
-                        ))}
+                  )}
+                </div>
+                <div className="lj-dados">
+                  <button type="button" className="lj-voltar" onClick={() => setItem(null)}>← Todos os itens</button>
+                  <h2>{item.nome}</h2>
+                  {item.descricao && <p>{item.descricao}</p>}
+                  <p className="lj-onde">{ondeAparece(item.slug).onde}</p>
+
+                  {ehPet && (
+                    <>
+                      <div className="lj-rotulo" id="lj-opcao">Qual bicho?</div>
+                      <div className="lj-opcoes" role="radiogroup" aria-labelledby="lj-opcao">
+                        {opcoesPet.map((o) => {
+                          const indisponivel = o.valor === 'macaco' && !macaco;
+                          const preco = o.valor === 'macaco' ? (macaco?.preco_centavos ?? 800) : item.preco_centavos;
+                          return (
+                            <button type="button" key={o.valor} role="radio" aria-checked={opcao === o.valor} disabled={indisponivel} onClick={() => setOpcao(o.valor)}>
+                              {o.rotulo.replace(/^\p{Extended_Pictographic}\s*/u, '')}<small>{indisponivel ? 'em breve' : reais(preco)}{o.valor === 'macaco' ? ' · exótico' : ''}</small>
+                            </button>
+                          );
+                        })}
                       </div>
-                    )}
-                  </>
-                )}
+                    </>
+                  )}
+                  {!ehPet && item.opcoes.length > 0 && (
+                    item.opcoes.length > 12 ? (   // muitas opções (ex.: ~200 países da bandeira): lista suspensa
+                      <>
+                        <label htmlFor="modal-opcao">{item.slug === 'bandeira' ? 'Qual bandeira?' : 'Escolha:'}</label>
+                        <select id="modal-opcao" value={opcao} onChange={(e) => setOpcao(e.target.value)} required>
+                          <option value="">Escolha…</option>
+                          {item.opcoes.map((o) => <option key={o.valor} value={o.valor}>{o.rotulo}</option>)}
+                        </select>
+                      </>
+                    ) : (
+                      <>
+                        <div className="lj-rotulo" id="lj-opcao">{item.slug === 'eventos-furia-marte' ? 'Qual evento?' : item.slug === 'capsula-habitacional' ? 'Qual cápsula?' : 'Escolha:'}</div>
+                        <div className="lj-opcoes" role="radiogroup" aria-labelledby="lj-opcao">
+                          {item.opcoes.map((o) => (
+                            <button type="button" key={o.valor} role="radio" aria-checked={opcao === o.valor} onClick={() => setOpcao(o.valor)}>{o.rotulo}</button>
+                          ))}
+                        </div>
+                      </>
+                    )
+                  )}
 
-                {pergunta && (
-                  <>
-                    <label htmlFor="modal-texto">{pergunta}</label>
-                    <input id="modal-texto" value={texto} maxLength={limite} onChange={(e) => setTexto(e.target.value)}
-                      placeholder={item.slug === 'outdoor-holografico' ? 'Ex.: ALÔ MARTE! SOU EU' : ''} required={TEXTO_OBRIGATORIO.has(item.slug)} />
-                    <div className="mudo" style={{ fontSize: 16, textAlign: 'right' }}>{texto.length}/{limite}</div>
-                  </>
-                )}
+                  {pergunta && (
+                    <>
+                      <label htmlFor="modal-texto">{pergunta}</label>
+                      <input id="modal-texto" value={texto} maxLength={limite} onChange={(e) => setTexto(e.target.value)} autoComplete="off"
+                        placeholder={item.slug === 'outdoor-holografico' ? 'Ex.: ALÔ MARTE! SOU EU' : ''} required={TEXTO_OBRIGATORIO.has(item.slug)} />
+                      <div className="lj-conta">{texto.length}/{limite}</div>
+                    </>
+                  )}
 
-                <div className="preco" style={{ marginTop: 12 }}>{item.tipo === 'gratis' ? 'GRÁTIS · 1 por pessoa' : reais((comprando ?? item).preco_centavos)}</div>
-                <p className="mudo" style={{ fontSize: 16 }}>
-                  {item.tipo === 'gratis' ? 'Quem já é personagem resgata grátis.' : 'Pagamento seguro pela Cakto (Pix ou cartão). O item aparece depois que o pagamento for aprovado.'}
-                </p>
-                <button className="btn" style={{ width: '100%' }} disabled={faltaOpcao || faltaTexto}>
-                  {item.tipo === 'gratis' ? 'Resgatar' : faltaOpcao ? 'Escolha uma opção' : faltaTexto ? 'Escreva o texto' : 'Ir para o pagamento →'}
-                </button>
+                  <div className="lj-pagar">
+                    <strong className="lj-preco">{item.tipo === 'gratis' ? 'Grátis' : reais((comprando ?? item).preco_centavos)}</strong>
+                    <button className="btn" disabled={faltaOpcao || faltaTexto}>
+                      {item.tipo === 'gratis' ? 'Resgatar' : faltaOpcao ? 'Escolha uma opção' : faltaTexto ? 'Escreva o texto' : 'Ir para o pagamento'}
+                    </button>
+                    <p>{item.tipo === 'gratis' ? 'Quem já é personagem resgata grátis. Vale 1 por pessoa.' : 'Pagamento seguro pela Cakto (Pix ou cartão). O item aparece depois que o pagamento for aprovado.'}</p>
+                  </div>
+                </div>
               </form>
             )}
           </div>

@@ -620,7 +620,7 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
                 if (tipo === 'monumento') estatuaNova(ctx, ix, iy, cp.seed || 1, escNova);
                 else if (tipo === 'foguete') fogueteNovo(ctx, ix, iy, t, cor);
                 else if (tipo === 'outdoor') outdoorNovo(ctx, ix, iy, t, cp.texto);
-                else if (tipo === 'bandeira') bandeiraNova(ctx, ix, iy, t, coresDaBandeira(cp.opcao, cor));
+                else if (tipo === 'bandeira') bandeiraNova(ctx, ix, iy, t, coresDaBandeira(cp.opcao, cor), cp.opcao);
                 else if (tipo === 'comercio') comercioNovo(ctx, ix, iy, t, cor);
                 else caixaNova(ctx, ix, iy, cor);
                 return;
@@ -756,10 +756,10 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
               : (s.tipo === 'praca' && Math.sin(t * 4 + pe.id) > 0.8 ? -2 : (s.acao === 'faisca' || s.acao === 'reforma') && Math.floor(t * 3 + pe.id) % 2 ? -1 : 0);
             const agachado = s.acao === 'agacha' || s.acao === 'escava';
             if (arteNova) {
-              const m = gerarSprite(p.seed), pago = trajePagoDe.get(p.codigo), tp = pago ? TRAJES_PAGOS.get(pago) as unknown as { traje?: { corpo?: string; detalhe?: string } } : null;
+              const m = gerarSprite(p.seed), pago = trajePagoDe.get(p.codigo), tp = pago ? TRAJES_PAGOS.get(pago) as unknown as { traje?: Record<string, unknown> } : null;
               // traje nas cores escolhidas no cadastro (roupa e calça), também para quem tem cargo (o cargo vai na tag)
               astronautaNovo(ctx, s.x, s.y, direcaoDe(p.codigo, s.x, s.y, s.dir), acaoDoColono(s), t * 7 + pe.id,
-                { ...coresDoColono(m, trajeDaLoja(p.traje_moedas)), traje: tp?.traje?.corpo, luxo: comTraje.has(p.codigo), carga: s.carga }, detalheNovo, t);
+                { ...coresDoColono(m, trajeDaLoja(p.traje_moedas)), especial: tp?.traje, luxo: comTraje.has(p.codigo), carga: s.carga }, detalheNovo, t);
               ctx.globalAlpha = 1;
               if (onlineRef.current.has(p.codigo)) { ctx.fillStyle = '#4ed37a'; ctx.beginPath(); ctx.arc(s.x, s.y - 17, 1.1, 0, Math.PI * 2); ctx.fill(); }
               return;
