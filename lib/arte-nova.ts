@@ -974,7 +974,7 @@ function lajeConcreto(k, W, H) { plataforma(k, W, H); }
 /**
  * Prédio de uma obra da colônia (lib/colonia.json: tipo, x, y, w, h em casas), com o progresso REAL:
  * p = 0 só a demarcação; 0 < p < 1 sobe de baixo para cima com andaimes; p = 1 pronto. `energia`: janelas e
- * luzes acesas (fazenda solar pronta). Âncora = canto de cima à esquerda da área (igual ao desenho antigo).
+ * luzes acesas (fazenda solar pronta). `o.semPlataforma` (capa do site): só o prédio, sem a plataforma de concreto. Âncora = canto de cima à esquerda da área (igual ao desenho antigo).
  */
 export function predioNovo(c, o, p, energia, esc, t) {
   if (o.tipo === 'laboratorio' || o.slug === 'laboratorio') return laboratorioNovo(c, o.x * 16, o.y * 16, p, esc, t);
@@ -982,8 +982,8 @@ export function predioNovo(c, o, p, energia, esc, t) {
   const fase = p >= 1 ? 1 : Math.round(p * 20) / 20;
   const pintar = PINTORES[o.tipo] || PINTORES.generico;
   const caixa = { x: -14, y: -70, w: W + 28, h: H + 84 };
-  desenharGuardado(c, x, y, `pred|${o.tipo}|${W}x${H}|${fase}|${energia ? 1 : 0}`, caixa, esc, (k) => {
-    if (fase > 0) plataforma(k, W, H, false, o.tipo === 'solar' ? 0 : o.tipo === 'antena' ? 0.55 : 0.42);
+  desenharGuardado(c, x, y, `pred|${o.tipo}|${W}x${H}|${fase}|${energia ? 1 : 0}${o.semPlataforma ? '|solto' : ''}`, caixa, esc, (k) => {
+    if (fase > 0 && !o.semPlataforma) plataforma(k, W, H, false, o.tipo === 'solar' ? 0 : o.tipo === 'antena' ? 0.55 : 0.42);
     if (o.tipo !== 'solar') sombraElip(k, W / 2, H - 3, W / 2 - 2, 3.2);   // painéis no chão não fazem sombra de prédio
     if (fase <= 0) { demarcacaoNova(k, W, H); return; }
     const topo = fase >= 1 ? -200 : H - (H + 60) * Math.min(1, fase / 0.85);
@@ -1150,7 +1150,15 @@ const PINTORES = {
     ret(k, cx - 8, base - 22.2, 16, 0.6, PAL.laranja);
     antena(k, cx + 5, base - 34, 12); parabolica(k, cx - 4, base - 36, 3.6);
     linha(k, W - 6, base - 8, W - 6, base - 24, 0.4, PAL.metal);   // mastro da bandeira
-    poli(k, [[W - 6, base - 24], [W - 1.5, base - 23.2], [W - 6, base - 21.4]], '#1f4f7a'); ret(k, W - 5.6, base - 23.2, 1.6, 0.4, PAL.laranja);
+    // bandeira branca com o planeta Terra (dono 13/12)
+    k.fillStyle = '#f7f9fc'; k.beginPath(); k.moveTo(W - 6, base - 24.2); k.quadraticCurveTo(W - 4, base - 25, W - 2.4, base - 24.2); k.quadraticCurveTo(W - 0.8, base - 23.4, W + 0.8, base - 24.2);
+    k.lineTo(W + 0.8, base - 19.8); k.quadraticCurveTo(W - 0.8, base - 19, W - 2.4, base - 19.8); k.quadraticCurveTo(W - 4, base - 20.6, W - 6, base - 19.8); k.closePath(); k.fill();
+    k.strokeStyle = 'rgba(60,68,84,0.55)'; k.lineWidth = 0.18; k.stroke();
+    elipse(k, W - 2.6, base - 22, 1.6, 1.6, '#2f7fe0');
+    k.save(); k.beginPath(); k.arc(W - 2.6, base - 22, 1.6, 0, Math.PI * 2); k.clip();
+    elipse(k, W - 3.2, base - 22.6, 0.75, 0.6, '#4fbf62'); elipse(k, W - 2.9, base - 21.4, 0.4, 0.75, '#4fbf62'); elipse(k, W - 1.4, base - 22.2, 0.55, 0.9, '#4fbf62');
+    ret(k, W - 4.4, base - 23.7, 3.6, 0.35, '#ffffff');
+    k.restore();
     rotulo(k, 6, base - 10.5, 'COMANDO', 2.2);
     miudeza(k, 3, base + 3, 0);
   },

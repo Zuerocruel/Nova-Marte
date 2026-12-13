@@ -15,7 +15,7 @@ export default function FaixaChegadas() {
   const item = (sufixo: string) => nomes.map((n, i) => <span key={sufixo + i}><i aria-hidden>▲</i>{n}</span>);
   return (
     <div className="faixa-chegadas" aria-label={`Acabaram de chegar: ${nomes.join(', ')}`}>
-      <b className="faixa-rotulo">ACABOU DE POUSAR</b>
+      <b className="faixa-rotulo">Acabou de pousar</b>
       <div className="faixa-trilho" aria-hidden="true">
         <div className="faixa-rolo">{item('a')}{item('b')}</div>
       </div>

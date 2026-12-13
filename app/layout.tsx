@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import RedesSociais from '@/components/RedesSociais';
 import { Inter, Rajdhani } from 'next/font/google';
-import Link from 'next/link';
 import BloqueioInspecao from '@/components/BloqueioInspecao';
 import Entrada from '@/components/Entrada';
+import Navegacao from '@/components/Navegacao';
 import './globals.css';
 
 // tema novo (13/12/2026): títulos em Rajdhani, texto em Inter (as variáveis mantêm os nomes antigos)
@@ -25,22 +25,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <BloqueioInspecao />
         <Entrada />
-        <header className="topo">
-          <Link href="/" className="logo"><span className="logo-planeta" aria-hidden="true" />MARTE ZERO</Link>
-          <nav>
-            <Link href="/mundo">Mundo ao vivo</Link>
-            <Link href="/loja">Loja</Link>
-            <Link href="/central">Central</Link>
-            <Link href="/meus-itens">Meus itens</Link>
-            <Link href="/eu">Meu perfil</Link>
-          </nav>
-          <Link href="/#criar" className="topo-cta">+ Criar colono</Link>
-        </header>
+        <Navegacao />
         {children}
         <footer className="rodape">
           <p className="rodape-logo">OPERAÇÃO MARTE ZERO</p>
           <p>A colônia cresce a cada seguidor. Siga a série e venha morar em Marte.</p>
-          <RedesSociais titulo="SIGA A COLÔNIA" />
+          <RedesSociais titulo="Siga a colônia" />
           <p className="rodape-links">Pagamento via Pix · Entrega no próximo episódio da série</p>
         </footer>
       </body>

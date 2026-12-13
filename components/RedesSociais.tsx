@@ -1,13 +1,13 @@
 import { REDES, type RedeId } from '@/lib/redes';
 
-/** Ícones das redes em pixel (SVG 16x16 com retângulos, combina com o resto do site). */
+/** Ícones das redes, cheios e na cor do texto (SVG 24x24). */
 function Icone({ id }: { id: RedeId }) {
-  const px: Record<RedeId, string> = {
-    instagram: 'M3 1h10v1h1v1h1v10h-1v1h-1v1H3v-1H2v-1H1V3h1V2h1zM4 3v1H3v8h1v1h8v-1h1V4h-1V3zm2 3h4v1h1v2h-1v1H6V9H5V7h1zm1 1v2h2V7zm4-3h1v1h-1z',
-    tiktok: 'M8 1h2v1h1v1h1v1h2v2h-2V5h-2v6H9v1H8v1H7v1H4v-1H3v-1H2V9h1V8h1V7h3v2H5v1H4v1h1v1h2v-1h1z',
-    youtube: 'M2 3h12v1h1v8h-1v1H2v-1H1V4h1zm4 2v6h1v-1h2V9h1V7H9V6H7V5z',
+  const d: Record<RedeId, string> = {
+    instagram: 'M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2Zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.3-3.500a1.200 1.200 0 1 1 0 2.400 1.200 1.200 0 0 1 0-2.400Z',
+    tiktok: 'M12.6 2h3.300c.2 2.300 1.700 4 4.100 4.300v3.300c-1.500 0-2.900-.5-4.100-1.300v7.200c0 4-2.900 6.500-6.100 6.500-3.400 0-6-2.700-6-6 0-3.600 3.100-6.400 6.900-5.900v3.500c-1.800-.5-3.400.7-3.400 2.400 0 1.500 1.200 2.500 2.500 2.500 1.600 0 2.800-1.100 2.800-3V2Z',
+    youtube: 'M12 4.500c3.200 0 5.500.1 7.200.3 1.400.2 2.400 1.200 2.600 2.600.2 1.300.3 2.900.3 4.600s-.1 3.300-.3 4.600c-.2 1.400-1.200 2.400-2.600 2.600-1.700.2-4 .3-7.200.3s-5.500-.1-7.200-.3c-1.400-.2-2.400-1.200-2.600-2.600C2 15.300 1.900 13.700 1.900 12s.1-3.300.3-4.600c.2-1.400 1.200-2.400 2.600-2.600 1.700-.2 4-.3 7.200-.3ZM10 8.600v6.800l5.800-3.400L10 8.600Z',
   };
-  return <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" style={{ imageRendering: 'pixelated' }}><path d={px[id]} fill="currentColor" fillRule="evenodd" /></svg>;
+  return <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d={d[id]} fill="currentColor" fillRule="evenodd" /></svg>;
 }
 
 /** Botões para seguir a série nas três redes. `compacto`: só os ícones (topo do mapa, rodapé apertado). */
