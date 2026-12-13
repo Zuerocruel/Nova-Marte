@@ -2,16 +2,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { gerarSprite } from '@/lib/sprite';
 import {
-  CENTRO, CHUNK, LIMITE_CHUNKS, VILA, anelMaximo, definirMoradias, ehCasa, idDoCodigo, limitesDoBairro, moradiaDe, noBairro, ruaEm,
+  AV_Y, CENTRO, CHUNK, LIMITE_CHUNKS, VILA, anelMaximo, definirMoradias, ehCasa, idDoCodigo, limitesDoBairro, moradiaDe, noBairro, ruaEm,
   type PersonagemPublico,
 } from '@/lib/mundo';
 import {
   BLOCO, CASA, COR, MODULO_AZUL_DESDE, TRILHA_DUNAS_DESDE, blocoDeTerreno, crateraBatizada, desenharBase, desenharClima, desenharObra, desenharPraca,
   desenharTrilha, desenharTrilhaDunas, fontePixel,
-  desenharBandeira, desenharCapsulaGrande, desenharComercio, desenharFoguete, desenharOutdoor, desenharRover,
+  coresDaBandeira, desenharBandeira, desenharCapsulaGrande, desenharComercio, desenharFoguete, desenharOutdoor, desenharRover,
   disco, iconeDoProduto, spriteContornado, spriteEstatua, spriteMapa,
 } from '@/lib/colonia-arte';
-import { ESPANADOR_TURBO, TORRE_VIGIA, desenharRobo, desenharTorreVigia } from '@/lib/predios';
+import { ESPANADOR_TURBO, TORRE_VIGIA, capsula25, capsulaGrande25, casinha25, desenharRobo, desenharTorreVigia, solDaHora, sombra25, spriteFundadora25, vestirAstronauta } from '@/lib/predios';
 import { achados, definirLugares, melhoriasDaCasa, portaDe, registrarCargo, situacao, situacaoAndarilho, situacaoFundador, situacaoRoboOficina, descricaoRobo,
          virarParaConversar, type Achado, type Situacao } from '@/lib/vida';
 import { descricaoPet, situacaoPet } from '@/lib/pet';
@@ -24,6 +24,9 @@ import { liderancaDe, nomeComTitulo, vestirTraje, type Lideranca } from '@/lib/l
 
 // trajes da loja de moedas (slug → traje), carregados uma vez; o cargo de liderança tem prioridade sobre eles
 const TRAJES_LOJA = new Map<string, Lideranca>();
+// trajes PAGOS com referência a jogos (lib/trajes-pagos.json): comprou → o traje inteiro muda no mapa
+const TRAJES_PAGOS = new Map<string, Lideranca>((trajesPagos as { trajes: { slug: string; traje: { cor?: string; detalhe?: string; acessorios?: string[] } }[] }).trajes
+  .map((t) => [t.slug, { id: 'pago-' + t.slug, traje: t.traje, acessorios: t.traje.acessorios ?? [], cor: t.traje.cor ?? t.traje.detalhe ?? '#ffc83d' } as unknown as Lideranca]));
 let trajesPedidos = false;
 function trajeDaLoja(slug?: string | null): Lideranca | null {
   if (!slug) return null;
@@ -36,7 +39,9 @@ function trajeDaLoja(slug?: string | null): Lideranca | null {
   return TRAJES_LOJA.get(slug) ?? null;
 }
 import BotaoComentar from './BotaoComentar';
+import trajesPagos from '@/lib/trajes-pagos.json';
 import type { MensagemChat } from '@/app/api/chat/route';
+import { acaoDoColono, astronautaNovo, modoLonge, muroNovo, bandeiraNova, blocoTerrenoNovo, bolaNova, caixaNova, capsulaNova, comercioNovo, crateraBatizadaNova, estatuaNova, fogueteNovo, outdoorNovo, petNovo, roverNovo, trilhaNova, direcaoDe, espanadorNovo, faixaDoZoom, formigaNova, habitacaoNova, moduloPousoNovo, pracaNova, predioNovo, rodinhaNovo, tatuNovo, torreVigiaNova } from '@/lib/arte-nova';
 
 /**
  * Mundo ao vivo: a colônia como no vídeo (módulo de pouso, praça, obras, Vega e Lia trabalhando, clima da
@@ -99,18 +104,21 @@ const TELHADOS = ['#e04f5f', '#3f8efc', '#2bb673', '#f4b400', '#9b59b6', '#ff7f5
 
 const spritesColono = new Map<number, HTMLCanvasElement>();
 const spritesLider = new Map<string, HTMLCanvasElement>();
-function spriteColono(seed: number, lideranca?: string | null, trajeMoedas?: string | null): HTMLCanvasElement {
-  const lid = liderancaDe(lideranca) ?? trajeDaLoja(trajeMoedas);
-  const k = lid ? `${seed}:${lid.id}` : '';
-  let c = lid ? spritesLider.get(k) : spritesColono.get(seed);
+// todos de traje espacial (arte 2,5D do marco dos 50, lib/predios.ts); luxo = comprou o Traje Espacial na loja
+function spriteColono(seed: number, lideranca?: string | null, trajeMoedas?: string | null, luxo = false, trajePago?: string | null): HTMLCanvasElement {
+  const lid = (trajePago ? TRAJES_PAGOS.get(trajePago) : null) ?? liderancaDe(lideranca) ?? trajeDaLoja(trajeMoedas);
+  const k = `${seed}:${lid ? lid.id : ''}:${luxo ? 1 : 0}`;
+  let c = spritesLider.get(k);
   if (!c) {
     c = document.createElement('canvas'); c.width = c.height = 12;
     const x = c.getContext('2d')!;
-    vestirTraje(gerarSprite(seed), lid).forEach((l, j) => l.forEach((cor, i) => { if (cor) { x.fillStyle = cor; x.fillRect(i, j, 1, 1); } }));
-    if (lid) spritesLider.set(k, c); else spritesColono.set(seed, c);
+    (vestirAstronauta(gerarSprite(seed), lid, luxo) as (string | null)[][])
+      .forEach((l, j) => l.forEach((cor, i) => { if (cor) { x.fillStyle = cor; x.fillRect(i, j, 1, 1); } }));
+    spritesLider.set(k, c);
   }
   return c;
 }
+void spritesColono; void vestirTraje;
 
 /** Fio de energia discreto, rente ao chão, com um pulsinho de luz indo da fonte até a casa. */
 function desenharFio(ctx: CanvasRenderingContext2D, casa: { pos_x: number; pos_y: number }, para: { x: number; y: number }, t: number) {
@@ -127,6 +135,7 @@ function desenharFio(ctx: CanvasRenderingContext2D, casa: { pos_x: number; pos_y
 /** Casinha do lote (cúpula com a porta e uma janela acesa quando tem gente em casa). */
 function desenharCasinha(ctx: CanvasRenderingContext2D, cx: number, cy: number, seed: number, temGente: boolean, melhorias = 0) {
   const x = cx * CASA, y = cy * CASA;
+  casinha25(ctx, x, y, TELHADOS[seed % TELHADOS.length], temGente, melhorias); return;
   ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(x + 1, y + 12, 12, 2);
   if (melhorias >= 5) { ctx.fillStyle = '#8a6a52'; for (let i = 0; i < 4; i++) ctx.fillRect(x - 1 + i * 4, y + 13, 1, 2); ctx.fillRect(x - 1, y + 13, 14, 1); }   // cerquinha
   disco(ctx, x + 7, y + 8, 6, '#6b6f86');
@@ -335,10 +344,15 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
     const ctx = cv.getContext('2d')!;
     let raf = 0;
 
-    const blocoTerreno = (bx: number, by: number) => {
-      const k = `${bx},${by}`;
+    // ARTE NOVA no ar para todos (dono, 13/12/2026); a arte antiga continua em /mundo?arte=antiga
+    const arteNova = !(typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('arte') === 'antiga');
+    let feitosNoQuadro = 0;   // chão novo: no máximo 1 bloco caprichado por quadro (o resto sai rápido e é refeito depois)
+    const blocoTerreno = (bx: number, by: number, res = 1) => {
+      let k = arteNova ? `${bx},${by},${res}` : `${bx},${by}`;
       let c = terreno.current.get(k);
       if (c) return c;
+      if (arteNova && res > 0.5 && feitosNoQuadro >= 1) { k = `${bx},${by},0.5`; res = 0.5; c = terreno.current.get(k); if (c) return c; }
+      if (arteNova && res > 0.5) feitosNoQuadro++;
       const e = estadoRef.current;
       const n = totalRef.current;
       const reservados = e ? [e.base, ...e.obras, ...(e.praca ? [e.praca] : [])]
@@ -346,13 +360,15 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
       const casa = (x: number, y: number) => ehCasa(x, y, n);
       const livre = (x: number, y: number) => !reservados.some((r) => x >= r.x0 && x < r.x1 && y >= r.y0 && y < r.y1)
         && !noBairro(x, y, n) && !(n > 0 && noBairro(x, y, n + 400));   // sem cratera no bairro nem logo em volta
-      c = blocoDeTerreno(bx, by, livre, casa, (x, y) => ruaEm(x, y, n));
-      if (terreno.current.size > 160) terreno.current.clear();
+      c = arteNova ? blocoTerrenoNovo(bx, by, BLOCO, CASA, res, livre, casa, (x: number, y: number) => ruaEm(x, y, n))
+        : blocoDeTerreno(bx, by, livre, casa, (x, y) => ruaEm(x, y, n));
+      if (terreno.current.size > (arteNova ? 40 : 160)) terreno.current.clear();
       terreno.current.set(k, c);
       return c;
     };
 
     const desenhar = (ms: number) => {
+      { const d = new Date(); solDaHora(d.getHours() + d.getMinutes() / 60); }   // sombra pela hora de quem está vendo
       const t = ms / 1000;
       const agoraS = Date.now() / 1000;          // relógio "de verdade": todos veem a mesma cena
       const dpr = window.devicePixelRatio || 1;
@@ -366,6 +382,11 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
         c.zoom = w < 600 ? 1.8 : 2.4;
         c.x = (CENTRO.x + 0.5) * CASA - w / 2 / c.zoom;
         c.y = (CENTRO.y + 3) * CASA - h / 2 / c.zoom;
+        if (arteNova) {   // protótipo: ?cx=&cy=&z= abre olhando um ponto do mapa (em casas)
+          const q = new URLSearchParams(window.location.search), qx = Number(q.get('cx')), qy = Number(q.get('cy')), qz = Number(q.get('z'));
+          if (q.get('z') && qz > 0) c.zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, qz));
+          if (q.get('cx') && q.get('cy')) { c.x = qx * CASA - w / 2 / c.zoom; c.y = qy * CASA - h / 2 / c.zoom; }
+        }
         c.pronta = true;
       }
       if (seguindo.current && w > 0) {   // a câmera acompanha os passos do colono clicado (suave)
@@ -382,7 +403,13 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
       const n = Math.max(totalRef.current, 0);
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.imageSmoothingEnabled = false;
+      ctx.imageSmoothingEnabled = arteNova;   // arte nova: formas suaves (sem pixel)
+      if (arteNova) ctx.imageSmoothingQuality = 'low';   // 'high' custa caro com o mapa afastado
+      feitosNoQuadro = 0;
+      const escNova = faixaDoZoom(zoom * dpr), detalheNovo = zoom * dpr >= 2.2;
+      const resChao = zoom * dpr < 0.6 ? 0.25 : zoom * dpr < 1.2 ? 0.5 : zoom * dpr < 1.6 ? 1 : 2;   // longe: chão mais leve (o detalhe nem aparece)
+      if (arteNova) modoLonge(zoom * dpr);
+      const extrasAtores: { x: number; y: number; desenha: () => void }[] = [];   // prédios da arte nova entram na ordem de profundidade
       ctx.fillStyle = '#b85a37';
       ctx.fillRect(0, 0, w, h);
 
@@ -391,9 +418,12 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
       const vx0 = Math.floor(camX / CASA), vx1 = Math.ceil((camX + w / zoom) / CASA);
       const vy0 = Math.floor(camY / CASA), vy1 = Math.ceil((camY + h / zoom) / CASA);
       const TB = BLOCO * CASA;
+      const perfT0 = performance.now();
+      if (arteNova && zoom * dpr < 1.2) ctx.imageSmoothingEnabled = false;   // longe: reduzir o chão sem filtro (mais leve, igual a olho)
       for (let by = Math.floor(vy0 / BLOCO); by <= Math.floor(vy1 / BLOCO); by++)
         for (let bx = Math.floor(vx0 / BLOCO); bx <= Math.floor(vx1 / BLOCO); bx++)
-          ctx.drawImage(blocoTerreno(bx, by), bx * TB, by * TB, TB + 0.5, TB + 0.5);
+          ctx.drawImage(blocoTerreno(bx, by, resChao), bx * TB, by * TB, TB + 0.5, TB + 0.5);
+      ctx.imageSmoothingEnabled = arteNova;
       {   // fora da cratera: planalto escuro com pedras; a borda é uma encosta clara e irregular (sombra por dentro)
         const hx = (CENTRO.x + 0.5) * CASA, hy = (CENTRO.y + 0.5) * CASA, hr = raioHex(n) * CASA;
         const x0 = camX - 50, y0 = camY - 50, x1 = camX + w / zoom + 50, y1 = camY + h / zoom + 50;
@@ -417,23 +447,41 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
       }
       if (e) for (const cr of e.crateras ?? []) {   // crateras batizadas pelos colonos
         if (cr.x < vx0 - 4 || cr.x > vx1 + 4 || cr.y < vy0 - 4 || cr.y > vy1 + 4) continue;
-        crateraBatizada(ctx, cr.x * CASA + 8, cr.y * CASA + 8, cr.r, cr.id);
+        if (arteNova) crateraBatizadaNova(ctx, cr.x * CASA + 8, cr.y * CASA + 8, cr.r, cr.id); else crateraBatizada(ctx, cr.x * CASA + 8, cr.y * CASA + 8, cr.r, cr.id);
       }
 
       const obraAtual = e?.obras.find((o) => o.status !== 'concluida') ?? null;
       const cantina = e?.obras.find((o) => o.slug === 'cantina' && o.status === 'concluida') ?? null;
       const oficina = e?.obras.find((o) => o.slug === 'oficina' && o.status === 'concluida') ?? null;
       if (e) {
-        desenharTrilha(ctx, e.base, e.praca ? e.praca.y : CENTRO.y + 6);
-        if ((e.episodio?.numero ?? 0) >= TRILHA_DUNAS_DESDE) desenharTrilhaDunas(ctx, e.base, t);   // o que o rover achou (ep. 6)
-        if (e.praca) desenharPraca(ctx, e.praca, t);
-        if ((e.episodio?.numero ?? 0) >= TORRE_VIGIA.desde) desenharTorreVigia(ctx, t);   // votação do ep. 15 = SIM
+        if (arteNova) {   // arte nova: caminho de terra batida do módulo até a praça
+          const tx = (e.base.x + e.base.w / 2) * CASA;
+          trilhaNova(ctx, [{ x: tx, y: (e.base.y + e.base.h) * CASA }, { x: tx, y: (e.praca ? e.praca.y : CENTRO.y + 6) * CASA }], 10, 0.9);
+        } else desenharTrilha(ctx, e.base, e.praca ? e.praca.y : CENTRO.y + 6);
+        if ((e.episodio?.numero ?? 0) >= TRILHA_DUNAS_DESDE) desenharTrilhaDunas(ctx, e.base, t, arteNova);   // o que o rover achou (ep. 6)
+        if (e.praca) { if (arteNova) pracaNova(ctx, e.praca, t); else desenharPraca(ctx, e.praca, t); }
+        if (arteNova) {   // muro em volta do miolo de prédios (logo para dentro do 1º anel de casas), portões nas avenidas
+          const mx0 = (CENTRO.x - 12) * CASA, mx1 = (CENTRO.x + 13) * CASA, my0 = (CENTRO.y - 12) * CASA, my1 = (CENTRO.y + 13) * CASA;
+          const portao = (lado: string, p: number) => (lado === 'n' || lado === 's') ? Math.floor(p / CASA) === CENTRO.x : Math.floor(p / CASA) === CENTRO.y + AV_Y;
+          muroNovo(ctx, mx0, my0, mx1, my1, portao, t, { x0: camX, y0: camY, x1: camX + w / zoom, y1: camY + h / zoom });
+        }
+        if ((e.episodio?.numero ?? 0) >= TORRE_VIGIA.desde) {   // votação do ep. 15 = SIM
+          if (arteNova) extrasAtores.push({ x: TORRE_VIGIA.x * CASA + 8, y: TORRE_VIGIA.y * CASA + 14, desenha: () => torreVigiaNova(ctx, TORRE_VIGIA, escNova, t) });
+          else desenharTorreVigia(ctx, t);
+        }
         const energia = e.obras.some((o) => o.tipo === 'solar' && o.status === 'concluida');
         for (const o of e.obras) {
           if (o.status === 'planejada' && o !== obraAtual) continue;
+          if (arteNova) {   // todos os prédios na arte nova, na ordem de profundidade (pela frente da área)
+            const pr = o.status === 'concluida' ? 1 : o.progresso / 100, ligado = o.status === 'concluida' && energia;
+            extrasAtores.push({ x: (o.x + o.w / 2) * CASA, y: (o.y + o.h) * CASA - 3, desenha: () => predioNovo(ctx, o, pr, ligado, escNova, t) });
+            continue;
+          }
           desenharObra(ctx, o, { p: o.status === 'concluida' ? 1 : o.progresso / 100, dem: true, energia: o.status === 'concluida' }, e.base, t);
         }
-        desenharBase(ctx, e.base, t, energia, (e.episodio?.numero ?? 0) >= MODULO_AZUL_DESDE);   // pintado de azul (ep. 13)
+        const azul = (e.episodio?.numero ?? 0) >= MODULO_AZUL_DESDE;   // pintado de azul (ep. 13)
+        if (arteNova) { const b = e.base; extrasAtores.push({ x: (b.x + b.w / 2) * CASA, y: (b.y + b.h) * CASA - 4, desenha: () => moduloPousoNovo(ctx, b, energia, azul, escNova, t) }); }
+        else desenharBase(ctx, e.base, t, energia, azul);
       }
 
       // casas visíveis (por quarteirão) + quem mora nelas
@@ -482,6 +530,11 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
       for (const p of casas) {
         if (naCapsula.has(p.codigo)) continue;
         const pessoa = pessoas.find((x) => x.p === p);
+        if (arteNova) {
+          const luz = !!pessoa && pessoa.s.tipo === 'casa', cor = gerarSprite(p.seed)[7][4] || '#3f8efc';   // a casa tem a cor do traje do colono (dono, 12/12)
+          extrasAtores.push({ x: p.pos_x * CASA + 8, y: p.pos_y * CASA + 14, desenha: () => habitacaoNova(ctx, p.pos_x * CASA, p.pos_y * CASA, cor, luz, escNova, t) });
+          continue;
+        }
         desenharCasinha(ctx, p.pos_x, p.pos_y, p.seed, !!pessoa && pessoa.s.tipo === 'casa', melhoriasDaCasa(idDoCodigo(p.codigo), agoraS));
       }
       // Vila das Cápsulas: placa na entrada e uma cápsula grande (2x2) em cada lote ocupado
@@ -500,13 +553,14 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
           if (k.x < vx0 - 3 || k.x > vx1 + 1 || k.y < vy0 - 3 || k.y > vy1 + 1) continue;
           const dono = pessoas.find((x) => x.p.codigo === k.codigo);
           const cor = TELHADOS[((dono?.p.seed ?? idDoCodigo(k.codigo)) >>> 0) % TELHADOS.length];
-          desenharCapsulaGrande(ctx, k.x * CASA, k.y * CASA, k.variante, cor, !!dono && dono.s.tipo === 'casa', t);
+          if (arteNova) { const luz = !!dono && dono.s.tipo === 'casa'; extrasAtores.push({ x: k.x * CASA + 16, y: k.y * CASA + 28, desenha: () => capsulaNova(ctx, k.x * CASA, k.y * CASA, k.variante, cor, luz, escNova, t) }); continue; }
+          capsulaGrande25(ctx, k.x * CASA, k.y * CASA, k.variante, cor, !!dono && dono.s.tipo === 'casa', t);
           // a plaquinha "Cápsula do Fulano" é desenhada depois, em pixels da tela (nítida em qualquer zoom)
         }
       }
 
       // Vega e Lia: vão da casa até a obra, trabalham e voltam
-      const atores: { x: number; y: number; desenha: () => void; nome?: string; ehFundador?: boolean }[] = [];
+      const atores: { x: number; y: number; desenha: () => void; nome?: string; ehFundador?: boolean }[] = [...extrasAtores];
       if (e) e.fundadores.forEach((f, i) => {
         const casa = { x: f.casa[0] * CASA, y: f.casa[1] * CASA };
         const alvo = obraAtual
@@ -520,20 +574,27 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
           x: px, y: py, nome: f.curto, ehFundador: true,
           desenha: () => {
             const pulo = andando && Math.floor(t * 8) % 2 ? -1 : (k === 1 && Math.floor(t * 3 + i) % 2 ? -1 : 0);
-            ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(px - 4, py - 1, 8, 2);
+            if (arteNova) {
+              const d4 = direcaoDe('f:' + f.id, px, py, dir);
+              astronautaNovo(ctx, px, py, d4, andando ? 'anda' : k === 1 ? 'trabalho' : 'parado', t * 7 + i,
+                f.id === 'lia' ? { traje: '#e8ebf1', acento: '#00b8a9', acento2: '#00b8a9' } : { traje: '#e2603b', acento: '#ffc83d', acento2: '#ffc83d' }, detalheNovo, t);
+              return;
+            }
+            sombra25(ctx, px, py, 4, 1, 0.3);
             ctx.save(); ctx.translate(Math.round(px), Math.round(py + pulo)); if (dir < 0) ctx.scale(-1, 1);
-            ctx.drawImage(spriteMapa(f.sprite), -6, -12, 12, 12); ctx.restore();
+            ctx.drawImage(spriteFundadora25(f.id), -6, -12, 12, 12); ctx.restore();
             if (k === 1 && obraAtual && Math.floor(t * 4 + i) % 3 === 0) { ctx.fillStyle = COR.ouro; ctx.fillRect(px + (i ? -7 : 5), py - 8, 2, 2); }
           },
         });
       });
 
       // itens da casa: cada tipo num canto da moradia (casinha 1x1 ou cápsula 2x2); o rover anda com o dono
-      const comRover = new Set<string>(), comTraje = new Set<string>();
+      const comRover = new Set<string>(), comTraje = new Set<string>(), trajePagoDe = new Map<string, string>();
       if (e) {
         const porDono = new Map<string, typeof e.compras>();
         for (const cp of e.compras) {
           if (/rover/.test(cp.produto_slug)) { comRover.add(cp.codigo); continue; }
+          if (TRAJES_PAGOS.has(cp.produto_slug)) { trajePagoDe.set(cp.codigo, cp.produto_slug); continue; }
           if (/traje/.test(cp.produto_slug)) { comTraje.add(cp.codigo); continue; }
           porDono.set(cp.codigo, [...(porDono.get(cp.codigo) ?? []), cp]);
         }
@@ -550,6 +611,15 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
             const ix = bx + cantos[i][0], iy = by + cantos[i][1], tipo = iconeDoProduto(cp.produto_slug);
             const cor = TELHADOS[(cp.seed >>> 0) % TELHADOS.length];
             atores.push({ x: ix, y: iy, desenha: () => {
+              if (arteNova) {
+                if (tipo === 'monumento') estatuaNova(ctx, ix, iy, cp.seed || 1, escNova);
+                else if (tipo === 'foguete') fogueteNovo(ctx, ix, iy, t, cor);
+                else if (tipo === 'outdoor') outdoorNovo(ctx, ix, iy, t, cp.texto);
+                else if (tipo === 'bandeira') bandeiraNova(ctx, ix, iy, t, coresDaBandeira(cp.opcao, cor));
+                else if (tipo === 'comercio') comercioNovo(ctx, ix, iy, t, cor);
+                else caixaNova(ctx, ix, iy, cor);
+                return;
+              }
               if (tipo === 'monumento') ctx.drawImage(spriteEstatua(cp.seed || 1), ix - 7, iy - 17, 14, 17);   // estátua do colono
               else if (tipo === 'foguete') desenharFoguete(ctx, ix, iy, t, cor);
               else if (tipo === 'outdoor') desenharOutdoor(ctx, ix, iy, t, cp.texto);
@@ -574,15 +644,27 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
         // chão: tigela, poça de xixi secando, cocô esperando o dono limpar
         const tg = sp.tigela;
         if (tg.x > camX - 20 && tg.x < camX + w / zoom + 20 && tg.y > camY - 20 && tg.y < camY + h / zoom + 20) {
+        if (arteNova) {   // tigela de metal, xixi secando e cocô (suaves)
+          ctx.fillStyle = '#6d7a96'; ctx.beginPath(); ctx.ellipse(tg.x, tg.y, 2, 0.9, 0, 0, Math.PI * 2); ctx.fill();
+          if (tg.racao > 0) { ctx.fillStyle = '#a0613f'; ctx.beginPath(); ctx.ellipse(tg.x, tg.y - 0.3, 1.5 * tg.racao, 0.55, 0, 0, Math.PI * 2); ctx.fill(); }
+          if (sp.poca) { ctx.globalAlpha = 0.6 * (1 - sp.poca.seca); ctx.fillStyle = '#e8c84b'; ctx.beginPath(); ctx.ellipse(sp.poca.x, sp.poca.y, 2.2, 1, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
+          if (sp.coco) { ctx.fillStyle = '#5a3a22'; ctx.beginPath(); ctx.ellipse(sp.coco.x + 0.5, sp.coco.y, 1.3, 0.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(sp.coco.x + 0.5, sp.coco.y - 0.8, 0.7, 0.5, 0, 0, Math.PI * 2); ctx.fill(); }
+        } else {
         ctx.fillStyle = '#5b6b8c'; ctx.fillRect(tg.x - 2, tg.y - 1, 4, 2);
         if (tg.racao > 0) { ctx.fillStyle = '#a0613f'; ctx.fillRect(tg.x - 2 + (1 - tg.racao) * 2, tg.y - 2, Math.max(1, 4 * tg.racao), 1); }
         if (sp.poca) { ctx.globalAlpha = 0.75 * (1 - sp.poca.seca); ctx.fillStyle = '#f2d14b'; ctx.fillRect(sp.poca.x - 2, sp.poca.y - 1, 4, 2); ctx.fillRect(sp.poca.x - 1, sp.poca.y, 3, 1); ctx.globalAlpha = 1; }
         if (sp.coco) { ctx.fillStyle = '#5a3a22'; ctx.fillRect(sp.coco.x - 1, sp.coco.y - 1, 3, 2); ctx.fillRect(sp.coco.x, sp.coco.y - 2, 1, 1); }
         }
+        }
         // arte e animação em fabrica/pet.js (a mesma do vídeo); pelagem pelo id do dono
         atores.push({
           x: sp.x, y: sp.y,
           desenha: () => {
+            if (arteNova) {
+              if (sp.bola) bolaNova(ctx, sp.bola.x, sp.bola.y, sp.bola.alt);
+              petNovo(ctx, sp.x, sp.y, { pose: sp.pose, dir: sp.dir, t: agoraS, seed: idDono, pulo: sp.pulo, especie: pt.especie });
+              return;
+            }
             if (sp.bola) desenharBola(ctx, sp.bola.x, sp.bola.y, sp.bola.alt);
             desenharPet(ctx, Math.round(sp.x * 2) / 2, Math.round(sp.y * 2) / 2, { pose: sp.pose, dir: sp.dir, t: agoraS, seed: idDono, pulo: sp.pulo, especie: pt.especie });
           },
@@ -608,7 +690,9 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
             x: rx, y: ry,
             desenha: () => {
               // R-01 Tatu (carga), R-02 Formiga (6 rodas), R-03 Espanador (limpa os painéis), R-04 Rodinha (varre o chão)
-              desenharRobo(ctx, (['tatu', 'formiga', 'espanador', 'rodinha'] as const)[i], rx, ry, t,
+              const opR = { anda: sr.andando, carregado: sr.carregado, trabalhando: sr.fase === 'trabalhando', vis: sr.visivel, turbo: turbo && i === 2 };
+              if (arteNova) [tatuNovo, formigaNova, espanadorNovo, rodinhaNovo][i](ctx, rx, ry, sr.dir, t, opR);
+              else desenharRobo(ctx, (['tatu', 'formiga', 'espanador', 'rodinha'] as const)[i], rx, ry, t,
                 { dir: sr.dir, anda: sr.andando, carregado: sr.carregado, trabalhando: sr.fase === 'trabalhando', vis: sr.visivel, turbo: turbo && i === 2 });
               ctx.globalAlpha = 1;
               if (zoom >= 5) {   // com zoom: nome do robô e o que ele está fazendo
@@ -631,7 +715,7 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
         const m = moradiaDe(pe.id);
         const rx = m.x * CASA + (m.grande ? 44 : 30), ry = m.y * CASA + (m.grande ? 30 : 15);
         if (rx < camX - 40 || rx > camX + w / zoom + 40 || ry < camY - 40 || ry > camY + h / zoom + 40) continue;
-        atores.push({ x: rx, y: ry, desenha: () => desenharRover(ctx, rx, ry, -1, t, false, null) });
+        atores.push({ x: rx, y: ry, desenha: () => (arteNova ? roverNovo(ctx, rx, ry, -1, t, false, null) : desenharRover(ctx, rx, ry, -1, t, false, null)) });
       }
 
       // colonos (onde estão agora, segundo a rotina)
@@ -643,9 +727,16 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
         const fora = s.tipo !== 'casa' && s.tipo !== 'recebe';
         if (comRover.has(p.codigo) && fora) {   // saiu de casa: vai de rover (dirigindo) e estaciona do lado dele
           const cabeca = spriteColono(p.seed, p.lideranca, p.traje_moedas);
+          if (arteNova) {
+            const cm = gerarSprite(p.seed), corM = cm[7][4] || '#3f8efc';
+            if (s.andando) { atores.push({ x: s.x, y: s.y, desenha: () => roverNovo(ctx, s.x, s.y, s.dir, t, true, corM) }); continue; }
+            const rx = s.x - s.dir * 20, ry = s.y + 2;
+            atores.push({ x: rx, y: ry, desenha: () => roverNovo(ctx, rx, ry, s.dir, t, false, null) });
+          } else {
           if (s.andando) { atores.push({ x: s.x, y: s.y, desenha: () => desenharRover(ctx, s.x, s.y, s.dir, t, true, cabeca) }); continue; }
           const rx = s.x - s.dir * 20, ry = s.y + 2;
           atores.push({ x: rx, y: ry, desenha: () => desenharRover(ctx, rx, ry, s.dir, t, false, null) });
+          }
         }
         atores.push({
           x: s.x, y: s.y,
@@ -659,7 +750,16 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
             const pulo = s.andando ? (Math.floor(t * 8 + pe.id) % 2 ? -1 : 0)
               : (s.tipo === 'praca' && Math.sin(t * 4 + pe.id) > 0.8 ? -2 : (s.acao === 'faisca' || s.acao === 'reforma') && Math.floor(t * 3 + pe.id) % 2 ? -1 : 0);
             const agachado = s.acao === 'agacha' || s.acao === 'escava';
-            ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(s.x - 4, s.y - 1, 8, 2);
+            if (arteNova) {
+              const m = gerarSprite(p.seed), pago = trajePagoDe.get(p.codigo), tp = pago ? TRAJES_PAGOS.get(pago) as unknown as { traje?: { corpo?: string; detalhe?: string } } : null;
+              // traje nas cores escolhidas no cadastro (roupa e calça), também para quem tem cargo (o cargo vai na tag)
+              astronautaNovo(ctx, s.x, s.y, direcaoDe(p.codigo, s.x, s.y, s.dir), acaoDoColono(s), t * 7 + pe.id,
+                { acento: m[7][4] || '#3f8efc', acento2: m[9][4] || '#3f8efc', traje: tp?.traje?.corpo, luxo: comTraje.has(p.codigo), carga: s.carga }, detalheNovo, t);
+              ctx.globalAlpha = 1;
+              if (onlineRef.current.has(p.codigo)) { ctx.fillStyle = '#4ed37a'; ctx.beginPath(); ctx.arc(s.x, s.y - 17, 1.1, 0, Math.PI * 2); ctx.fill(); }
+              return;
+            }
+            sombra25(ctx, s.x, s.y, 4, 1, 0.3);
             if (s.acao === 'escava') {   // buraco + terra voando
               ctx.fillStyle = '#5a2414'; ctx.fillRect(s.x + 3 * s.dir - 2, s.y - 1, 5, 2);
               const f = Math.floor(t * 6 + pe.id);
@@ -669,9 +769,9 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
             ctx.save(); ctx.translate(Math.round(s.x), Math.round(s.y + pulo)); if (s.dir < 0) ctx.scale(-1, 1);
             if (agachado) { ctx.translate(0, 0); ctx.scale(1, 0.8); }
             if (img && img.complete && img.naturalWidth && !p.lideranca && !p.traje_moedas) ctx.drawImage(img, -6, -12, 12, 12);
-            else ctx.drawImage(spriteColono(p.seed, p.lideranca, p.traje_moedas), -6, -12, 12, 12);
+            else ctx.drawImage(spriteColono(p.seed, p.lideranca, p.traje_moedas, comTraje.has(p.codigo), trajePagoDe.get(p.codigo)), -6, -12, 12, 12);
             ctx.restore();
-            if (comTraje.has(p.codigo)) {   // traje espacial: capacete de vidro em volta da cabeça
+            if (false && comTraje.has(p.codigo)) {   // capacete de vidro antigo: agora o traje de luxo (visor dourado)   // traje espacial: capacete de vidro em volta da cabeça
               const hx = Math.round(s.x), hy = Math.round(s.y + pulo) - 13;
               ctx.globalAlpha = 0.28; ctx.fillStyle = '#bfe9ff'; ctx.fillRect(hx - 5, hy, 10, 8); ctx.globalAlpha = 0.9;
               ctx.fillStyle = '#e8f6ff'; ctx.fillRect(hx - 4, hy - 1, 8, 1); ctx.fillRect(hx - 6, hy + 1, 1, 6); ctx.fillRect(hx + 5, hy + 1, 1, 6);
@@ -702,6 +802,11 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
           x: ax, y: ay,
           desenha: () => {
             const pulo = anda && Math.floor(t * 8 + i) % 2 ? -1 : 0;
+            if (arteNova) {
+              const m = gerarSprite(a.seed);
+              astronautaNovo(ctx, ax, ay, direcaoDe('@' + a.handle, ax, ay, dir), anda ? 'anda' : 'parado', t * 7 + i, { acento: m[7][4] || '#3f8efc', acento2: m[9][4] || '#3f8efc' }, detalheNovo, t);
+              return;
+            }
             ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(ax - 4, ay - 1, 8, 2);
             ctx.save(); ctx.translate(Math.round(ax), Math.round(ay + pulo)); if (dir < 0) ctx.scale(-1, 1);
             ctx.drawImage(spriteColono(a.seed), -6, -12, 12, 12);
@@ -725,22 +830,38 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
           },
         });
       });
+      const perfT1 = performance.now();
       atores.sort((a, b) => a.y - b.y);
       for (const a of atores) a.desenha();
+      if (arteNova) {   // medição do protótipo (fase 3): window.__perfNova = { chão+prédios, atores, n atores, blocos }
+        const w8 = window as unknown as { __perfNova?: { q: number; antes: number; atores: number; n: number; blocos: number } };
+        const pf = w8.__perfNova ?? { q: 0, antes: 0, atores: 0, n: 0, blocos: 0 };
+        pf.q++; pf.antes += perfT1 - perfT0; pf.atores += performance.now() - perfT1; pf.n = atores.length; pf.blocos = terreno.current.size; w8.__perfNova = pf;
+      }
       pessoasRef.current = pessoas;
       andarilhosRef.current = naTela;
 
       // ---- tela (pixels da tela)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (arteNova) {   // luz quente do modelo do dono: sol dourado vindo de cima à esquerda e bordas mais escuras
+        const quente = ctx.createLinearGradient(0, 0, w, h);
+        quente.addColorStop(0, 'rgba(255,190,110,0.10)'); quente.addColorStop(1, 'rgba(120,40,10,0.06)');
+        ctx.fillStyle = quente; ctx.fillRect(0, 0, w, h);
+        const vin = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75);
+        vin.addColorStop(0, 'rgba(30,8,2,0)'); vin.addColorStop(1, 'rgba(30,8,2,0.32)');
+        ctx.fillStyle = vin; ctx.fillRect(0, 0, w, h);
+      }
       const tela = (wx: number, wy: number) => ({ x: (wx - camX) * zoom, y: (wy - camY) * zoom });
       const sel = selecionadoRef.current;
       // ★ quem se destaca: cargo de liderança ou quem apoia a colônia com compras (cápsula, pet, itens)
       const apoia = new Set(e ? [...e.compras.map((c) => c.codigo), ...e.pets.map((p) => p.codigo), ...(e.capsulas ?? []).map((k) => k.codigo)] : []);
       const destaque = (p: PersonagemPublico) => !!p.lideranca || apoia.has(p.codigo);
+      // dentro de casa o boneco não é desenhado: sem nome, tag ou placa soltos no ar (só o procurado aparece)
+      const aVista = pessoas.filter((pe) => !pe.s.dentro || (sel && sel.codigo === pe.p.codigo));
 
       if (zoom >= 5) {   // nomes (com zoom, para não embolar na multidão)
         ctx.font = `${Math.min(12, 2.6 * zoom)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
-        for (const pe of pessoas) {
+        for (const pe of aVista) {
           if ((sel && sel.codigo === pe.p.codigo) || destaque(pe.p)) continue;
           const s = tela(pe.s.x, pe.s.y + 6);
           const cg = cargoDe(pe.p.cargo);
@@ -753,7 +874,7 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
       }
       if (zoom >= 2.5) {   // tag dos cargos de liderança (LÍDER, VICE...) em cima da cabeça, na cor do cargo
         ctx.font = `bold ${Math.min(11, 2.2 * zoom)}px system-ui, sans-serif`; ctx.textAlign = 'center';
-        for (const pe of pessoas) {
+        for (const pe of aVista) {
           const lid = liderancaDe(pe.p.lideranca);
           if (!lid) continue;
           const s = tela(pe.s.x, pe.s.y - 13);
@@ -789,12 +910,14 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
       };
       if (e && zoom >= 1.4) {
         const pz = zoom >= 3 ? 10 : 8;
-        const cons = [{ nome: e.base.nome, x: e.base.x, y: e.base.y, w: e.base.w, alto: 34 },
-          ...(e.praca ? [{ nome: e.praca.nome, x: e.praca.x, y: e.praca.y, w: e.praca.w, alto: 0 }] : []),
+        const cons = [{ nome: e.base.nome, x: e.base.x, y: e.base.y, w: e.base.w, h: e.base.h, alto: 34 },
+          ...(e.praca ? [{ nome: e.praca.nome, x: e.praca.x, y: e.praca.y, w: e.praca.w, h: e.praca.h, alto: 0 }] : []),
           ...e.obras.filter((o) => o.status !== 'planejada' || o === obraAtual)
-            .map((o) => ({ nome: o.nome, x: o.x, y: o.y, w: o.w, alto: o.colina ? 44 : 2 }))];
+            .map((o) => ({ nome: o.nome, x: o.x, y: o.y, w: o.w, h: o.h, alto: o.colina ? 44 : 2 }))];
         for (const c of cons) {
-          const s = tela((c.x + c.w / 2) * CASA, c.y * CASA - c.alto);
+          // arte nova: o prédio fica na frente da área, então a placa vai no chão logo abaixo dele (não solta no ar)
+          const s = arteNova ? ((q) => ({ x: q.x, y: q.y + pz + 10 }))(tela((c.x + c.w / 2) * CASA, (c.y + c.h) * CASA + 2))
+            : tela((c.x + c.w / 2) * CASA, c.y * CASA - c.alto);
           placa(c.nome.toUpperCase(), s.x, s.y, '#140f26e6', COR.areia, COR.ouro, pz);
         }
       }
@@ -805,7 +928,7 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
       }
       // ★ quem se destaca (cargo de liderança ou quem apoia a colônia com compras): nome sempre à vista
       if (e && zoom >= 1.2) {
-        for (const pe of pessoas) {
+        for (const pe of aVista) {
           if (!destaque(pe.p)) continue;
           if (sel && sel.codigo === pe.p.codigo) continue;
           const s = tela(pe.s.x, pe.s.y + 3);
@@ -838,7 +961,7 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
       if (zoom >= 1.5) {
         const tam = Math.round(Math.min(16, 4 + zoom * 2.4));
         ctx.font = `${tam}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign = 'center';
-        for (const pe of pessoas) {
+        for (const pe of aVista) {
           if (!pe.s.emote || doChat.has(pe.p.codigo)) continue;
           const s = tela(pe.s.x, pe.s.y - 13);
           if (s.x < -30 || s.x > w + 30 || s.y < -30 || s.y > h + 30) continue;

@@ -1,5 +1,8 @@
+import { roverNovo, trilhaNova } from './arte-nova';
 import { gerarSprite } from '@/lib/sprite';
-import { desenharBandeiraDaPraca, desenharPredio, detalhesDoModulo } from '@/lib/predios';
+import { cratera25, pedra25 } from '@/lib/predios';
+import { arte25Ligada, desenharBandeiraDaPraca, desenharPredio, detalhesDoModulo, sombra25, usarArte25, volumeEsfera } from '@/lib/predios';
+usarArte25(true);   // o site já usa a arte 2,5D (marco dos 50)
 import colonia from '@/fabrica/colonia.json';
 import modulo from '@/fabrica/modulo.json';
 /**
@@ -214,6 +217,12 @@ export function pintarRua(t: Ctx, px: number, py: number, tipo: TipoRua, viz: { 
   if (hor) { caixa(viz.o ? 0 : 5, 5, (viz.o ? 5 : 0) + (viz.l ? 11 : 6), 1, pneu); caixa(viz.o ? 0 : 5, 10, (viz.o ? 5 : 0) + (viz.l ? 11 : 6), 1, pneu); }
   if (ver) { caixa(5, viz.n ? 0 : 5, 1, (viz.n ? 5 : 0) + (viz.s ? 11 : 6), pneu); caixa(10, viz.n ? 0 : 5, 1, (viz.n ? 5 : 0) + (viz.s ? 11 : 6), pneu); }
   if (av && (hor !== ver)) { if (hor) caixa(6, 7, 4, 2, '#f1d7bd'); else caixa(7, 6, 2, 4, '#f1d7bd'); }
+  if (arte25Ligada()) {   // 2,5D: a rua é um pouco afundada — sombra na borda de cima/esquerda, luz na de baixo/direita
+    if (!viz.n) caixa(m, m, 16 - 2 * m, 1, '#a65a3a');
+    if (!viz.o) caixa(m, m, 1, 16 - 2 * m, '#b0603e');
+    if (!viz.s) caixa(m, 15 - m, 16 - 2 * m, 1, '#e2ad80');
+    if (!viz.l) caixa(15 - m, m, 1, 16 - 2 * m, '#dca277');
+  }
 }
 
 /** Bloco do chão. `casa(x, y)`: tem casa ocupada ali (ganha o chão batido em volta). `rua(x, y)`: rua ali. */
@@ -258,12 +267,10 @@ export function blocoDeTerreno(bx: number, by: number, livre: (x: number, y: num
     if (naRua) continue;
     if (y < DUNAS_Y - 1 && hash(x, y, 33) > 0.12) continue;   // nas dunas quase não há crateras/pedras
     const h = hash(x, y, 7), px = (x - x0) * CASA + 8, py = (y - y0) * CASA + 8;
-    if (h < 0.012) {
-      const r = 6 + Math.floor(hash(x, y, 8) * 16);
-      disco(t, px, py + 1, r + 1, '#d98a62'); disco(t, px, py, r, '#8f4129'); disco(t, px + 1, py + 2, r - 2, '#a14b2f');
-    } else if (h < 0.06) {
-      ret(t, px - 3, py - 1, 6, 3, '#7a3a24'); ret(t, px - 2, py - 2, 3, 1, '#c9805c');
-    }
+    // arte 2,5D (marco dos 50): MESMA de fabrica/diretor.js (lib/predios.ts → cratera25, pedra25)
+    if (h < 0.012) cratera25(t, px, py, 6 + Math.floor(hash(x, y, 8) * 16));
+    else if (h < 0.06) pedra25(t, px, py, 1 + Math.floor(hash(x, y, 9) * 3), 3);
+    else if (h < 0.075) pedra25(t, px + 4, py - 3, 0, 5);
   }
   return c;
 }
@@ -284,7 +291,7 @@ export function fontePixel(): string {
   }
   return fontePixelCache || 'monospace';
 }
-export function desenharTrilhaDunas(c: Ctx, base: Geo, t: number) {
+export function desenharTrilhaDunas(c: Ctx, base: Geo, t: number, nova = false) {
   const D = { x: 5 * CASA, y: (DUNAS_Y - 13) * CASA }, porta = { x: (base.x + base.w / 2) * CASA, y: base.y * CASA - 2 };
   const pts = [porta, { x: porta.x, y: D.y + 170 }, { x: D.x - 120, y: D.y + 110 }];
   for (let i = 0; i < 6; i++) {
@@ -293,6 +300,11 @@ export function desenharTrilhaDunas(c: Ctx, base: Geo, t: number) {
     pts.push({ x: b, y });
   }
   // rota do rover: só as marcas dos pneus na areia (duas fileiras de sulcos), sem a grade do mapeamento
+  if (nova) {   // arte nova: trilha de terra batida com sulcos contínuos e o rover parado no fim
+    trilhaNova(c, pts, 8, 0.8);
+    const f = pts[pts.length - 1];
+    roverNovo(c, f.x, f.y + 4, 1, t, false, null);
+  } else {
   c.globalAlpha = 0.6;
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1], b = pts[i], d = Math.hypot(b.x - a.x, b.y - a.y), ux = (b.x - a.x) / d, uy = (b.y - a.y) / d;
@@ -305,10 +317,12 @@ export function desenharTrilhaDunas(c: Ctx, base: Geo, t: number) {
   const fim = pts[pts.length - 1];
   ret(c, fim.x - 5, fim.y - 3, 10, 6, '#eef0f8'); ret(c, fim.x - 4, fim.y + 3, 3, 2, '#2a2140'); ret(c, fim.x + 2, fim.y + 3, 3, 2, '#2a2140');
   if (Math.floor(t * 3) % 2) ret(c, fim.x - 1, fim.y - 6, 2, 2, '#ff4d4d');
+  }
   const A = { x: D.x - 170, y: D.y + 80 }, B = { x: D.x + 190, y: D.y - 260 };
   const dl = Math.hypot(B.x - A.x, B.y - A.y), u = { x: (B.x - A.x) / dl, y: (B.y - A.y) / dl }, n = { x: -u.y, y: u.x };
   for (const lado of [-1, 1]) for (let s = 0; s < dl; s += 7) {
     const cx = A.x + u.x * s + n.x * lado * 9, cy = A.y + u.y * s + n.y * lado * 9;
+    if (nova) { c.globalAlpha = 0.7; c.fillStyle = '#c23a48'; c.beginPath(); c.ellipse(cx, cy, 1.4, 0.8, Math.atan2(u.y, u.x), 0, Math.PI * 2); c.fill(); c.globalAlpha = 1; continue; }
     for (const j of [-1, 1]) for (let m = 0; m < 3; m++) {
       c.fillStyle = m === 2 ? '#7a2030' : '#e04f5f';
       c.fillRect(Math.round(cx - u.x * m * 1.4 + n.x * j * m * 1.6), Math.round(cy - u.y * m * 1.4 + n.y * j * m * 1.6), 2, 2);
@@ -351,7 +365,7 @@ export const MODULO_AZUL_DESDE: number = modulo.azul_desde_ep ?? Infinity;
 
 export function desenharBase(c: Ctx, b: Geo, t: number, energia: boolean, azul = false) {
   const cx = (b.x + b.w / 2) * CASA, cy = (b.y + b.h / 2) * CASA, y = cy;
-  disco(c, cx, cy + 22, 26, 'rgba(0,0,0,0.25)', 0.3);
+  if (arte25Ligada()) sombra25(c, cx + 4, cy + 22, 26, 5, 0.3); else disco(c, cx, cy + 22, 26, 'rgba(0,0,0,0.25)', 0.3);
   for (const s of [-1, 1]) { ret(c, cx + s * 17 - 1, y + 8, 3, 14, '#6b6f86'); ret(c, cx + s * 22 - 2, y + 20, 6, 3, '#4a4d60'); }
   disco(c, cx, y, 23, azul ? '#1c2f78' : '#6b6f86'); disco(c, cx, y, 21, azul ? '#3f7bff' : '#e4e6f0'); disco(c, cx + 3, y + 4, 17, azul ? '#2f63d8' : '#d2d5e2');
   c.fillStyle = azul ? '#e4e6f0' : COR.marte;   // azul: a faixa de baixo vira uma faixa branca (igual ao vídeo)
@@ -360,6 +374,7 @@ export function desenharBase(c: Ctx, b: Geo, t: number, energia: boolean, azul =
     if (energia) { c.globalAlpha = 0.3 + 0.1 * Math.sin(t * 3 + dx); ret(c, cx + dx - 2, y - 10, 10, 10, '#ffd84a'); c.globalAlpha = 1; }
     ret(c, cx + dx, y - 8, 6, 6, energia ? '#ffe58a' : '#2b2350');
   }
+  volumeEsfera(c, cx, y, 21);
   detalhesDoModulo(c, cx, y, t, azul);
   disco(c, cx, y - 14, 5, '#9aa0b5');
   ret(c, cx - 1, y - 28, 2, 14, '#9aa0b5');
@@ -575,7 +590,7 @@ export function desenharOutdoor(c: Ctx, x: number, y: number, t: number, texto: 
 }
 
 // cores das bandeiras mais pedidas (listras na ordem); o resto usa duas cores sorteadas pelo código
-const BANDEIRAS: Record<string, string[]> = {
+export const BANDEIRAS: Record<string, string[]> = {
   br: ['#229e45', '#f8e509', '#2b49a3'], pt: ['#046a38', '#da291c', '#da291c'], us: ['#b22234', '#ffffff', '#3c3b6e'],
   ar: ['#74acdf', '#ffffff', '#74acdf'], es: ['#aa151b', '#f1bf00', '#aa151b'], it: ['#009246', '#ffffff', '#ce2b37'],
   fr: ['#0055a4', '#ffffff', '#ef4135'], de: ['#000000', '#dd0000', '#ffce00'], jp: ['#ffffff', '#bc002d', '#ffffff'],
@@ -585,9 +600,12 @@ const BANDEIRAS: Record<string, string[]> = {
   ve: ['#ffcc00', '#00247d', '#cf142b'], pe: ['#d91023', '#ffffff', '#d91023'], bo: ['#d52b1e', '#f9e300', '#007934'],
 };
 /** Bandeira tremulando no mastro (pé do mastro em x, y). opcao = código do país ou "cores". */
-export function desenharBandeira(c: Ctx, x: number, y: number, t: number, opcao: string | null, cor: string) {
-  const cores = BANDEIRAS[opcao ?? ''] ?? (opcao === 'cores' || !opcao ? [cor, '#ffffff', cor]
+export function coresDaBandeira(opcao: string | null, cor: string): string[] {
+  return BANDEIRAS[opcao ?? ''] ?? (opcao === 'cores' || !opcao ? [cor, '#ffffff', cor]
     : [`hsl(${Math.floor(hash(opcao.charCodeAt(0), opcao.charCodeAt(1) || 0) * 360)},70%,50%)`, '#ffffff', cor]);
+}
+export function desenharBandeira(c: Ctx, x: number, y: number, t: number, opcao: string | null, cor: string) {
+  const cores = coresDaBandeira(opcao, cor);
   const px = Math.round(x), py = Math.round(y);
   c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(px - 2, py - 1, 5, 2);
   c.fillStyle = CONT; c.fillRect(px - 1, py - 18, 3, 18);

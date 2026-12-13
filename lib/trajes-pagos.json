@@ -1,0 +1,79 @@
+{
+  "_leia": "Trajes PAGOS (loja em dinheiro, Cakto), com referência a jogos: piscadela nas cores e num detalhe, nunca cópia do personagem. Cada slug vira um produto na loja (produtos.slug = 'traje-<slug>') e, ao ser comprado, o colono passa a usar esse traje no mapa do site e dos episódios (lib/predios.ts → vestirAstronauta). Preço em R$ a definir pelo dono.",
+  "trajes": [
+    {
+      "slug": "traje-minerador-de-blocos",
+      "nome": "Minerador de Blocos",
+      "referencia": "Minecraft (cores grama/terra, capacete em blocos)",
+      "traje": {
+        "corpo": "#8b5e38",
+        "detalhe": "#5fb84a",
+        "calca": "#5a3825",
+        "acessorios": [
+          "blocos",
+          "mochila"
+        ],
+        "cor": "#5fb84a"
+      }
+    },
+    {
+      "slug": "traje-tripulante-suspeito",
+      "nome": "Tripulante Suspeito",
+      "referencia": "Among Us (traje vermelho, visor largo azul-claro)",
+      "traje": {
+        "corpo": "#d8323c",
+        "detalhe": "#8fd3ff",
+        "calca": "#a82630",
+        "acessorios": [
+          "visor-largo",
+          "mochila"
+        ],
+        "cor": "#d8323c"
+      }
+    },
+    {
+      "slug": "traje-zona-segura",
+      "nome": "Zona Segura",
+      "referencia": "Free Fire (camuflado laranja, chamas)",
+      "traje": {
+        "corpo": "#c98a3a",
+        "detalhe": "#ff7a2f",
+        "calca": "#5a4a2a",
+        "acessorios": [
+          "chamas",
+          "capacete"
+        ],
+        "cor": "#ff7a2f"
+      }
+    },
+    {
+      "slug": "traje-construtor-da-tempestade",
+      "nome": "Construtor da Tempestade",
+      "referencia": "Fortnite (roxo da tempestade, picareta nas costas)",
+      "traje": {
+        "corpo": "#4a3a8f",
+        "detalhe": "#c792ff",
+        "calca": "#2a2050",
+        "acessorios": [
+          "tempestade"
+        ],
+        "cor": "#9b59b6"
+      }
+    },
+    {
+      "slug": "traje-treinador-de-marte",
+      "nome": "Treinador de Marte",
+      "referencia": "Pokémon (capacete metade vermelho/branco)",
+      "traje": {
+        "corpo": "#f2f3f8",
+        "detalhe": "#e04f5f",
+        "calca": "#3f5fae",
+        "acessorios": [
+          "meia-bola",
+          "mochila"
+        ],
+        "cor": "#e04f5f"
+      }
+    }
+  ]
+}
