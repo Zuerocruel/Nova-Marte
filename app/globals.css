@@ -297,7 +297,7 @@ details { margin-top: 8px; }
 .outdoor-previa { position: relative; margin: 6px 0; }
 .outdoor-previa img { width: 100%; display: block; image-rendering: pixelated; }
 .outdoor-tela {
-  position: absolute; left: 18.3%; top: 20.6%; width: 63.3%; height: 30.6%;
+  position: absolute; left: 15.4%; top: 16.9%; width: 69.3%; height: 34.6%;   /* = OUTDOOR_TELA de fabrica/loja_nova.js */
   display: flex; align-items: center; justify-content: center; text-align: center; padding: 3%;
 }
 .outdoor-tela span {
@@ -367,7 +367,7 @@ details { margin-top: 8px; }
 .online-agora .ponto { display: inline-block; width: 9px; height: 9px; background: var(--ok); margin-right: 6px; box-shadow: 0 0 6px var(--ok); }
 
 /* ---------- animação de entrada ---------- */
-.entrada { position: fixed; inset: 0; z-index: 200; background: #140f26; transition: opacity .45s; }
+.entrada { position: fixed; inset: 0; z-index: 200; background: #0f1118; transition: opacity .45s; }
 .entrada.saindo { opacity: 0; pointer-events: none; }
 .entrada canvas { width: 100%; height: 100%; display: block; }
 .entrada-pular { position: absolute; right: 16px; bottom: 16px; font-family: var(--pixel); font-size: 14px; color: var(--texto-2);
@@ -693,3 +693,5 @@ input:focus, select:focus { outline: 2px solid var(--marte); outline-offset: 1px
 }
 @keyframes capa-passeio { from { transform: scale(1.04) translate(-1%, 0); } to { transform: scale(1.1) translate(1.5%, -1%); } }
 @media (prefers-reduced-motion: reduce) { .capa-foto { animation: none; } }
+.previa-loja { image-rendering: auto; border: 1px solid var(--linha); border-radius: var(--raio); box-shadow: var(--sombra-p); }
+.produto img, .modal-produto img, .modal-img, .outdoor-previa img { image-rendering: auto; }
