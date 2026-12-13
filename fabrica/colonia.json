@@ -1406,7 +1406,35 @@
             }
           ],
           "fecha": "Fundação: {pct} por cento!"
-        }
+        },
+        "etapas": [
+          {
+            "de": 0.15,
+            "ate": 0.4,
+            "tomada": "labVidro",
+            "fala": "Arcos de aço sobem e se cruzam no alto. Os robôs encaixam o vidro escuro, que segura a radiação.",
+            "tomadas": [
+              {"tipo": "labArcos", "fala_ate": "Os robôs"},
+              {"tipo": "labVidro"}
+            ]
+          },
+          {
+            "de": 0.4,
+            "ate": 0.65,
+            "tomada": "labLuvas",
+            "fala": "Dentro, bancadas de basalto polido e uma caixa de luvas: a amostra entra sem ninguém encostar nela.",
+            "tomadas": [
+              {"tipo": "labBancada", "fala_ate": "uma caixa"},
+              {"tipo": "labLuvas"}
+            ]
+          },
+          {
+            "de": 0.65,
+            "ate": 0.85,
+            "tomada": "labTelescopio",
+            "fala": "No topo, a cúpula abre uma fresta, e o telescópio gira para as dunas."
+          }
+        ]
       }
     }
   ]

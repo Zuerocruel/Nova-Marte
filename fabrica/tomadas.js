@@ -187,7 +187,12 @@ function ik(o, alvo, L1, L2, dobra) {   // cotovelo/joelho para a mão/pé chega
  * maoF / maoT (alvo absoluto da mão da frente / de trás ou null), cabeca (inclinação em px), susto, alegre, fala }
  * Devolve as mãos e a cabeça (para pôr ferramenta e etiqueta).
  */
-function ator(pal, P, t, E = 3) {
+// traje espacial em todo mundo a partir do ep. da reforma (marco dos 50, dono 11/12): ninguém anda de roupinha em Marte
+const COM_TRAJE = () => typeof PREDIOS !== 'undefined' && EP.numero >= PREDIOS.GRAFICO_25D_DESDE;
+function ator(pal0, P, t, E = 3) {
+  const traje = COM_TRAJE();
+  // no traje: o corpo é branco igual para todos; a cor da pessoa vai no peito, nos ombros, no anel do capacete e nos joelhos
+  const pal = traje ? { ...pal0, roupa: '#eef0f7', calca: '#e4e7f2', acento: pal0.roupa, acento2: pal0.calca } : pal0;
   const d = P.dir || 1, ag = P.agacha || 0;
   const quadril = { x: P.x, y: P.chao - (8 - ag * 3.6) * E - (P.pulo || 0) };
   const resp = Math.round(Math.sin(t * 2.2 + P.x) * 0.6);
@@ -227,16 +232,27 @@ function ator(pal, P, t, E = 3) {
   tx.beginPath(); tx.moveTo(ombro.x - 2.8 * E, ombro.y); tx.lineTo(ombro.x + 2.8 * E, ombro.y); tx.lineTo(quadril.x + 2.6 * E, quadril.y); tx.lineTo(quadril.x - 2.6 * E, quadril.y); tx.fill();
   R(quadril.x - 2.6 * E, quadril.y - 1 * E, 5.2 * E, 1 * E, '#2a2140');                                      // cinto
   R(quadril.x + d * 0.4 * E, quadril.y - 1 * E, 1 * E, 1 * E, '#ffc83d');                                    // fivela
-  R(ombro.x + d * 0.8 * E - 0.6 * E, ombro.y + 1.4 * E, 1.4 * E, 1 * E, '#eef0f8');                           // emblema
+  if (traje) {   // painel do peito na cor da pessoa, com as luzinhas do traje, e faixa no ombro
+    R(ombro.x + d * 0.2 * E - 1.4 * E, ombro.y + 1.2 * E, 2.8 * E, 2 * E, pal.acento);
+    R(ombro.x + d * 0.2 * E - 1 * E, ombro.y + 1.6 * E, 0.6 * E, 0.6 * E, '#4ed37a');
+    R(ombro.x + d * 0.2 * E + 0.2 * E, ombro.y + 1.6 * E, 0.6 * E, 0.6 * E, Math.floor(t * 2 + P.x) % 2 ? '#ff5a5a' : '#7a2030');
+    tx.globalAlpha = 0.35; R(ombro.x + d * 1.6 * E, ombro.y, 1.2 * E, 6 * E, '#9aa0c0'); tx.globalAlpha = 1;   // lado na sombra
+  } else R(ombro.x + d * 0.8 * E - 0.6 * E, ombro.y + 1.4 * E, 1.4 * E, 1 * E, '#eef0f8');                    // emblema
   void tx0;
   // perna da frente
   const pF = pernas[1];
   seg(quadril, pF.j.meio, 2.1 * E, pal.calca); seg(pF.j.meio, pF.j.fim, 2 * E, pal.calca);
-  R(pF.j.fim.x - d * 0.6 * E - 1.1 * E, pF.j.fim.y - 1.2 * E, 2.7 * E, 1.3 * E, '#3a2f63');
+  R(pF.j.fim.x - d * 0.6 * E - 1.1 * E, pF.j.fim.y - 1.2 * E, 2.7 * E, 1.3 * E, traje ? '#3b3f55' : '#3a2f63');
+  if (traje) R(pF.j.meio.x - 1 * E, pF.j.meio.y - 0.8 * E, 2 * E, 1.6 * E, pal.acento2);                        // joelheira
   // cabeça
   const cab = { x: ombro.x + d * 0.4 * E + (P.cabeca || 0) * d * 0.3, y: ombro.y - 6.6 * E + (P.cabeca || 0) * 0.4 };
+  const cc = { x: cab.x, y: cab.y + 3 * E }, rc = 5 * E;   // centro e raio do capacete
+  if (traje) {   // casco do capacete atrás da cabeça
+    tx.fillStyle = '#d9dceb'; tx.beginPath(); tx.arc(cc.x, cc.y, rc, 0, Math.PI * 2); tx.fill();
+    tx.fillStyle = '#1d2c5c'; tx.beginPath(); tx.arc(cc.x + d * 0.6 * E, cc.y + 0.2 * E, rc - 1 * E, 0, Math.PI * 2); tx.fill();
+  }
   R(cab.x - 3.2 * E, cab.y, 6.4 * E, 6 * E, pal.pele);
-  if (pal.chapeu) { R(cab.x - 3.4 * E, cab.y - 0.8 * E, 6.8 * E, 2 * E, pal.cabelo); R(cab.x - 3.6 * E + d * 1.6 * E, cab.y + 0.8 * E, 5.2 * E, 0.8 * E, pal.cabelo); }
+  if (pal.chapeu && !traje) { R(cab.x - 3.4 * E, cab.y - 0.8 * E, 6.8 * E, 2 * E, pal.cabelo); R(cab.x - 3.6 * E + d * 1.6 * E, cab.y + 0.8 * E, 5.2 * E, 0.8 * E, pal.cabelo); }
   else { R(cab.x - 3.2 * E, cab.y - 0.6 * E, 6.4 * E, 1.8 * E, pal.cabelo); R(cab.x - d * 3.2 * E - (d > 0 ? 0 : -1.2 * E), cab.y, 1.2 * E, 3.6 * E, pal.cabelo); }
   const pisca = (t + P.x * 0.13) % 3.1 < 0.12;
   const olhoX = cab.x + d * 1.4 * E - 0.5 * E, olhoY = cab.y + 2.4 * E;
@@ -246,9 +262,18 @@ function ator(pal, P, t, E = 3) {
     if (P.alegre) R(cab.x + d * 1 * E - 0.8 * E, cab.y + 4.4 * E, 2 * E, 0.6 * E, '#1b1530');
   }
   R(cab.x - d * 0.6 * E - 0.5 * E, cab.y + 2.6 * E, 1 * E, 1.4 * E, escurece(pal.pele, 0.85));               // orelha
+  if (traje) {   // vidro do capacete por cima do rosto: reflexo, aro branco iluminado do lado do sol e anel na cor da pessoa
+    tx.globalAlpha = 0.18; tx.fillStyle = '#9fd8ff'; tx.beginPath(); tx.arc(cc.x, cc.y, rc - 0.6 * E, 0, Math.PI * 2); tx.fill(); tx.globalAlpha = 1;
+    tx.lineWidth = 1.1 * E;
+    tx.strokeStyle = '#eef0f7'; tx.beginPath(); tx.arc(cc.x, cc.y, rc - 0.5 * E, Math.PI * 0.55, Math.PI * 1.75); tx.stroke();
+    tx.strokeStyle = '#a9adc2'; tx.beginPath(); tx.arc(cc.x, cc.y, rc - 0.5 * E, Math.PI * 1.75, Math.PI * 2.55); tx.stroke();
+    tx.globalAlpha = 0.85; tx.strokeStyle = '#ffffff'; tx.lineWidth = 0.7 * E;
+    tx.beginPath(); tx.arc(cc.x, cc.y, rc - 2 * E, Math.PI * 1.1, Math.PI * 1.4); tx.stroke(); tx.globalAlpha = 1;
+    R(cc.x - 3.4 * E, cc.y + rc - 1.4 * E, 6.8 * E, 1.4 * E, pal.acento);                                    // anel do pescoço
+  }
   // braço da frente por cima de tudo
   seg({ x: ombro.x + d * 0.6 * E, y: ombro.y }, bF.meio, 1.9 * E, pal.roupa); seg(bF.meio, bF.fim, 1.7 * E, pal.roupa);
-  R(bF.fim.x - 1 * E, bF.fim.y - 1 * E, 2 * E, 2 * E, '#c9ced9');                                            // luva
+  R(bF.fim.x - 1 * E, bF.fim.y - 1 * E, 2 * E, 2 * E, traje ? escurece(pal.acento, 0.8) : '#c9ced9');        // luva
   return { maoF: bF.fim, cotF: bF.meio, maoT: bT.fim, cab: { x: cab.x, y: cab.y } };
 }
 
@@ -1946,8 +1971,13 @@ function tomadaCmdTerra(t, k) {
 }
 // % da fundação: corre por toda a janela da fundação (rolo + impressora), de 0 a 15
 function pctFund(t) { return FUND ? Math.round(lerp(0, ((FUND.c.progresso || [0, 0.15])[1]) * 100, clamp((t - FUND.ini) / (FUND.fim - FUND.ini)))) : 0; }
+let CENA_TOMADA = null;   // a cena da tomada que está sendo desenhada (desenharTomada)
 function placaFund(rot, t, cor = COR.ouro) {
-  const obra = ((FUND && FUND.c.obra_nome) || 'PRÓXIMA OBRA').toUpperCase(), pct = pctFund(t);
+  // ep. 18: a fundação pode vir DENTRO da missão (obra começando do zero, sem cena "fundacao"): o nome e o %
+  // saem da própria cena da missão
+  const dentro = !FUND && CENA_TOMADA && CENA_TOMADA.tipo === 'missao';
+  const nomeObra = dentro ? ((EP.mundo.obras.find((o) => o.slug === EP.missao_obra) || {}).nome || 'OBRA') : null;
+  const obra = (nomeObra || (FUND && FUND.c.obra_nome) || 'PRÓXIMA OBRA').toUpperCase(), pct = dentro ? pctDaEtapa(CENA_TOMADA, t) : pctFund(t);
   return () => { texto(obra, W / 2, 230, 38, COR.agua, { maxW: W - 120 }); texto(rot, W / 2, 296, 30, cor, { maxW: W - 120 }); texto(pct + '%', W / 2, 400, 90, COR.ouro); };
 }
 function tomadaOxiRolo(t, k) {
@@ -5206,6 +5236,365 @@ function tomadaLabMolas(t, k) {
   if (postas < n || k < 0.35) aranhaT(30 + Math.min(postas, n - 1) * 42, chao - 70, t, true, null);
   return placaFund(treme ? 'O CHÃO TREME... A LAJE, NÃO!' : k > 0.3 ? 'A LAJE DESCE NAS MOLAS' : 'MOLA POR MOLA', t, treme ? COR.ok : COR.ouro);
 }
+// ---------------------------------------------------------------- ep. 18: etapas do Laboratório de Pesquisa (exclusivas)
+// Nada de sacos, balão, favo, tijolo ou chaminé: arcos de aço que se cruzam no alto, vidro escuro contra a radiação,
+// bancadas de basalto polido, a caixa de luvas e o telescópio que gira para as dunas.
+function labColina(t, chao) {   // o morro alto do Laboratório, com as dunas lá embaixo à direita (onde a fauna aparece)
+  ceuT(0.05); dunasLonge(t, 0.62, ['#c98a5c', '#a8603c']);
+  tx.fillStyle = '#9a4a30'; tx.beginPath(); tx.moveTo(-10, TH);
+  tx.lineTo(-10, chao); tx.lineTo(TW * 0.78, chao); tx.quadraticCurveTo(TW * 0.92, chao + 30, TW + 10, chao + 80); tx.lineTo(TW + 10, TH); tx.fill();
+  R(-10, chao, TW * 0.8, 3, '#b8603c');
+  for (let i = 0; i < 18; i++) R(hashT(i, 440) * TW * 0.8, chao + 8 + hashT(i, 441) * (TH - chao - 8), 3, 2, '#7e3a24');
+}
+function labLaje(cx, chao, larg) {   // a laje da fundação nas molas (já pronta)
+  for (let i = 0; i < 6; i++) { const x = cx - larg / 2 + 10 + i * (larg - 20) / 5; for (let j = 0; j < 3; j++) seg({ x: x + (j % 2 ? 4 : -4), y: chao - j * 3 }, { x: x + (j % 2 ? -4 : 4), y: chao - (j + 1) * 3 }, 2, '#c9ced9'); }
+  R(cx - larg / 2, chao - 15, larg, 7, '#b9bfcc'); R(cx - larg / 2, chao - 15, larg, 2, '#e4e6f0');
+  return chao - 15;
+}
+// as costelas do domo vistas de lado: cada costela é um par de meridianos (x = R·cos q·cos λ), da base até o topo;
+// f[i] = quanto da costela i já subiu (0..1)
+function labCostelas(cx, base, Rr, n, f, cor, w = 3) {
+  for (let i = 0; i < n; i++) {
+    const rx = Math.cos((i / n) * Math.PI / 2) * Rr, fi = clamp(f[i] ?? 1);
+    for (let a = 0; a <= 30 * fi; a++) {   // sobe dos dois lados ao mesmo tempo e se encontra no topo
+      const q = (a / 60) * Math.PI;
+      for (const lado of [-1, 1]) R(cx + lado * Math.cos(q) * rx - w / 2, base - Math.sin(q) * Rr * 0.95 - w / 2, w, w, cor);
+    }
+  }
+}
+function tomadaLabArcos(t, k, cena) {
+  // no alto do morro, em cima da laje de molas: o robô-guindaste ergue cada costela de aço; as duas metades sobem dos
+  // lados e se encontram no topo, onde a soldadora (de pé no andaime) faz a solda: faísca e o nó brilha
+  TREMOR = 0;
+  const chao = TH * 0.74; labColina(t, chao);
+  const cx = TW * 0.42, laje = labLaje(cx, chao, 170), Rr = 78, N = 5;
+  const feito = clamp(k / 0.85) * N, at = Math.min(N - 1, Math.floor(feito));
+  const f = Array.from({ length: N }, (_, i) => clamp(feito - i));
+  labCostelas(cx, laje, Rr, N, f, '#9aa0b5', 3);
+  labCostelas(cx, laje, Rr, N, f.map((v) => (v >= 1 ? 1 : 0)), '#e4e6f0', 1);
+  R(cx - Rr - 4, laje - 3, 2 * Rr + 8, 3, '#6b6f86');   // o anel da base
+  const topo = laje - Rr * 0.95;
+  for (let y = laje; y > topo + 18; y -= 14) { R(cx + 30, y - 14, 2, 14, '#c99a1f'); R(cx + 52, y - 14, 2, 14, '#c99a1f'); seg({ x: cx + 31, y }, { x: cx + 53, y: y - 14 }, 1, '#a07a18'); }
+  R(cx + 24, topo + 16, 34, 3, '#c99a1f');
+  const sd = colonoQualquer(320), solda = f[at] > 0.85 && f[at] < 1;
+  ator(sd.pal, { x: cx + 40, chao: topo + 16, dir: -1, maoF: { x: cx + 4, y: topo + 4 } }, t, 2.2);
+  R(cx + 34, topo - 32, 12, 6, '#4a4466');   // a máscara de solda
+  if (solda || Math.floor(t * 5) % 4 === 0) for (let i = 0; i < 7; i++) { const a = hashT(i + Math.floor(t * 20), 442) * Math.PI * 2; R(cx + Math.cos(a) * (3 + i), topo + Math.sin(a) * (3 + i), 2, 2, i % 2 ? '#fff4a0' : '#ffc83d'); }
+  // o guindaste-robô à esquerda com a próxima costela pendurada no cabo
+  const gx = 22; roboGrandeT(gx, chao, t, 1, { dir: 1, olho: '#8fe6ff' });
+  R(gx - 2, chao - 110, 4, 84, '#ffc83d'); seg({ x: gx, y: chao - 110 }, { x: gx + 56, y: chao - 124 }, 3, '#ffc83d');
+  const balanca = Math.sin(t * 2) * 3;
+  seg({ x: gx + 56, y: chao - 124 }, { x: gx + 56 + balanca, y: chao - 70 }, 1, '#2a2140');
+  if (k < 0.85) { tx.strokeStyle = '#9aa0b5'; tx.lineWidth = 3; tx.beginPath(); tx.arc(gx + 56 + balanca, chao - 50, 20, Math.PI * 1.1, Math.PI * 1.9); tx.stroke(); }
+  return placaEtapa(k > 0.85 ? 'OS ARCOS SE CRUZAM!' : 'ARCO POR ARCO', cena, t, 230);
+}
+function tomadaLabVidro(t, k, cena) {
+  // o domo de costelas pronto; a aranha sobe pela casca com uma placa de vidro escuro nas costas e encaixa uma por
+  // uma, de baixo para cima. Do alto caem os raios da radiação: onde já tem vidro, o raio bate e apaga; onde ainda é
+  // buraco, passa direto até a laje
+  TREMOR = 0;
+  const chao = TH * 0.74; labColina(t, chao);
+  const cx = TW * 0.46, laje = labLaje(cx, chao, 170), Rr = 78;
+  const LIN = 4, COL = 6, total = LIN * COL, postas = Math.floor(clamp(k / 0.85) * total);
+  const celula = (l, c) => {   // um gomo da casca entre dois meridianos e dois paralelos
+    const q0 = (l / LIN) * Math.PI / 2, q1 = ((l + 1) / LIN) * Math.PI / 2, a0 = (c / COL) * Math.PI, a1 = ((c + 1) / COL) * Math.PI;
+    return [[q0, a0], [q0, a1], [q1, a1], [q1, a0]].map(([q, a]) => ({ x: cx - Math.cos(a) * Math.cos(q) * Rr, y: laje - Math.sin(q) * Rr * 0.95 }));
+  };
+  for (let i = 0; i < postas; i++) {
+    const l = Math.floor(i / COL), c = i % COL, p = celula(l, c);
+    tx.fillStyle = (l + c) % 2 ? '#1c3a4a' : '#24485a'; tx.beginPath(); p.forEach((v, j) => (j ? tx.lineTo(v.x, v.y) : tx.moveTo(v.x, v.y))); tx.fill();
+    R(Math.min(p[0].x, p[1].x) + 3, p[0].y - 4, 3, 1, '#8fe6ff');   // reflexo
+  }
+  labCostelas(cx, laje, Rr, 6, [], '#9aa0b5', 2);
+  R(cx - Rr - 4, laje - 3, 2 * Rr + 8, 3, '#6b6f86');
+  if (postas < total) {   // a aranha subindo com a placa até o próximo gomo
+    const l = Math.floor(postas / COL), c = postas % COL, p = celula(l, c), alvo = { x: (p[0].x + p[2].x) / 2, y: (p[0].y + p[2].y) / 2 };
+    const fase = (clamp(k / 0.85) * total) % 1, ir = suave(clamp(fase / 0.7));
+    const ax = lerp(cx - Rr - 20, alvo.x, ir), ay = lerp(laje - 10, alvo.y - 10, ir);
+    aranhaT(ax, ay, t, fase < 0.7, null);
+    R(ax - 10, ay - 22, 20, 12, '#24485a'); R(ax - 9, ay - 21, 6, 1, '#8fe6ff');
+  }
+  // os raios da radiação: ziguezague que desce; se o gomo de baixo já tem vidro, para na casca
+  for (let r = 0; r < 6; r++) {
+    const q = (t * 0.7 + r / 6) % 1, x = cx - Rr * 0.8 + hashT(r, 443) * Rr * 1.6;
+    const ang = Math.acos(clamp((cx - x) / Rr, -1, 1)), c = Math.min(COL - 1, Math.floor(ang / Math.PI * COL));
+    const l = Math.min(LIN - 1, Math.floor(hashT(r + Math.floor(t * 0.7 + r / 6), 444) * LIN));
+    const casca = laje - Math.sin(((l + 0.5) / LIN) * Math.PI / 2) * Rr * 0.95, para = l * COL + c < postas;
+    const y1 = 10 + q * ((para ? casca : laje - 18) - 10), cor = para ? '#ffc83d' : '#ff6b3d';
+    for (let y = 10; y < y1; y += 6) R(x + ((y / 6) % 2 ? 2 : -2), y, 2, 5, cor);
+    if (para && q > 0.9) { tx.globalAlpha = 0.8; R(x - 5, casca - 3, 10, 3, '#8fe6ff'); tx.globalAlpha = 1; }
+  }
+  return k > 0.85 ? () => { texto('A RADIAÇÃO PARA NO VIDRO', W / 2, 230, 38, COR.ok, { maxW: W - 100 }); texto(pctDaEtapa(cena, t) + '%', W / 2, 350, 110, COR.ouro); }
+    : placaEtapa('VIDRO ESCURO', cena, t, 230);
+}
+function labInterior(t) {   // dentro do domo: a parede curva de vidro escuro com as costelas, o chão de laje
+  R(0, 0, TW, TH, '#10202a');
+  for (let i = 0; i < 7; i++) { const x = i * 45 + 2; R(x, 0, 40, TH * 0.66, '#16303e'); R(x + 40, 0, 5, TH * 0.66, '#5a6a7a'); R(x + 4, 20 + i * 7, 2, 60, '#2e5a70'); }
+  R(0, 0, TW, 8, '#5a6a7a');
+  const chao = TH * 0.66; R(0, chao, TW, TH - chao, '#8a909e'); R(0, chao, TW, 3, '#b9bfcc');
+  for (let x = 0; x < TW; x += 30) R(x, chao + 3, 1, TH - chao, '#7a8090');
+  return chao;
+}
+function tomadaLabBancada(t, k, cena) {
+  // dentro: dois robôs trazem a placa de basalto (preta, áspera) e assentam nos pés; a politriz gira em cima e a
+  // pedra fica lisa e espelhada da esquerda para a direita; na ponta, a pia com a água reciclada pingando
+  TREMOR = 0;
+  const chao = labInterior(t);
+  const bx = 24, bw = TW - 48, by = chao - 54;
+  for (const x of [bx + 10, bx + bw / 2 - 4, bx + bw - 18]) R(x, by + 10, 8, chao - by - 10, '#4a4466');
+  const assenta = suave(clamp(k / 0.25)), y = lerp(by - 70, by, assenta), polido = clamp((k - 0.3) / 0.55) * bw;
+  R(bx, y, bw, 12, '#2a2630');
+  for (let i = 0; i < 30; i++) { const px = bx + hashT(i, 445) * bw; if (px > bx + polido) R(px, y + 2 + hashT(i, 446) * 8, 3, 2, '#4a4450'); }   // áspera
+  R(bx, y, polido, 12, '#15131c'); R(bx, y, polido, 2, '#6b6f86');
+  for (let i = 0; i < 4; i++) if (bx + 20 + i * 50 < bx + polido) R(bx + 20 + i * 50, y + 3, 10, 1, '#c9ced9');   // o brilho espelhado
+  if (assenta < 1) { roboGrandeT(bx + 30, chao, t, 0.9, { dir: 1, olho: '#8fe6ff' }); roboGrandeT(bx + bw - 30, chao, t, 0.9, { dir: -1, olho: '#8fe6ff' }); }
+  else {   // a politriz: o colono empurra o disco que gira
+    const px = bx + Math.min(bw - 20, polido + 6), gira = t * 30;
+    R(px - 10, y - 6, 20, 6, '#ffc83d'); R(px - 2, y - 24, 4, 18, '#6b6f86');
+    for (let i = 0; i < 4; i++) R(px - 9 + ((gira + i * 5) % 18), y - 2, 2, 2, '#ffffff');
+    tx.globalAlpha = 0.5; for (let i = 0; i < 5; i++) R(px + 10 + i * 3, y - 4 - hashT(i + Math.floor(t * 12), 447) * 8, 2, 2, '#c9ced9'); tx.globalAlpha = 1;
+    const c = colonoQualquer(330); ator(c.pal, { x: Math.min(TW - 16, px + 34), chao, dir: -1, maoF: { x: px + 2, y: y - 22 }, maoT: { x: px + 4, y: y - 18 } }, t, 2.4);
+  }
+  if (k > 0.2) {   // a pia na ponta
+    R(bx + bw - 40, y - 2, 30, 8, '#9aa0b5'); R(bx + bw - 26, y - 22, 3, 20, '#c9ced9'); R(bx + bw - 30, y - 22, 10, 3, '#c9ced9');
+    if (Math.floor(t * 3) % 2) R(bx + bw - 28, y - 16 + ((t * 40) % 12), 2, 3, COR.agua);
+  }
+  return k > 0.85 ? () => { texto('BASALTO POLIDO', W / 2, 230, 44, '#ffffff', { maxW: W - 100 }); texto(pctDaEtapa(cena, t) + '%', W / 2, 350, 110, COR.ouro); }
+    : placaEtapa('AS BANCADAS', cena, t, 230);
+}
+function tomadaLabLuvas(t, k, cena) {
+  // de perto: a caixa de luvas (vidro, duas portinholas com as luvas pretas para dentro); pela câmara do lado a
+  // bandeja com o frasco de solo entra, a porta de fora fecha e a de dentro abre; as mãos nas luvas pegam o frasco e
+  // levam até a lente; ninguém encostou: a luz verde acende
+  TREMOR = 0;
+  const chao = labInterior(t);
+  const x0 = 30, cw = TW - 96, ch = 120;
+  R(x0 - 4, chao - 40, cw + 8, 40, '#2a2630'); R(x0 - 4, chao - 40, cw + 8, 3, '#6b6f86');
+  const yb = chao - 40 - ch;
+  tx.globalAlpha = 0.35; R(x0, yb, cw, ch, '#8fe6ff'); tx.globalAlpha = 1;
+  R(x0, yb, cw, 3, '#c9ced9'); R(x0, yb, 3, ch, '#c9ced9'); R(x0 + cw - 3, yb, 3, ch, '#c9ced9');
+  const ax = x0 + cw, entra = clamp(k / 0.3), dentro = clamp((k - 0.35) / 0.3), leva = clamp((k - 0.68) / 0.2);
+  R(ax, yb + 50, 34, 40, '#4a4466'); R(ax + 2, yb + 52, 30, 36, '#2a2140');   // a câmara de entrada
+  R(ax + 32, yb + 50, 3, entra < 1 ? 6 : 40, '#9aa0b5'); R(ax - 2, yb + 50, 3, entra >= 1 && dentro > 0 ? 6 : 40, '#9aa0b5');
+  let fx = lerp(ax + 50, ax + 16, suave(entra)), fy = yb + 84;
+  if (dentro > 0) { fx = lerp(ax + 16, x0 + cw * 0.55, suave(dentro)); fy = lerp(yb + 84, yb + ch - 30, suave(dentro)); }
+  if (leva > 0) { fx = lerp(x0 + cw * 0.55, x0 + cw * 0.3, suave(leva)); fy = lerp(yb + ch - 30, yb + 52, suave(leva)); }
+  R(fx - 4, fy - 12, 8, 14, '#c9ced9'); R(fx - 3, fy - 6, 6, 7, '#b8603c'); R(fx - 4, fy - 14, 8, 3, '#4a4466');   // o frasco de solo
+  if (dentro <= 0) R(fx - 10, fy + 2, 20, 3, '#6b6f86');   // a bandeja
+  R(x0 + cw * 0.3 - 12, yb + 14, 24, 4, '#6b6f86'); tx.strokeStyle = '#c9ced9'; tx.lineWidth = 2; tx.beginPath(); tx.arc(x0 + cw * 0.3, yb + 34, 12, 0, Math.PI * 2); tx.stroke();   // a lente
+  [x0 + cw * 0.3, x0 + cw * 0.62].forEach((px, i) => {   // as portinholas com as luvas
+    R(px - 10, yb + ch - 4, 20, 6, '#2a2140');
+    const alvo = dentro > 0 ? { x: fx + (i ? 6 : -6), y: fy - 4 } : { x: px, y: yb + ch - 26 + Math.sin(t * 2 + i) * 2 };
+    seg({ x: px, y: yb + ch }, alvo, 6, '#1b1530'); R(alvo.x - 4, alvo.y - 4, 8, 8, '#2a2140');
+  });
+  const c = colonoQualquer(331);
+  ator(c.pal, { x: x0 + cw * 0.46, chao: TH * 0.99, dir: 1, cabeca: -2 }, t, 3.2);
+  const ok = k > 0.88;
+  R(x0 + 8, yb + 8, 10, 10, ok ? COR.ok : (Math.floor(t * 4) % 2 ? '#ffc83d' : '#7a5a18'));
+  return () => { texto(ok ? 'NINGUÉM ENCOSTOU!' : 'CAIXA DE LUVAS', W / 2, 200, 44, ok ? COR.ok : '#ffffff', { maxW: W - 100 }); texto(pctDaEtapa(cena, t) + '%', W / 2, 300, 90, COR.ouro); };
+}
+function tomadaLabTelescopio(t, k, cena) {
+  // fim de tarde no morro: o domo de vidro escuro pronto; no topo a fresta se abre (duas metades deslizam), o tubo
+  // do telescópio sobe e gira devagar para a direita, para as dunas; no canto, o círculo da lente mostra as dunas de
+  // perto e, no fim, uma trilha de pegadas pequenas na areia: tem alguém morando lá
+  TREMOR = 0;
+  const chao = TH * 0.74; labColina(t, chao);
+  tx.globalAlpha = 0.25; R(0, 0, TW, TH, '#3a1a3a'); tx.globalAlpha = 1;
+  const cx = TW * 0.4, laje = labLaje(cx, chao, 170), Rr = 78;
+  tx.fillStyle = '#1c3a4a'; tx.beginPath(); tx.ellipse(cx, laje, Rr, Rr * 0.95, 0, Math.PI, 0); tx.fill();
+  labCostelas(cx, laje, Rr, 6, [], '#5a6a7a', 2);
+  const abre = suave(clamp(k / 0.3)), topo = laje - Rr * 0.95;
+  R(cx - 8 - abre * 10, topo - 2, 8, 10, '#5a6a7a'); R(cx + abre * 10, topo - 2, 8, 10, '#5a6a7a');
+  if (abre > 0.5) {
+    const sobe = suave(clamp((k - 0.25) / 0.2)), gira = suave(clamp((k - 0.45) / 0.35)), ang = lerp(-Math.PI / 2, -0.35, gira);
+    const bx = cx, by = topo + 6 - sobe * 12, L = 46;
+    seg({ x: bx, y: by }, { x: bx + Math.cos(ang) * L, y: by + Math.sin(ang) * L }, 8, '#e4e6f0');
+    seg({ x: bx + Math.cos(ang) * (L - 6), y: by + Math.sin(ang) * (L - 6) }, { x: bx + Math.cos(ang) * (L + 2), y: by + Math.sin(ang) * (L + 2) }, 10, '#9aa0b5');
+    R(bx - 6, by - 2, 12, 8, '#6b6f86');
+  }
+  if (k > 0.6) {   // a lente: o círculo de zoom nas dunas
+    const lx = TW * 0.76, ly = TH * 0.3, r = 46, aparece = saida(clamp((k - 0.6) / 0.12));
+    tx.save(); tx.beginPath(); tx.arc(lx, ly, Math.max(1, r * aparece), 0, Math.PI * 2); tx.clip();
+    R(lx - r, ly - r, 2 * r, 2 * r, '#e8a070');
+    tx.fillStyle = '#c4643c'; tx.beginPath(); tx.moveTo(lx - r, ly + r); for (let x = -r; x <= r; x += 4) tx.lineTo(lx + x, ly + 6 - Math.sin(x * 0.08 + 1) * 10); tx.lineTo(lx + r, ly + r); tx.fill();
+    const pg = Math.floor(clamp((k - 0.72) / 0.2) * 8);
+    for (let i = 0; i < pg; i++) R(lx - 30 + i * 8, ly + 18 + (i % 2 ? 3 : -1), 3, 2, '#6a2a18');   // as pegadas
+    tx.restore();
+    tx.strokeStyle = '#1b1530'; tx.lineWidth = 5; tx.beginPath(); tx.arc(lx, ly, Math.max(1, r * aparece), 0, Math.PI * 2); tx.stroke();
+  }
+  const pegadas = k > 0.85;
+  return () => { texto(pegadas ? 'PEGADAS NAS DUNAS!' : 'OLHO NAS DUNAS', W / 2, 200, 44, pegadas ? COR.ouro : '#ffffff', { maxW: W - 100 }); texto(pctDaEtapa(cena, t) + '%', W / 2, 1100, 90, COR.ouro); };
+}
+// ---------------------------------------------------------------- ep. 18: conversor de oxigênio apagou (problema do dia)
+// O conversor (tipo MOXIE: aquece o CO2 de Marte a 800 °C e separa o oxigênio numa pilha de placas de cerâmica, os
+// eletrodos). Nada de cartucho, monitor genérico ou sala de alarme: dormitório de madrugada, a máquina esfriando, a
+// placa queimada, a troca e o ar voltando.
+function convMaquina(x, chao, t, liga, o = {}) {   // a máquina de lado: entrada de ar com hélice, a pilha quente, os canos
+  R(x, chao - 90, 120, 90, '#6b6f86'); R(x, chao - 90, 120, 4, '#9aa0b5'); R(x + 2, chao - 4, 116, 4, '#4a4466');
+  R(x + 6, chao - 76, 30, 30, '#2a2140');
+  const ang = t * 12 * liga;
+  for (let i = 0; i < 3; i++) { const a = ang + i * 2.1; seg({ x: x + 21, y: chao - 61 }, { x: x + 21 + Math.cos(a) * 12, y: chao - 61 + Math.sin(a) * 12 }, 3, '#9aa0b5'); }
+  R(x + 46, chao - 80, 40, 56, '#1b1530');   // a janela da pilha
+  for (let i = 0; i < 7; i++) {
+    if (o.falta === i) continue;
+    const b = liga * (0.6 + 0.4 * Math.sin(t * 3 + i));
+    const cor = o.queimada === i ? '#2a1a14' : o.nova === i && liga < 0.3 ? '#ffe6a0'
+      : `rgb(${Math.round(110 + 145 * b)},${Math.round(100 - 40 * b + 50 * b * b)},${Math.round(110 - 80 * b)})`;
+    R(x + 49, chao - 76 + i * 7.5, 34, 5, cor);
+  }
+  R(x + 92, chao - 70, 28, 6, '#9aa0b5'); R(x + 92, chao - 40, 28, 6, '#9aa0b5');   // os canos de saída
+  R(x + 100, chao - 86, 10, 8, '#1b1530'); R(x + 102, chao - 84, 6, 4, liga > 0.5 ? COR.ok : (Math.floor(t * 4) % 2 ? COR.alerta : '#5a1a1a'));
+  if (liga > 0.5) for (let i = 0; i < 5; i++) { const q = (t * 0.8 + i / 5) % 1; tx.globalAlpha = (1 - q) * liga; R(x + 122 + q * 40, chao - 68 + Math.sin(t * 3 + i) * 3, 3, 3, '#8fe6ff'); tx.globalAlpha = 1; }
+}
+function tomadaConvQueda(t, k) {
+  // madrugada no dormitório: luz azul da noite, beliches, todo mundo dormindo; na parede o painel do O2 cai
+  // (21 → 18%), a barra fica amarela e depois vermelha, e o bipe acorda um colono, que senta assustado
+  TREMOR = 0;
+  R(0, 0, TW, TH, '#141a30'); R(0, 0, TW, 6, '#2a3050');
+  const chao = TH * 0.74; R(0, chao, TW, TH - chao, '#202640'); R(0, chao, TW, 3, '#2e3658');
+  for (let i = 0; i < 2; i++) {   // beliches
+    const bx = 20 + i * 130;
+    R(bx, chao - 110, 4, 110, '#4a4466'); R(bx + 96, chao - 110, 4, 110, '#4a4466');
+    for (const y of [chao - 30, chao - 92]) { R(bx, y, 100, 8, '#5a6a8a'); R(bx + 2, y - 6, 96, 6, '#c9ced9'); R(bx + 4, y - 10, 16, 6, '#eef0f8'); }
+  }
+  const pct = lerp(21, 18, clamp(k / 0.8)), ruim = pct < 19.5;
+  const px = TW / 2 - 40, py = 40; R(px, py, 80, 44, '#0c0a1c'); R(px, py, 80, 3, '#3a3f5c');
+  R(px + 6, py + 30, 68, 8, '#2a2140'); R(px + 6, py + 30, 68 * (pct - 15) / 6, 8, ruim ? (Math.floor(t * 4) % 2 ? COR.alerta : '#7a2a2a') : pct < 20.5 ? '#ffc83d' : COR.ok);
+  for (const [x, y] of [[170, chao - 92], [60, chao - 92], [180, chao - 30]]) { R(x - 6, y - 14, 12, 9, '#e0ac7e'); R(x - 6, y - 15, 12, 3, '#5a3825'); }   // quem dorme
+  const acorda = k > 0.55, c = colonoQualquer(340);
+  if (acorda) ator(c.pal, { x: 60, chao: chao - 30, dir: 1, agacha: 0.9, cabeca: -3, susto: true }, t, 2);
+  else { R(54, chao - 44, 12, 9, '#e0ac7e'); R(54, chao - 45, 12, 3, '#5a3825'); }
+  if (!acorda) for (let i = 0; i < 3; i++) { const q = (t * 0.5 + i / 3) % 1; tx.globalAlpha = 1 - q; texto('Z', (190 + q * 14) * TE, (chao - 110 - q * 30) * TE, 26, '#8fb8ff'); tx.globalAlpha = 1; }
+  if (ruim && Math.floor(t * 3) % 2) { tx.globalAlpha = 0.12; R(0, 0, TW, TH, '#ff2a2a'); tx.globalAlpha = 1; }
+  return () => { texto('OXIGÊNIO DA BASE', W / 2, 520, 38, '#ffffff', { maxW: W - 100 }); texto(pct.toFixed(1).replace('.', ',') + '%', W / 2, 640, 96, ruim ? COR.alerta : COR.ouro); };
+}
+function tomadaConvApaga(t, k) {
+  // na casa de máquinas, de noite: o conversor funcionando; um estalo (faísca na janela da pilha), a hélice vai
+  // parando, o laranja da pilha esfria até o cinza, sai uma fumacinha e a luz de status fica vermelha
+  TREMOR = k > 0.25 && k < 0.32 ? 1.2 : 0;
+  R(0, 0, TW, TH, '#1a1626'); for (let x = 0; x < TW; x += 54) R(x, 0, 2, TH * 0.72, '#24203a');
+  const chao = TH * 0.72; R(0, chao, TW, TH - chao, '#262a3d');
+  const liga = 1 - suave(clamp((k - 0.28) / 0.5)), mx = TW / 2 - 70;
+  convMaquina(mx, chao, t, liga, { queimada: k > 0.28 ? 3 : -1 });
+  if (k > 0.26 && k < 0.36) for (let i = 0; i < 9; i++) { const a = hashT(i + Math.floor(t * 30), 450) * Math.PI * 2; R(mx + 66 + Math.cos(a) * (4 + i * 2), chao - 50 + Math.sin(a) * (4 + i * 2), 2, 2, '#fff4a0'); }
+  if (k > 0.35) for (let i = 0; i < 5; i++) { const q = (t * 0.4 + i / 5) % 1; tx.globalAlpha = 0.5 * (1 - q); R(mx + 60 + Math.sin(t + i) * 4, chao - 96 - q * 60, 8 + q * 8, 6, '#6b6f86'); tx.globalAlpha = 1; }
+  const desligada = k > 0.7;
+  return () => { texto(desligada ? 'O CONVERSOR APAGOU' : 'A MÁQUINA DO AR', W / 2, 260, 44, desligada ? COR.alerta : '#ffffff', { maxW: W - 100 }); if (desligada) texto('3:47 DA MADRUGADA', W / 2, 340, 30, '#8fb8ff'); };
+}
+function tomadaConvEletrodo(t, k) {
+  // o herói passa a lanterna pela pilha de placas; o círculo da lupa mostra a placa do meio preta, rachada, com
+  // fumacinha: o eletrodo queimado
+  TREMOR = 0;
+  R(0, 0, TW, TH, '#1a1626');
+  const chao = TH * 0.74; R(0, chao, TW, TH - chao, '#262a3d');
+  const mx = 30; convMaquina(mx, chao, t, 0, { queimada: 3 });
+  const h = heroiDaTomada(), hx = mx + 176;
+  const varre = Math.sin(t * 1.8) * 22, luz = { x: mx + 66, y: chao - 50 + (k > 0.5 ? 0 : varre) };
+  const r = ator(h.pal, { x: hx, chao, dir: -1, maoF: { x: hx - 30, y: chao - 70 } }, t, 3);
+  R(r.maoF.x - 10, r.maoF.y - 3, 12, 6, '#ffc83d');
+  tx.globalAlpha = 0.25; tx.fillStyle = '#fff4c8'; tx.beginPath(); tx.moveTo(r.maoF.x - 10, r.maoF.y); tx.lineTo(luz.x - 14, luz.y - 12); tx.lineTo(luz.x - 14, luz.y + 12); tx.fill(); tx.globalAlpha = 1;
+  if (k > 0.45) {   // a lupa na placa queimada
+    const lx = TW * 0.5, ly = TH * 0.28, rr = 58, a = saida(clamp((k - 0.45) / 0.12));
+    tx.save(); tx.beginPath(); tx.arc(lx, ly, Math.max(1, rr * a), 0, Math.PI * 2); tx.clip();
+    R(lx - rr, ly - rr, rr * 2, rr * 2, '#1b1530');
+    R(lx - rr, ly - 40, rr * 2, 16, '#8a8a96'); R(lx - rr, ly + 24, rr * 2, 16, '#8a8a96');
+    R(lx - rr, ly - 8, rr * 2, 16, '#2a1a14'); seg({ x: lx - 20, y: ly - 6 }, { x: lx + 4, y: ly + 6 }, 2, '#000000'); seg({ x: lx + 4, y: ly + 6 }, { x: lx + 18, y: ly - 4 }, 2, '#000000');
+    for (let i = 0; i < 4; i++) { const q = (t * 0.6 + i / 4) % 1; tx.globalAlpha = 0.6 * (1 - q); R(lx - 6 + i * 4, ly - 10 - q * 30, 5, 5, '#6b6f86'); tx.globalAlpha = 1; }
+    tx.restore();
+    tx.strokeStyle = '#c9ced9'; tx.lineWidth = 5; tx.beginPath(); tx.arc(lx, ly, Math.max(1, rr * a), 0, Math.PI * 2); tx.stroke();
+  }
+  return () => { texto(k > 0.45 ? 'ELETRODO QUEIMADO!' : 'PROCURANDO O DEFEITO', W / 2, 1500, 40, k > 0.45 ? COR.alerta : '#ffffff', { maxW: W - 100 }); texto(h.nome.toUpperCase(), W / 2, 1580, 30, COR.agua, { maxW: W - 100 }); };
+}
+function tomadaConvTroca(t, k) {
+  // o herói puxa a placa preta pela alça (sai da pilha), pega a nova na maleta de reserva (a placa clara com a
+  // etiqueta), desliza no lugar e fecha a trava
+  TREMOR = 0;
+  R(0, 0, TW, TH, '#1a1626');
+  const chao = TH * 0.74; R(0, chao, TW, TH - chao, '#262a3d');
+  const mx = 30, sai = clamp(k / 0.3), pega = clamp((k - 0.35) / 0.25), poe = clamp((k - 0.62) / 0.25);
+  const lugar = { x: mx + 66, y: chao - 76 + 3 * 7.5 + 2 };
+  convMaquina(mx, chao, t, 0, poe >= 1 ? { nova: 3 } : { falta: 3 });
+  const mlx = TW - 66; R(mlx, chao - 26, 56, 26, '#3a5a8a'); R(mlx, chao - 26, 56, 4, '#5a7aaa'); R(mlx + 22, chao - 32, 12, 6, '#2a3a5a');   // a maleta
+  if (pega < 0.4) R(mlx + 10, chao - 18, 36, 4, '#ffe6a0');
+  const h = heroiDaTomada(), hx = mx + 176;
+  let mao, placa = null;
+  if (sai < 1) { mao = { x: lerp(lugar.x + 18, lugar.x + 70, suave(sai)), y: lugar.y }; placa = { x: mao.x - 34, y: lugar.y, cor: '#2a1a14' }; }
+  else if (pega < 1) { mao = { x: lerp(mlx + 28, mlx + 20, suave(pega)), y: lerp(chao - 40, chao - 60, suave(pega)) }; if (pega > 0.4) placa = { x: mao.x - 30, y: mao.y, cor: '#ffe6a0' }; }
+  else { mao = { x: lerp(lugar.x + 70, lugar.x + 18, suave(poe)), y: lugar.y }; if (poe < 1) placa = { x: mao.x - 34, y: lugar.y, cor: '#ffe6a0' }; }
+  ator(h.pal, { x: hx, chao, dir: -1, maoF: mao, alegre: poe >= 1 }, t, 3);
+  if (placa) { R(placa.x, placa.y - 2, 34, 5, placa.cor); if (placa.cor === '#ffe6a0') R(placa.x + 2, placa.y - 2, 6, 5, '#3fd0c9'); }
+  if (sai >= 1) R(mx + 128, chao - 4, 34, 4, '#2a1a14');   // a queimada largada no chão
+  if (poe >= 1) R(mx + 44, chao - 80, 4, 58, '#ffc83d');   // a trava fechada
+  return () => { texto(poe >= 1 ? 'TRAVADO!' : pega > 0 ? 'A PEÇA RESERVA' : 'SAI A QUEIMADA', W / 2, 260, 46, poe >= 1 ? COR.ok : '#ffffff', { maxW: W - 100 }); };
+}
+function tomadaConvRespira(t, k) {
+  // a máquina religa: a hélice volta a girar, a pilha esquenta do cinza ao laranja, as bolinhas de oxigênio saem pelo
+  // cano; embaixo, no dormitório, o O2 sobe (18 → 21%) e os colonos respiram fundo e sorriem
+  TREMOR = 0;
+  R(0, 0, TW, TH, '#1a1626');
+  const meio = TH * 0.42; R(0, meio, TW, 6, '#262a3d');
+  convMaquina(TW / 2 - 80, meio, t, suave(clamp(k / 0.4)), { nova: 3 });
+  R(0, meio + 6, TW, TH - meio, '#141a30');
+  const ch2 = TH * 0.94; R(0, ch2, TW, TH - ch2, '#202640');
+  const pct = lerp(18, 21, clamp((k - 0.2) / 0.6)), bom = pct > 20.5;
+  const px = TW / 2 - 40, py = meio + 24; R(px, py, 80, 44, '#0c0a1c');
+  R(px + 6, py + 30, 68, 8, '#2a2140'); R(px + 6, py + 30, 68 * (pct - 15) / 6, 8, bom ? COR.ok : '#ffc83d');
+  for (let i = 0; i < 4; i++) {
+    const c = colonoQualquer(350 + i), x = 34 + i * 62, inspira = Math.sin(t * 1.6 + i) * 0.5 + 0.5;
+    ator(c.pal, { x, chao: ch2, dir: i % 2 ? -1 : 1, alegre: bom, cabeca: bom ? -3 * inspira : 0 }, t, 2.4);
+  }
+  return () => { texto(bom ? 'TODO MUNDO RESPIRA!' : 'OXIGÊNIO SUBINDO', W / 2, 220, 44, bom ? COR.ok : COR.agua, { maxW: W - 100 }); texto(pct.toFixed(1).replace('.', ',') + '%', W / 2, (meio + 100) * TE, 70, bom ? COR.ok : COR.ouro); };
+}
+// ---------------------------------------------------------------- ep. 18: marco dos 50 colonos (festa)
+function tomadaMarco(t, k, cena) {
+  // fim de tarde virando noite: a silhueta da colônia (módulo, estufa, antena, cápsulas) lá atrás; na praça a multidão
+  // de colonos pula e acena; os fogos sobem do módulo e estouram em cores; confete cai; o contador vira 49 → 50 → 51
+  TREMOR = 0;
+  const g = tx.createLinearGradient(0, 0, 0, TH);
+  g.addColorStop(0, '#1a1236'); g.addColorStop(0.5, '#5a2a52'); g.addColorStop(1, '#d9774a');
+  tx.fillStyle = g; tx.fillRect(0, 0, TW, TH);
+  for (let i = 0; i < 40; i++) R(hashT(i, 460) * TW, hashT(i, 461) * TH * 0.4, 1, 1, '#ffffff');
+  const hor = TH * 0.62;
+  tx.fillStyle = '#2a1424';   // a silhueta da colônia
+  tx.beginPath(); tx.ellipse(TW * 0.5, hor, 46, 30, 0, Math.PI, 0); tx.fill();
+  tx.beginPath(); tx.ellipse(TW * 0.2, hor, 26, 16, 0, Math.PI, 0); tx.fill();
+  tx.beginPath(); tx.ellipse(TW * 0.82, hor, 22, 14, 0, Math.PI, 0); tx.fill();
+  R(TW * 0.66, hor - 60, 3, 60, '#2a1424'); R(TW * 0.66 - 8, hor - 62, 18, 4, '#2a1424');
+  for (let i = 0; i < 9; i++) { const x = 8 + i * 30; tx.beginPath(); tx.ellipse(x, hor, 8, 6, 0, Math.PI, 0); tx.fill(); }
+  for (let i = 0; i < 12; i++) if (hashT(i, 462) > 0.4) R(8 + i * 22, hor - 6, 3, 2, '#ffe08a');   // janelas acesas
+  R(0, hor, TW, TH - hor, '#7a3424');
+  // os fogos: cada um sobe com um rastro e estoura num anel de faíscas que cai
+  const CORES = ['#ffc83d', '#3fd0c9', '#ff4d6d', '#4ed37a', '#9b8cff', '#ffffff'];
+  for (let f = 0; f < 6; f++) {
+    const per = 1.6, q = ((t + f * 0.37) % per) / per, fx = 30 + hashT(f, 463) * (TW - 60), fy = 50 + hashT(f, 464) * 110;
+    const cor = CORES[(f + Math.floor((t + f * 0.37) / per)) % CORES.length];
+    if (q < 0.35) { const y = lerp(hor, fy, q / 0.35); R(fx, y, 2, 5, '#fff4c8'); tx.globalAlpha = 0.5; R(fx, y + 5, 2, 10, cor); tx.globalAlpha = 1; }
+    else {
+      const e = (q - 0.35) / 0.65;
+      tx.globalAlpha = 1 - e;
+      for (let a = 0; a < 14; a++) { const ang = (a / 14) * Math.PI * 2, r = 6 + e * 34; R(fx + Math.cos(ang) * r, fy + Math.sin(ang) * r + e * e * 14, 2, 2, cor); }
+      tx.globalAlpha = 1;
+    }
+  }
+  // a multidão: três fileiras de colonos pulando e acenando
+  const n = 15;
+  for (let i = 0; i < n; i++) {
+    const fila = i % 3, x = 14 + ((i * 53) % (TW - 28)), chao = hor + 40 + fila * 34;
+    const c = colonoQualquer(370 + i), pula = Math.max(0, Math.sin(t * 6 + i * 1.7)) * 8;
+    ator(c.pal, { x, chao, dir: i % 2 ? -1 : 1, pulo: pula, alegre: true, maoF: { x: x + (i % 2 ? -8 : 8), y: chao - 58 - pula + Math.sin(t * 9 + i) * 3 } }, t, 2 + fila * 0.25);
+  }
+  for (let i = 0; i < 40; i++) {   // confete
+    const q = (t * (0.25 + hashT(i, 465) * 0.3) + hashT(i, 466)) % 1;
+    R(hashT(i, 467) * TW + Math.sin(t * 3 + i) * 6, q * TH, 2, 3, CORES[i % CORES.length]);
+  }
+  const marco = (cena && cena.marco) || 50, [de, para] = (cena && cena.contagem) || [marco - 1, marco + 1];
+  const num = Math.round(lerp(de, para, clamp((k - 0.04) / 0.22)));
+  return () => {
+    texto(num >= marco ? 'MARCO HISTÓRICO!' : 'QUASE LÁ...', W / 2, 200, 44, COR.ouro, { maxW: W - 100 });
+    texto(String(num), W / 2, 380, 170, num >= marco ? '#ffffff' : '#ffe9c8');
+    texto('COLONOS', W / 2, 500, 50, COR.agua);
+  };
+}
 // ---------------------------------------------------------------- ep. 16: tempestade de poeira global (problema do dia)
 function tomadaTempMuralha(t, k) {
   // na planície: uma muralha marrom de poeira, alta como montanha, cresce no horizonte e avança; o sol vai
@@ -5337,7 +5726,11 @@ function prepararTomadas() {
   const solarPo = EP.problema && EP.problema.id === 'paineis-poeira' && sol && /sacud/i.test(sol.fala);   // ep. 14
   const vermes = EP.problema && EP.problema.id === 'vermes-areia' && sol && /emissores/i.test(sol.fala);   // ep. 15
   const saudade = EP.problema && EP.problema.id === 'saudade-terra';   // ep. 17
-  if (prob && tempGlobal) {   // "Tempestade de poeira! Pode durar semanas e cobrir o planeta inteiro."
+  const conv = EP.problema && EP.problema.id === 'conversor-oxigenio' && sol && /eletrodo/i.test(sol.fala);   // ep. 18
+  if (prob && conv) {   // "O oxigênio da base está caindo. A máquina que fabrica o nosso ar apagou durante a madrugada."
+    const mq = palavraEm(prob, /^m[aá]quina/i) ?? prob.fala_inicio + (prob.fim - prob.fala_inicio) * 0.55;
+    add(prob.fala_inicio + 0.3, mq - 0.3, 'convQueda', prob); add(mq - 0.3, prob.fim - 0.2, 'convApaga', prob);
+  } else if (prob && tempGlobal) {   // "Tempestade de poeira! Pode durar semanas e cobrir o planeta inteiro."
     const co = palavraEm(prob, /^cobrir/i) ?? prob.fala_inicio + (prob.fim - prob.fala_inicio) * 0.6;
     add(prob.fala_inicio + 0.3, co - 0.4, 'tempMuralha', prob); add(co - 0.4, prob.fim - 0.2, 'tempPlaneta', prob);
   } else if (prob && saudade) {   // "Nem todo problema é de máquina: muita gente acordou com saudade da Terra, da família e do céu azul."
@@ -5364,7 +5757,12 @@ function prepararTomadas() {
     const a = prob.fala_inicio + 1.4, d = prob.fim - a;
     add(a, a + d * 0.45, 'monitor', prob); add(a + d * 0.45, prob.fim - 0.25, ehVentania() ? 'ventania' : 'alarme', prob);
   }
-  if (sol && tempGlobal) {   // "{heroi} coloca a colônia em modo de economia: só o essencial fica ligado. A reserva aguenta."
+  if (sol && conv) {   // "{heroi} descobre um eletrodo queimado, troca pela peça reserva e religa o conversor. Todo mundo respira aliviado."
+    const ds = palavraEm(sol, /^descobre/i) ?? sol.fala_inicio + (sol.fim - sol.fala_inicio) * 0.35;
+    const tr = palavraEm(sol, /^troca/i, ds) ?? ds + (sol.fim - ds) * 0.35;
+    const td = palavraEm(sol, /^todo$/i, tr) ?? tr + (sol.fim - tr) * 0.6;
+    add(ds - 1.0, tr - 0.1, 'convEletrodo', sol); add(tr - 0.1, td - 0.2, 'convTroca', sol); add(td - 0.2, sol.fim - 0.2, 'convRespira', sol);
+  } else if (sol && tempGlobal) {   // "{heroi} coloca a colônia em modo de economia: só o essencial fica ligado. A reserva aguenta."
     const a = palavraEm(sol, /^coloca/i) ?? sol.fala_inicio + (sol.fim - sol.fala_inicio) * 0.4;
     const rs = palavraEm(sol, /^reserva/i, a) ?? a + (sol.fim - a) * 0.7;
     add(a - 0.8, rs - 0.5, 'tempEconomia', sol); add(rs - 0.5, sol.fim - 0.2, 'tempReserva', sol);
@@ -5442,6 +5840,8 @@ function prepararTomadas() {
       j === arr.length - 1 ? fi + e.frac[1] * (ff - fi) + 0.2 : fi + arr[j + 1].frac[0] * (ff - fi) - 0.15, e.tipo, f));
   } else if (FUND) add(FUND.ini, FUND.fim, 'fundacao', FUND.c);
   // refino (ep. 8): chegada de quem entrou, batismo da cratera, resultado do telescópio, inauguração e assembleia
+  const pm = EP.cenas.find((c) => c.tipo === 'populacao' && c.marco);   // marco dos 50/100... colonos: festa
+  if (pm) add(pm.fala_inicio + 0.1, pm.fim - 0.2, 'marco', pm);
   const bv = EP.cenas.find((c) => c.tipo === 'boas_vindas');
   const BV_DO_EP = { 12: 'boasVindasRover' };
   if (bv) add(bv.fala_inicio + 0.2, (palavraEm(bv, /^procur/i, bv.fala_inicio + 1) ?? palavraEm(bv, /^casa/i, bv.fala_inicio + 1) ?? bv.fim) - 0.35, BV_DO_EP[EP.numero] || 'boasVindas', bv);
@@ -5457,7 +5857,7 @@ function prepararTomadas() {
   if (mod) add((palavraEm(mod, /^assim/i) ?? mod.fala_inicio + 1.5) - 0.2, mod.fim - 0.2, 'moduloPlano', mod);
   // falas da missão que contam uma ação ganham a animação dela (não só o boneco andando no mapa)
   for (const m of EP.cenas.filter((c) => c.tipo === 'missao' && c.acao !== 'ligar')) {
-    if (/amostra/i.test(m.fala) && !TOMADAS.some((x) => x.cena === m)) add(m.fala_inicio + 0.2, m.fim - 0.2, 'amostra', m);
+    if (/amostra/i.test(m.fala) && !(m.tomadas || []).length && !TOMADAS.some((x) => x.cena === m)) add(m.fala_inicio + 0.2, m.fim - 0.2, 'amostra', m);
   }
   const lig = EP.cenas.find((c) => c.tipo === 'missao' && c.acao === 'ligar');
   if (lig && (lig.tomadas || []).length) for (const [ini, fim, tipo] of trechosDasEtapas(lig)) add(ini, fim, tipo, lig);
@@ -5485,6 +5885,7 @@ function tomadaEm(t) {
 
 function desenharTomada(tm, t) {
   const k = (t - tm.ini) / (tm.fim - tm.ini);
+  CENA_TOMADA = tm.cena;
   tx.setTransform(1, 0, 0, 1, 0, 0);
   TREMOR = 0;
   const extraFn = { monitor: tomadaMonitor, alarme: tomadaAlarme, conserto: tomadaConserto, objeto: tomadaObjeto, obra: tomadaObra,
@@ -5525,7 +5926,9 @@ function desenharTomada(tm, t) {
                   abrSacos: tomadaAbrSacos, abrBalao: tomadaAbrBalao, abrCupula: tomadaAbrCupula, abrZigue: tomadaAbrZigue,
                   abrDosimetro: tomadaAbrDosimetro, abrSimulado: tomadaAbrSimulado, abrDescanso: tomadaAbrDescanso,
                   saudadeQuieta: tomadaSaudadeQuieta, saudadeCeu: tomadaSaudadeCeu, saudadeTelao: tomadaSaudadeTelao, saudadeRoda: tomadaSaudadeRoda,
-                  labEco: tomadaLabEco, labMolas: tomadaLabMolas };
+                  labEco: tomadaLabEco, labMolas: tomadaLabMolas,
+                  labArcos: tomadaLabArcos, labVidro: tomadaLabVidro, labBancada: tomadaLabBancada, labLuvas: tomadaLabLuvas, labTelescopio: tomadaLabTelescopio,
+                  convQueda: tomadaConvQueda, convApaga: tomadaConvApaga, convEletrodo: tomadaConvEletrodo, convTroca: tomadaConvTroca, convRespira: tomadaConvRespira, marco: tomadaMarco };
   const fn = tm.tipo.startsWith('cctv:') ? comCCTV(extraFn[tm.tipo.slice(5)], 'CAM 03 · CANTEIRO') : extraFn[tm.tipo];
   const extra = fn(t, k, tm.cena, tm);
   tx.globalAlpha = 1;

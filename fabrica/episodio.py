@@ -199,6 +199,17 @@ def com_pet(db: Supabase) -> dict[str, str]:
             for c in linhas if c.get("personagem") and not c["personagem"].get("oculto")}
 
 
+def com_traje(db: Supabase) -> dict[str, str]:
+    """codigo do colono → slug do traje pago mais recente (traje-espacial ou um dos trajes de referência a jogos de
+    lib/trajes-pagos.json): o boneco usa esse traje em todo episódio da arte 2,5D."""
+    linhas = db.get("pedidos", {
+        "select": "id,produto:produtos!inner(slug),personagem:personagens(codigo,oculto)",
+        "status": f"in.({','.join(STATUS_PAGOS)})", "produto.slug": "ilike.traje-*", "order": "id.asc",
+    })
+    return {c["personagem"]["codigo"]: c["produto"]["slug"]
+            for c in linhas if c.get("personagem") and not c["personagem"].get("oculto")}
+
+
 CAPSULA = "capsula-habitacional"
 VARIANTES_CAPSULA = ("classica", "estufa", "observatorio", "dupla")   # mesma lista de lib/colonia-arte.ts
 
@@ -430,6 +441,7 @@ def coletar(numero: int, so_fundadores: bool = False) -> dict:
     else:
         cap = capsulas(db)
         pets = com_pet(db)
+        trajes = com_traje(db)
         dados |= {
             "colonos_total": total_colonos,
             "novos_total": novos_total,
@@ -438,7 +450,8 @@ def coletar(numero: int, so_fundadores: bool = False) -> dict:
             "compras": compras,
             "mundo": [colono_publico(p)
                       | ({"capsula": cap[p["codigo"]]["variante"], "vila": cap[p["codigo"]]["vila"]} if p["codigo"] in cap else {})
-                      | ({"pet": pets[p["codigo"]]} if p["codigo"] in pets else {}) for p in mundo],
+                      | ({"pet": pets[p["codigo"]]} if p["codigo"] in pets else {})
+                      | ({"traje": trajes[p["codigo"]]} if p["codigo"] in trajes else {}) for p in mundo],
             "populacao_anterior": len(col["fundadores"]) + total_colonos - novos_total,
         }
     dados["populacao"] = len(col["fundadores"]) + dados["colonos_total"]

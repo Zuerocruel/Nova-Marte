@@ -74,6 +74,7 @@ GEMINI_MODELO = os.environ.get("GEMINI_MODELO") or "gemini-3.8-flash-tts"
 # quando a cota do dia do modelo principal acaba, a voz continua neste (pedido do dono, 10/12/2026).
 # Para usar só o Lite num episódio: GEMINI_MODELO=gemini-3.8-flash-lite-tts python fabricar.py ...
 GEMINI_MODELO_RESERVA = "gemini-3.8-flash-lite-tts"
+GEMINI_MODELO_TRANSCRICAO = "gemini-3.8-flash"   # confere cada fala gerada (etiqueta lida, palavra engolida)
 GEMINI_VOZ = "Charon"            # narrador: a mais parecida com o Mark entre 13 vozes masculinas testadas
 # o dono preferiu a Charon crua (testes t_puro/t_rapido/teste_gemini) ao filtro que imitava o Mark
 # (pitch 0.92 + treble -6 dB): só iguala o volume ao do Mark (-26,8 LUFS)
@@ -83,6 +84,9 @@ GEMINI_VOZES_PERSONAGENS = {"vega": "Fenrir", "lia": "Aoede"}
 # este modelo não aceita systemInstruction: vai só o texto
 GEMINI_ESTILO = ""
 GEMINI_ESTILO_PERSONAGEM = ""
+# etiqueta em inglês na frente da fala do narrador: não é lida em voz alta e segura o ritmo. Sem ela o Charon
+# corria e engolia palavras (dono, ep. 18, 11/12/2026). Testado: fala completa, ritmo ~5% mais calmo.
+GEMINI_ETIQUETA = "[clear diction]"   # "[narrating calmly, unhurried...]" deixou lento demais (ep. 18: 207 s)
 
 # ---------- vozes dos fundadores (Correio da colônia: respondem os comentários) ----------
 # Vozes padrão da ElevenLabs (qualquer plano), no mesmo modelo do narrador; mais "style" e menos

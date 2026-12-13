@@ -439,6 +439,23 @@ def cenas_da_missao(d: dict, obra: dict, missao: dict, p0: int, p1: int, rnd: ra
     reforco = [] if pop > antes else [generica(mao, "construir", "obra", 5, [a, a])]
     if p0 == 0 and p1 >= 100:          # colônia grande: a obra inteira num dia (cenas originais)
         return [original(i) for i in range(5)]
+    fp = missao.get("fundacao")
+    if p0 == 0 and fp and p1 >= FUNDACAO_PCT and p1 < 100:
+        # 11/12 (ep. 18): a obra anterior terminou num episódio SEM fundação (ep. 17, a equipe descansou), então esta
+        # obra começa do zero aqui: apresenta, demarca, faz a fundação EXCLUSIVA (aplainar + base) e já sobe as etapas
+        f0 = FUNDACAO_PCT / 100
+        partes = [e["fala"] for e in fp["etapas"]] + [fp["fecha"].format(pct=extenso(FUNDACAO_PCT))]
+        texto = " ".join(partes)
+        tms, pos = [], 0
+        for e in fp["etapas"]:
+            ini = texto.index(e["fala"], pos)
+            pos = ini + len(e["fala"])
+            tms.append({"tipo": e["tomada"], "frac": [round(ini / len(texto), 3), round(pos / len(texto), 3)]})
+        tms[-1]["frac"][1] = 1.0
+        fund = {**generica(texto, "construir", "obra", 6, [0, f0]), "tomadas": tms}
+        return [original(0, [0, 0]), original(1, [0, 0]), fund,
+                construir(f0, b, gen(AVANCO), depois=AVANCO_CURTO.format(**fmt) if etapas else ""),
+                generica(gen(FIM_DO_DIA), "construir", "colonia", 3.2, [b, b])]
     if p0 == 0:                        # primeiro dia da obra, ela continua amanhã
         return [original(0, [0, 0]), original(1, [0, 0]), original(2, [a, meio]),
                 construir(meio, b, gen(AVANCO), depois=AVANCO_CURTO.format(**fmt) if etapas else ""),
@@ -452,6 +469,7 @@ def cenas_da_missao(d: dict, obra: dict, missao: dict, p0: int, p1: int, rnd: ra
             generica(gen(FIM_DO_DIA), "construir", "colonia", 3.2, [b, b])]
 
 
+MARCOS = (50, 100, 500, 1000)   # marcos da população: a cena da população vira festa
 GANCHO_RITMO = "Vire colono em {site} e concorra a líder da colônia! Amanhã: {proxima}."
 
 
@@ -478,7 +496,8 @@ def montar(d: dict, ritmo: bool = False) -> dict:
             f.add(f" Começou {art} {est['falado']}! Lá fora, {eventos.temp_falada(temp, extenso)}.")
         else:
             f.add(f" {est['falado'].capitalize()}, dia {extenso(dia_est)}. Lá fora, {eventos.temp_falada(temp, extenso)}.")
-        if dia_est > 1 and rnd.random() < 0.35 and not ritmo:   # às vezes, a frase do clima
+        marco_hoje = any(d['populacao_anterior'] < m <= d['populacao'] for m in MARCOS)
+        if dia_est > 1 and rnd.random() < 0.35 and not ritmo and not marco_hoje:   # às vezes, a frase do clima
             f.add(" " + rnd.choice(est["frases"]))
         if ritmo:   # curta: o gancho do vídeo é o problema, que vem antes
             f = Fala().add(f"Operação Marte Zero, episódio {extenso(n)}. {est['falado'].capitalize()}, "
@@ -491,6 +510,10 @@ def montar(d: dict, ritmo: bool = False) -> dict:
     if d["colonos_total"] == 0:
         f.add(f"População da colônia: {extenso(pop)}. ")
         f.lista([(x.get("falado", x["nome"]), f"fundador:{x['id']}") for x in fund]).add(".")
+    elif pop > antes and any(antes < m <= pop for m in MARCOS):
+        # marco da série (ep. 18: 50 colonos): a cena vira festa (tomada "marco" no diretor/tomadas)
+        m = max(x for x in MARCOS if antes < x <= pop)
+        f.add(f"Marco histórico: passamos de {extenso(m)} colonos! Já somos {extenso(pop)}. A colônia inteira saiu pra comemorar!")
     elif pop > antes:
         novos = pop - antes
         f.add(f"A colônia não para de crescer: já somos {plural(pop, 'colono', 'colonos')}, ")
@@ -501,8 +524,9 @@ def montar(d: dict, ritmo: bool = False) -> dict:
     if fora:   # a colônia sabe que eles saíram: a conta já vem sem eles, e a fala diz por quê
         nomes = fora[0] if len(fora) == 1 else ", ".join(fora[:-1]) + " e " + fora[-1]
         f.add(f" {nomes} {'está' if len(fora) == 1 else 'estão'} fora, na Expedição Norte.")
+    marco = max((x for x in MARCOS if antes < x <= pop), default=None) if d["colonos_total"] else None
     cenas.append(cena("populacao", "populacao", f, camera={"alvo": "colonia", "zoom": 3.0},
-                      contagem=[antes, pop]))
+                      contagem=[antes, pop], **({"marco": marco} if marco else {})))
 
     # 2a. Expedição Norte: o rover volta SOZINHO das dunas com a atualização e o aviso de perigo
     exp = config.expedicao()

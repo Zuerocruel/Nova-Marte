@@ -525,9 +525,9 @@ def gerar_voz_gemini(falas: list[dict]) -> dict:
         for f, txt, a, b in zip(fs, textos, limites, limites[1:]):
             h = chave_gemini(f, GEMINI_MODELO)   # o modelo que de fato falou (pode ter virado o reserva)
             mp3 = CACHE / f"{h}.mp3"
-            corta = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04"
-            ff("-ss", f"{a:.3f}", "-to", f"{b:.3f}", "-i", bruto, "-af", f"{corta},areverse,{corta},areverse,{GEMINI_FILTRO}",
-               "-ar", 44100, "-b:a", "128k", mp3)
+            mp3_do_lote(bruto, a, b, mp3)
+            if cauda_suja(mp3):
+                print(f"    ⚠ [{f['id']}] chiado no fim escapou do corte: conferir")
             d = duracao(mp3)
             leg = limpo(f["texto"])
             ini, fim = tempos_por_pausas(leg, d, silencios(mp3, 0.16))
@@ -547,6 +547,68 @@ def gerar_voz_gemini(falas: list[dict]) -> dict:
         m = ler_json(CACHE / f"{h}.json")
         out[f["id"]] = {"duracao": m["duracao"], "palavras": m["palavras"], "audio": str(CACHE / f"{h}.mp3")}
     return out
+
+
+def sem_estouro(pcm: bytes, taxa: int) -> bytes:
+    """O Gemini fecha a fala com um estouro de ~0,16 s (o "chiado de rádio"): uns 40 ms fortes, um silêncio ABSOLUTO de
+    10-30 ms e mais ~100 ms fortes até o fim, grudado na voz. Corta pela assinatura do estouro, no áudio CRU (antes do
+    mp3 e do loudnorm), e só ele sai. Mesmo corte de fabrica/voz.sem_ruido_final (11/12); a regra antiga, de cortar
+    depois do último silêncio no mp3, deixava o chiado passar na Parte 8 (dono, 12/12)."""
+    import array
+    a = array.array("h", pcm[: len(pcm) - len(pcm) % 2])
+    q = taxa // 100
+    n = len(a) // q
+    base = max(0, n - 35)
+    r = [(sum(x * x for x in a[i * q:(i + 1) * q]) / q) ** 0.5 for i in range(base, n)]
+    corte = None
+    for z in range(len(r) - 3, max(-1, len(r) - 26), -1):
+        if r[z] >= 5:
+            continue
+        depois = r[z + 1:]
+        if not depois or min(depois) < 2000 or sum(depois) / len(depois) < 7000:
+            continue
+        z0 = z
+        while z0 - 1 >= 0 and r[z0 - 1] < 5:
+            z0 -= 1
+        s0 = z0
+        while s0 - 1 >= 0 and r[s0 - 1] > 6000 and z0 - s0 < 12:
+            s0 -= 1
+        if 2 <= z0 - s0 <= 12:
+            corte = (base + s0) * q
+            break
+    if corte is None:
+        return pcm
+    f = int(taxa * 0.01)
+    for k in range(f):
+        idx = corte - f + k
+        if 0 <= idx < len(a):
+            a[idx] = int(a[idx] * (1 - k / f))
+    return a[:corte].tobytes()
+
+
+def cauda_suja(mp3) -> bool:
+    """Chiado que escapou do corte: um silêncio (>= 20 ms) e depois algo forte até o fim, nos últimos 0,3 s."""
+    import array
+    pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", str(mp3), "-f", "s16le", "-ac", "1", "-ar", "44100", "-"], capture_output=True).stdout
+    a = array.array("h", pcm[: len(pcm) - len(pcm) % 2])
+    q = 441
+    n = len(a) // q
+    r = [(sum(x * x for x in a[i * q:(i + 1) * q]) / q) ** 0.5 for i in range(max(0, n - 30), n)]
+    if not r or r[-1] < 2000:
+        return False
+    return any(r[k] < 413 and r[k + 1] < 413 for k in range(len(r) - 2))
+
+
+def mp3_do_lote(bruto: Path, a: float, b: float, mp3: Path) -> None:
+    """Um trecho do lote cru vira o mp3 da fala: sem o estouro do Gemini, sem silêncio nas pontas, no nível do narrador."""
+    taxa = 24000
+    pcm = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{a:.3f}", "-to", f"{b:.3f}", "-i", str(bruto), "-f", "s16le", "-ac", "1",
+                          "-ar", str(taxa), "-"], capture_output=True, check=True).stdout
+    pcm = sem_estouro(pcm, taxa)
+    corta = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", str(taxa), "-ac", "1", "-i", "pipe:0",
+                    "-af", f"{corta},areverse,{corta},areverse,{GEMINI_FILTRO}", "-ar", "44100", "-b:a", "128k", str(mp3)],
+                   input=pcm, check=True)
 
 
 def sem_ruido_final(pcm: bytes, taxa: int) -> bytes:
@@ -590,7 +652,7 @@ def alongar_pausas(h: str, fator: float) -> dict:
     de 0,12 s ou mais cresce (fator - 1) vezes, até +0,9 s. Cópia {h}_p{fator}.mp3 ao lado do cache; as palavras
     andam junto para a legenda continuar casada."""
     meta = ler_json(CACHE / f"{h}.json")
-    dest = CACHE / f"{h}_r{fator:g}.mp3"
+    dest = CACHE / f"{h}_e{fator:g}.mp3"   # _e = mp3 já sem o estouro (12/12); _r = regra antiga
     dj = dest.with_suffix(".json")
     if dj.exists() and dest.exists():
         return ler_json(dj)
@@ -603,7 +665,6 @@ def alongar_pausas(h: str, fator: float) -> dict:
               if 0.05 < a and b < d - 0.05 and depois_de_pontuacao(a, b)] if fator > 1 else []
     pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", str(mp3), "-f", "s16le", "-ac", "1", "-ar", str(taxa), "-"],
                          capture_output=True, check=True).stdout
-    pcm = sem_ruido_final(pcm, taxa)
     out, pos = bytearray(), 0
     for a, b, e in extras:
         meio = int((a + b) / 2 * taxa) * 2
@@ -655,7 +716,48 @@ def linha_do_tempo(rot: dict, falas: list[dict], vozes: dict) -> dict:
     cenas[-1]["fim"] = cenas[-1]["plano_fim"] = round(total, 3)
     return {"parte": rot["parte"], "titulo": rot["titulo"], "fps": FPS, "duracao": round(total, 3), "ritmo": rot.get("ritmo", ""),
             "cenas": cenas, "capitulos": capitulos, "sfx": efeitos(cenas) + transicoes(cenas), "ambiente": ambientes(cenas),
-            "musica": trilha(cenas, total)}
+            "musica": trilha(cenas, total), "festa": festa_radio(rot, cenas)}
+
+
+def festa_radio(rot: dict, cenas: list[dict]) -> list[dict]:
+    """Trechos em que o rádio está ligado na festa da colônia: [{de, em, ate, ate_em, vol}] → [{t, dur, vol}].
+    em/ate_em = fração da fala (0 = início, 1 = fim da voz)."""
+    por = {c["id"]: c for c in cenas}
+    pos = lambda c, u: c["inicio"] + (c["fim_voz"] - c["inicio"]) * u if u <= 1 else c["fim"]
+    out = []
+    for z in rot.get("festa_radio", []):
+        a, b = por.get(z["de"]), por.get(z["ate"])
+        if a and b:
+            t0, t1 = pos(a, z.get("em", 0)), pos(b, z.get("ate_em", 1))
+            out.append({"t": round(t0, 3), "dur": round(t1 - t0, 3), "vol": z.get("vol", 0.6)})
+    return out
+
+
+def trecho_festa(d: Path, dur: float, vol: float) -> Path:
+    """A festa ouvida pelo rádio do traje: a trilha do vídeo "Obrigado, colonos!", conversa de muita gente, risadas,
+    copos batendo; tudo pelo filtro do rádio, com um fio de estática por baixo."""
+    arq = d / f"festa_{dur:.2f}_{vol:.2f}.wav"
+    if arq.exists():
+        return arq
+    sys.path.insert(0, str(RAIZ / "fabrica"))
+    import musica_festa
+    musica = d / f"_festa_musica_{dur:.2f}.wav"
+    musica_festa.gerar(musica, dur + 1.0)
+    D = dur + 1.0
+    grafo = (f"[0]volume=0.8[m];"
+             f"anoisesrc=seed=5:color=pink:amplitude=0.7:d={D}[c];[c]bandpass=f=750:t=h:w=900,"
+             f"volume='0.35+0.15*sin(t*2.3)*sin(t*0.7)+0.1*sin(t*5.1)':eval=frame[conversa];"
+             f"anoisesrc=seed=9:color=pink:amplitude=0.8:d={D}[r];[r]bandpass=f=1100:t=h:w=700,tremolo=f=7:d=0.9,"
+             f"volume='0.7*pow(max(0\\,sin(t*0.83)*sin(t*1.91+1)),6)':eval=frame[risos];"
+             f"aevalsrc='0.35*sin(2*PI*3520*t)*exp(-30*mod(t\\,2.9))+0.25*sin(2*PI*4180*t)*exp(-34*mod(t+1.3\\,3.7))"
+             f"+0.2*sin(2*PI*3950*t)*exp(-38*mod(t+0.6\\,5.3))':s=44100:d={D}[copos];"
+             f"anoisesrc=seed=3:color=white:amplitude=0.12:d={D}[e];[e]bandpass=f=2400:t=h:w=2200[est];"
+             f"[m][conversa][risos][copos]amix=4:normalize=0,highpass=f=320,lowpass=f=3100,acrusher=bits=10:mix=0.2[radio];"
+             f"[radio][est]amix=2:normalize=0,volume={vol * 3:.2f},afade=t=in:d=0.35,afade=t=out:st={dur - 0.3:.2f}:d=0.3,"
+             f"aformat=sample_rates=44100:channel_layouts=stereo[o]")
+    ff("-i", musica, "-filter_complex", grafo, "-map", "[o]", "-t", dur, arq)
+    musica.unlink(missing_ok=True)
+    return arq
 
 
 def efeitos(cenas: list[dict]) -> list[dict]:
@@ -954,6 +1056,11 @@ SFX = {
     "clique": ("aevalsrc=0.7*sin(2*PI*2100*t)*exp(-220*t):s=44100:d=0.06", "anull"),
     "fita": ("anoisesrc=color=pink:amplitude=1.0:d=0.55", "volume=2.5,bandpass=f=3200:t=h:w=2500,tremolo=f=55:d=0.8,afade=t=out:st=0.3:d=0.25"),
     "batida": ("aevalsrc=0.9*sin(2*PI*85*t)*exp(-22*t)+0.25*(random(0)-0.5)*exp(-40*t):s=44100:d=0.3", "lowpass=f=900"),
+    # pedrinha batendo na rocha: estalo agudo + dois quiques menores, com o eco comprido da chaminé (dono 12/12)
+    "pedra": ("aevalsrc=0.8*sin(2*PI*2600*t)*exp(-60*t)+0.5*sin(2*PI*3900*t)*exp(-80*t)+0.45*(random(0)-0.5)*exp(-90*t)"
+              "+gte(t\\,0.09)*0.4*sin(2*PI*3100*(t-0.09))*exp(-70*(t-0.09))+gte(t\\,0.09)*0.2*(random(0)-0.5)*exp(-110*(t-0.09))"
+              "+gte(t\\,0.16)*0.2*sin(2*PI*3400*(t-0.16))*exp(-80*(t-0.16)):s=44100:d=2.2",
+              "highpass=f=450,aecho=0.8:0.75:230|520|990:0.5|0.34|0.2,afade=t=out:st=1.7:d=0.5"),
     "gota": ("aevalsrc=0.5*sin(2*PI*(1500-2600*t)*t)*exp(-28*t):s=44100:d=0.22", "aecho=0.6:0.4:40:0.25"),
     "whoosh": ("anoisesrc=color=pink:amplitude=0.8:d=0.75", "bandpass=f=1400:t=h:w=2200,"
                "volume='if(lt(t\\,0.5)\\,pow(t/0.5\\,3)\\,exp(-(t-0.5)*16))':eval=frame,volume=1.6"),
@@ -1125,6 +1232,7 @@ def montar(n: int, sem_voz: bool) -> Path:
                 f"volume={s.get('vol', 1.0)}" if s.get("vol", 1.0) != 1.0 else "") for s in lt["sfx"]]
     amb = [(str(trecho_ambiente(sd, a["tipo"], a["dur"], a["vol"])), a["t"], "") for a in lt["ambiente"]]
     amb += [(str(trecho_musica(sd, m["tipo"], m["dur"])), m["t"], "") for m in lt.get("musica", [])]
+    amb += [(str(trecho_festa(sd, z["dur"], z["vol"])), z["t"], "") for z in lt.get("festa", [])]
     voz_wav, fx_wav, amb_wav, mix = saida / "voz.wav", saida / "efeitos.wav", saida / "ambiente.wav", saida / "mix.wav"
     if voz:
         mixar(voz, voz_wav)
@@ -1175,6 +1283,7 @@ def main() -> None:
     ap.add_argument("--voz", choices=["elevenlabs", "gemini"], help="motor da voz (padrão: voz_motor do roteiro.json, senão elevenlabs)")
     ap.add_argument("--thumb", nargs=2, metavar=("SEGUNDO", "FRASE"), help='thumb do YouTube: --thumb 562 "36 HORAS"')
     ap.add_argument("--sem-auditoria", action="store_true", help="gera a voz mesmo com a auditoria de tensão reprovando")
+    ap.add_argument("--ate", choices=ETAPAS, default=ETAPAS[-1], help="para depois desta etapa (ex.: --ate tempo = voz + linha do tempo, para ver prévias antes de filmar)")
     a = ap.parse_args()
     n = a.parte
     rot = ler_json(pasta_parte(n) / "roteiro.json")
@@ -1187,7 +1296,7 @@ def main() -> None:
     ALONGA = rot.get("alonga_pausas", ALONGA)
     falas = falas_planas(rot)
     saida = pasta_saida(n)
-    faz = lambda e: ETAPAS.index(e) >= ETAPAS.index(a.a_partir_de)
+    faz = lambda e: ETAPAS.index(a.a_partir_de) <= ETAPAS.index(e) <= ETAPAS.index(a.ate)
     motor = motor_voz(rot, a.voz)
 
     if a.md:

@@ -187,9 +187,17 @@ function canvasDeMatriz(linhas, cor) {
   }
   return c;
 }
-function spriteColono(seed, lideranca) {
-  const lid = lideranca && EP.liderancas ? EP.liderancas[lideranca] : null, k = lid ? `${seed}:${lid.id}` : seed;
-  if (!spriteCache.has(k)) spriteCache.set(k, canvasDeMatriz(lid ? vestirTraje(gerarSprite(seed), lid) : gerarSprite(seed), (v) => v));
+// arte 2,5D (marco dos 50): colonos de traje espacial, cápsulas com volume, chão com relevo (lib/predios.ts)
+const ARTE25 = () => EP.numero >= PREDIOS.GRAFICO_25D_DESDE;
+function spriteColono(seed, lideranca, traje) {
+  // traje pago (lib/trajes-pagos.json) vale mais que a liderança; traje-espacial = o de luxo (visor dourado)
+  const tp = traje && EP.trajes_pagos && EP.trajes_pagos[traje];
+  const lidP = tp ? { id: 'pago-' + traje, traje: tp, acessorios: tp.acessorios || [], cor: tp.cor || tp.detalhe } : null;
+  const luxo = traje === 'traje-espacial';
+  const lid = lidP || (lideranca && EP.liderancas ? EP.liderancas[lideranca] : null);
+  const k = (ARTE25() ? 'a:' : '') + (lid ? `${seed}:${lid.id}` : seed) + (luxo ? ':luxo' : '');
+  if (!spriteCache.has(k)) spriteCache.set(k, canvasDeMatriz(ARTE25() ? PREDIOS.vestirAstronauta(gerarSprite(seed), lid, luxo)
+    : lid ? vestirTraje(gerarSprite(seed), lid) : gerarSprite(seed), (v) => v));
   return spriteCache.get(k);
 }
 function spriteMapa(nome) {
@@ -310,6 +318,12 @@ function pintarRua(t, px, py, tipo, viz) {
   if (hor) { caixa(viz.o ? 0 : 5, 5, (viz.o ? 5 : 0) + (viz.l ? 11 : 6), 1, pneu); caixa(viz.o ? 0 : 5, 10, (viz.o ? 5 : 0) + (viz.l ? 11 : 6), 1, pneu); }
   if (ver) { caixa(5, viz.n ? 0 : 5, 1, (viz.n ? 5 : 0) + (viz.s ? 11 : 6), pneu); caixa(10, viz.n ? 0 : 5, 1, (viz.n ? 5 : 0) + (viz.s ? 11 : 6), pneu); }
   if (av && (hor !== ver)) { if (hor) caixa(6, 7, 4, 2, '#f1d7bd'); else caixa(7, 6, 2, 4, '#f1d7bd'); }
+  if (ARTE25()) {   // 2,5D: a rua é um pouco afundada — sombra na borda de cima/esquerda, luz na de baixo/direita
+    if (!viz.n) caixa(m, m, 16 - 2 * m, 1, '#a65a3a');
+    if (!viz.o) caixa(m, m, 1, 16 - 2 * m, '#b0603e');
+    if (!viz.s) caixa(m, 15 - m, 16 - 2 * m, 1, '#e2ad80');
+    if (!viz.l) caixa(15 - m, m, 1, 16 - 2 * m, '#dca277');
+  }
 }
 // Vilarejo: chão batido em volta de cada casa e uma trilha de terra torta da porta até o vizinho de onde vem o
 // fio de energia (curva sorteada pela casa). MESMA arte em lib/colonia-arte.ts e fabrica/diretor.js.
@@ -376,6 +390,7 @@ function pintarDuna(t, x, y, px, py) {   // a casa (x, y) em 4x4 pedacinhos de 4
 
 function prepararTerreno() {
   const m = EP.mundo;
+  PREDIOS.usarArte25(ARTE25());
   prepararReservas();
   let minX = CENTRO.x, maxX = CENTRO.x, minY = CENTRO.y, maxY = CENTRO.y, anel = 0;
   for (const c of m.colonos) {
@@ -442,6 +457,12 @@ function prepararTerreno() {
     if (!livre(x, y) || !longeDasBatizadas(x, y) || pertoDeRua(x, y)) continue;
     if (y < DUNAS_Y - 1 && hash(x, y, 33) > 0.12) continue;   // nas dunas quase não há crateras/pedras
     const h = hash(x, y, 7), px = (x - tx0) * CASA + 8, py = (y - ty0) * CASA + 8;
+    if (ARTE25()) {
+      if (h < 0.012) PREDIOS.cratera25(t, px, py, 6 + Math.floor(hash(x, y, 8) * 16));
+      else if (h < 0.06) PREDIOS.pedra25(t, px, py, 1 + Math.floor(hash(x, y, 9) * 3), 3);
+      else if (h < 0.075) PREDIOS.pedra25(t, px + 4, py - 3, 0, 5);   // pedrisco
+      continue;
+    }
     if (h < 0.012) {
       const r = 6 + Math.floor(hash(x, y, 8) * 16);
       discoEm(t, px, py + 1, r + 1, '#d98a62');
@@ -1049,7 +1070,8 @@ function desenharBase(t, energia) {
   const b = EP.mundo.base, { x: cx, y: cy } = centro(b);
   let alt = 0;
   if (EP.numero === 1) alt = 260 * Math.pow(1 - clamp(t / 3.0), 2);   // pouso no ep. 1
-  disco(cx, cy + 22, 26 - Math.min(14, alt / 18), 'rgba(0,0,0,0.25)', 0.3);
+  if (ARTE25()) PREDIOS.sombra25(ctx, cx + 4, cy + 22, Math.round(26 - Math.min(14, alt / 18)), 5, 0.3);
+  else disco(cx, cy + 22, 26 - Math.min(14, alt / 18), 'rgba(0,0,0,0.25)', 0.3);
   const y = cy - alt;
   // pernas
   for (const s of [-1, 1]) {
@@ -1080,6 +1102,7 @@ function desenharBase(t, energia) {
     if (energia) { ctx.globalAlpha = 0.3 + 0.1 * Math.sin(t * 3 + dx); ret(cx + dx - 2, y - 10, 10, 10, '#ffd84a'); ctx.globalAlpha = 1; }
     ret(cx + dx, y - 8, 6, 6, energia ? '#ffe58a' : '#2b2350');
   }
+  PREDIOS.volumeEsfera(ctx, cx, y, 21);
   PREDIOS.detalhesDoModulo(ctx, cx, y, t, az);
   disco(cx, y - 14, 5, '#9aa0b5');
   ret(cx - 1, y - 28, 2, 14, '#9aa0b5');
@@ -1430,11 +1453,11 @@ function desenharColonos(view, t) {
     else if (c.conserto && t >= c.conserto[0] && t < c.conserto[1] && !p.andando) pulo = Math.floor(t * 6) % 2 ? -1 : 0;   // consertando
     else if (alerta) pulo = t - VIDA.alerta[0] < 0.5 ? -2 : 0;                           // susto com o alarme
     else if (!p.andando && Math.floor(t * 1.4 + h * 7) % 4 === 0) pulo = -0.5;           // respirando
-    ret(p.x - 4, p.y - 1, 8, 1.5, 'rgba(0,0,0,0.22)');
+    if (ARTE25()) PREDIOS.sombra25(ctx, p.x, p.y, 4, 1, 0.3); else ret(p.x - 4, p.y - 1, 8, 1.5, 'rgba(0,0,0,0.22)');
     const img = c.sprite_url && imagens.get(c.sprite_url);
     ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y + pulo));
     if (p.dir < 0) ctx.scale(-1, 1);
-    ctx.drawImage(img || spriteColono(c.seed, c.lideranca), -6, -12, 12, 12); ctx.restore();
+    ctx.drawImage((!c.traje || !ARTE25()) && img || spriteColono(c.seed, c.lideranca, c.traje), -6, -12, 12, 12); ctx.restore();
     if (c.status === 'estreou') ret(p.x + 4.5, p.y - 13.5 + pulo, 2.5, 2.5, '#ffd84a');
     if (chamado >= 0 && Math.floor(chamado * 6) % 2) ret(p.x + 6, p.y - 12 + pulo, 2, 3, '#f2c9a0');   // mãozinha acenando
     if (pose) ferramenta(pose, p.x, p.y + pulo, t, h);
@@ -1573,6 +1596,12 @@ function brilhoEm(x, y, r, cor, a) {
   g.addColorStop(0, cor); g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.globalAlpha = a; ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1;
 }
+// sol do vídeo (arte 2,5D): tarde normal; nos 4 s antes de anoitecer a sombra estica, depois quase some
+function solDoVideo(t) {
+  if (!ARTE25()) return;
+  const antes = clamp((t - (tNoite - 4)) / 4), e = escuridao(t);
+  PREDIOS.usarSol(1 + antes * 0.6, 1 - e * 0.65);
+}
 function desenharNoite(cam, t, view, tx, ty, energia) {
   const k = escuridao(t);
   if (k <= 0) return;
@@ -1676,6 +1705,7 @@ function desenharCasas(view, t, energia) {
   }
 }
 function casinha(x, y, c, energia) {
+  if (ARTE25()) { PREDIOS.casinha25(ctx, x, y, TELHADOS[c.seed % TELHADOS.length], energia, c.melhorias || 0); return; }
   ret(x + 1, y + 12, 12, 2, 'rgba(0,0,0,0.22)');
   disco(x + 7, y + 8, 6, '#6b6f86');
   disco(x + 7, y + 8, 5, '#e4e6f0');
@@ -1697,6 +1727,7 @@ function placaDaVila(view) {
 
 // Cápsula da Vila (2x2 casas): MESMA arte de lib/colonia-arte.ts → desenharCapsulaGrande. Mude as duas juntas.
 function desenharCapsulaGrande(c, x, y, variante, cor, luz, t) {
+  if (ARTE25()) { PREDIOS.capsulaGrande25(c, x, y, variante, cor, luz, t); return; }
   const R = (a, b, w, h, k) => { c.fillStyle = k; c.fillRect(x + a, y + b, w, h); };
   const D = (a, b, r, k) => discoEm(c, x + a, y + b, r, k);
   const janela = luz ? '#ffe58a' : '#2b2350';
@@ -1740,6 +1771,7 @@ function desenharCapsulaGrande(c, x, y, variante, cor, luz, t) {
 
 // Cápsulas compradas (variantes da casa): MESMA arte de lib/colonia-arte.ts → desenharCapsula. Mude as duas juntas.
 function desenharCapsula(c, x, y, variante, cor, luz) {
+  if (ARTE25()) { PREDIOS.capsula25(c, x, y, variante, cor, luz); return; }
   const R = (a, b, w, h, k) => { c.fillStyle = k; c.fillRect(x + a, y + b, w, h); };
   const D = (a, b, r, k) => discoEm(c, x + a, y + b, r, k);
   const janela = luz ? '#ffe58a' : '#2b2350';
@@ -1857,8 +1889,8 @@ function desenharFundadores(t) {
     if (!p.visivel) continue;
     const plantando = cena && cena.tipo === 'missao' && cena.acao === 'plantar' && cena.camera.alvo === `ator:${f.id}` && !p.andando;
     const pulo = plantando ? 2 + (Math.floor(t * 5) % 2) : p.andando && Math.floor(t * 8) % 2 ? -1 : 0;
-    ret(p.x - 4, p.y - 1, 8, 2, 'rgba(0,0,0,0.25)');
-    const spr = spriteMapa(f.sprite);
+    if (ARTE25()) PREDIOS.sombra25(ctx, p.x, p.y, 4, 1, 0.3); else ret(p.x - 4, p.y - 1, 8, 2, 'rgba(0,0,0,0.25)');
+    const spr = ARTE25() ? PREDIOS.spriteFundadora25(f.id) : spriteMapa(f.sprite);
     ctx.save();
     ctx.translate(Math.round(p.x), Math.round(p.y + pulo));
     if (p.dir < 0) ctx.scale(-1, 1);
@@ -2601,6 +2633,7 @@ function legendaGrande(t) {
 
 // ------------------------------------------------------------------ quadro
 function desenhar(t) {
+  solDoVideo(t);
   // corte para uma tomada (cena de lado, em close) — tomadas.js; a narração continua por cima
   const tm = window.tomadaEm && window.tomadaEm(t);
   if (tm) {

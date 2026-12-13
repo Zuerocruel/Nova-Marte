@@ -42,6 +42,7 @@ def montar_ep(pasta: Path) -> dict:
         "modulo_azul_desde": config.modulo().get("azul_desde_ep"),   # pintura azul do módulo (fabrica/modulo.json)
         "site_tela": config.SITE_TELA,
         "liderancas": config.liderancas(),   # traje e tag de quem foi nomeado (traje.js)
+        "trajes_pagos": {t["slug"]: t["traje"] for t in config.ler_json(config.RAIZ / "lib" / "trajes-pagos.json")["trajes"]},
         "mundo": {
             "fundadores": d["fundadores"],
             "base": d["base"],
@@ -63,6 +64,7 @@ class _Silencioso(http.server.SimpleHTTPRequestHandler):
 def servidor() -> tuple[http.server.ThreadingHTTPServer, str]:
     import sincronizar_predios
     sincronizar_predios.gerar()   # prédios e robôs do mapa: mesmo código do site (lib/predios.ts)
+    sincronizar_predios.gerar_arte()   # arte nova (lib/arte-nova.ts) para os vídeos que já usam o visual novo
     handler = functools.partial(_Silencioso, directory=str(config.FABRICA))
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=srv.serve_forever, daemon=True).start()

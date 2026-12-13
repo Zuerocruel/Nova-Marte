@@ -394,6 +394,12 @@ const ITENS = {
     for (const x of [140, 220]) D.esfera(x, 84, 5, TOM.ouro);
     return () => { D.brilho(250, 50); D.brilho(108, 90); };
   },
+  // ---- trajes PAGOS com referência a jogos (lib/trajes-pagos.json): o mesmo astronauta, traje inteiro na cor do item
+  'traje-minerador-de-blocos': () => trajeDeJogo({ corpo: '#8b5e38', detalhe: '#5fb84a', visor: '#3a5fb8', extra: 'blocos' }),
+  'traje-tripulante-suspeito': () => trajeDeJogo({ corpo: '#d8323c', detalhe: '#a82630', visor: '#8fd3ff', extra: 'visor-largo' }),
+  'traje-zona-segura': () => trajeDeJogo({ corpo: '#c98a3a', detalhe: '#ff7a2f', visor: '#2c2f42', extra: 'chamas' }),
+  'traje-construtor-da-tempestade': () => trajeDeJogo({ corpo: '#4a3a8f', detalhe: '#c792ff', visor: '#2b3a88', extra: 'tempestade' }),
+  'traje-treinador-de-marte': () => trajeDeJogo({ corpo: '#f2f3f8', detalhe: '#e04f5f', visor: '#3f5fae', extra: 'meia-bola' }),
   'pet-do-colono': () => {
     // o mesmo cachorrinho caramelo do jogo (rabo pra cima, de perfil para a direita), em alta definição
     sombra(176, 316, 84, 10);
@@ -509,6 +515,59 @@ const ITENS = {
 
 // Outdoor sem o "SEU NOME AQUI": fundo do pop-up de compra do site, que escreve o texto do comprador por cima
 // (a tela do holograma vai de x 66 a 294 e de y 74 a 184, em 360 px → 18,3% / 20,6% / 63,3% × 30,6% da imagem).
+// paleta de 5 tons (claro → escuro) a partir de uma cor
+function tonsDe(hex) {
+  const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255];
+  const f = (k, b) => '#' + c.map((v) => Math.round(Math.max(0, Math.min(255, v * k + (255 - v * k) * b))).toString(16).padStart(2, '0')).join('');
+  return [f(1, 0.55), f(1, 0.25), f(1, 0), f(0.72, 0), f(0.45, 0)];
+}
+function trajeDeJogo(o) {
+  const tons = tonsDe(o.corpo), det = tonsDe(o.detalhe), vis = tonsDe(o.visor);
+  sombra(180, 320, 60, 9);
+  D.elipse(180, 316, 54, 10, TOM.escuro[2]); D.elipse(180, 312, 50, 8, TOM.escuro[1]); D.cil(176, 286, 8, 28, TOM.metal);
+  if (o.extra === 'tempestade') {   // picareta nas costas
+    D.linha(232, 70, 128, 214, TOM.caramelo[3], 6);
+    D.poligono([[206, 58], [262, 76], [258, 86], [214, 72]], TOM.metal[1]); D.poligono([[214, 72], [258, 86], [254, 92]], TOM.metal[3]);
+  }
+  D.caixa(146, 120, 68, 80, det);                                                // mochila
+  D.cil(150, 214, 26, 64, tons); D.cil(184, 214, 26, 64, tons);                  // pernas
+  for (const x of [150, 184]) { D.r(x, 246, 26, 5, det[2]); D.esfera(x + 13, 248, 6, det); D.caixa(x - 2, 276, 30, 12, TOM.escuro, 3); }
+  for (const x of [118, 218]) { D.cil(x, 134, 24, 66, tons); D.r(x, 166, 24, 5, det[2]); D.esfera(x + 12, 210, 13, det); }
+  D.cil(142, 128, 76, 92, tons);
+  for (const x of [130, 230]) D.esfera(x, 136, 13, tons);
+  D.r(142, 190, 76, 7, det[2]); D.r(142, 198, 76, 10, TOM.metal[3]);
+  D.caixa(162, 140, 36, 24, TOM.escuro, 2);
+  [['#4ed37a', 0], ['#ffc83d', 1], ['#ff4d4d', 2]].forEach(([c, i]) => D.r(166 + i * 9, 144, 5, 5, c));
+  D.r(150, 112, 60, 14, tons[3]); D.r(150, 112, 60, 4, tons[2]);
+  if (o.extra === 'meia-bola') {   // capacete metade vermelho, metade branco, faixa escura e botão
+    D.esfera(180, 84, 40, TOM.branco);
+    D.forma(140, 44, 220, 84, (x, y) => ((x - 180) / 40) ** 2 + ((y - 84) / 40) ** 2 <= 1 && y < 80, (x, y) => tomEm(TOM.vermelho, 0.8 + (x - 140) / 30 + (y - 44) / 40, x, y));
+    D.r(140, 78, 80, 6, TOM.escuro[3]);
+    D.esfera(180, 81, 9, TOM.escuro); D.esfera(180, 81, 6, TOM.branco);
+    D.esfera(182, 100, 18, vis, null, -0.4, -0.7);
+  } else {
+    D.esfera(180, 84, 40, o.extra === 'blocos' ? tons : TOM.branco);
+    if (o.extra === 'visor-largo') {   // visor largo, horizontal
+      D.forma(146, 66, 214, 104, (x, y) => ((x - 180) / 34) ** 2 + ((y - 86) / 18) ** 2 <= 1, (x, y) => tomEm(vis, 0.4 + (y - 68) / 12, x, y));
+      D.elipse(166, 76, 12, 4, '#ffffffcc', 'cima');
+    } else {
+      D.esfera(182, 86, 28, vis, null, -0.4, -0.7);
+      D.elipse(170, 72, 10, 5, '#ffffffaa', 'cima');
+    }
+  }
+  if (o.extra === 'blocos') {   // tampo de grama em blocos sobre o capacete
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) D.caixa(146 + i * 12, 40 + j * 10 + (i % 2) * 2, 12, 10, j ? TOM.caramelo : TOM.verde, 2);
+  }
+  if (o.extra === 'chamas') {   // chamas subindo das botas e no peito
+    for (const x of [152, 186]) for (let i = 0; i < 4; i++) D.poligono([[x + i * 6, 276], [x + 3 + i * 6, 258 - (i % 2) * 6], [x + 6 + i * 6, 276]], i % 2 ? '#ffd84a' : '#ff7a2f');
+    D.poligono([[172, 186], [180, 166], [188, 186]], '#ff7a2f'); D.poligono([[176, 186], [180, 174], [184, 186]], '#ffd84a');
+  }
+  if (o.extra === 'tempestade') {   // redemoinho roxo no peito
+    for (let k = 0; k < 40; k++) { const a = k * 0.45, r = 2 + k * 0.35; D.px(180 + Math.cos(a) * r, 178 + Math.sin(a) * r * 0.6, k % 3 ? '#c792ff' : '#ffffff'); }
+  }
+  return () => { D.brilho(250, 50); D.brilho(108, 90); };
+}
+
 window.gerarOutdoorVazio = function () {
   return [compor('itens/outdoor-holografico-vazio.png', () => { const ef = ITENS['outdoor-holografico'](); TEXTOS.length = 0; return ef; }, { noite: true })];
 };

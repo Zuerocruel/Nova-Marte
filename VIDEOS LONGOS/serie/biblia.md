@@ -50,6 +50,8 @@ protagonista nunca é dito pelo narrador; o espectador descobre pelo rádio ("Ba
 ## Regras do mundo já descobertas (não contradizer; cada parte nova descobre no máximo 1, por teste prático)
 - **O pulso de 7 s:** o tique, os veios do tubo de lava, as luzes do lago e a baliza seguem o mesmo ritmo (Partes 1–6).
 - **O verme sente o chão tremer:** pisar leve e não correr. Correr chama (Parte 6).
+- **Fora do compasso chama:** o que treme junto com o pulso de 7 s eles não sentem; o que treme fora, sim (Parte 7).
+- **Os vermes seguem sinal de rádio:** o rádio (e o sonar da torre) faz o metal vibrar fora do pulso e chama; o intercom de curto alcance não (Parte 8).
 - **4·1·7:** o código que aparece no rádio, nas batidas e na baliza. Ainda não se sabe de quem é.
 
 ## Contadores de realidade de cada um (estudo de tensão, 09/12)

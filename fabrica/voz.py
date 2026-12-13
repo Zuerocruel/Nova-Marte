@@ -183,39 +183,85 @@ class Gemini:
 
 
 def sem_ruido_final(pcm: bytes, taxa: int) -> bytes:
-    """O Gemini fecha toda fala com ~0,16 s de ruído (um chiado mais alto que a voz) depois de um silêncio: o dono
-    ouviu isso como "chiado de rádio no fim de cada fala" (Expedição Norte, 2026-12-04). Corta tudo depois do último
-    silêncio (>= 50 ms) quando o que sobra depois dele tem até 0,3 s, com um fade curto. (Cópia da regra do motor
-    dos vídeos longos: a fábrica não importa nada de VIDEOS LONGOS.)"""
+    """O Gemini fecha a fala com um estouro de ~0,16 s (o "chiado de rádio" que o dono ouve): uns 40 ms fortes, um
+    silêncio ABSOLUTO de 10-30 ms e mais ~100 ms fortes até o fim, grudado na voz, sem pausa antes. A regra antiga
+    (cortar depois do último silêncio) não via o estouro no áudio cru e, depois do loudnorm, achava "silêncio" no fim
+    da última palavra e cortava a sílaba junto ("quinze por cen-", dono, ep. 18, 11/12/2026). Agora o corte é pela
+    assinatura do estouro, no áudio cru, e só ele sai."""
     import array
     a = array.array("h", pcm[: len(pcm) - len(pcm) % 2])
-    q = taxa // 100   # quadros de 10 ms
+    q = taxa // 100   # blocos de 10 ms
     n = len(a) // q
-    nivel = []
-    for i in range(n):
-        bloco = a[i * q:(i + 1) * q]
-        nivel.append((sum(x * x for x in bloco) / len(bloco)) ** 0.5 / 32768)
-    quieto = [v < 0.0126 for v in nivel]   # -38 dB
-    corte, i = None, n - 1
-    while i >= max(0, n - 45):
-        if quieto[i]:
-            j = i
-            while j - 1 >= 0 and quieto[j - 1]:
-                j -= 1
-            if i - j + 1 >= 5 and i < n - 1 and n - 1 - i <= 30:
-                corte = min(j + 6, i + 1)   # nunca passa do fim do silêncio (senão sobra o começo do chiado)
-                break
-            i = j - 1
-        else:
-            i -= 1
+    base = max(0, n - 35)
+    r = [(sum(x * x for x in a[i * q:(i + 1) * q]) / q) ** 0.5 for i in range(base, n)]
+    corte = None
+    for z in range(len(r) - 3, max(-1, len(r) - 26), -1):
+        if r[z] >= 5:
+            continue
+        depois = r[z + 1:]
+        if not depois or min(depois) < 2000 or sum(depois) / len(depois) < 7000:
+            continue
+        z0 = z
+        while z0 - 1 >= 0 and r[z0 - 1] < 5:
+            z0 -= 1
+        s0 = z0
+        while s0 - 1 >= 0 and r[s0 - 1] > 6000 and z0 - s0 < 12:
+            s0 -= 1
+        if 2 <= z0 - s0 <= 12:
+            corte = (base + s0) * q
+            break
     if corte is None:
         return pcm
-    fim, f = min(len(a), corte * q), int(taxa * 0.02)
+    f = int(taxa * 0.01)   # fade de 10 ms só para não estalar
     for k in range(f):
-        idx = fim - f + k
+        idx = corte - f + k
         if 0 <= idx < len(a):
             a[idx] = int(a[idx] * (1 - k / f))
-    return a[:fim].tobytes()
+    return a[:corte].tobytes()
+
+
+def conferir_fala(api: "Gemini", mp3, texto: str) -> str | None:
+    """Transcreve a fala gerada (Gemini Flash comum, outra cota) e diz o que está errado: a etiqueta lida em voz alta
+    ("Clear diction..." no começo) ou palavras engolidas. None = fala certa (ou a conferência falhou: não trava)."""
+    try:
+        corpo = {"contents": [{"parts": [
+            {"inline_data": {"mime_type": "audio/mp3", "data": base64.b64encode(Path(mp3).read_bytes()).decode()}},
+            {"text": "Transcreva exatamente o que é falado neste áudio, palavra por palavra, sem corrigir nada. Escreva tudo por extenso, só com letras: números, símbolos e endereços de site como são falados. Só a transcrição."}]}]}
+        r = api.s.post(f"{config.GEMINI_URL}/models/{config.GEMINI_MODELO_TRANSCRICAO}:generateContent", json=corpo, timeout=120)
+        ouvido = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+    except Exception:
+        return None
+    import unicodedata   # sem acento na comparação ("vércel", escrito assim para a pronúncia, é ouvido "vercel")
+    norm = lambda t: re.findall(r"[a-z]+", unicodedata.normalize("NFKD", t.lower()).encode("ascii", "ignore").decode())
+    ouv = norm(ouvido.lower().replace("pra ", "para "))
+    p0 = (norm(texto) or [""])[0][:4]   # algo dito ANTES da primeira palavra da fala = a etiqueta lida ("Clara dicção")
+    if ouv and ouv[0][:4] != p0 and any(o[:4] == p0 for o in ouv[1:6]):
+        return "etiqueta lida em voz alta"
+    numeros = {"um", "dois", "tres", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez", "onze", "doze", "treze",
+               "quatorze", "catorze", "quinze", "dezesseis", "dezessete", "dezoito", "dezenove", "vinte", "trinta",
+               "quarenta", "cinquenta", "sessenta", "setenta", "oitenta", "noventa", "cem", "cento", "mil", "por", "menos", "graus"}
+    # nomes podem soar diferente (Hiago → Iago, VinnY → Vinnie): não contam como palavra engolida
+    nomes = {w.lower() for w in re.findall(r"[A-ZÀ-Þ][A-Za-zÀ-ÿ]*", texto)}
+    # número escrito por extenso no texto TEM que ser ouvido igual ("cinquenta e dois" saiu "quinhentos e dois", 11/12);
+    # só se ignora número quando o texto tem algarismo (aí a transcrição por extenso não bate letra a letra)
+    com_digito = bool(re.search(r"\d", texto))
+    falta = [w for w in norm(texto) if len(w) >= 4 and (w not in numeros or com_digito) and w not in nomes
+             and not any(o[:5] == w[:5] for o in ouv)]
+    return f"palavras engolidas {falta}" if falta else None
+
+
+def cauda_suja(mp3) -> bool:
+    """Chiado de rádio que escapou do corte: um silêncio (>= 20 ms) e depois algo forte até o fim, nos últimos 0,3 s."""
+    import array
+    pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", str(mp3), "-f", "s16le", "-ac", "1", "-ar", "44100", "-"],
+                         capture_output=True).stdout
+    a = array.array("h", pcm[: len(pcm) - len(pcm) % 2])
+    q = 441
+    n = len(a) // q
+    r = [(sum(x * x for x in a[i * q:(i + 1) * q]) / q) ** 0.5 for i in range(max(0, n - 30), n)]
+    if not r or r[-1] < 2000:   # fala de verdade termina sumindo; o chiado termina forte, cortado
+        return False
+    return any(r[k] < 413 and r[k + 1] < 413 for k in range(len(r) - 2))
 
 
 def pcm_para_mp3(pcm: bytes, taxa: int, destino) -> None:
@@ -225,9 +271,7 @@ def pcm_para_mp3(pcm: bytes, taxa: int, destino) -> None:
     tratado = subprocess.run(["ffmpeg", "-v", "error", "-f", "s16le", "-ar", str(taxa), "-ac", "1", "-i", "pipe:0",
                               "-af", f"{corta},areverse,{corta},areverse,{config.GEMINI_FILTRO}", "-ar", "44100",
                               "-f", "s16le", "-ac", "1", "-"], input=pcm, capture_output=True, check=True).stdout
-    # de novo depois do volume igualado: no Flash Lite a pausa antes do ruído não é silenciosa o bastante no áudio cru
-    # e o "chiado de rádio" escapava (dono, 10/12/2026)
-    tratado = sem_ruido_final(tratado, 44100)
+    # (o segundo corte depois do loudnorm saiu: cortava a última sílaba. O que escapar, cauda_suja pega e gera de novo.)
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", "44100", "-ac", "1", "-i", "pipe:0",
                     "-b:a", "128k", str(destino)], input=tratado, check=True)
 
@@ -429,7 +473,8 @@ def gerar_falas_gemini(roteiro: dict) -> dict:
         nome = personagem or config.GEMINI_VOZ
         estilo = config.GEMINI_ESTILO_PERSONAGEM if personagem else config.GEMINI_ESTILO
         chave_de = lambda modelo: chave_cache(f"gemini:{nome}", c["fala"], modelo,
-                                              {"estilo": estilo, "filtro": config.GEMINI_FILTRO, "fim": "sem_ruido"})
+                                              {"estilo": estilo, "filtro": config.GEMINI_FILTRO, "fim": "estouro",
+                                               **({} if personagem else {"etiqueta": config.GEMINI_ETIQUETA})})
         # vale o cache de qualquer dos dois modelos (o principal primeiro)
         modelos = list(dict.fromkeys([config.GEMINI_MODELO, config.GEMINI_MODELO_RESERVA]))
         h = next((chave_de(m) for m in modelos
@@ -440,10 +485,18 @@ def gerar_falas_gemini(roteiro: dict) -> dict:
         else:
             api = api or Gemini()
             print(f"  [{c['id']}] gerando no Gemini ({len(c['fala'])} caracteres)…")
-            pcm, taxa = api.sintetizar(nome, c["fala"], estilo)
-            h = chave_de(api.modelo)   # o modelo que de fato falou (pode ter virado o reserva)
-            mp3, meta = config.CACHE_VOZ / f"{h}.mp3", config.CACHE_VOZ / f"{h}.json"
-            pcm_para_mp3(pcm, taxa, mp3)
+            texto = c["fala"] if personagem else f"{config.GEMINI_ETIQUETA} {c['fala']}"
+            for tentativa in range(4):   # o chiado de rádio às vezes vem depois de um silêncio curto demais para o corte
+                if tentativa >= 2:   # a etiqueta insiste em ser lida nessa fala: vai sem ela
+                    texto = c["fala"]
+                pcm, taxa = api.sintetizar(nome, texto, estilo)
+                h = chave_de(api.modelo)   # o modelo que de fato falou (pode ter virado o reserva)
+                mp3, meta = config.CACHE_VOZ / f"{h}.mp3", config.CACHE_VOZ / f"{h}.json"
+                pcm_para_mp3(pcm, taxa, mp3)
+                problema = "chiado no fim da fala" if cauda_suja(mp3) else conferir_fala(api, mp3, c["fala"])
+                if not problema:
+                    break
+                print(f"    {problema}: gerando de novo ({tentativa + 1}/4)")
             dur = round(duracao_mp3(mp3), 3)
             ini, fim = tempos_por_pausas(c["fala"], dur, silencios(mp3))
             config.gravar_json(meta, {"texto": c["fala"], "voz": {"voice_id": f"gemini:{nome}", "nome": nome},

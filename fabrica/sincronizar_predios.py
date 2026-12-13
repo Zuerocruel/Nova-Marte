@@ -26,5 +26,24 @@ def gerar() -> Path:
     return SAIDA
 
 
+ARTE_FONTE = FABRICA.parent / "lib" / "arte-nova.ts"
+ARTE_SAIDA = FABRICA / "arte_nova.js"
+
+
+def gerar_arte() -> Path:
+    """fabrica/arte_nova.js a partir de lib/arte-nova.ts (a arte nova do site, JS puro com @ts-nocheck), dentro de
+    `const ARTE = (() => { ... })()`, para os vídeos desenharem com o mesmo código do Mundo ao vivo."""
+    src = ARTE_FONTE.read_text(encoding="utf-8")
+    nomes = re.findall(r"^export (?:function|const) (\w+)", src, flags=re.M)
+    corpo = re.sub(r"^// @ts-nocheck\n", "", src)
+    corpo = re.sub(r"^export ", "", corpo, flags=re.M)
+    js = ("// GERADO por fabrica/sincronizar_predios.py a partir de lib/arte-nova.ts: NÃO edite aqui.\n"
+          "const ARTE = (() => {\n" + corpo + "\nreturn { " + ", ".join(nomes) + " };\n})();\n")
+    if not ARTE_SAIDA.exists() or ARTE_SAIDA.read_text(encoding="utf-8") != js:
+        ARTE_SAIDA.write_text(js, encoding="utf-8")
+    return ARTE_SAIDA
+
+
 if __name__ == "__main__":
     print(gerar())
+    print(gerar_arte())

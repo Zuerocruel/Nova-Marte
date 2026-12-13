@@ -146,6 +146,7 @@
     {
       "id": "conversor-oxigenio", "isca": "O OXIGÊNIO DESLIGOU!",
       "categoria": "oxigenio",
+      "cargos": ["engenharia", "energia", "robotica"],
       "titulo": "Conversor de oxigênio falhou",
       "alvo": "base",
       "alerta": [
@@ -160,6 +161,7 @@
     {
       "id": "vazamento-camara", "isca": "ESTAMOS PERDENDO AR!",
       "categoria": "oxigenio",
+      "cargos": ["engenharia", "energia", "robotica"],
       "titulo": "Vazamento na câmara de ar",
       "alvo": "base",
       "alerta": [
@@ -174,6 +176,7 @@
     {
       "id": "filtro-co2", "isca": "O AR ESTÁ FICANDO TÓXICO!",
       "categoria": "oxigenio",
+      "cargos": ["engenharia", "energia", "robotica"],
       "titulo": "Gás carbônico subindo",
       "alvo": "base",
       "alerta": [
@@ -188,6 +191,7 @@
     {
       "id": "valvula-tanque", "isca": "O OXIGÊNIO RESERVA TRAVOU!",
       "categoria": "oxigenio",
+      "cargos": ["engenharia", "energia", "robotica"],
       "titulo": "Válvula do tanque reserva travada",
       "alvo": "base",
       "alerta": [
@@ -564,6 +568,7 @@
     {
       "id": "filtro-gerador", "isca": "O GERADOR DE AR ENTUPIU!",
       "categoria": "oxigenio",
+      "cargos": ["engenharia", "energia", "robotica"],
       "titulo": "Filtro do gerador entupido",
       "alvo": "obra:gerador-oxigenio",
       "requer": "gerador-oxigenio",

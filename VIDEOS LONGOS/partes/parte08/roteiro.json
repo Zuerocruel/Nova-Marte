@@ -1,0 +1,1474 @@
+{
+ "parte": 8,
+ "titulo": "O rádio que chama",
+ "voce": "VinnY",
+ "parceiro": "Batata",
+ "_leia": "Escolha do público na Parte 7 (comentário do YouTube, 10/12): SUL 1 x 0 NORTE (@batata_fofo75 'Vai pro sul'). Você é o VinnY (parte par): faixa verde; o Batata é o laranja. Ninguém tira o traje. Sem paradoxo de tempo (o dono tirou na Parte 6): a letra do Batata nos riscos continua mistério, sem explicação nesta parte. Blueprint e cruzamento com a festa do vídeo 'Obrigado, colonos!' APROVADOS pelo dono em 12/12. Cenas com '_nova' ainda não existem no longo.js (gotas, radioFesta, escada p.chamine, pegadas p.frente, radio p.desliga, mapa p.vira/vem/colonia, fatos co2/sharad/elefantes): desenhar depois das falas aprovadas.",
+ "ritmo": "tenso",
+ "estabilidade": 0.0,
+ "voz_motor": "gemini",
+ "velocidade": 1.0,
+ "tempo_mult": 1.0,
+ "pausa_mult": 1.0,
+ "alonga_pausas": 1.3,
+ "emocao_colonos": false,
+ "mix_limpo": true,
+ "alien": true,
+ "sem_esticar": true,
+ "estilo_colonos": "tense, low voice",
+ "campos": {
+  "relogio_motivo": "O filtro de CO₂ saturando: o HUD diz que o ar dura, mas as gotas no visor do VinnY dizem que o filtro está acabando antes. Dois relógios que não batem",
+  "plantado": "O cilindro C-02 da claraboia (Parte 4), a mangueira trincada do Batata (Parte 7), o ping da torre de vigia (Parte 7) e a voz das sombras da primeira noite (Parte 1)",
+  "anomalia": "Pegadas frescas indo NA FRENTE de vocês, para o sul, com a mesma bota do Batata, e um risco de lápis a cada 7 passos",
+  "fatos_reais": [
+   "Nos trajes, quem mata primeiro não é a falta de oxigênio: é o gás carbônico que a gente expira. Um filtro de hidróxido de lítio segura o CO₂; quando ele satura, vêm dor de cabeça e respiração rápida (foi o problema da Apollo 13)",
+   "O radar SHARAD, que orbita Marte desde 2006, enxerga gelo e camadas debaixo do chão usando ondas de rádio",
+   "Elefantes, toupeiras-douradas e algumas cobras 'ouvem' vibrações pelo chão, pelos pés ou pela mandíbula, a quilômetros de distância"
+  ],
+  "loops": [
+   "Quem escreve com a letra do Batata e deixa pegadas com a bota dele, sempre na frente",
+   "Quem deixou o cilindro C-02 cheio na base da chaminé",
+   "A voz da Vega que vem de dentro do buraco, no compasso do pulso",
+   "A frase cortada da Vega: 'o segundo sinal do norte não é...'"
+  ],
+  "cruzamento": "PROPOSTA (precisa do ok do dono): na superfície o rádio pega a colônia pela primeira vez desde a Parte 1, e o que chega é a FESTA do vídeo 'Obrigado, colonos!': 52 colonos, música, o brinde da Vega e os morangos. A colônia comemora sem saber que a planície inteira está indo para lá. Nada muda nos Shorts",
+  "twist": "Com o rádio DESLIGADO, o intercom chama: 'VinnY, aqui é a Vega. Liga o rádio.' É a voz dela. Mas o rádio está desligado, e o som vem de trás, de dentro da chaminé, no compasso do pulso. Alguma coisa lá embaixo aprendeu a voz da Vega",
+  "pergunta": "Vocês ligam o rádio e avisam a colônia agora, chamando todos os vermes para vocês... ou desligam tudo e andam no pulso, em silêncio, torcendo para chegar antes deles?",
+  "referencias": "Técnicas (não histórias): Tremors (a regra vira jogo), The Thing (a voz conhecida que pode não ser quem parece), Gravity (subida com ar contado). Do estudo de tensão: gancho paradoxal, contador à mão, alívio com custo, regra por teste, dilema assimétrico",
+  "tensao": {
+   "alvo_min": 11,
+   "conexao_serie": "Avança o mistério 3 (a voz da Vega) e o 4 (quem fala com os vermes): o ping é o que os chama, e algo imita vozes. Mantém aberto o mistério da letra do Batata (sem paradoxo)",
+   "gancho_paradoxo": "Sol quinze, duas e vinte e sete. Dois trajes, um tanque de ar para os dois, e pegadas frescas indo na frente de vocês. Com a bota do Batata. E o Batata está aqui, do seu lado.",
+   "contador": {
+    "objeto": "Gotas no visor do VinnY: a cada pulso de 7 s ele conta as gotas que escorrem (o hálito condensando quando o filtro de CO₂ satura). A semente pisca junto com o pulso e marca a hora de contar",
+    "mede": "O quanto o filtro de CO₂ ainda aguenta: 1 gota por pulso = ok; 3 = dor de cabeça chegando; 5 = vocês param de pensar direito",
+    "palavras": [
+     "gota",
+     "gotas",
+     "pulso"
+    ]
+   },
+   "alivios": [
+    {
+     "vitoria": "Na base de uma chaminé de rocha, um cilindro C-02 CHEIO, com uma fita: 'SOBE NO PULSO', na letra do Batata. O ponteiro do ar volta para 40 minutos",
+     "custo": "O cilindro só encaixa no regulador do VinnY: o Batata passa a respirar pela mangueira trincada ligada no seu traje, os dois presos a um metro um do outro. E abrir a válvula dá um chiado fora do pulso: a areia lá embaixo acorda"
+    },
+    {
+     "vitoria": "Subindo a chaminé no pulso, vocês chegam à superfície e o rádio pega a colônia, pela primeira vez desde a Parte 1",
+     "custo": "Cada palavra que chega pelo rádio faz o capacete vibrar fora do pulso: a areia em volta começa a andar na direção de vocês. E as gotas no visor passam de 3: o filtro está acabando"
+    }
+   ],
+   "regra_do_mundo": {
+    "teste": "O VinnY desliga o rádio: os montes de areia que vinham na direção de vocês viram para o sul, para a torre. Ele liga de novo: eles voltam. Desliga: viram de novo",
+    "descoberta": "Os vermes seguem sinal de rádio: o ping do sonar, a voz no rádio, tudo o que faz o metal vibrar fora do pulso",
+    "escala": "A torre de vigia da colônia pinga o sonar a noite inteira. Não é um verme indo atrás de vocês: é a planície inteira indo para a colônia, onde 52 pessoas estão em festa"
+   },
+   "dilema": {
+    "a": {
+     "acao": "Desligar tudo e andar no pulso, em silêncio, 4 km até a colônia",
+     "perda": "O filtro não aguenta 4 km, e a colônia fica sem aviso: se os vermes chegarem antes, ninguém lá sabe desligar o sonar"
+    },
+    "b": {
+     "acao": "Ligar o rádio e avisar a colônia agora",
+     "risco": "O rádio vira um ping: todos os vermes da planície vêm para vocês, e a coisa com a voz da Vega escuta cada palavra"
+    }
+   }
+  }
+ },
+ "checklist": {},
+ "blocos": [
+  {
+   "id": "gancho",
+   "nome": "PEGADAS NA FRENTE",
+   "falas": [
+    {
+     "t": "[tense] Sol quinze. [short pause] Duas e vinte e sete. [pause] O túnel se divide em dois.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "bifurca"
+     },
+     "h": {
+      "o2": "0 H 14",
+      "temp": -82,
+      "sinal": 0
+     }
+    },
+    {
+     "t": "[whispers] Vocês viram para a direita. [short pause] Para o sul. [pause] Atrás do ping da colônia.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "bifurca",
+      "vira": true
+     }
+    },
+    {
+     "t": "[tense] Catorze minutos de ar em cada traje. [pause] E uma mangueira trincada, que só enche um de cada vez.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "doisAr"
+     }
+    },
+    {
+     "t": "[uneasy] Mas tem uma coisa que não deveria estar aqui. [long pause] Pegadas.",
+     "c": "pegadas",
+     "p": {
+      "_nova": true,
+      "frente": true
+     }
+    },
+    {
+     "t": "[whispers] Frescas. [short pause] Indo na frente de vocês. Para o sul.",
+     "c": "pegadas",
+     "p": {
+      "_nova": true,
+      "frente": true,
+      "longe": true
+     }
+    },
+    {
+     "t": "[tense] O mesmo desenho. [short pause] O mesmo corte no calcanhar. [pause] A bota do Batata.",
+     "c": "pegadas",
+     "p": {
+      "_nova": true,
+      "frente": true,
+      "encaixa": true
+     },
+     "revela": true
+    },
+    {
+     "t": "[whispers] Batata... [pause] olha o seu pé.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "luzNoPe"
+     },
+     "voz": "vinny",
+     "intercom": true
+    },
+    {
+     "t": "[scared whisper] É a minha bota, VinnY. [pause] E eu tô aqui.",
+     "c": "pegadas",
+     "p": {
+      "furo": true
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[tense] A cada sete passos, um risco de lápis na rocha. [short pause] Na mesma letra dos setenta e sete.",
+     "c": "paredeRiscos",
+     "p": {
+      "_nova": true,
+      "laco": true
+     }
+    },
+    {
+     "t": "[uneasy] Aí vocês escutam. [pause] Atrás. [short pause] Um passo. [pause] Outro. [short pause] A cada sete segundos.",
+     "c": "toca",
+     "p": {
+      "_nova": true,
+      "passo": true,
+      "sombra": true
+     },
+     "sons": [
+      {
+       "s": "batida",
+       "de": "inicio",
+       "t": 1.6,
+       "vol": 0.6
+      },
+      {
+       "s": "batida",
+       "de": "fim",
+       "t": 0.0,
+       "vol": 0.6
+      }
+     ]
+    },
+    {
+     "t": "[whispers] Tem alguém andando atrás da gente.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "olhaTras"
+     },
+     "voz": "vinny",
+     "intercom": true
+    },
+    {
+     "t": "[tense] Só que as pegadas continuam aparecendo na frente.",
+     "c": "pegadas",
+     "p": {
+      "_nova": true,
+      "frente": true
+     }
+    },
+    {
+     "t": "[whispers] Vocês estão entre duas coisas. [pause] Uma que vem atrás. [long pause] E outra que sabe para onde vocês vão.",
+     "c": "sonar",
+     "p": {
+      "_nova": true,
+      "onda": true
+     },
+     "sons": [
+      {
+       "s": "bipe",
+       "de": "fim",
+       "t": 0.0,
+       "vol": 0.5
+      }
+     ]
+    },
+    {
+     "t": "[tense] Trezentos metros até a superfície. [pause] Catorze minutos de ar. [short pause] Só que não é o ar que vai acabar primeiro.",
+     "c": "item",
+     "p": {
+      "item": "cilindro",
+      "n": 1,
+      "rotulo": "0 H 14"
+     }
+    }
+   ]
+  },
+  {
+   "id": "contador",
+   "nome": "AS GOTAS",
+   "falas": [
+    {
+     "t": "[uneasy] O seu visor começa a embaçar por dentro. [pause] Uma gota escorre. [short pause] Depois outra.",
+     "c": "gotas",
+     "p": {
+      "_nova": true,
+      "n": 1
+     },
+     "r": "SOL 15 · 02:28",
+     "sons": [
+      {
+       "s": "gota",
+       "de": "fim",
+       "t": 0.0,
+       "vol": 0.7
+      }
+     ]
+    },
+    {
+     "t": "[tense] Não é água entrando. [pause] É o seu hálito. [short pause] O filtro de gás carbônico está chegando no limite.",
+     "c": "gotas",
+     "p": {
+      "_nova": true,
+      "n": 1,
+      "filtro": true
+     }
+    },
+    {
+     "t": "[serious] Num traje, não basta ter oxigênio. [pause] O gás carbônico que você solta também tem que sair. [short pause] Quando o filtro enche, vêm a dor de cabeça e a respiração rápida.",
+     "c": "fato",
+     "p": {
+      "_nova": true,
+      "fato": "co2"
+     }
+    },
+    {
+     "t": "[serious] Foi um dos problemas da Apollo 13.",
+     "c": "fato",
+     "p": {
+      "_nova": true,
+      "fato": "co2"
+     }
+    },
+    {
+     "t": "[whispers] E tem um detalhe. [pause] O painel mostra quanto ar resta. [short pause] Mas não mostra quanto o filtro aguenta.",
+     "c": "item",
+     "p": {
+      "item": "cilindro",
+      "n": 1,
+      "rotulo": "FILTRO: ?"
+     }
+    },
+    {
+     "t": "[whispers] Por isso você conta as gotas. [pause] A semente pisca no pulso, e a cada pulso você conta.",
+     "c": "semente",
+     "p": {
+      "caverna": true,
+      "broto": true
+     },
+     "sons": [
+      {
+       "s": "pulso",
+       "de": "fim",
+       "t": 0.2,
+       "vol": 0.6
+      }
+     ]
+    },
+    {
+     "t": "[whispers] Uma por pulso: tudo bem. [pause] Três: a dor de cabeça começa. [short pause] Cinco: você nem percebe quando para de pensar direito.",
+     "c": "gotas",
+     "p": {
+      "_nova": true,
+      "n": 1,
+      "regua": true
+     }
+    },
+    {
+     "t": "[whispers] Quantas agora?",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "pergunta"
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[whispers] Uma. [pause] Por enquanto.",
+     "c": "gotas",
+     "p": {
+      "_nova": true,
+      "n": 1
+     },
+     "voz": "vinny",
+     "intercom": true
+    },
+    {
+     "t": "[dry humor whisper] Se eu desmaiar de dor de cabeça, escreve na pedra: contou gota.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "riso"
+     },
+     "voz": "vinny",
+     "intercom": true
+    },
+    {
+     "t": "[whispers] Não tem graça. [pause] Conta.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "aponta"
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[tense] Vocês andam no pulso. [short pause] Três passos curtos, e param.",
+     "c": "passoPulso",
+     "p": {
+      "_nova": true
+     }
+    },
+    {
+     "t": "[uneasy] Na frente, as pegadas também param. [pause] Três passos. [short pause] Exatamente como vocês. [long pause] E depois continuam.",
+     "c": "pegadas",
+     "p": {
+      "_nova": true,
+      "frente": true,
+      "tres": true
+     },
+     "revela": true
+    }
+   ]
+  },
+  {
+   "id": "cilindro",
+   "nome": "O CILINDRO NA CHAMINÉ",
+   "falas": [
+    {
+     "t": "[tense] Duas e trinta e três. [pause] Nove minutos de ar. [short pause] Duas gotas por pulso.",
+     "c": "gotas",
+     "p": {
+      "_nova": true,
+      "n": 2
+     },
+     "r": "SOL 15 · 02:33",
+     "h": {
+      "o2": "0 H 09",
+      "temp": -83,
+      "sinal": 0
+     },
+     "sons": [
+      {
+       "s": "gota",
+       "de": "fim",
+       "t": 0.0,
+       "vol": 0.7
+      }
+     ]
+    },
+    {
+     "t": "[uneasy] As pegadas terminam numa abertura na rocha. [pause] Uma chaminé estreita, subindo para o escuro.",
+     "c": "escada",
+     "p": {
+      "alt": 0,
+      "chamine": true,
+      "_nova": true
+     }
+    },
+    {
+     "t": "[whispers] E tem alguma coisa encostada na parede. [long pause] Um cilindro.",
+     "c": "claraboia",
+     "p": {
+      "cilindro": true
+     }
+    },
+    {
+     "t": "[tense] Um cilindro igual aos que vocês trouxeram da colônia. [pause] Só que este está cheio.",
+     "c": "claraboia",
+     "p": {
+      "cilindro": true,
+      "cheio": true,
+      "perto": true
+     },
+     "revela": true
+    },
+    {
+     "t": "[uneasy] Uma fita presa nele. Três palavras a lápis. [pause] Sobe no pulso. [short pause] Na letra do Batata.",
+     "c": "caderno",
+     "p": {
+      "aviso": "SOBE NO PULSO",
+      "letra": true,
+      "direto": true
+     }
+    },
+    {
+     "t": "[scared whisper] VinnY... [pause] eu nunca escrevi isso.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "fitaMao"
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[tense] Então quem escreveu? [pause] Não dá tempo de descobrir.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "compara"
+     }
+    },
+    {
+     "t": "[tense] Escreveu ou não, é ar. [pause] Encaixa.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "encaixa"
+     },
+     "voz": "vinny",
+     "intercom": true
+    },
+    {
+     "t": "[tense] Só que o bocal só encaixa no regulador do seu traje. [pause] O Batata vai respirar pela mangueira trincada, ligada em você.",
+     "c": "item",
+     "p": {
+      "item": "cilindro",
+      "n": 1,
+      "rotulo": "SÓ NO SEU TRAJE"
+     }
+    },
+    {
+     "t": "[tense] Agora vocês estão presos um no outro. [short pause] Um metro de distância.",
+     "c": "ligados",
+     "p": {
+      "alerta": "PRESOS · 1 M"
+     }
+    },
+    {
+     "t": "[tense] Você abre a válvula. [pause] O ponteiro sobe. [short pause] Quarenta minutos.",
+     "c": "recarga",
+     "p": {
+      "de": 9,
+      "ate": 40,
+      "ambos": true
+     },
+     "h": {
+      "o2": "0 H 40",
+      "temp": -83,
+      "sinal": 0
+     },
+     "sons": [
+      {
+       "s": "assobio",
+       "de": "inicio",
+       "t": 0.6,
+       "vol": 0.8
+      }
+     ]
+    },
+    {
+     "t": "[uneasy] Mas o chiado da válvula não acompanha o pulso. [long pause] E lá embaixo... alguma coisa responde.",
+     "c": "toca",
+     "p": {
+      "_nova": true,
+      "treme": true,
+      "vem": true
+     },
+     "sons": [
+      {
+       "s": "ronco",
+       "de": "fim",
+       "t": 0.0,
+       "vol": 0.8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "subida",
+   "nome": "A SUBIDA",
+   "falas": [
+    {
+     "t": "[tense] Vocês começam a subir. [pause] Uma mão. Um pé. [short pause] Esperam o pulso. E repetem.",
+     "c": "escada",
+     "p": {
+      "alt": 0.1,
+      "chamine": true,
+      "_nova": true
+     },
+     "r": "SOL 15 · 02:36",
+     "sons": [
+      {
+       "s": "pulso",
+       "de": "fim",
+       "t": 0.2,
+       "vol": 0.5
+      }
+     ]
+    },
+    {
+     "t": "[tense] A mangueira prende os dois a um metro. [short pause] Se um cai, os dois caem.",
+     "c": "escada",
+     "p": {
+      "alt": 0.2,
+      "chamine": true,
+      "_nova": true
+     },
+     "r": null
+    },
+    {
+     "t": "[whispers] VinnY... [pause] tem alguma coisa lá embaixo.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "olhaBaixo"
+     },
+     "voz": "batata",
+     "intercom": true,
+     "r": null
+    },
+    {
+     "t": "[uneasy] Lá embaixo, na base da chaminé, um anel de pedra polida. [pause] Do tamanho de uma porta. [short pause] Igual ao da caverna.",
+     "c": "portaVerme",
+     "p": {
+      "fase": "base",
+      "_nova": true
+     },
+     "sons": [
+      {
+       "s": "pulso",
+       "de": "fim",
+       "t": 0.2,
+       "vol": 0.5
+      }
+     ],
+     "r": null
+    },
+    {
+     "t": "[whispers] A cada sete segundos, ele gira um dente. [long pause] E a luz no centro... acende quando vocês se mexem.",
+     "c": "portaVerme",
+     "p": {
+      "fase": "base",
+      "_nova": true
+     },
+     "r": null
+    },
+    {
+     "t": "[tense] Três gotas por pulso. [pause] A sua testa começa a latejar.",
+     "c": "gotas",
+     "p": {
+      "_nova": true,
+      "n": 3
+     },
+     "sons": [
+      {
+       "s": "gota",
+       "de": "fim",
+       "t": 0.0,
+       "vol": 0.7
+      }
+     ],
+     "r": null
+    },
+    {
+     "t": "[tense] A mangueira dobra na quina de uma pedra.",
+     "c": "ligados",
+     "p": {
+      "alerta": "MANGUEIRA DOBRADA"
+     },
+     "r": null
+    },
+    {
+     "t": "[breathless] VinnY... [pause] não está vindo ar.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "semAr"
+     },
+     "voz": "batata",
+     "intercom": true,
+     "r": null
+    },
+    {
+     "t": "[tense] Puxão é tremor. [pause] Você espera o pulso, e solta a mangueira devagar, na batida.",
+     "c": "ligados",
+     "p": {
+      "alerta": "SOLTA NO PULSO"
+     },
+     "sons": [
+      {
+       "s": "pulso",
+       "de": "fim",
+       "t": 0.1,
+       "vol": 0.6
+      }
+     ],
+     "r": null
+    },
+    {
+     "t": "[breathless] O ar volta para ele. [pause] Mas a trinca abriu mais.",
+     "c": "fita",
+     "p": {
+      "solta": true
+     },
+     "sons": [
+      {
+       "s": "assobio",
+       "de": "inicio",
+       "t": 0.3,
+       "vol": 0.4
+      }
+     ],
+     "r": null
+    },
+    {
+     "t": "[tense] Uma pedra escapa debaixo da sua bota.",
+     "c": "degrau",
+     "p": {
+      "bota": true,
+      "solta": true
+     },
+     "sons": [
+      {
+       "s": "pedra",
+       "de": "inicio",
+       "t": 0.5,
+       "vol": 0.5
+      }
+     ],
+     "r": null
+    },
+    {
+     "t": "[breathless] Ela cai, batendo na parede. [pause] Uma vez. [short pause] Duas. [short pause] Três.",
+     "c": "degrau",
+     "p": {
+      "quebra": true
+     },
+     "sons": [
+      {
+       "s": "pedra",
+       "de": "inicio",
+       "t": 1.2,
+       "vol": 0.5
+      },
+      {
+       "s": "pedra",
+       "de": "inicio",
+       "t": 2.75,
+       "vol": 0.9
+      },
+      {
+       "s": "pedra",
+       "de": "inicio",
+       "t": 4.05,
+       "vol": 0.65
+      },
+      {
+       "s": "pedra",
+       "de": "inicio",
+       "t": 5.25,
+       "vol": 0.42
+      }
+     ],
+     "r": null
+    },
+    {
+     "t": "[tense] Lá embaixo, o anel responde. [short pause] As camadas giram ao contrário. [pause] E a porta se abre.",
+     "c": "portaVerme",
+     "p": {
+      "fase": "abre",
+      "_nova": true
+     },
+     "sons": [
+      {
+       "s": "ronco",
+       "de": "inicio",
+       "t": 0.5,
+       "vol": 0.9
+      }
+     ],
+     "r": null
+    },
+    {
+     "t": "[scared whisper] De dentro sai um verme. [pause] Do tamanho do túnel. [short pause] Subindo direto para vocês.",
+     "c": "portaVerme",
+     "p": {
+      "fase": "sai",
+      "_nova": true
+     },
+     "sons": [
+      {
+       "s": "impacto",
+       "de": "inicio",
+       "t": 0.6,
+       "vol": 0.8
+      }
+     ],
+     "r": null
+    },
+    {
+     "t": "[breathless] Sobe! [short pause] Esquece o pulso! Sobe!",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "maos"
+     },
+     "voz": "batata",
+     "intercom": true,
+     "r": null
+    },
+    {
+     "t": "[breathless] Mão. Pé. Mão. Pé. [short pause] Sem esperar nada.",
+     "c": "portaVerme",
+     "p": {
+      "fase": "corre",
+      "de": 720,
+      "ate": 480,
+      "longe": 200,
+      "perto": 150,
+      "boca": 0.3,
+      "_nova": true
+     },
+     "r": null
+    },
+    {
+     "t": "[tense] A boca se abre em três. [pause] Dois metros. [short pause] Um.",
+     "c": "portaVerme",
+     "p": {
+      "fase": "corre",
+      "de": 480,
+      "ate": 240,
+      "longe": 150,
+      "perto": 125,
+      "boca": 0.9,
+      "_nova": true
+     },
+     "sons": [
+      {
+       "s": "ronco",
+       "de": "inicio",
+       "t": 0.2,
+       "vol": 0.8
+      }
+     ],
+     "r": null
+    },
+    {
+     "t": "[breathless] A sua mão atravessa a abertura. [pause] Você puxa o Batata pela mangueira. [long pause] E lá embaixo, o verme para. [short pause] E afunda de volta no escuro.",
+     "c": "portaVerme",
+     "p": {
+      "fase": "topo",
+      "_nova": true
+     },
+     "r": null
+    },
+    {
+     "t": "[breathless] Duas e quarenta e um. Noite aberta. [pause] Vocês saíram. [long pause] Mas não estão sozinhos.",
+     "c": "saida",
+     "p": {},
+     "r": "SOL 15 · 02:41",
+     "h": {
+      "o2": "0 H 32",
+      "temp": -88,
+      "sinal": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "festa",
+   "nome": "A FESTA NO RÁDIO",
+   "falas": [
+    {
+     "t": "[uneasy] Fobos atravessa o céu. [pause] Longe, no horizonte, uma luz vermelha pisca.",
+     "c": "fobos",
+     "p": {}
+    },
+    {
+     "t": "[tense] A torre da colônia. [pause] O sonar mandando o sinal, sem parar.",
+     "c": "sonar",
+     "p": {
+      "_nova": true,
+      "onda": true
+     },
+     "sons": [
+      {
+       "s": "bipe",
+       "de": "fim",
+       "t": 0.0,
+       "vol": 0.7
+      }
+     ]
+    },
+    {
+     "t": "[tense] E o rádio do seu traje, mudo desde o primeiro sol, acende.",
+     "c": "radio",
+     "p": {},
+     "sons": [
+      {
+       "s": "clique",
+       "de": "inicio",
+       "t": 0.3,
+       "vol": 0.8
+      }
+     ]
+    },
+    {
+     "t": "[whispers] Primeiro, estática. [long pause] Depois, música.",
+     "c": "estatica",
+     "p": {
+      "texto": "...♪ ♪ ♪..."
+     }
+    },
+    {
+     "t": "[uneasy] Gente rindo. [short pause] Copos batendo. [pause] É a colônia.",
+     "c": "radioFesta",
+     "p": {
+      "_nova": true
+     }
+    },
+    {
+     "t": "[happy] Um brinde aos colonos da Operação Marte Zero! [pause] Cinquenta e dois!",
+     "c": "radioFesta",
+     "p": {
+      "_nova": true,
+      "brinde": true
+     },
+     "voz": "vega",
+     "radio": true
+    },
+    {
+     "t": "[tense] Cinquenta e duas pessoas, comendo os primeiros morangos de Marte. [pause] Sem imaginar o que está acontecendo aqui fora.",
+     "c": "radioFesta",
+     "p": {
+      "_nova": true,
+      "longe": true
+     }
+    },
+    {
+     "t": "[tense] Mas tem um som por baixo da música. [pause] O ping da torre. [short pause] Fora do pulso.",
+     "c": "sonar",
+     "p": {
+      "_nova": true,
+      "onda": true
+     },
+     "sons": [
+      {
+       "s": "bipe",
+       "de": "fim",
+       "t": 0.0,
+       "vol": 0.6
+      }
+     ]
+    },
+    {
+     "t": "[breathless] Vega! Vega, aqui é o VinnY! [pause] A gente tá vivo! [short pause] Desliga o sonar! Desliga a torre!",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "grita"
+     },
+     "voz": "vinny",
+     "intercom": true
+    },
+    {
+     "t": "[tense] Ninguém responde. [long pause] Só a música.",
+     "c": "radioFesta",
+     "p": {
+      "_nova": true,
+      "longe": true
+     }
+    },
+    {
+     "t": "[tense] Você chama de novo, e o capacete vibra. [pause] Uma vez. [short pause] Duas. [short pause] Três.",
+     "c": "gotas",
+     "p": {
+      "_nova": true,
+      "n": 3,
+      "vibra": true
+     },
+     "sons": [
+      {
+       "s": "bipe",
+       "de": "inicio",
+       "t": 0.3,
+       "vol": 0.5
+      }
+     ]
+    },
+    {
+     "t": "[uneasy] Em volta de vocês, a areia começa a andar. [pause] Três montes na planície. [short pause] Vindo direto para cá.",
+     "c": "verme",
+     "p": {
+      "fase": "onda"
+     },
+     "sons": [
+      {
+       "s": "ronco",
+       "de": "inicio",
+       "t": 0.4,
+       "vol": 0.9
+      }
+     ],
+     "revela": true
+    },
+    {
+     "t": "[tense] E as gotas no visor aumentam. [pause] Quatro por pulso.",
+     "c": "gotas",
+     "p": {
+      "_nova": true,
+      "n": 4
+     },
+     "sons": [
+      {
+       "s": "gota",
+       "de": "fim",
+       "t": 0.0,
+       "vol": 0.7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "teste",
+   "nome": "O TESTE DO RÁDIO",
+   "falas": [
+    {
+     "t": "[whispers] Desliga. [pause] Desliga o rádio, VinnY!",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "desliga"
+     },
+     "voz": "batata",
+     "intercom": true,
+     "r": "SOL 15 · 02:43"
+    },
+    {
+     "t": "[tense] Você aperta o botão. [pause] O rádio apaga.",
+     "c": "radio",
+     "p": {
+      "_nova": true,
+      "desliga": true
+     },
+     "sons": [
+      {
+       "s": "clique",
+       "de": "inicio",
+       "t": 0.4,
+       "vol": 0.8
+      }
+     ]
+    },
+    {
+     "t": "[tense] Os três montes param. [long pause] Depois, devagar, mudam de direção. [short pause] Para o sul. Para a torre.",
+     "c": "mapaVermes",
+     "p": {
+      "_nova_vermes": true,
+      "vira": true
+     }
+    },
+    {
+     "t": "[whispers] Liga de novo.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "ligaDeNovo"
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[tense] Você liga. [pause] Os montes viram. [short pause] E voltam para vocês.",
+     "c": "mapaVermes",
+     "p": {
+      "_nova_vermes": true,
+      "vem": true
+     },
+     "sons": [
+      {
+       "s": "clique",
+       "de": "inicio",
+       "t": 0.2,
+       "vol": 0.6
+      }
+     ]
+    },
+    {
+     "t": "[whispers] Desliga. [long pause] Eles viram outra vez.",
+     "c": "mapaVermes",
+     "p": {
+      "_nova_vermes": true,
+      "vira": true
+     },
+     "sons": [
+      {
+       "s": "clique",
+       "de": "inicio",
+       "t": 0.2,
+       "vol": 0.6
+      }
+     ]
+    },
+    {
+     "t": "[scared whisper] Não é o chão que eles escutam, VinnY. [pause] É o rádio.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "antena"
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[tense] Vocês testam o intercom. Um metro de alcance. [pause] Conversam. [short pause] Os montes nem se mexem.",
+     "c": "mapaVermes",
+     "p": {
+      "_nova_vermes": true,
+      "vira": true
+     }
+    },
+    {
+     "t": "[whispers] Não é a voz. [pause] É o sinal. O que faz o metal tremer fora do pulso.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "intercom"
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[serious] Ondas de rádio atravessam o chão de Marte. [pause] O radar SHARAD, que gira em volta do planeta desde dois mil e seis, enxerga gelo debaixo da areia com elas.",
+     "c": "fato",
+     "p": {
+      "_nova": true,
+      "fato": "sharad"
+     }
+    },
+    {
+     "t": "[serious] E na Terra, elefantes e toupeiras escutam pelo chão, a quilômetros de distância. [short pause] Pelos pés.",
+     "c": "fato",
+     "p": {
+      "_nova": true,
+      "fato": "elefantes"
+     }
+    },
+    {
+     "t": "[tense] E a torre da colônia transmite a noite inteira.",
+     "c": "sonar",
+     "p": {
+      "_nova": true,
+      "onda": true,
+      "mapa": true
+     },
+     "sons": [
+      {
+       "s": "bipe",
+       "de": "fim",
+       "t": 0.0,
+       "vol": 0.6
+      }
+     ]
+    },
+    {
+     "t": "[whispers] Não tem um verme vindo atrás da gente. [long pause] É a planície inteira. [short pause] Indo para a festa.",
+     "c": "mapaVermes",
+     "p": {
+      "_nova_vermes": true,
+      "colonia": true
+     },
+     "voz": "vinny",
+     "intercom": true,
+     "revela": true
+    }
+   ]
+  },
+  {
+   "id": "voz",
+   "nome": "A VOZ NA CHAMINÉ",
+   "falas": [
+    {
+     "t": "[tense] Cinco gotas por pulso. [pause] Você erra a conta duas vezes.",
+     "c": "gotas",
+     "p": {
+      "_nova": true,
+      "n": 5,
+      "borrado": true
+     },
+     "r": "SOL 15 · 02:45",
+     "h": {
+      "o2": "0 H 28",
+      "temp": -88,
+      "sinal": 0
+     },
+     "sons": [
+      {
+       "s": "gota",
+       "de": "fim",
+       "t": 0.0,
+       "vol": 0.7
+      }
+     ]
+    },
+    {
+     "t": "[tense] O ar dura vinte e oito minutos. [short pause] O filtro, talvez nem vinte. [pause] E a colônia está a quatro quilômetros.",
+     "c": "item",
+     "p": {
+      "item": "cilindro",
+      "n": 1,
+      "rotulo": "4 KM · FILTRO ~20 MIN"
+     }
+    },
+    {
+     "t": "[whispers] No pulso, isso dá... [pause] uma hora.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "horizonte"
+     },
+     "voz": "vinny",
+     "intercom": true
+    },
+    {
+     "t": "[tense] Aí o intercom estala. [pause] Uma voz atravessa a estática.",
+     "c": "estatica",
+     "p": {
+      "texto": "...VINNY..."
+     },
+     "sons": [
+      {
+       "s": "clique",
+       "de": "inicio",
+       "t": 0.1,
+       "vol": 0.9
+      }
+     ]
+    },
+    {
+     "t": "[calm] VinnY... [pause] Aqui é a Vega. [short pause] Liga o rádio.",
+     "c": "estatica",
+     "p": {
+      "texto": "...AQUI É A VEGA..."
+     },
+     "voz": "vega",
+     "intercom": true
+    },
+    {
+     "t": "[uneasy] É a voz dela. [pause] O mesmo tom. [short pause] O mesmo jeito de dizer o seu nome.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "reflexo"
+     }
+    },
+    {
+     "t": "[tense] Mas o rádio está desligado.",
+     "c": "radio",
+     "p": {
+      "_nova": true,
+      "desliga": true
+     }
+    },
+    {
+     "t": "[whispers] Batata... [pause] você tá ouvindo isso?",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "seEncaram",
+      "lugar": "noite"
+     },
+     "voz": "vinny",
+     "intercom": true
+    },
+    {
+     "t": "[whispers] A voz não vem do rádio. [long pause] Vem de trás. De dentro da chaminé.",
+     "c": "borda",
+     "p": {
+      "buracoLuz": true
+     },
+     "revela": true
+    },
+    {
+     "t": "[calm] Liga o rádio, VinnY.",
+     "c": "borda",
+     "p": {
+      "buracoLuz": true,
+      "perto": true
+     },
+     "voz": "vega",
+     "intercom": true,
+     "sons": [
+      {
+       "s": "pulso",
+       "de": "fim",
+       "t": 0.1,
+       "vol": 0.7
+      }
+     ]
+    },
+    {
+     "t": "[tense] Uma palavra. [pause] Depois outra. [short pause] Sempre a sete segundos uma da outra.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "ondaVoz"
+     },
+     "sons": [
+      {
+       "s": "pulso",
+       "de": "inicio",
+       "t": 0.3,
+       "vol": 0.6
+      },
+      {
+       "s": "pulso",
+       "de": "fim",
+       "t": 0.2,
+       "vol": 0.6
+      }
+     ]
+    },
+    {
+     "t": "[whispers] Vega... [pause] qual é a senha da estufa?",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "inclina"
+     },
+     "voz": "vinny",
+     "intercom": true
+    },
+    {
+     "t": "[calm] Liga o rádio, VinnY.",
+     "c": "borda",
+     "p": {
+      "buracoLuz": true,
+      "perto": true
+     },
+     "voz": "vega",
+     "intercom": true,
+     "sons": [
+      {
+       "s": "pulso",
+       "de": "fim",
+       "t": 0.1,
+       "vol": 0.7
+      }
+     ]
+    },
+    {
+     "t": "[tense] A mesma frase. [pause] Exatamente igual. [short pause] Nem uma palavra diferente.",
+     "c": "borda",
+     "p": {
+      "buracoLuz": true
+     }
+    },
+    {
+     "t": "[uneasy] E a luz verde no fundo da chaminé pisca junto com cada palavra. [long pause] Como se alguma coisa estivesse aprendendo a falar.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "luzVerde"
+     },
+     "revela": true
+    },
+    {
+     "t": "[scared whisper] Isso não é a Vega.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "puxa"
+     },
+     "voz": "batata",
+     "intercom": true
+    }
+   ]
+  },
+  {
+   "id": "final",
+   "nome": "LIGAR OU CALAR",
+   "falas": [
+    {
+     "t": "[tense] Lá no sul, a festa continua. [pause] Na planície, os montes de areia avançam em fila para a torre.",
+     "c": "mapaVermes",
+     "p": {
+      "_nova_vermes": true,
+      "colonia": true
+     },
+     "r": "SOL 15 · 02:46"
+    },
+    {
+     "t": "[tense] O mais perto passa a vinte metros. [pause] Não está atrás de vocês. [short pause] Está indo para a colônia.",
+     "c": "verme",
+     "p": {
+      "fase": "dorso"
+     },
+     "sons": [
+      {
+       "s": "ronco",
+       "de": "inicio",
+       "t": 0.3,
+       "vol": 0.7
+      }
+     ]
+    },
+    {
+     "t": "[whispers] Se eu ligar, aviso os cinquenta e dois. [pause] Mas todos eles viram. [short pause] E vêm para cá.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "hesita"
+     },
+     "voz": "vinny",
+     "intercom": true
+    },
+    {
+     "t": "[whispers] E se a gente ficar quieto, talvez chegue. [pause] Mas o filtro não dura uma hora.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "medidor"
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[tense] Mais uma gota escorre no visor. [pause] Seis.",
+     "c": "gotas",
+     "p": {
+      "_nova": true,
+      "n": 6,
+      "borrado": true
+     },
+     "sons": [
+      {
+       "s": "gota",
+       "de": "fim",
+       "t": 0.0,
+       "vol": 0.8
+      }
+     ]
+    },
+    {
+     "t": "[whispers] O Batata faz um risco na manga. [pause] Por hábito.",
+     "c": "manga",
+     "p": {
+      "_nova": true,
+      "riscos": 241
+     }
+    },
+    {
+     "t": "[tense] Atrás de vocês, a voz chama de novo.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "vozAtras"
+     }
+    },
+    {
+     "t": "[calm] VinnY...",
+     "c": "borda",
+     "p": {
+      "buracoLuz": true,
+      "perto": true
+     },
+     "voz": "vega",
+     "intercom": true,
+     "sons": [
+      {
+       "s": "pulso",
+       "de": "fim",
+       "t": 0.1,
+       "vol": 0.7
+      }
+     ]
+    },
+    {
+     "t": "[whispers] Você tem sete segundos.",
+     "c": "semente",
+     "p": {
+      "noite": true,
+      "broto": true
+     },
+     "sons": [
+      {
+       "s": "pulso",
+       "de": "fim",
+       "t": 0.3,
+       "vol": 0.7
+      }
+     ]
+    },
+    {
+     "t": "[tense] O rádio na sua mão. [pause] A colônia comemorando. [short pause] A planície inteira se movendo. [long pause] E alguma coisa dentro da chaminé que sabe exatamente como chamar você.",
+     "c": "radio",
+     "p": {
+      "_nova": true,
+      "desliga": true,
+      "mao": true
+     }
+    },
+    {
+     "t": "[serious] Vocês ligam o rádio e avisam a colônia agora, mesmo chamando todos os vermes para vocês... [pause] ou desligam tudo e andam no pulso, em silêncio, torcendo para chegar antes deles?",
+     "c": "pergunta",
+     "p": {
+      "a": "LIGAR · AVISAR A COLÔNIA",
+      "b": "SILÊNCIO · ANDAR NO PULSO"
+     }
+    }
+   ]
+  }
+ ],
+ "festa_radio": [
+  {
+   "de": "04-03",
+   "em": 0.55,
+   "ate": "05-01",
+   "ate_em": 0.4,
+   "vol": 0.6
+  },
+  {
+   "de": "05-04",
+   "em": 0.0,
+   "ate": "05-04",
+   "ate_em": 1.0,
+   "vol": 0.6
+  }
+ ]
+}

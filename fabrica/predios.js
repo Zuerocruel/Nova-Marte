@@ -552,9 +552,57 @@ const PINTORES = {
 /** Desenha a construção `o` (do colonia.json) no estado `st` = { p: 0..1, energia }. A demarcação fica com quem chama. */
 function desenharPredio(c, o, st, t, base) {
   const r = retanguloDoPredio(o);
-  if (o.tipo === 'solar') return desenharSolar(c, o, r, st, base, t);
-  if (o.tipo === 'antena') return desenharAntena(c, o, r, st, t);
-  predioEmObra(c, r, st, t, PINTORES[o.tipo] || pintarEstufa);
+  const pintar = (k) => {
+    if (o.tipo === 'solar') return desenharSolar(k, o, r, st, base, t);
+    if (o.tipo === 'antena') return desenharAntena(k, o, r, st, t);
+    predioEmObra(k, r, st, t, PINTORES[o.tipo] || pintarEstufa);
+  };
+  if (!ARTE_25D || o.tipo === 'solar') return pintar(c);
+  comVolume(c, o.slug || o.tipo, r, pintar);
+}
+
+// 2,5D dos prédios: o prédio é pintado num canvas à parte; no chão vai a SOMBRA projetada (a silhueta dele
+// inclinada para a direita-baixo, longe do sol) e por cima dele uma luz lateral (esquerda clara, direita escura).
+let ARTE_25D = false;
+function usarArte25(v) { ARTE_25D = !!v; }
+// Sol: lado e comprimento da sombra (dx: -1.6 manhã, sombra para a esquerda ... +1.6 fim de tarde, para a direita)
+// e força (a: 1 de dia, ~0.35 à noite). Site: pelo relógio; vídeo: alonga quando a narração anoitece.
+let SOL_DX = 1, SOL_A = 1;
+function usarSol(dx, a = 1) { SOL_DX = dx; SOL_A = a; }
+/** Sol pela hora local (0–24): sombra curta ao meio-dia, comprida de manhã e no fim da tarde, fraca à noite. */
+function solDaHora(h) {
+  if (h < 6 || h >= 18.5) return usarSol(0.4, 0.35);
+  let dx = (h - 12) / 4;
+  if (Math.abs(dx) < 0.3) dx = dx < 0 ? -0.3 : 0.3;
+  usarSol(Math.max(-1.6, Math.min(1.6, dx)), 1);
+}
+const telas25 = new Map();
+function comVolume(c, chave, r, pintar) {
+  const M = 48, w = Math.ceil(r.x1 - r.x0) + 2 * M, h = Math.ceil(r.y1 - r.y0) + 2 * M + 40;
+  let k = telas25.get(chave);
+  if (!k || k.width !== w || k.height !== h) { k = novoCanvas(w, h); telas25.set(chave, k); }
+  const x = k.getContext('2d'), ox = r.x0 - M, oy = r.y0 - M - 40;
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h); x.imageSmoothingEnabled = false;
+  x.translate(-ox, -oy); pintar(x); x.setTransform(1, 0, 0, 1, 0, 0);
+  // silhueta para a sombra
+  let s = telas25.get(chave + '|s');
+  if (!s || s.width !== w || s.height !== h) { s = novoCanvas(w, h); telas25.set(chave + '|s', s); }
+  const sx = s.getContext('2d');
+  sx.globalCompositeOperation = 'source-over'; sx.clearRect(0, 0, w, h); sx.drawImage(k, 0, 0);
+  sx.globalCompositeOperation = 'source-in'; sx.fillStyle = 'rgb(48,14,10)'; sx.fillRect(0, 0, w, h);
+  c.save(); c.globalAlpha = 0.26 * SOL_A;
+  c.translate(0, r.y1); c.transform(1, 0, -0.75 * SOL_DX, -0.22 * (0.7 + 0.3 * Math.abs(SOL_DX)), 0, 0); c.translate(0, -r.y1);
+  c.drawImage(s, ox, oy); c.restore();
+  // luz lateral só sobre o prédio
+  x.globalCompositeOperation = 'source-atop';
+  const g = x.createLinearGradient(M, 0, w - M, 0);
+  g.addColorStop(0, 'rgba(255,236,210,0.16)'); g.addColorStop(0.45, 'rgba(255,236,210,0)'); g.addColorStop(1, 'rgba(26,8,40,0.26)');
+  x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const gv = x.createLinearGradient(0, 0, 0, h);   // topo mais claro (recebe o sol), pé mais escuro
+  gv.addColorStop(0, 'rgba(255,245,225,0.10)'); gv.addColorStop(0.75, 'rgba(0,0,0,0)'); gv.addColorStop(1, 'rgba(26,8,40,0.18)');
+  x.fillStyle = gv; x.fillRect(0, 0, w, h);
+  x.globalCompositeOperation = 'source-over';
+  c.drawImage(k, ox, oy);
 }
 
 // ------------------------------------------------------------------ detalhes do módulo de pouso (o corpo fica com quem chama)
@@ -576,7 +624,7 @@ function desenharRobo(c, modelo, x, y, t, o = {}) {
   const d = o.dir || 1, anda = !!o.anda, X = Math.round(x), Y = Math.round(y);
   const passo = anda ? Math.floor(t * 10) % 3 : 0;
   const a0 = c.globalAlpha; c.globalAlpha = a0 * (o.vis ?? 1);
-  A(c, 0.25, () => elipse(c, X, Y, 6, 1, '#000000'));
+  if (ARTE_25D) sombra25(c, X, Y, 6, 1, 0.3); else A(c, 0.25, () => elipse(c, X, Y, 6, 1, '#000000'));
   const visor = (vx, vy, w = 3) => { R(c, vx, vy, w, 2, '#1b1530'); R(c, vx + (d > 0 ? w - 1 : 0), vy, 1, 1, pisca(t, 0.7, X * 0.01) || Math.floor(t * 3) % 5 ? '#8fe6ff' : '#1b1530'); };
   if (modelo === 'formiga') {
     for (let k = 0; k < 3; k++) {
@@ -741,5 +789,311 @@ function desenharTorreVigia(c, t) {
   R(c, mx, topo - 11, 1, 3, '#6b6f86'); R(c, mx - rw, topo - 12, rw * 2 + 1, 1, '#e4e6f0'); R(c, mx - rw + 1, topo - 13, Math.max(1, rw * 2 - 1), 1, '#c9ced9');
 }
 
-return { retanguloDoPredio, predioEmObra, PINTORES, desenharPredio, detalhesDoModulo, ESPANADOR_TURBO, desenharRobo, desenharBandeiraDaPraca, TORRE_VIGIA, desenharTorreVigia };
+// ================================================================== ARTE 2,5D (marco dos 50 colonos, dono 11/12/2026)
+// Luz do sol vindo do alto à esquerda: tudo tem volume (lado claro / lado na sombra) e sombra projetada para a
+// direita-baixo. Cada peça é pintada pixel a pixel UMA vez num canvas guardado (cache) e depois só copiada:
+// o mapa do site e o vídeo têm centenas de casas e colonos por quadro.
+const GRAFICO_25D_DESDE = 19;   // episódio da "reforma da colônia": a partir dele o vídeo usa a arte nova
+const LUZ = (() => { const v = [-0.55, -0.62, 0.56], n = Math.hypot(...v); return v.map((x) => x / n); })();
+const cache25 = new Map();
+function novoCanvas(w, h) {
+  const k = typeof document !== 'undefined' ? document.createElement('canvas') : new OffscreenCanvas(w, h);
+  k.width = w; k.height = h; return k;
+}
+function rgb(hex) { const n = parseInt(hex.slice(1, 7), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+function tom(hex, k, brilho = 0) {   // cor com luz k (0 = escuro, 1 = cor cheia, >1 = clareia) e brilho especular
+  const [r, g, b] = rgb(hex);
+  const f = (v) => Math.round(Math.max(0, Math.min(255, v * k + (255 - v * k) * brilho)));
+  return `rgb(${f(r)},${f(g)},${f(b)})`;
+}
+function luzDe(nx, ny, nz) {
+  const d = Math.max(0, nx * LUZ[0] + ny * LUZ[1] + nz * LUZ[2]);
+  const esp = Math.pow(Math.max(0, 2 * d * nz - LUZ[2]), 18);   // reflexo do sol no topo
+  return { k: 0.42 + 0.7 * d, esp: Math.min(0.85, esp) };
+}
+function emCache(chave, w, h, pintar) {
+  let k = cache25.get(chave);
+  if (!k) { k = novoCanvas(w, h); pintar(k.getContext('2d')); cache25.set(chave, k); }
+  return k;
+}
+function px(c, x, y, cor) { c.fillStyle = cor; c.fillRect(x, y, 1, 1); }
+/** Cúpula (meia esfera achatada) com luz por pixel. cx, base = centro da base; r = raio; ach = achatamento vertical. */
+function cupula25(c, cx, base, r, ach, cor, vidro = false) {
+  for (let y = -Math.ceil(r * ach); y <= 0; y++) for (let x = -r; x <= r; x++) {
+    const nx = (x + 0.5) / r, ny = (y + 0.5) / (r * ach);
+    const q = nx * nx + ny * ny;
+    if (q > 1) continue;
+    const nz = Math.sqrt(1 - q), l = luzDe(nx, ny * 0.8, nz);
+    px(c, cx + x, base + y, vidro ? tom(cor, 0.55 + 0.6 * l.k, l.esp * 0.9) : tom(cor, l.k, l.esp));
+  }
+}
+/** Parede de cilindro (frente) com luz pela curvatura: de x0 a x1, do topo y0 até y1 (embaixo é arredondado). */
+function parede25(c, x0, x1, y0, y1, cor, curva = 2) {
+  const cx = (x0 + x1) / 2, rx = (x1 - x0) / 2;
+  for (let x = x0; x <= x1; x++) {
+    const nx = (x + 0.5 - cx) / rx, nz = Math.sqrt(Math.max(0, 1 - nx * nx));
+    const fundo = y1 + Math.round(curva * nz);
+    const l = luzDe(nx, 0.15, nz);
+    for (let y = y0; y <= fundo; y++) px(c, x, y, tom(cor, l.k * (y === fundo ? 0.8 : 1)));
+  }
+}
+/** Sombra projetada no chão (elipse esticada para a direita-baixo, longe do sol). */
+function sombra25(c, cx, cy, rx, ry, forca = 0.3) {
+  c.fillStyle = `rgba(48,14,10,${forca * SOL_A})`;
+  if (ry <= 1) { c.fillRect(Math.round(cx - rx + 1 + rx * 0.35 * (SOL_DX - 1)), Math.round(cy - 1), Math.round(2 * rx * (0.8 + 0.25 * Math.abs(SOL_DX))), 2); return; }   // boneco: 1 retângulo, leve
+  for (let dy = -ry; dy <= ry; dy++) {
+    const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy / ry) * (dy / ry))));
+    c.fillRect(Math.round(cx - w + dy * 0.6 * SOL_DX + rx * 0.35 * SOL_DX), Math.round(cy + dy), 2 * w + 1, 1);
+  }
+}
+
+// ------------------------------------------------------------------ colono de traje espacial
+/** O boneco 12x12 do seed (pele, cor da roupa, cor da calça) vestido de astronauta: capacete com visor (o rosto
+ * aparece atrás do vidro), traje branco com a cor da pessoa no peito e nas faixas, mochila de oxigênio e botas.
+ * `lid` (liderança ou traje da loja) pinta as faixas e o peito com a cor do cargo. */
+function vestirAstronauta(m, lid, luxo = false) {
+  const pele = m[3][5] || '#f2c9a0', roupa = (lid && ((lid.traje && lid.traje.corpo) || lid.cor)) || m[7][4] || '#3f8efc';
+  const calca = (lid && lid.traje && lid.traje.calca) || m[9][4] || roupa;
+  // luxo = comprou o Traje Espacial na loja: visor dourado espelhado e frisos de ouro (destaque só de quem comprou)
+  // TRAJE BÁSICO (todo mundo, dono 11/12): branco igual para todos; só as cores do cadastro mudam (peito, anel, joelhos).
+  // TRAJE COMPRADO (loja de moedas, liderança ou Traje Espacial da loja paga): o traje INTEIRO muda de cor, o visor
+  // e os frisos também, e vêm acessórios — tem que dar para reconhecer de longe que a pessoa comprou.
+  const tr = (lid && lid.traje) || {}, comprado = !!(lid && (tr.corpo || lid.cor));
+  const corpo = tr.corpo || (comprado ? lid.cor : null);
+  const C = '#1b1530';
+  const B = luxo && !corpo ? '#3a3550' : corpo ? tom(corpo, 1.05) : '#eef0f7';
+  const Bs = luxo && !corpo ? '#26223a' : corpo ? tom(corpo, 0.72) : '#b9bdd2';
+  const friso = luxo ? '#ffd85a' : tr.detalhe || null;
+  const V = luxo ? '#b07d10' : comprado ? tom(tr.detalhe || lid.cor || '#3fd0c9', 0.45) : '#1d2c5c';
+  const Vs = luxo ? '#e0a920' : comprado ? tom(tr.detalhe || lid.cor || '#3fd0c9', 0.75) : '#2c4a8a';
+  const BR = luxo ? '#fff3c0' : comprado ? '#ffffff' : '#9fd8ff';
+  const g = Array.from({ length: 12 }, () => Array(12).fill(null));
+  const linha = (y, x0, x1, cor, sombra) => { for (let x = x0; x <= x1; x++) g[y][x] = x >= 7 && sombra ? sombra : cor; };
+  linha(0, 4, 7, B, Bs); linha(1, 3, 8, B, Bs);
+  for (let y = 2; y <= 4; y++) { g[y][2] = B; g[y][9] = Bs; linha(y, 3, 8, V, Vs); }
+  // SIMPLES DE PROPÓSITO (dono 11/12): a colônia vai crescer muito, o boneco do mapa tem poucos detalhes.
+  // Visor liso com um reflexo (sem rosto), anel e peito na cor da pessoa, mochila, cinto e botas. Nada mais.
+  void C;
+  g[3][5] = pele; g[3][6] = tom(pele, 0.82);                                    // rosto: só um toque de pele atrás do vidro
+  g[2][3] = BR; g[2][4] = BR;                                                   // reflexo no vidro
+  linha(5, 3, 8, roupa, tom(roupa, 0.7));                                       // anel do capacete na cor da pessoa
+  g[6][1] = g[7][1] = '#6b6f86';                                               // mochila de oxigênio
+  linha(6, 2, 9, B, Bs); linha(7, 2, 9, B, Bs);
+  g[6][5] = g[6][6] = g[7][5] = g[7][6] = roupa;                                // peito na cor da pessoa
+  linha(8, 3, 8, '#6b6f86', '#565a70');                                         // cinto
+  g[8][2] = tom(roupa, 0.85); g[8][9] = tom(roupa, 0.65);                       // luvas na cor da pessoa (marcam os braços)
+  g[0][4] = tom(B, 0.92); g[1][3] = tom(B, 0.9);                                // capacete arredondado
+  for (const y of [9, 10]) { g[y][3] = B; g[y][4] = B; g[y][7] = Bs; g[y][8] = Bs; }
+  g[9][4] = calca; g[9][7] = tom(calca, 0.75);                                  // joelheiras: a 2ª cor do cadastro
+  g[11][3] = g[11][4] = g[11][7] = g[11][8] = '#3b3f55';                        // botas
+  if (friso) {   // frisos do traje comprado: ombros, cinto e botas na cor do detalhe
+    g[6][2] = friso; g[6][9] = tom(friso, 0.75); linha(8, 3, 8, friso, tom(friso, 0.75));
+    g[11][3] = g[11][4] = tom(friso, 0.6); g[11][7] = g[11][8] = tom(friso, 0.45);
+  }
+  if (luxo) {   // Traje Espacial (loja paga): visor dourado espelhado, mochila-jato e luzes nas botas
+    g[3][5] = '#ffd85a'; g[3][6] = '#e0a920'; g[4][5] = '#e0a920'; g[4][6] = '#b07d10'; linha(5, 3, 8, '#ffd85a', '#e0a920');
+    g[6][0] = '#ffd85a'; g[7][0] = '#e0a920'; g[8][0] = '#ff9a3a'; g[8][1] = '#ffd85a';
+    g[10][3] = '#3fd0c9'; g[10][8] = '#3fd0c9';
+  }
+  if (lid && lid.id && /especial/.test(lid.id)) {   // ✨ especiais da loja de moedas: luzes no capacete e no peito
+    g[0][5] = '#ffffff'; g[7][5] = '#ffffff'; g[10][3] = tom(lid.cor || '#ffd84a', 1.2); g[10][8] = tom(lid.cor || '#ffd84a', 1.2);
+  }
+  const ac = (lid && lid.acessorios) || [];
+  const cor = (lid && lid.cor) || '#ffd84a';
+  if (ac.includes('coroa')) { g[0][4] = g[0][6] = '#ffd84a'; g[0][5] = '#e04f5f'; }
+  if (ac.includes('antena')) { g[0][8] = '#ff4d4d'; g[1][9] = '#9aa0b5'; }
+  if (ac.includes('folha')) { g[0][7] = '#4ed37a'; g[0][8] = '#2bb673'; }
+  if (ac.includes('estrela')) g[6][4] = '#ffd84a';
+  if (ac.includes('cruz')) { g[1][5] = '#e04f5f'; g[1][6] = '#e04f5f'; }
+  if (ac.includes('capa')) for (let y = 6; y <= 10; y++) { g[y][1] = cor; g[y][10] = tom(cor, 0.7); }
+  if (ac.includes('capacete')) { g[0][4] = cor; g[0][5] = cor; g[0][6] = tom(cor, 0.8); g[0][7] = tom(cor, 0.7); }   // crista no capacete
+  if (ac.includes('boina')) { g[1][4] = cor; g[1][5] = cor; g[1][6] = cor; }
+  if (ac.includes('mochila')) { g[6][1] = tom(cor, 0.8); g[7][1] = tom(cor, 0.6); g[8][1] = '#6b6f86'; }
+  if (ac.includes('oculos')) { linha(2, 3, 8, tom(cor, 0.9), tom(cor, 0.7)); }   // faixa de proteção no visor
+  // ---- trajes com referência a gêneros de jogo (loja de moedas, "especial"): estilo do gênero, nunca cópia de personagem
+  if (ac.includes('pluma')) { g[0][5] = '#e04f5f'; g[0][6] = '#ff6b6b'; g[0][7] = '#c0392b'; g[1][8] = '#e04f5f'; }        // RPG: pluma no elmo
+  if (ac.includes('escudo')) { for (let y = 6; y <= 9; y++) { g[y][10] = y === 6 || y === 9 ? '#8d92ad' : '#c9cde0'; g[y][11] = '#6b6f86'; } g[7][10] = '#e04f5f'; }
+  if (ac.includes('viseira')) { linha(3, 3, 8, '#1b1530', '#1b1530'); g[3][4] = '#ff4d4d'; g[3][7] = '#ff4d4d'; }          // elmo fechado, olhos acesos
+  if (ac.includes('lenco')) { g[5][9] = '#e04f5f'; g[5][10] = '#ff6b6b'; g[6][11] = '#e04f5f'; g[4][10] = '#c0392b'; }    // ninja: lenço ao vento
+  if (ac.includes('neon')) { g[6][3] = g[7][3] = '#3fd0c9'; g[6][8] = g[7][8] = '#2aa59f'; g[9][3] = g[10][4] = '#3fd0c9'; g[9][8] = g[10][7] = '#2aa59f'; }
+  if (ac.includes('ombreiras')) { g[5][1] = g[5][2] = tom(cor, 1.1); g[6][0] = g[6][1] = tom(cor, 0.9); g[5][9] = g[5][10] = tom(cor, 0.8); g[6][10] = g[6][11] = tom(cor, 0.65); }   // mecha
+  if (ac.includes('antena-dupla')) { g[0][3] = '#9aa0b5'; g[0][8] = '#9aa0b5'; g[0][2] = '#ffd84a'; g[0][9] = '#ffd84a'; }
+  if (ac.includes('cronometro')) { g[6][5] = '#ffffff'; g[6][6] = '#e8ebf5'; g[7][5] = '#1b1530'; g[7][6] = '#ffd84a'; }    // speedrun: relógio no peito
+  if (ac.includes('raio')) { g[6][4] = '#ffd84a'; g[7][5] = '#ffd84a'; g[8][4] = '#ffd84a'; }
+  if (ac.includes('tenis')) { g[11][3] = g[11][4] = '#e04f5f'; g[11][7] = g[11][8] = '#c0392b'; g[11][2] = '#ffffff'; g[11][9] = '#e8ebf5'; }
+  if (ac.includes('chapeu-mago')) { g[0][5] = '#6a3fb5'; g[0][6] = '#4a2a85'; g[1][4] = g[1][5] = '#6a3fb5'; g[1][6] = g[1][7] = '#4a2a85'; g[0][4] = '#ffd84a'; }   // RPG: mago
+  if (ac.includes('estrelas')) { g[7][3] = '#ffd84a'; g[9][8] = '#ffd84a'; g[6][7] = '#fff3c0'; }
+  // ---- referências a jogos (piscadela nas cores e num detalhe, sem copiar personagem)
+  if (ac.includes('blocos')) {   // Minecraft: capacete com tampo de grama em blocos, traje cor de terra
+    for (let x = 3; x <= 8; x++) { g[0][x] = x % 2 ? '#5fb84a' : '#4a9a38'; g[1][x] = x % 3 ? '#79c05a' : '#5fb84a'; }
+    g[7][3] = '#7a5230'; g[9][8] = '#6b4628'; g[6][7] = '#8b5e38';
+  }
+  if (ac.includes('visor-largo')) {   // Among Us: visor largo azul-claro com reflexo
+    for (let y = 2; y <= 4; y++) linha(y, 3, 8, '#8fd3ff', '#5fb4e6');
+    g[2][4] = '#ffffff'; g[2][5] = '#ffffff'; g[3][4] = '#d8f2ff';
+  }
+  if (ac.includes('chamas')) {   // Free Fire: chamas subindo das botas e no peito
+    g[10][3] = '#ff7a2f'; g[10][4] = '#ffd84a'; g[10][7] = '#ff7a2f'; g[10][8] = '#ffd84a'; g[7][5] = '#ff7a2f'; g[6][5] = '#ffd84a';
+  }
+  if (ac.includes('tempestade')) {   // Fortnite: redemoinho roxo da tempestade e picareta nas costas
+    g[6][3] = '#c792ff'; g[7][4] = '#9b59b6'; g[8][5] = '#c792ff'; g[6][7] = '#e0c8ff';
+    g[4][10] = '#8d92ad'; g[5][10] = '#8d92ad'; g[4][11] = '#c9cde0'; g[3][10] = '#c9cde0';
+  }
+  if (ac.includes('meia-bola')) {   // Pokémon: capacete metade vermelho, metade branco, faixa e botão no meio
+    for (let x = 4; x <= 7; x++) g[0][x] = x < 6 ? '#e04f5f' : '#b83a48';
+    for (let x = 3; x <= 8; x++) g[1][x] = '#1b1530';
+    g[1][5] = '#ffffff'; g[1][6] = '#ffffff';
+  }
+  // contorno escuro em volta do boneco: fica "bonitinho" e se destaca do chão vermelho (de graça: o sprite é guardado)
+  const O = '#2a1a2e', cheio = (y, x) => y >= 0 && y < 12 && x >= 0 && x < 12 && !!g[y][x] && g[y][x] !== O;
+  const borda = [];
+  for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++)
+    if (!g[y][x] && (cheio(y, x - 1) || cheio(y, x + 1) || cheio(y - 1, x) || (cheio(y + 1, x) && y < 11))) borda.push([y, x]);
+  for (const [y, x] of borda) g[y][x] = O;
+  return g;
+}
+
+// ------------------------------------------------------------------ cápsulas e casinhas em 2,5D
+/** Casinha de quem acabou de chegar (1 casa = 16 px): cúpula sobre um anel de parede, porta de frente, janela que
+ * acende à noite (luz) e a faixa na cor do telhado do dono. melhorias: vaso, antena, placa solar, lanterna, cerca. */
+function casinha25(c, x, y, cor, luz, melhorias = 0) {
+  sombra25(c, x + 8, y + 13, 7, 2);
+  c.drawImage(emCache(`casa|${cor}|${luz ? 1 : 0}|${Math.min(5, melhorias)}`, 18, 20, (k) => {
+    const X = 1, Y = 4;   // canto da casa dentro do canvas (antena sobe acima)
+    parede25(k, X + 1, X + 13, Y + 8, Y + 10, '#d9dceb', 1);
+    for (let i = X + 1; i <= X + 13; i++) px(k, i, Y + 8, tom(cor, i < X + 8 ? 1.05 : 0.75));
+    cupula25(k, X + 7, Y + 8, 6, 1, '#f2f3f8');
+    px(k, X + 6, Y + 9, '#2b2350'); px(k, X + 7, Y + 9, '#2b2350'); px(k, X + 8, Y + 9, '#3a2f63');
+    px(k, X + 6, Y + 10, '#2b2350'); px(k, X + 7, Y + 10, '#2b2350'); px(k, X + 8, Y + 10, '#3a2f63');
+    px(k, X + 6, Y + 11, '#2b2350'); px(k, X + 7, Y + 11, '#2b2350'); px(k, X + 8, Y + 11, '#3a2f63');
+    px(k, X + 8, Y + 10, '#ffd85a');                                    // maçaneta
+    const jan = luz ? '#ffe58a' : '#2b2350';
+    px(k, X + 3, Y + 4, jan); px(k, X + 4, Y + 4, jan); px(k, X + 3, Y + 5, luz ? '#ffd04a' : '#3a2f63'); px(k, X + 4, Y + 5, luz ? '#ffd04a' : '#3a2f63');
+    if (melhorias >= 1) { px(k, X + 12, Y + 11, '#a0613f'); px(k, X + 13, Y + 11, '#7a4528'); px(k, X + 12, Y + 10, '#4ed37a'); px(k, X + 13, Y + 9, '#2bb673'); }
+    if (melhorias >= 2) { for (let i = 0; i < 4; i++) px(k, X + 10, Y - 1 + i, '#9aa0b5'); px(k, X + 10, Y - 2, '#e2603b'); }
+    if (melhorias >= 3) { px(k, X + 1, Y + 1, '#8fb0ff'); px(k, X + 2, Y + 1, '#3a5fb8'); px(k, X + 3, Y + 1, '#3a5fb8'); px(k, X + 2, Y + 2, '#2c4a8a'); px(k, X + 3, Y + 2, '#2c4a8a'); }
+    if (melhorias >= 4) { px(k, X, Y + 10, '#ffe58a'); px(k, X, Y + 11, '#6b6f86'); }
+    if (melhorias >= 5) for (let i = 0; i < 16; i += 3) { px(k, i, Y + 13, '#8a6a52'); px(k, i, Y + 12, '#a07c60'); }
+  }), x - 1, y - 4);
+}
+
+/** Cápsula comprada (1x1): clássica, estufa, observatório ou dupla, com volume e sombra. */
+function capsula25(c, x, y, variante, cor, luz, t = 0) {
+  sombra25(c, x + 8, y + 13, 8, 2.5);
+  capsulaSemSombra(c, x, y, variante, cor, luz);
+}
+function pintarCapsula(k, variante, cor, luz) {
+    const X = 2, Y = 5, jan = luz ? '#ffe58a' : '#2b2350';
+    if (variante === 'estufa') {
+      parede25(k, X, X + 14, Y + 9, Y + 11, '#8c90a8', 1);
+      for (let i = X; i <= X + 14; i++) px(k, i, Y + 9, tom(cor, i < X + 7 ? 1 : 0.75));
+      cupula25(k, X + 7, Y + 9, 7, 1, '#7fd6f2', true);
+      for (const [a, b, r, q] of [[3, 7, 2, '#2bb673'], [10, 7, 2, '#2bb673'], [7, 4, 2, '#5fd38a'], [6, 8, 1, '#3d9a5c']])
+        for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (dx * dx + dy * dy <= r * r) px(k, X + a + dx, Y + b + dy, tom(q, dx + dy < 0 ? 1.1 : 0.8));
+      px(k, X + 9, Y + 4, '#ff7f50'); px(k, X + 4, Y + 6, '#ffd85a');
+      px(k, X + 4, Y + 3, '#ffffff'); px(k, X + 5, Y + 3, '#ffffff'); px(k, X + 3, Y + 4, '#e8fbff');
+      for (let j = 0; j < 3; j++) { px(k, X + 6, Y + 10 + j, '#2b2350'); px(k, X + 7, Y + 10 + j, '#2b2350'); px(k, X + 8, Y + 10 + j, '#3a2f63'); }
+    } else if (variante === 'observatorio') {
+      parede25(k, X, X + 14, Y + 7, Y + 11, '#7a7f98', 1);
+      for (let i = X; i <= X + 14; i++) px(k, i, Y + 7, tom(cor, i < X + 7 ? 1 : 0.75));
+      cupula25(k, X + 7, Y + 7, 7, 0.95, '#5a5f84');
+      for (let j = 0; j < 7; j++) { px(k, X + 6, Y + j, '#161827'); px(k, X + 7, Y + j, '#22253a'); }
+      for (let i = 0; i < 5; i++) { px(k, X + 7 + i, Y + 4 - i, '#c9cde0'); px(k, X + 8 + i, Y + 4 - i, '#8d92ad'); }
+      px(k, X + 13, Y - 2, '#ffe58a');
+      px(k, X + 2, Y + 9, jan); px(k, X + 3, Y + 9, jan); px(k, X + 12, Y + 9, jan);
+      for (let j = 0; j < 3; j++) { px(k, X + 6, Y + 9 + j, '#22253a'); px(k, X + 7, Y + 9 + j, '#22253a'); px(k, X + 8, Y + 9 + j, '#2e3150'); }
+    } else if (variante === 'dupla') {
+      parede25(k, X + 3, X + 11, Y + 8, Y + 10, '#b9bccc', 1);           // túnel
+      parede25(k, X, X + 7, Y + 8, Y + 11, '#d9dceb', 1); cupula25(k, X + 4, Y + 8, 4, 1, '#eef0f7');
+      parede25(k, X + 8, X + 15, Y + 7, Y + 10, '#d9dceb', 1); cupula25(k, X + 12, Y + 7, 4, 1, '#eef0f7');
+      for (let i = X; i <= X + 7; i++) px(k, i, Y + 8, tom(cor, 1)); for (let i = X + 8; i <= X + 15; i++) px(k, i, Y + 7, tom(cor, 0.8));
+      for (let j = 0; j < 3; j++) { px(k, X + 3, Y + 9 + j, '#2b2350'); px(k, X + 4, Y + 9 + j, '#3a2f63'); }
+      px(k, X + 11, Y + 4, jan); px(k, X + 12, Y + 4, jan); px(k, X + 2, Y + 5, jan);
+      for (let i = 0; i < 4; i++) px(k, X + 14, Y - 1 + i, '#9a9db0'); px(k, X + 14, Y - 2, '#e04f5f');
+    } else {   // clássica
+      parede25(k, X, X + 14, Y + 8, Y + 11, '#d9dceb', 1);
+      for (let i = X; i <= X + 14; i++) { px(k, i, Y + 8, tom(cor, i < X + 7 ? 1.05 : 0.75)); px(k, i, Y + 9, tom('#ffd85a', i < X + 7 ? 1 : 0.7)); }
+      cupula25(k, X + 7, Y + 8, 7, 1, '#f2f3f8');
+      for (let j = 0; j < 4; j++) { px(k, X + 6, Y + 9 + j, '#2b2350'); px(k, X + 7, Y + 9 + j, '#2b2350'); px(k, X + 8, Y + 9 + j, '#3a2f63'); }
+      px(k, X + 3, Y + 4, jan); px(k, X + 4, Y + 4, jan); px(k, X + 10, Y + 4, jan); px(k, X + 11, Y + 4, tom(jan, 0.8));
+      for (let i = 0; i < 4; i++) px(k, X + 7, Y - 3 + i, '#9a9db0'); px(k, X + 7, Y - 4, '#e04f5f');
+      for (let i = 0; i < 4; i++) { px(k, X + 13 + i, Y + 11, '#3f5fae'); px(k, X + 13 + i, Y + 10, '#8fb3ff'); }
+    }
+}
+
+/** Cápsula da Vila das Cápsulas (2x2 casas) sobre o lote calçado. */
+function capsulaGrande25(c, x, y, variante, cor, luz, t = 0) {
+  // lote: piso de placas com relevo (borda clara em cima/esquerda, escura embaixo/direita)
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+    const a = x + 1 + i * 7.5, b = y + 1 + j * 7.5;
+    c.fillStyle = (i + j) % 2 ? '#a95536' : '#b05a3a'; c.fillRect(a, b, 7, 7);
+    c.fillStyle = '#c4714c'; c.fillRect(a, b, 7, 1); c.fillRect(a, b, 1, 7);
+    c.fillStyle = '#8a4126'; c.fillRect(a, b + 6, 7, 1); c.fillRect(a + 6, b, 1, 7);
+  }
+  sombra25(c, x + 16, y + 27, 15, 4, 0.32);
+  c.save(); c.translate(x + 16, y + 28); c.scale(2, 2);
+  capsulaSemSombra(c, -8, -14, variante, cor, luz);
+  c.restore();
+  const pisca = Math.floor(t * 1.5) % 2;
+  if (pisca) { c.fillStyle = '#ff4d4d'; c.fillRect(x + 16, y - 9, 1, 1); }
+}
+function capsulaSemSombra(c, x, y, variante, cor, luz) {
+  c.drawImage(emCache(`cap|${variante}|${cor}|${luz ? 1 : 0}`, 20, 22, (k) => pintarCapsula(k, variante, cor, luz)), x - 2, y - 5);
+}
+
+// ------------------------------------------------------------------ chão com relevo
+/** Pedra com volume: topo iluminado, lado direito escuro e sombra no chão. tam 1-4. */
+function pedra25(c, x, y, tam, sem) {
+  const r = 1 + tam, cor = ['#8a4a33', '#7a3d29', '#965238'][Math.floor(hashP(x, y, sem) * 3)];
+  sombra25(c, x + 1, y + 1, r + 1, Math.max(1, r * 0.4), 0.28);
+  for (let dy = -r; dy <= 0; dy++) for (let dx = -r; dx <= r; dx++) {
+    const nx = dx / r, ny = dy / r, q = nx * nx + ny * ny * 1.6;
+    if (q > 1) continue;
+    const l = luzDe(nx, ny, Math.sqrt(Math.max(0, 1 - q)));
+    px(c, x + dx, y + dy, tom(cor, l.k * 1.1, l.esp * 0.5));
+  }
+}
+/** Cratera com relevo: borda alta (clara do lado do sol, escura do outro), fundo em sombra do lado de cima-esquerda. */
+function cratera25(c, cx, cy, r) {
+  const ach = 0.6;
+  for (let y = -Math.ceil(r * ach) - 2; y <= Math.ceil(r * ach) + 2; y++) for (let x = -r - 2; x <= r + 2; x++) {
+    const d = Math.hypot(x, y / ach);
+    if (d > r + 2) continue;
+    const ang = Math.atan2(y / ach, x);
+    const lado = -(Math.cos(ang) * LUZ[0] + Math.sin(ang) * LUZ[1]);   // 1 = borda virada para o sol
+    if (d > r) px(c, cx + x, cy + y, lado > 0 ? tom('#e39a72', 0.9 + 0.25 * lado) : tom('#b4603e', 0.9 + 0.3 * lado));   // aba de fora
+    else if (d > r - 1.5) px(c, cx + x, cy + y, lado > 0 ? '#f0b38c' : '#7a3420');                                       // crista
+    else {
+      const k = d / r;   // fundo: a parede do lado do sol fica na sombra (ela tapa a luz)
+      px(c, cx + x, cy + y, tom(lado > 0 ? '#6d2e1c' : '#a24e30', 0.85 + 0.25 * k));
+    }
+  }
+}
+
+/** Volume de esfera por cima de algo já pintado (o módulo de comando): brilho do sol em cima à esquerda e sombra
+ * embaixo à direita, só dentro do círculo. */
+function volumeEsfera(c, cx, cy, r) {
+  if (!ARTE_25D) return;
+  c.save(); c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.clip();
+  const g = c.createRadialGradient(cx - r * 0.45, cy - r * 0.5, r * 0.1, cx, cy, r * 1.1);
+  g.addColorStop(0, 'rgba(255,250,235,0.45)'); g.addColorStop(0.35, 'rgba(255,250,235,0.08)');
+  g.addColorStop(0.7, 'rgba(20,8,40,0.05)'); g.addColorStop(1, 'rgba(20,8,40,0.45)');
+  c.fillStyle = g; c.fillRect(cx - r, cy - r, 2 * r, 2 * r); c.restore();
+}
+function arte25Ligada() { return ARTE_25D; }
+
+/** Fundadoras de traje (arte 2,5D): a Comandante Vega de traje laranja de comando com estrela; a Dra. Lia de traje
+ * branco com frisos turquesa e a cruz médica no capacete. Canvas 12x12 guardado. */
+function spriteFundadora25(id) {
+  return emCache(`fund|${id}`, 12, 12, (k) => {
+    const base = Array.from({ length: 12 }, () => Array(12).fill(null));
+    base[3][5] = id === 'lia' ? '#f2c9a0' : '#e0ac7e';
+    const lid = id === 'lia'
+      ? { id: 'fund-lia', traje: { corpo: '#f4f6fb', detalhe: '#00b8a9', calca: '#00b8a9' }, acessorios: ['cruz'], cor: '#00b8a9' }
+      : { id: 'fund-vega', traje: { corpo: '#e2603b', detalhe: '#ffc83d', calca: '#a83d22' }, acessorios: ['estrela', 'capacete'], cor: '#ffc83d' };
+    vestirAstronauta(base, lid).forEach((l, j) => l.forEach((cor, i) => { if (cor) px(k, i, j, cor); }));
+  });
+}
+
+return { retanguloDoPredio, predioEmObra, PINTORES, desenharPredio, usarArte25, usarSol, solDaHora, detalhesDoModulo, ESPANADOR_TURBO, desenharRobo, desenharBandeiraDaPraca, TORRE_VIGIA, desenharTorreVigia, GRAFICO_25D_DESDE, sombra25, vestirAstronauta, casinha25, capsula25, capsulaGrande25, pedra25, cratera25, volumeEsfera, arte25Ligada, spriteFundadora25 };
 })();
