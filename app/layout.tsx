@@ -1,22 +1,23 @@
 import type { Metadata, Viewport } from 'next';
 import RedesSociais from '@/components/RedesSociais';
-import { Press_Start_2P, VT323 } from 'next/font/google';
+import { Inter, Rajdhani } from 'next/font/google';
 import Link from 'next/link';
 import BloqueioInspecao from '@/components/BloqueioInspecao';
 import Entrada from '@/components/Entrada';
 import './globals.css';
 
-const pixel = Press_Start_2P({ weight: '400', subsets: ['latin'], variable: '--font-pixel', display: 'swap' });
-const terminal = VT323({ weight: '400', subsets: ['latin'], variable: '--font-terminal', display: 'swap' });
+// tema novo (13/12/2026): títulos em Rajdhani, texto em Inter (as variáveis mantêm os nomes antigos)
+const pixel = Rajdhani({ weight: ['600', '700'], subsets: ['latin'], variable: '--font-pixel', display: 'swap' });
+const terminal = Inter({ subsets: ['latin'], variable: '--font-terminal', display: 'swap' });
 
 export const metadata: Metadata = {
   title: 'Operação Marte Zero — vire um personagem',
-  description: 'Cada seguidor vira um personagem em pixel art. Cadastre-se e encontre você no mundo.',
+  description: 'Cada seguidor vira um personagem na colônia. Cadastre-se e encontre você no mundo.',
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
   openGraph: { title: 'Operação Marte Zero', description: 'Cada seguidor vira um personagem.' },
 };
 
-export const viewport: Viewport = { themeColor: '#0e0b1f', viewportFit: 'cover' };
+export const viewport: Viewport = { themeColor: '#121419', viewportFit: 'cover' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

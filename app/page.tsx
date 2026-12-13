@@ -1,11 +1,10 @@
 import Cadastro from '@/components/Cadastro';
 import Contador from '@/components/Contador';
 import FaixaChegadas from '@/components/FaixaChegadas';
-import PaisagemHero from '@/components/PaisagemHero';
 import RedesSociais from '@/components/RedesSociais';
 
 const PASSOS = [
-  { n: '01', titulo: 'Crie seu colono', texto: 'Nome, nick e seu @. Em um minuto você ganha um personagem em pixel art com o seu nome.' },
+  { n: '01', titulo: 'Crie seu colono', texto: 'Nome, nick e seu @. Em um minuto você ganha um personagem com o seu nome.' },
   { n: '02', titulo: 'Ganhe sua casa', texto: 'Seu colono recebe um endereço fixo no mapa da colônia. Procure seu nome no mundo ao vivo.' },
   { n: '03', titulo: 'Apareça na série', texto: 'Os episódios saem no Instagram, TikTok e YouTube. Seu colono pode ser chamado para a cena.' },
 ];
@@ -14,9 +13,10 @@ export default function Home() {
   return (
     <main>
       <section className="capa">
-        <PaisagemHero />
+        {/* tema novo: a capa é a própria colônia na arte nova do mapa */}
+        <div className="capa-foto" aria-hidden="true" />
         <div className="capa-texto">
-          <p className="capa-sobre">SÉRIE EM PIXEL ART · TEMPORADA 1</p>
+          <p className="capa-sobre">SÉRIE ANIMADA · TEMPORADA 1</p>
           <h1 className="capa-titulo">OPERAÇÃO<br />MARTE ZERO</h1>
           <p className="capa-sub">Todo seguidor vira um personagem.</p>
         </div>
@@ -58,7 +58,7 @@ export default function Home() {
           <p className="etiqueta">ESCOTILHA ABERTA</p>
           <h2 className="titulo-secao">Criar meu personagem</h2>
           <p>
-            Operação Marte Zero é uma série em pixel art onde cada pessoa que entra ganha um personagem
+            Operação Marte Zero é uma série animada onde cada pessoa que entra ganha um personagem
             com casa fixa no mundo.
           </p>
           <ul className="vantagens">
