@@ -1,173 +1,188 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { astronautaNovo, bandeiraNova, comercioNovo, espanadorNovo, formigaNova, habitacaoNova, modoLonge, moduloPousoNovo, outdoorNovo, petNovo, predioNovo, rodinhaNovo, roverNovo, tatuNovo } from '@/lib/arte-nova';
+import { astronautaNovo, modoLonge } from '@/lib/arte-nova';
 import { coresDoSeed } from './ColonoNovo';
 
 /**
- * Capa animada da página inicial no ESTILO NOVO (13/12/2026), no lugar da paisagem em pixel:
- * céu com degradê, estrelas piscando, a Terra e Fobos passando, morros em camadas, a fileira de casas da colônia
- * (as mesmas do mapa ao vivo) com janelas acendendo, antena e estufa com luz, colonos andando nas cores do
- * cadastro, um rover e um pet. Com "reduzir movimento" fica parada.
+ * Capa animada da página inicial: A MESMA CENA da capa antiga em pixel art (dono 13/12: "igual a quando era só pixel
+ * art, com o toque gráfico novo"), redesenhada com formas suaves, degradês e brilho:
+ * céu noturno roxo, estrelas piscando e uma estrela cadente, a Terra e Fobos, dois morros, chão com crateras,
+ * antena com luz piscando, estufa, três módulos ligados por tubo, painéis solares, foguete na plataforma
+ * e colonos andando (o astronauta do mapa, nas cores do cadastro). Com "reduzir movimento" fica parada.
+ * Desenha numa grade de 150 de altura (a mesma da capa antiga) ampliada para a tela.
  */
+const GH = 150;
 function rnd(s: number) { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
-const CORES_CASA = ['#3f8efc', '#f06a2c', '#45d3c8', '#ffb547', '#b48cff', '#4ed37a', '#ff7aa8'];
-// prédios de verdade da colônia (mesmos tipos e tamanhos do mapa); o laboratório no progresso real da obra
-const PREDIOS: { tipo: string; w: number; h: number; p?: number }[] = [
-  { tipo: 'antena', w: 3, h: 4 }, { tipo: 'estufa', w: 5, h: 4 }, { tipo: 'comando', w: 3, h: 3 }, { tipo: 'pouso', w: 4, h: 4 },
-  { tipo: 'oficina', w: 5, h: 3 }, { tipo: 'laboratorio', w: 4, h: 3, p: 0.87 }, { tipo: 'cantina', w: 4, h: 3 },
-  { tipo: 'oxigenio', w: 3, h: 3 }, { tipo: 'gelo', w: 4, h: 3 }, { tipo: 'enfermaria', w: 3, h: 3 }, { tipo: 'abrigo', w: 4, h: 3 },
-];
 
-export default function CapaAnimada({ colonos = 10 }: { colonos?: number }) {
+export default function CapaAnimada({ colonos = 12 }: { colonos?: number }) {
   const cv = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = cv.current!, x = c.getContext('2d')!;
     const parado = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let raf = 0, W = 1200, H = 520, dpr = 1, k = 3.4;
-    const n = Math.max(6, Math.min(14, colonos));
+    let raf = 0, W = 300, S = 1, dpr = 1;
+    const n = Math.max(6, Math.min(18, colonos));
     const gente = Array.from({ length: n }, (_, i) => ({
-      x: rnd(i + 1), prof: rnd(i + 9), v: (0.012 + rnd(i + 4) * 0.02) * (rnd(i + 7) > 0.5 ? 1 : -1),
-      cores: { ...coresDoSeed(1 + Math.floor(rnd(i + 21) * 9000)), cabeca: undefined }, pausa: 0, acao: 'anda' as string, f: rnd(i) * 9,
+      x: rnd(i + 1), y: 0.74 + rnd(i + 9) * 0.2, v: (0.004 + rnd(i + 4) * 0.008) * (rnd(i + 7) > 0.5 ? 1 : -1), pausa: 0,
+      cores: { ...coresDoSeed(1 + Math.floor(rnd(i + 21) * 9000)), cabeca: undefined }, f: rnd(i + 3) * 9,
     }));
-    const estrelas = Array.from({ length: 160 }, (_, i) => ({ x: rnd(i + 50), y: rnd(i + 90) * 0.55, b: rnd(i + 130), r: 0.5 + rnd(i + 170) * 1.1 }));
     const medir = () => {
       const r = c.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1);
-      W = Math.max(320, r.width); H = Math.max(240, r.height);
-      c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
-      k = Math.max(2.2, Math.min(4.2, H / 150));   // px por unidade da arte nova (colono ~ 40 px no computador)
+      S = Math.max(1, r.height) / GH; W = Math.max(200, r.width / S);
+      c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
     };
     medir();
     const ro = new ResizeObserver(medir); ro.observe(c);
-
-    const morro = (base: number, amp: number, s: number, cor: string, desloc: number) => {
-      x.fillStyle = cor; x.beginPath(); x.moveTo(0, H);
-      for (let i = 0; i <= 80; i++) {
-        const px = (W * i) / 80, u = i * 0.3 + desloc;
-        x.lineTo(px, H * base - amp * (0.6 + 0.4 * Math.sin(u * 0.9 + s) + 0.25 * Math.sin(u * 2.7 + s * 2)));
-      }
-      x.lineTo(W, H); x.closePath(); x.fill();
+    const chao = Math.round(GH * 0.64);
+    const circ = (a: number, b: number, r: number, cor: string | CanvasGradient) => { x.fillStyle = cor; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); };
+    const caixa = (a: number, b: number, w: number, h: number, r: number, cor: string | CanvasGradient) => { x.fillStyle = cor; x.beginPath(); x.roundRect(a, b, w, h, r); x.fill(); };
+    const vert = (y0: number, y1: number, ...cores: string[]) => { const g = x.createLinearGradient(0, y0, 0, y1); cores.forEach((cc, i) => g.addColorStop(i / (cores.length - 1), cc)); return g; };
+    const brilho = (a: number, b: number, r: number, cor: string, al: number) => {
+      const g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, cor); g.addColorStop(1, 'rgba(0,0,0,0)');
+      x.globalAlpha = al; circ(a, b, r, g); x.globalAlpha = 1;
     };
 
-    let ultimo = performance.now(), tempo = 0;
+    let ultimo = performance.now(), s = 0;
     const quadro = (agora: number) => {
-      const dt = Math.min(0.05, (agora - ultimo) / 1000); ultimo = agora; tempo += parado ? 0 : dt;
-      const t = tempo;
-      x.setTransform(dpr, 0, 0, dpr, 0, 0); x.imageSmoothingEnabled = true;
-      // céu
-      const g = x.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, '#0d0f15'); g.addColorStop(0.42, '#2c2333'); g.addColorStop(0.62, '#7a4639'); g.addColorStop(0.7, '#c27a55');
-      x.fillStyle = g; x.fillRect(0, 0, W, H);
-      for (const e of estrelas) {   // o céu inteiro desce devagar (as mais brilhantes, mais perto, descem mais rápido)
-        const yy = ((e.y + t * (0.006 + e.b * 0.018)) % 0.62);
-        const b = (0.25 + 0.6 * Math.abs(Math.sin(t * (0.6 + e.b) + e.b * 20))) * Math.min(1, (0.62 - yy) * 4);
-        x.fillStyle = `rgba(255,255,255,${b})`; x.beginPath(); x.arc(e.x * W, yy * H, e.r, 0, 7); x.fill();
+      const dt = Math.min(0.05, (agora - ultimo) / 1000); ultimo = agora; if (!parado) s += dt;
+      x.setTransform(dpr * S, 0, 0, dpr * S, 0, 0); x.imageSmoothingEnabled = true;
+      // céu noturno (as mesmas cores das faixas antigas, agora em degradê)
+      x.fillStyle = vert(0, chao, '#0b0918', '#181232', '#2d1b4a', '#55264f', '#73304a'); x.fillRect(0, 0, W, chao + 1);
+      // estrelas piscando
+      for (let i = 0; i < W * 0.35; i++) {
+        const sx = rnd(i * 3.1) * W, sy = rnd(i * 7.7) * chao * 0.7, b = 0.5 + 0.5 * Math.sin(s * (1 + rnd(i) * 2) + i);
+        circ(sx, sy, 0.25 + rnd(i * 1.7) * 0.35, `rgba(${b > 0.8 ? '255,255,255' : '201,194,238'},${0.35 + 0.6 * b})`);
       }
-      // chuva de estrelas cadentes: várias ao mesmo tempo, rastro dourado que some
-      for (let i = 0; i < 7; i++) {
-        const per = 2.2 + rnd(i + 900) * 2.6, fase = (t + rnd(i + 950) * per) / per, ciclo = Math.floor(fase), q = fase - ciclo;
-        if (q > 0.45) continue;
-        const a = q / 0.45, sx = (rnd(i * 7 + ciclo * 13) * 1.1 - 0.05) * W, sy = rnd(i * 11 + ciclo * 17) * H * 0.3;
-        const ang = 0.5 + rnd(i + ciclo) * 0.35, len = H * (0.22 + rnd(i * 3 + ciclo) * 0.18);
-        const hx = sx + Math.cos(ang) * len * a, hy = sy + Math.sin(ang) * len * a;
-        const cauda = 60 + rnd(i + 77) * 70, tx = hx - Math.cos(ang) * cauda, ty = hy - Math.sin(ang) * cauda;
-        const al = Math.sin(a * Math.PI);
-        const gr = x.createLinearGradient(tx, ty, hx, hy); gr.addColorStop(0, 'rgba(255,220,150,0)'); gr.addColorStop(1, `rgba(255,245,220,${0.9 * al})`);
-        x.strokeStyle = gr; x.lineWidth = 1.8; x.lineCap = 'round'; x.beginPath(); x.moveTo(tx, ty); x.lineTo(hx, hy); x.stroke();
-        const cb = x.createRadialGradient(hx, hy, 0, hx, hy, 6); cb.addColorStop(0, `rgba(255,255,255,${al})`); cb.addColorStop(1, 'rgba(255,255,255,0)');
-        x.fillStyle = cb; x.beginPath(); x.arc(hx, hy, 6, 0, 7); x.fill();
+      // estrela cadente de vez em quando (com rastro dourado)
+      const ciclo = s % 6;
+      if (ciclo < 0.9) {
+        const k = ciclo / 0.9, hx = W * (0.2 + k * 0.4), hy = 8 + k * 22, al = Math.sin(k * Math.PI);
+        const g = x.createLinearGradient(hx - 18, hy - 9, hx, hy); g.addColorStop(0, 'rgba(255,233,168,0)'); g.addColorStop(1, `rgba(255,250,230,${al})`);
+        x.strokeStyle = g; x.lineWidth = 0.7; x.lineCap = 'round'; x.beginPath(); x.moveTo(hx - 18, hy - 9); x.lineTo(hx, hy); x.stroke();
+        brilho(hx, hy, 2.5, '#ffffff', al);
       }
-      // sol baixo, Terra e Fobos passando devagar
-      const sol = x.createRadialGradient(W * 0.72, H * 0.6, 0, W * 0.72, H * 0.6, H * 0.6);
-      sol.addColorStop(0, 'rgba(255,230,200,0.7)'); sol.addColorStop(0.12, 'rgba(255,200,160,0.35)'); sol.addColorStop(1, 'rgba(255,180,140,0)');
-      x.fillStyle = sol; x.fillRect(0, 0, W, H);
-      const terra = x.createRadialGradient(W * 0.14 - 2, H * 0.16 - 2, 0.5, W * 0.14, H * 0.16, 5);
-      terra.addColorStop(0, '#d8f0ff'); terra.addColorStop(1, '#3f8efc'); x.fillStyle = terra; x.beginPath(); x.arc(W * 0.14, H * 0.16, 4, 0, 7); x.fill();
-      const fx = ((0.55 + t * 0.006) % 1.2) * W - W * 0.1, fy = H * (0.2 + 0.06 * Math.sin(t * 0.03));
-      const fob = x.createRadialGradient(fx - 4, fy - 4, 1, fx, fy, 13); fob.addColorStop(0, '#e9dccb'); fob.addColorStop(1, '#6f5f52');
-      x.fillStyle = fob; x.beginPath(); x.arc(fx, fy, 12, 0, 7); x.fill();
-      // morros com parallax lento
-      morro(0.64, H * 0.08, 1, '#8a4a38', t * 0.01);
-      morro(0.7, H * 0.06, 4, '#7a3a28', t * 0.02);
-      const neb = x.createLinearGradient(0, H * 0.55, 0, H * 0.75); neb.addColorStop(0, 'rgba(230,150,110,0)'); neb.addColorStop(1, 'rgba(230,150,110,0.25)');
-      x.fillStyle = neb; x.fillRect(0, H * 0.55, W, H * 0.2);
-      // chão
-      const chaoY = H * 0.72;
-      const ch = x.createLinearGradient(0, chaoY, 0, H); ch.addColorStop(0, '#b9643c'); ch.addColorStop(1, '#5e2812');
-      x.fillStyle = ch; x.fillRect(0, chaoY, W, H - chaoY);
-      x.fillStyle = 'rgba(60,20,8,0.18)';
-      for (let i = 0; i < 26; i++) { x.beginPath(); x.ellipse(rnd(i + 300) * W, chaoY + 8 + rnd(i + 340) * (H - chaoY - 10), 8 + rnd(i + 380) * 26, 2.5 + rnd(i + 420) * 3, 0, 0, 7); x.fill(); }
-
-      modoLonge(9);
-      // FUNDO: fileira dos prédios da colônia, do tamanho que couber na tela, centrada no Módulo de Pouso
-      const kb = k * 0.42, gap = 10;
-      const largura = (p: { w: number }) => (p.w * 16 + gap) * kb;
-      const lista: typeof PREDIOS = [];
-      let total = 0;
-      for (const p of PREDIOS) { if (total + largura(p) > W * 1.02) break; lista.push(p); total += largura(p); }
-      let bx = (W - total) / 2 + gap * kb / 2;
-      const baseFundo = chaoY + k * 6;
-      for (const p of lista) {
-        const Hm = p.h * 16;
-        x.save(); x.translate(bx, baseFundo - Hm * kb); x.scale(kb, kb);
-        if (p.tipo === 'pouso') moduloPousoNovo(x, { x: 0, y: 0, w: p.w, h: p.h }, true, true, kb * dpr, t);
-        else predioNovo(x, { tipo: p.tipo, slug: p.tipo, x: 0, y: 0, w: p.w, h: p.h }, p.p ?? 1, true, kb * dpr, t);
-        x.restore();
-        bx += largura(p);
+      // a Terra ao longe e Fobos
+      const tx = W * 0.88, ty = 9;
+      brilho(tx, ty, 9, '#5f9cff', 0.35);
+      const tg = x.createRadialGradient(tx - 1.5, ty - 1.5, 0.3, tx, ty, 4.3); tg.addColorStop(0, '#7fb2ff'); tg.addColorStop(1, '#2b55b8');
+      circ(tx, ty, 4.2, tg);
+      x.save(); x.beginPath(); x.arc(tx, ty, 4.2, 0, 7); x.clip();
+      x.fillStyle = '#5fd068'; x.beginPath(); x.ellipse(tx - 0.6, ty - 1.2, 1.6, 2, 0.4, 0, 7); x.fill(); x.beginPath(); x.ellipse(tx + 2.4, ty + 2.2, 1.4, 1, 0, 0, 7); x.fill();
+      x.restore();
+      circ(tx - 1.6, ty - 2, 0.8, 'rgba(230,242,255,0.7)');
+      const fg = x.createRadialGradient(W * 0.12 + 1.2, 30.8, 0.2, W * 0.12 + 2, 31.5, 2.4); fg.addColorStop(0, '#d8c2ae'); fg.addColorStop(1, '#7a6150');
+      x.fillStyle = fg; x.beginPath(); x.ellipse(W * 0.12 + 2, 31.5, 2.3, 1.8, 0.3, 0, 7); x.fill();
+      // morros ao fundo e na frente
+      x.fillStyle = vert(chao - 30, chao, '#5a2744', '#4a1f38'); x.beginPath(); x.moveTo(0, chao);
+      for (let i = 0; i <= W; i += 2) x.lineTo(i, chao - 14 - (10 * Math.abs(Math.sin(i * 0.021)) + 6 * Math.sin(i * 0.067)));
+      x.lineTo(W, chao); x.closePath(); x.fill();
+      x.fillStyle = vert(chao - 10, chao, '#7f3330', '#6e2a2a'); x.beginPath(); x.moveTo(0, chao);
+      for (let i = 0; i <= W; i += 2) x.lineTo(i, chao - 4 - 5 * Math.abs(Math.sin(i * 0.043 + 1.3)));
+      x.lineTo(W, chao); x.closePath(); x.fill();
+      // solo com pedrinhas e crateras
+      x.fillStyle = vert(chao, GH, '#b44c2a', '#9c3f24', '#7d311b'); x.fillRect(0, chao, W, GH - chao);
+      x.fillStyle = 'rgba(255,190,140,0.18)'; x.fillRect(0, chao, W, 1.2);
+      for (let i = 0; i < W * 0.5; i++) {
+        x.fillStyle = rnd(i * 5.3) > 0.5 ? 'rgba(110,40,20,0.45)' : 'rgba(220,120,80,0.4)';
+        x.beginPath(); x.ellipse(rnd(i * 2.9) * W, chao + 4 + rnd(i * 4.1) * (GH - chao - 4), 0.9, 0.45, 0, 0, 7); x.fill();
       }
-      // FRENTE: casas de colonos alternadas com quiosque, bandeira e outdoor (nada repetido lado a lado)
-      const frente = ['casa', 'comercio', 'casa', 'bandeira', 'casa', 'outdoor', 'casa', 'comercio', 'casa'];
-      const nf = Math.max(4, Math.min(frente.length, Math.floor(W / (k * 30))));
-      for (let i = 0; i < nf; i++) {
-        const tipo = frente[i], fx = W * (0.06 + (0.88 * i) / Math.max(1, nf - 1)), fy = chaoY + k * 15 + (i % 2) * k * 3;
-        x.save(); x.translate(fx, fy); x.scale(k, k);
-        if (tipo === 'casa') habitacaoNova(x, -9, -20, CORES_CASA[(i / 2) % CORES_CASA.length], Math.sin(t * 0.25 + i * 1.7) > -0.3, k * dpr, t);
-        else if (tipo === 'comercio') comercioNovo(x, 0, 0, t, CORES_CASA[(i + 3) % CORES_CASA.length]);
-        else if (tipo === 'bandeira') bandeiraNova(x, 0, 0, t, ['#f06a2c', '#f5f3ef', '#45d3c8']);
-        else outdoorNovo(x, 0, 0, t, 'MARTE ZERO');
-        x.restore();
+      for (const [cx, cy] of [[0.07, 0.86], [0.46, 0.93], [0.7, 0.82]]) {
+        x.fillStyle = 'rgba(90,30,15,0.7)'; x.beginPath(); x.ellipse(W * cx + 4.5, GH * cy + 1, 5, 1.6, 0, 0, 7); x.fill();
+        x.strokeStyle = 'rgba(230,130,90,0.55)'; x.lineWidth = 0.6; x.beginPath(); x.ellipse(W * cx + 4.5, GH * cy + 1.3, 5, 1.6, 0, 0.1, Math.PI - 0.1); x.stroke();
       }
 
-      // rover indo e voltando na frente
-      const rv = Math.sin(t * 0.12), rdir = Math.cos(t * 0.12) >= 0 ? 1 : -1;
-      const pessoas: { y: number; d: () => void }[] = [];
-      const rx = W * (0.5 + rv * 0.38), ry = H * 0.93;
-      pessoas.push({ y: ry, d: () => { x.save(); x.translate(rx, ry); x.scale(k * 0.95, k * 0.95); roverNovo(x, 0, 0, rdir, t, true, '#f06a2c'); x.restore(); } });
-      // os 4 robôs da colônia passando, cada um no seu ritmo
-      const robos = [
-        (rx2: number, d: number) => tatuNovo(x, rx2, 0, d, t, { anda: true }),
-        (rx2: number, d: number) => formigaNova(x, rx2, 0, d, t, { anda: true }),
-        (rx2: number, d: number) => espanadorNovo(x, rx2, 0, d, t, { anda: true }),
-        (rx2: number, d: number) => rodinhaNovo(x, rx2, 0, d, t, { anda: true }),
-      ];
-      robos.forEach((r, i) => {
-        const vel = 0.018 + i * 0.006, d = i % 2 ? -1 : 1, pos = ((t * vel + i * 0.27) % 1.2) - 0.1;
-        const rx2 = (d > 0 ? pos : 1 - pos) * W, ry2 = H * (0.82 + i * 0.035);
-        pessoas.push({ y: ry2, d: () => { x.save(); x.translate(rx2, ry2); x.scale(k * 0.9, k * 0.9); r(0, d); x.restore(); } });
-      });
-      // pet correndo atrás de um colono
-      const px = ((t * 0.035) % 1.3) * W - W * 0.15, py = H * 0.86;
-      pessoas.push({ y: py, d: () => { x.save(); x.translate(px, py); x.scale(k * 1.1, k * 1.1); petNovo(x, 0, 0, { especie: 'cachorro', seed: 3, dir: 1, t, pose: 'correndo', pulo: 0 }); x.restore(); } });
-      // colonos andando (cores do cadastro), param de vez em quando para olhar o céu ou conversar
-      for (const p of gente) {
-        if (p.pausa > 0) p.pausa -= dt;
-        else {
-          p.x += p.v * dt;
-          if (p.x < -0.05 || p.x > 1.05) p.v *= -1;
-          if (rnd(Math.floor(t * 2) + p.f * 100) < dt * 0.5) { p.pausa = 2 + rnd(p.f + t) * 3; p.acao = rnd(p.f + t * 3) > 0.5 ? 'ceu' : 'conversa'; }
+      // antena com luz piscando
+      const ax = W * 0.08;
+      x.fillStyle = vert(chao - 34, chao + 2, '#a9b0be', '#5d6575'); x.fillRect(ax, chao - 34, 1.6, 36);
+      x.strokeStyle = '#4a505a'; x.lineWidth = 0.5;
+      for (let y = 0; y < 30; y += 5) { x.beginPath(); x.moveTo(ax - 2, chao - 30 + y); x.lineTo(ax + 3.6, chao - 25 + y); x.stroke(); }
+      x.fillStyle = vert(chao - 41, chao - 36, '#eef1f5', '#a9b0be'); x.beginPath(); x.ellipse(ax + 0.8, chao - 37, 6, 2.2, 0, Math.PI, 0); x.fill();
+      caixa(ax, chao - 37, 1.6, 1.2, 0.3, '#5d6575');
+      if (Math.floor(s * 1.6) % 2 === 0 || parado) { brilho(ax + 0.8, chao - 42, 4, '#ff4d4d', 0.7); circ(ax + 0.8, chao - 42, 0.9, '#ffb0a0'); }
+
+      // estufa (cúpula de vidro com plantas)
+      const ex = W * 0.22, ey = chao + 6;
+      x.fillStyle = 'rgba(30,10,5,0.35)'; x.beginPath(); x.ellipse(ex + 1, ey + 1.5, 16, 2.2, 0, 0, 7); x.fill();
+      for (let a = -11; a <= 11; a += 3) {
+        const h = 4 + rnd(a) * 4;
+        x.fillStyle = a % 2 ? '#3f9a4a' : '#5cc36c'; x.beginPath(); x.ellipse(ex + a + 1, ey - 3 - h / 2, 1.6, h / 2 + 0.6, 0, 0, 7); x.fill();
+        circ(ex + a + 1.6, ey - 3 - h * 0.7, 0.5, '#ff6a5a');
+      }
+      const vg = x.createRadialGradient(ex - 5, ey - 8, 1, ex, ey - 3, 14); vg.addColorStop(0, 'rgba(225,255,248,0.6)'); vg.addColorStop(1, 'rgba(110,210,190,0.28)');
+      x.fillStyle = vg; x.beginPath(); x.ellipse(ex, ey, 13, 9.8, 0, Math.PI, 0); x.fill();
+      x.strokeStyle = 'rgba(235,252,255,0.65)'; x.lineWidth = 0.35;
+      for (let a = 1; a < 6; a++) { x.beginPath(); x.ellipse(ex, ey, Math.abs(13 * Math.cos((a * Math.PI) / 6)) + 0.05, 9.8, 0, Math.PI, 0); x.stroke(); }
+      x.beginPath(); x.ellipse(ex, ey, 13, 4.5, 0, Math.PI, 0); x.stroke();
+      caixa(ex - 14, ey - 0.5, 29, 2.4, 0.8, vert(ey - 0.5, ey + 2, '#7a818f', '#3a3f4a'));
+      circ(ex - 5, ey - 7, 1, 'rgba(255,255,255,0.7)');
+
+      // módulos habitacionais ligados por tubo
+      const mods = [[0.36, 18, 13], [0.5, 22, 16], [0.62, 16, 12]];
+      caixa(W * 0.36, chao + 0.6, W * 0.28, 2.6, 1.3, vert(chao, chao + 3.2, '#9aa2b2', '#4a505e'));
+      mods.forEach(([mx, w, h], i) => {
+        const bx = W * mx, by = chao + 4 - h;
+        x.fillStyle = 'rgba(30,10,5,0.35)'; x.beginPath(); x.ellipse(bx + w / 2 + 1, chao + 4.4, w / 2 + 2, 1.5, 0, 0, 7); x.fill();
+        caixa(bx, by, w, h, 3, vert(by, by + h, '#ffffff', '#dfe3ea', '#a9b0be'));
+        x.save(); x.beginPath(); x.roundRect(bx, by, w, h, 3); x.clip();
+        x.fillStyle = '#f06a2c'; x.fillRect(bx, by, w, 2.2);
+        x.fillStyle = 'rgba(0,0,0,0.12)'; x.fillRect(bx + w * 0.72, by, w * 0.28, h);
+        x.fillStyle = 'rgba(60,66,80,0.5)'; x.fillRect(bx, by + h - 3, w, 3);
+        x.restore();
+        for (let j = 0; j < Math.floor(w / 6); j++) {
+          const quente = Math.floor(s * 0.3 + i + j) % 5 === 0, wx = bx + 4.5 + j * 6, wy = by + 6.5;
+          circ(wx, wy, 1.9, '#3a3f4a');
+          circ(wx, wy, 1.45, quente ? '#ffd04a' : '#ffe9a0');
+          brilho(wx, wy, 4, '#ffd27a', quente ? 0.5 : 0.25);
         }
-        const andando = p.pausa <= 0;
-        const yy = H * (0.78 + p.prof * 0.17), esc = k * (0.85 + p.prof * 0.35), xx = p.x * W;
-        pessoas.push({ y: yy, d: () => {
-          x.save(); x.translate(xx, yy); x.scale(esc, esc);
-          astronautaNovo(x, 0, 0, andando ? (p.v > 0 ? 'l' : 'o') : 's', andando ? 'anda' : p.acao, t * 7 + p.f, p.cores, true, t);
-          x.restore();
-        } });
+        caixa(bx + w / 2 - 1.8, by - 2, 3.6, 2.2, 0.8, '#9aa2b2');   // escotilha no teto
+      });
+
+      // painéis solares
+      for (let i = 0; i < 3; i++) {
+        const sx = W * 0.7 + i * 9;
+        x.fillStyle = '#5a6170'; x.fillRect(sx + 3, chao + 2, 1, 4);
+        x.save(); x.translate(sx + 3.5, chao + 0.5); x.transform(1, 0, -0.35, 1, 0, 0);
+        caixa(-3.5, -2, 7, 4, 0.5, vert(-2, 2, '#4f6fd8', '#22307a'));
+        x.strokeStyle = 'rgba(160,190,255,0.5)'; x.lineWidth = 0.2;
+        for (let q = -2; q <= 2; q += 1.75) { x.beginPath(); x.moveTo(q, -2); x.lineTo(q, 2); x.stroke(); }
+        x.beginPath(); x.moveTo(-3.5, 0); x.lineTo(3.5, 0); x.stroke();
+        x.fillStyle = 'rgba(255,255,255,0.25)'; x.fillRect(-3.3, -1.9, 2.4, 1.2);
+        x.restore();
       }
-      pessoas.sort((a, b) => a.y - b.y).forEach((p) => p.d());
-      // poeira fina passando
-      x.fillStyle = 'rgba(255,220,190,0.12)';
-      for (let i = 0; i < 30; i++) { const dx = ((rnd(i + 600) * W + t * (20 + rnd(i) * 30)) % (W + 40)) - 20; x.beginPath(); x.arc(dx, H * (0.5 + rnd(i + 640) * 0.5), 1 + rnd(i + 680) * 1.5, 0, 7); x.fill(); }
+
+      // foguete na plataforma
+      const fx = W * 0.9, fy = chao + 2;
+      x.fillStyle = 'rgba(30,10,5,0.35)'; x.beginPath(); x.ellipse(fx + 1, fy + 3.4, 12, 1.6, 0, 0, 7); x.fill();
+      caixa(fx - 10.5, fy, 21, 3, 1, vert(fy, fy + 3, '#5d6068', '#2a2c32'));
+      for (const d of [-8, 7]) { brilho(fx + d + 1, fy + 1.4, 2.4, '#ffd04a', 0.5 + 0.5 * Math.sin(s * 3 + d)); circ(fx + d + 1, fy + 1.4, 0.5, '#ffe9a8'); }
+      x.fillStyle = '#c64f24';
+      for (const d of [-1, 1]) { x.beginPath(); x.moveTo(fx + 0.5 + d * 2.4, fy - 9); x.quadraticCurveTo(fx + 0.5 + d * 5, fy - 4, fx + 0.5 + d * 5, fy); x.lineTo(fx + 0.5 + d * 2.4, fy - 1); x.closePath(); x.fill(); }
+      const cg = x.createLinearGradient(fx - 2, 0, fx + 3, 0); cg.addColorStop(0, '#ffffff'); cg.addColorStop(0.6, '#e4e6f0'); cg.addColorStop(1, '#9ea5b4');
+      caixa(fx - 2, fy - 20, 5, 20, 1, cg);
+      x.fillStyle = vert(fy - 27, fy - 19, '#ff8a4a', '#c64f24'); x.beginPath(); x.moveTo(fx - 2, fy - 19.5); x.quadraticCurveTo(fx - 1.6, fy - 25, fx + 0.5, fy - 27); x.quadraticCurveTo(fx + 2.6, fy - 25, fx + 3, fy - 19.5); x.closePath(); x.fill();
+      x.fillStyle = '#f06a2c'; x.fillRect(fx - 2, fy - 10, 5, 1);
+      circ(fx + 0.5, fy - 14, 1.5, '#2a2f38'); circ(fx + 0.5, fy - 14, 1.1, '#45d3c8'); circ(fx + 0.1, fy - 14.4, 0.35, '#e6fbff');
+      if (!parado) { const fl = 1.5 + (Math.sin(s * 30) + 1) * 0.6; x.fillStyle = vert(fy - 1, fy + fl, '#fff6d0', 'rgba(255,150,60,0)'); x.beginPath(); x.ellipse(fx + 0.5, fy - 0.5 + fl / 2, 1.3, fl / 2 + 0.3, 0, 0, 7); x.fill(); }
+
+      // colonos (os de trás primeiro): o astronauta do mapa, nas cores de um traje de colono
+      modoLonge(S * dpr * 2);
+      const ordem = [...gente].sort((a, b) => a.y - b.y);
+      for (const g of ordem) {
+        if (!parado) {
+          if (g.pausa > 0) g.pausa -= dt * 60;
+          else { g.x += (g.v / 6) * dt * 60; if (rnd(g.x * 999 + s) > 0.997) g.pausa = 90; }
+          if (g.x < 0.03 || g.x > 0.97) { g.v *= -1; g.x = Math.min(0.97, Math.max(0.03, g.x)); }
+        }
+        const anda = g.pausa <= 0 && !parado;
+        x.save(); x.translate(g.x * W, g.y * GH); x.scale(1.05, 1.05);
+        astronautaNovo(x, 0, 0, anda ? (g.v > 0 ? 'l' : 'o') : 's', anda ? 'anda' : 'parado', s * 7 + g.f, g.cores, true, s);
+        x.restore();
+      }
+      // poeira
+      for (let i = 0; i < 14; i++) {
+        const dx = (rnd(i) * W + s * (6 + rnd(i + 2) * 10)) % W, dy = chao - 6 + rnd(i + 5) * (GH - chao) + Math.sin(s + i) * 2;
+        circ(dx, dy, 0.5, 'rgba(232,160,122,0.35)');
+      }
       if (!parado) raf = requestAnimationFrame(quadro);
     };
     raf = requestAnimationFrame(quadro);
