@@ -23,7 +23,7 @@
 .lj-lote button:is(:hover, :focus-visible) span { opacity: 1; translate: -50% 0; }
 
 /* ---------- seções ---------- */
-.lj-abas { position: sticky; top: var(--topo); z-index: 20; background: #101114f2; box-shadow: 0 1px 0 #ffd9b01f; }
+.lj-abas { position: sticky; top: var(--topo); z-index: 20; background: #101114; box-shadow: 0 1px 0 #ffd9b01f; }
 .lj-abas div { display: flex; gap: clamp(4px, 2vw, 22px); width: min(1240px, 100% - 40px); margin-inline: auto; overflow-x: auto; scrollbar-width: none; }
 .lj-abas a { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 10px; font: 600 18px/1 var(--pixel); color: #d8c8bb; text-decoration: none; white-space: nowrap; }
 .lj-abas a:first-child { margin-left: -10px; }
@@ -86,9 +86,22 @@
   .lj-item-texto { padding: 12px 12px 14px; }
   .lj-item h3 { font-size: 19px; }
   .lj-desc { font-size: 14px; line-height: 1.42; }
-  .lj-compra { padding-top: 14px; }
+  .lj-compra { padding-top: 12px; }
   .lj-botao { width: 100%; padding: 0 10px; }
+  /* meia largura: só o essencial (o texto inteiro está no pop-up) */
+  .lj-item:not(:first-child:nth-last-child(odd)) :is(.lj-onde, .lj-variantes) { display: none; }
+  .lj-item:not(:first-child:nth-last-child(odd)) .lj-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 6px; }
+  /* largura inteira: preço e botão na mesma linha */
+  .lj-item:first-child:nth-last-child(odd) .lj-botao { width: auto; min-width: 46%; }
+  .lj-secao { padding-top: 38px; }
+  .lj-secao-topo { margin-bottom: 14px; }
+  .lj-secao-topo p { font-size: 15px; line-height: 1.4; }
+  .lj-abas div { justify-content: space-between; gap: 0; }   /* as cinco abas cabem na tela */
+  .lj-abas a { padding: 0 6px; font-size: 17px; }
+  .lj-abas a:first-child { margin-left: -6px; }
+  .lj-abas span { display: none; }
 }
+@media (hover: none) { .lj-item:hover { background: #1a1918; } .lj-item:active { background: #2a211c; } }   /* toque: sem cor presa no último cartão */
 
 .lj-regras { margin-top: clamp(56px, 7vw, 100px); padding-top: clamp(28px, 4vw, 48px); border-top: 1px solid #ffd9b026; display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 2fr); gap: 24px clamp(24px, 5vw, 72px); }
 .lj-regras dl { margin: 0; display: grid; gap: 20px; }
@@ -133,7 +146,7 @@
 .lj-pagar .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; margin-top: 14px; font-size: 18px; letter-spacing: .02em; text-transform: none; border-radius: 8px; background: #f0713a; color: #1a0c06; box-shadow: none; }
 .lj-pagar .btn:hover:not(:disabled) { background: #ff8750; filter: none; }
 .lj-pagar .btn:disabled { background: #3a302b; color: #cdbfb4; cursor: not-allowed; opacity: 1; }
-.lj-pagar p { margin: 10px 0 0; font-size: 14px; line-height: 1.45; color: #a99d94; }
+.lj-dados > .lj-aviso { margin: 10px 0 0; font-size: 14px; line-height: 1.45; color: #a99d94; }
 
 .lj-lista { padding: 26px clamp(16px, 2.6vw, 32px) 30px; }
 .lj-lista > p { margin: 8px 48px 20px 0; color: #bfb3aa; }
@@ -147,9 +160,20 @@
 @media (max-width: 820px) {
   .lj-fundo { padding: 0; place-items: end stretch; }
   .lj-caixa { width: 100%; max-height: 94dvh; border-radius: 14px 14px 0 0; }
+  .lj-fechar { position: sticky; display: block; right: auto; margin: 12px 12px -56px auto; }   /* o X acompanha a rolagem */
   .lj-ficha { grid-template-columns: minmax(0, 1fr); }
-  .lj-mostra { min-height: 0; height: min(38dvh, 320px); }
-  .lj-visao { left: 12px; top: 12px; }
+  .lj-mostra { min-height: 0; height: min(42dvh, 350px); }
+  .lj-mostra:has(.lj-visao) .lj-tela { height: calc(100% - 58px); }   /* a chave fica embaixo da cena, sem cobrir o item */
+  .lj-visao { inset: auto 14px 0; background: #0d0d10; }
+  .lj-visao button { flex: 1; min-height: 44px; }
+  .lj-dados { padding: 14px 16px calc(18px + env(safe-area-inset-bottom)); }
+  .lj-voltar { min-height: 44px; margin: -6px 0 2px -8px; }
+  .lj-pagar {   /* preço e botão sempre à vista, grudados no pé da tela */
+    position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; gap: 16px;
+    margin: 18px -16px 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: #17171a; box-shadow: 0 -1px 0 #ffd9b026;
+  }
+  .lj-pagar .lj-preco { flex: none; font-size: 27px; }
+  .lj-pagar .btn { flex: 1; width: auto; margin: 0; padding-inline: 10px; }
   .lj-lista > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .lj-lista .lj-tela { height: 124px; }
 }

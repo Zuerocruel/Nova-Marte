@@ -46,7 +46,7 @@ export default function LojaModal({ semBotao = false }: { semBotao?: boolean }) 
   useEffect(() => {
     if (!pedido || !produtos) return;
     const p = produtos.find((x) => x.slug === pedido);
-    if (p) escolher(p); else if (semBotao) setAberto(false);
+    if (p) escolher(p); else if (semBotao) fechar();
     setPedido(null);
   }, [pedido, produtos]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -65,7 +65,16 @@ export default function LojaModal({ semBotao = false }: { semBotao?: boolean }) 
     return () => { document.removeEventListener('keydown', tecla); document.body.style.overflow = antes; quem?.focus?.({ preventScroll: true }); };
   }, [aberto]);
 
-  function fechar() { setAberto(false); setItem(null); setPedido(null); }
+  useEffect(() => {   // botão "voltar" do celular fecha o pop-up em vez de sair da página
+    if (!aberto) return;
+    window.history.pushState({ ...window.history.state, loja: true }, '');
+    const voltou = () => limpar();
+    window.addEventListener('popstate', voltou);
+    return () => window.removeEventListener('popstate', voltou);
+  }, [aberto]);
+
+  function limpar() { setAberto(false); setItem(null); setPedido(null); }
+  function fechar() { if (window.history.state?.loja) window.history.back(); else limpar(); }
   function escolher(p: Produto) {
     setItem(p); setOpcao(''); setTexto(''); setNoLote(false);
     caixa.current?.scrollTo({ top: 0 });
@@ -186,8 +195,8 @@ export default function LojaModal({ semBotao = false }: { semBotao?: boolean }) 
                     <button className="btn" disabled={faltaOpcao || faltaTexto}>
                       {item.tipo === 'gratis' ? 'Resgatar' : faltaOpcao ? 'Escolha uma opção' : faltaTexto ? 'Escreva o texto' : 'Ir para o pagamento'}
                     </button>
-                    <p>{item.tipo === 'gratis' ? 'Quem já é personagem resgata grátis. Vale 1 por pessoa.' : 'Pagamento seguro pela Cakto (Pix ou cartão). O item aparece depois que o pagamento for aprovado.'}</p>
                   </div>
+                  <p className="lj-aviso">{item.tipo === 'gratis' ? 'Quem já é personagem resgata grátis. Vale 1 por pessoa.' : 'Pagamento seguro pela Cakto (Pix ou cartão). O item aparece depois que o pagamento for aprovado.'}</p>
                 </div>
               </form>
             )}
