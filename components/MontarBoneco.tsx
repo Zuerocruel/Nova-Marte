@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { gerarSprite, OPCOES_SPRITE, PENTEADOS, SEED_MAX, seedDosTracos, tracosDoSeed, type Tracos } from '@/lib/sprite';
+import { useEffect, useState } from 'react';
+import ColonoNovo from './ColonoNovo';
+import { OPCOES_SPRITE, PENTEADOS, SEED_MAX, seedDosTracos, tracosDoSeed, type Tracos } from '@/lib/sprite';
 
 /**
  * Monta o boneco (cadastro e troca única no perfil): pele, cabelo (ou chapéu), roupa e calça.
@@ -11,19 +12,11 @@ import { gerarSprite, OPCOES_SPRITE, PENTEADOS, SEED_MAX, seedDosTracos, tracosD
 export default function MontarBoneco({ seedInicial, aoMudar }: { seedInicial?: number; aoMudar?: (seed: number) => void } = {}) {
   const [seed, setSeed] = useState<number | null>(null);
   const [t, setT] = useState<Tracos | null>(null);
-  const cv = useRef<HTMLCanvasElement>(null);
 
   const usar = (s: number) => { setSeed(s); setT(tracosDoSeed(s)); aoMudar?.(s); };
   const sortear = () => usar(1 + Math.floor(Math.random() * SEED_MAX));
   // começa pelo boneco atual (perfil) ou sorteia só no navegador (evita diferença entre servidor e cliente)
   useEffect(() => { if (seedInicial) usar(seedInicial); else sortear(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    const x = cv.current?.getContext('2d');
-    if (!x || seed === null) return;
-    x.clearRect(0, 0, 12, 12);
-    gerarSprite(seed).forEach((l, j) => l.forEach((c, i) => { if (c) { x.fillStyle = c; x.fillRect(i, j, 1, 1); } }));
-  }, [seed]);
 
   const mudar = (parte: Partial<Tracos>) => {
     if (!t) return;
@@ -48,7 +41,7 @@ export default function MontarBoneco({ seedInicial, aoMudar }: { seedInicial?: n
     <div className="boneco">
       <input type="hidden" name="seed" value={seed ?? ''} />
       <div className="boneco-palco">
-        <canvas ref={cv} width={12} height={12} aria-label="Prévia do seu colono" role="img" />
+        {seed !== null ? <ColonoNovo seed={seed} tamanho={150} animado rotulo="Prévia do seu colono" /> : <div style={{ width: 150, height: 150 }} />}
         <button type="button" className="btn sec boneco-sortear" onClick={sortear}>🎲 Sortear</button>
       </div>
       {t && (

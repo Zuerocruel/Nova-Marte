@@ -28,6 +28,11 @@ const TRAJES_LOJA = new Map<string, Lideranca>();
 const TRAJES_PAGOS = new Map<string, Lideranca>((trajesPagos as { trajes: { slug: string; traje: { cor?: string; detalhe?: string; acessorios?: string[] } }[] }).trajes
   .map((t) => [t.slug, { id: 'pago-' + t.slug, traje: t.traje, acessorios: t.traje.acessorios ?? [], cor: t.traje.cor ?? t.traje.detalhe ?? '#ffc83d' } as unknown as Lideranca]));
 let trajesPedidos = false;
+/** Cores do traje na arte nova: roupa e calça do cadastro; traje comprado com moedas (loja de moedas) troca as duas. */
+function coresDoColono(m: (string | null)[][], tm?: Lideranca | null) {
+  const tj = (tm as unknown as { traje?: { corpo?: string; calca?: string } } | null)?.traje;
+  return { acento: tj?.corpo || m[7][4] || '#3f8efc', acento2: tj?.calca || tj?.corpo || m[9][4] || '#3f8efc' };
+}
 function trajeDaLoja(slug?: string | null): Lideranca | null {
   if (!slug) return null;
   if (!trajesPedidos && typeof window !== 'undefined') {
@@ -754,7 +759,7 @@ export default function Mundo({ codigoInicial, novo, mensagens = [], online = []
               const m = gerarSprite(p.seed), pago = trajePagoDe.get(p.codigo), tp = pago ? TRAJES_PAGOS.get(pago) as unknown as { traje?: { corpo?: string; detalhe?: string } } : null;
               // traje nas cores escolhidas no cadastro (roupa e calça), também para quem tem cargo (o cargo vai na tag)
               astronautaNovo(ctx, s.x, s.y, direcaoDe(p.codigo, s.x, s.y, s.dir), acaoDoColono(s), t * 7 + pe.id,
-                { acento: m[7][4] || '#3f8efc', acento2: m[9][4] || '#3f8efc', traje: tp?.traje?.corpo, luxo: comTraje.has(p.codigo), carga: s.carga }, detalheNovo, t);
+                { ...coresDoColono(m, trajeDaLoja(p.traje_moedas)), traje: tp?.traje?.corpo, luxo: comTraje.has(p.codigo), carga: s.carga }, detalheNovo, t);
               ctx.globalAlpha = 1;
               if (onlineRef.current.has(p.codigo)) { ctx.fillStyle = '#4ed37a'; ctx.beginPath(); ctx.arc(s.x, s.y - 17, 1.1, 0, Math.PI * 2); ctx.fill(); }
               return;

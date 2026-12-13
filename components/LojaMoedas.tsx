@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { gerarSprite } from '@/lib/sprite';
-import { vestirTraje, type Lideranca } from '@/lib/liderancas';
+import { useCallback, useEffect, useState } from 'react';
+import ColonoNovo from './ColonoNovo';
+import { type Lideranca } from '@/lib/liderancas';
 
 type Item = { slug: string; nome: string; tipo: 'cor' | 'traje' | 'especial'; preco: number; traje: { corpo?: string; detalhe?: string; calca?: string; cor?: string; acessorios?: string[] } };
 type Dados = { logado?: boolean; indisponivel?: boolean; itens: Item[]; meus?: string[]; vestido?: string | null; seed?: number; moedas?: number };
@@ -11,14 +11,8 @@ type Dados = { logado?: boolean; indisponivel?: boolean; itens: Item[]; meus?: s
 export const comoTraje = (t: Item['traje']) => ({ traje: t, acessorios: t.acessorios ?? [], cor: t.cor ?? t.detalhe ?? '#ffc83d' }) as unknown as Lideranca;
 
 function Previa({ seed, traje }: { seed: number; traje: Item['traje'] }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const c = ref.current?.getContext('2d');
-    if (!c) return;
-    c.fillStyle = '#c1673e'; c.fillRect(0, 0, 16, 16);
-    vestirTraje(gerarSprite(seed), comoTraje(traje)).forEach((l, j) => l.forEach((cor, i) => { if (cor) { c.fillStyle = cor; c.fillRect(i + 2, j + 3, 1, 1); } }));
-  }, [seed, traje]);
-  return <canvas ref={ref} width={16} height={16} className="previa-traje" />;
+  // estilo novo: o mesmo astronauta do mapa vestindo o traje (corpo e calça do item)
+  return <ColonoNovo className="previa-traje" seed={seed} tamanho={140} traje={{ corpo: traje.corpo, calca: traje.calca ?? traje.corpo }} />;
 }
 
 const TIPO = { cor: 'Cor', traje: 'Traje espacial', especial: '✨ Especial' };

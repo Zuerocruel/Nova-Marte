@@ -1,19 +1,10 @@
 'use client';
-import { useEffect, useRef } from 'react';
-import { iconeDoProduto, spriteContornado } from '@/lib/colonia-arte';
+import { useState } from 'react';
 
-/** Ícone em pixel art do item (o mesmo da casa no mapa e no vídeo), para produtos sem imagem. */
+/** Ícone do item no estilo novo: a mesma imagem da loja (public/itens/<slug>.png); sem imagem, um selo simples. */
 export default function IconeItem({ slug }: { slug: string }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const c = ref.current;
-    const x = c?.getContext('2d');
-    if (!c || !x) return;
-    const s = spriteContornado(iconeDoProduto(slug));
-    x.imageSmoothingEnabled = false;
-    x.clearRect(0, 0, c.width, c.height);
-    const esc = Math.floor(c.width / (s.width + 2));
-    x.drawImage(s, (c.width - s.width * esc) / 2, (c.height - s.height * esc) / 2, s.width * esc, s.height * esc);
-  }, [slug]);
-  return <canvas ref={ref} width={120} height={120} className="sem-img" style={{ imageRendering: 'pixelated' }} aria-hidden />;
+  const [falhou, setFalhou] = useState(false);
+  if (falhou) return <div className="sem-img" style={{ display: 'grid', placeItems: 'center', fontSize: 40, borderRadius: 'var(--raio-p)' }} aria-hidden>📦</div>;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img className="sem-img" src={`/itens/${slug}.png`} alt="" onError={() => setFalhou(true)} />;
 }

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
- * Os 3 minigames da colônia, em canvas pixel (sem imagens externas):
+ * Os 3 minigames da colônia, desenhados em canvas no estilo novo (sem imagens externas):
  *   laser    → toque para disparar o laser no drone que se mexe (errou = perde coração)
  *   meteoros → arraste/setas para desviar dos meteoros e pegar cristais de gelo
  *   reator   → toque quando a agulha estiver na faixa verde
@@ -14,8 +14,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 export type ResultadoPartida = 'terminou' | 'perdeu_coracoes' | 'abandonou';
 type Props = { jogo: string; teste?: boolean; aoFechar: () => void; aoTerminar?: (r: { pontos: number; resultado: ResultadoPartida }) => void };
 
-const W = 360, H = 520, DURACAO = 45, CORACOES = 3;
-const COR = { ceu: '#140f26', ceu2: '#1e1838', borda: '#3a2f63', ouro: '#ffc83d', agua: '#3fd0c9', marte: '#e2603b', ok: '#4ed37a', erro: '#ff4d4d', texto: '#f3eefe', areia: '#f6d7a7' };
+const W = 360, H = 520, DURACAO = 45, CORACOES = 3, ESCALA = 2;
+const COR = { ceu: '#0d0f15', ceu2: '#1c1f26', borda: '#343a46', ouro: '#ffb547', agua: '#45d3c8', marte: '#f06a2c', ok: '#4ed37a', erro: '#ff4d4d', texto: '#eef1f5', areia: '#f6d7a7' };
 const NOMES: Record<string, string> = { laser: 'Laser de Precisão', meteoros: 'Chuva de Meteoros', reator: 'Estabilize o Reator' };
 const DICAS: Record<string, string> = {
   laser: 'Toque na tela (ou espaço) para disparar quando o drone passar na mira.',
@@ -152,47 +152,102 @@ export default function Minigame({ jogo, teste, aoFechar, aoTerminar }: Props) {
     const c = cv.current?.getContext('2d');
     if (!c) return;
     const e = est.current;
-    c.imageSmoothingEnabled = false;
-    c.fillStyle = COR.ceu; c.fillRect(0, 0, W, H);
-    for (let i = 0; i < 40; i++) { c.fillStyle = i % 5 ? '#ffffff22' : '#ffffff55'; c.fillRect((i * 97) % W, (i * 53 + e.t * (i % 3 + 1) * 6) % H, 2, 2); }
-    c.fillStyle = '#7a2f1e'; c.fillRect(0, H - 40, W, 40); c.fillStyle = '#a94f33'; c.fillRect(0, H - 40, W, 6);
+    // estilo novo (13/12/2026): formas suaves, degradês e brilho (a tela tem o dobro de pixels: nítida no celular)
+    c.setTransform(ESCALA, 0, 0, ESCALA, 0, 0); c.imageSmoothingEnabled = true;
+    const ceu = c.createLinearGradient(0, 0, 0, H);
+    ceu.addColorStop(0, '#0d0f15'); ceu.addColorStop(0.7, '#2a2234'); ceu.addColorStop(1, '#5a3330');
+    c.fillStyle = ceu; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 46; i++) {
+      const x = (i * 97) % W, y = (i * 53 + e.t * (i % 3 + 1) * 6) % H, b = 0.25 + 0.5 * Math.abs(Math.sin(e.t * 1.5 + i));
+      c.fillStyle = `rgba(255,255,255,${b})`; c.beginPath(); c.arc(x, y, i % 5 ? 0.9 : 1.6, 0, 7); c.fill();
+    }
+    c.fillStyle = '#7a3a26'; c.beginPath(); c.moveTo(0, H);
+    for (let x = 0; x <= W; x += 10) c.lineTo(x, H - 44 - 8 * Math.sin(x / 50) - 4 * Math.sin(x / 17)); c.lineTo(W, H); c.closePath(); c.fill();
+    const chao = c.createLinearGradient(0, H - 34, 0, H); chao.addColorStop(0, '#b85f38'); chao.addColorStop(1, '#6e2f16');
+    c.fillStyle = chao; c.fillRect(0, H - 34, W, 34);
+    const brilho = (x: number, y: number, r: number, cor: string, a = 0.6) => {
+      const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, cor); g.addColorStop(1, 'rgba(0,0,0,0)');
+      c.globalAlpha = a; c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.globalAlpha = 1;
+    };
+    const metal = (x: number, y: number, w: number, h: number, r: number) => {
+      const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#d9dde5'); g.addColorStop(0.5, '#9aa2b2'); g.addColorStop(1, '#5c6370');
+      c.fillStyle = g; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill();
+    };
     if (jogo === 'laser') {
       const y = 130, x = e.alvoX;   // drone
-      c.fillStyle = '#9aa0b5'; c.fillRect(x - 22, y - 6, 44, 12); c.fillStyle = COR.erro; c.fillRect(x - 6, y - 4, 12, 8);
-      c.fillStyle = '#c9ced9'; c.fillRect(x - 28, y - 10, 10, 3); c.fillRect(x + 18, y - 10, 10, 3);
-      c.strokeStyle = '#ffffff44'; c.setLineDash([4, 6]); c.beginPath(); c.moveTo(W / 2, y + 20); c.lineTo(W / 2, H - 80); c.stroke(); c.setLineDash([]);
-      c.fillStyle = '#6b6f86'; c.fillRect(W / 2 - 16, H - 76, 32, 36); c.fillStyle = COR.agua; c.fillRect(W / 2 - 4, H - 92, 8, 20);   // canhão
-      if (e.tiro >= 0 && e.t - e.tiro < 0.12) { c.fillStyle = '#8fe6ff'; c.fillRect(W / 2 - 3, 100, 6, H - 192); c.fillStyle = '#ffffff'; c.fillRect(W / 2 - 1, 100, 2, H - 192); }
+      c.strokeStyle = 'rgba(255,255,255,0.22)'; c.setLineDash([4, 6]); c.lineWidth = 1.5; c.beginPath(); c.moveTo(W / 2, y + 20); c.lineTo(W / 2, H - 80); c.stroke(); c.setLineDash([]);
+      c.fillStyle = 'rgba(0,0,0,0.25)'; c.beginPath(); c.ellipse(x, y + 18, 24, 4, 0, 0, 7); c.fill();
+      for (const s of [-1, 1]) {   // braços e hélices girando
+        c.strokeStyle = '#6d7484'; c.lineWidth = 3; c.beginPath(); c.moveTo(x + s * 12, y - 2); c.lineTo(x + s * 24, y - 9); c.stroke();
+        const a = Math.abs(Math.sin(e.t * 40 + s)); c.fillStyle = 'rgba(220,230,240,0.55)'; c.beginPath(); c.ellipse(x + s * 24, y - 10, 4 + 9 * a, 2, 0, 0, 7); c.fill();
+      }
+      metal(x - 20, y - 9, 40, 18, 9);
+      brilho(x, y, 16, '#ff4d4d', 0.7); c.fillStyle = '#ff4d4d'; c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); c.fillStyle = '#ffd0d0'; c.beginPath(); c.arc(x - 1.5, y - 1.5, 1.6, 0, 7); c.fill();
+      metal(W / 2 - 18, H - 78, 36, 40, 10);   // canhão
+      c.fillStyle = '#3a3f4a'; c.beginPath(); c.roundRect(W / 2 - 6, H - 96, 12, 24, 4); c.fill();
+      brilho(W / 2, H - 96, 14, '#45d3c8', 0.8);
+      if (e.tiro >= 0 && e.t - e.tiro < 0.12) {
+        const g = c.createLinearGradient(W / 2 - 8, 0, W / 2 + 8, 0); g.addColorStop(0, 'rgba(69,211,200,0)'); g.addColorStop(0.5, 'rgba(160,240,255,0.95)'); g.addColorStop(1, 'rgba(69,211,200,0)');
+        c.fillStyle = g; c.fillRect(W / 2 - 8, 100, 16, H - 196); c.fillStyle = '#ffffff'; c.fillRect(W / 2 - 1, 100, 2, H - 196);
+      }
     } else if (jogo === 'meteoros') {
       for (const m of e.meteoros) {
-        if (m.cristal) { c.fillStyle = COR.agua; c.fillRect(m.x - 5, m.y - 8, 10, 16); c.fillStyle = '#dff3ff'; c.fillRect(m.x - 2, m.y - 6, 3, 6); }
-        else { c.fillStyle = '#5a2a18'; c.fillRect(m.x - m.r, m.y - m.r, m.r * 2, m.r * 2); c.fillStyle = '#8f4129'; c.fillRect(m.x - m.r + 3, m.y - m.r + 3, m.r, m.r); c.fillStyle = '#ffc83d88'; c.fillRect(m.x - 3, m.y - m.r - 14, 6, 12); }
+        if (m.cristal) {
+          brilho(m.x, m.y, 18, '#45d3c8', 0.6);
+          const g = c.createLinearGradient(m.x - 6, m.y - 9, m.x + 6, m.y + 9); g.addColorStop(0, '#e6fbff'); g.addColorStop(1, '#2bb5c9');
+          c.fillStyle = g; c.beginPath(); c.moveTo(m.x, m.y - 10); c.lineTo(m.x + 7, m.y); c.lineTo(m.x, m.y + 10); c.lineTo(m.x - 7, m.y); c.closePath(); c.fill();
+        } else {
+          const cauda = c.createLinearGradient(0, m.y - m.r - 30, 0, m.y);
+          cauda.addColorStop(0, 'rgba(255,200,80,0)'); cauda.addColorStop(1, 'rgba(255,140,60,0.75)');
+          c.fillStyle = cauda; c.beginPath(); c.moveTo(m.x - m.r * 0.7, m.y); c.lineTo(m.x, m.y - m.r - 34); c.lineTo(m.x + m.r * 0.7, m.y); c.closePath(); c.fill();
+          const g = c.createRadialGradient(m.x - m.r * 0.35, m.y - m.r * 0.35, 1, m.x, m.y, m.r);
+          g.addColorStop(0, '#b0603e'); g.addColorStop(1, '#4a1e10');
+          c.fillStyle = g; c.beginPath(); c.arc(m.x, m.y, m.r, 0, 7); c.fill();
+          c.fillStyle = 'rgba(30,10,5,0.45)'; c.beginPath(); c.arc(m.x + m.r * 0.3, m.y + m.r * 0.15, m.r * 0.25, 0, 7); c.fill();
+        }
       }
-      if (!(e.invul > 0 && Math.floor(e.t * 12) % 2)) {   // nave
-        const x = e.naveX, y = H - 72;
-        c.fillStyle = '#e4e6f0'; c.fillRect(x - 6, y - 16, 12, 26); c.fillStyle = COR.erro; c.fillRect(x - 14, y + 2, 28, 8); c.fillStyle = COR.agua; c.fillRect(x - 3, y - 10, 6, 6);
-        c.fillStyle = COR.ouro; c.fillRect(x - 3, y + 10, 6, 6 + (Math.floor(e.t * 20) % 2) * 3);
+      if (!(e.invul > 0 && Math.floor(e.t * 12) % 2)) {   // nave (o foguete da abertura)
+        const x = e.naveX, y = H - 72, chama = 10 + (Math.floor(e.t * 20) % 2) * 4;
+        const fg = c.createLinearGradient(0, y + 10, 0, y + 10 + chama); fg.addColorStop(0, '#fff6d0'); fg.addColorStop(0.5, '#ffb547'); fg.addColorStop(1, 'rgba(255,90,40,0)');
+        c.fillStyle = fg; c.beginPath(); c.moveTo(x - 5, y + 10); c.quadraticCurveTo(x, y + 10 + chama * 1.6, x + 5, y + 10); c.fill();
+        c.fillStyle = '#c64f24';
+        for (const s of [-1, 1]) { c.beginPath(); c.moveTo(x + s * 6, y - 2); c.quadraticCurveTo(x + s * 15, y + 4, x + s * 14, y + 12); c.lineTo(x + s * 6, y + 9); c.closePath(); c.fill(); }
+        const corpo = c.createLinearGradient(x - 7, 0, x + 7, 0); corpo.addColorStop(0, '#ffffff'); corpo.addColorStop(1, '#a9b0be');
+        c.fillStyle = corpo; c.beginPath(); c.roundRect(x - 7, y - 14, 14, 26, 4); c.fill();
+        c.fillStyle = '#f06a2c'; c.beginPath(); c.moveTo(x - 7, y - 13); c.quadraticCurveTo(x, y - 30, x + 7, y - 13); c.fill();
+        c.fillStyle = '#1d5a7a'; c.beginPath(); c.arc(x, y - 5, 3.4, 0, 7); c.fill(); c.fillStyle = '#bfefff'; c.beginPath(); c.arc(x - 1, y - 6, 1.2, 0, 7); c.fill();
       }
     } else {
-      const x0 = 40, x1 = W - 40, y = 250;
-      c.fillStyle = COR.ceu2; c.fillRect(x0 - 6, y - 26, x1 - x0 + 12, 52);
-      c.fillStyle = '#4d1f1f'; c.fillRect(x0, y - 18, x1 - x0, 36);
-      c.fillStyle = COR.ok; c.fillRect(x0 + (e.zona - e.zonaL / 2) * (x1 - x0), y - 18, e.zonaL * (x1 - x0), 36);
-      c.fillStyle = '#b8ffcf'; c.fillRect(x0 + (e.zona - e.zonaL / 8) * (x1 - x0), y - 18, (e.zonaL / 4) * (x1 - x0), 36);
-      c.fillStyle = '#ffffff'; c.fillRect(x0 + e.agulha * (x1 - x0) - 2, y - 30, 4, 60);
-      c.fillStyle = '#6b6f86'; c.fillRect(W / 2 - 40, 330, 80, 90); c.fillStyle = e.coracoes > 1 ? COR.agua : COR.erro;
-      c.fillRect(W / 2 - 24, 345, 48, 48 + Math.sin(e.t * 6) * 4);   // núcleo do reator
+      const x0 = 40, x1 = W - 40, y = 250, L = x1 - x0;
+      c.fillStyle = '#1c1f26'; c.beginPath(); c.roundRect(x0 - 8, y - 28, L + 16, 56, 14); c.fill();
+      c.fillStyle = '#4d1f24'; c.beginPath(); c.roundRect(x0, y - 18, L, 36, 10); c.fill();
+      c.save(); c.beginPath(); c.roundRect(x0, y - 18, L, 36, 10); c.clip();
+      const zx = x0 + (e.zona - e.zonaL / 2) * L, zw = e.zonaL * L;
+      const zg = c.createLinearGradient(zx, 0, zx + zw, 0); zg.addColorStop(0, '#2f9a58'); zg.addColorStop(0.5, '#4ed37a'); zg.addColorStop(1, '#2f9a58');
+      c.fillStyle = zg; c.fillRect(zx, y - 18, zw, 36);
+      c.fillStyle = 'rgba(200,255,220,0.8)'; c.fillRect(x0 + (e.zona - e.zonaL / 8) * L, y - 18, (e.zonaL / 4) * L, 36);
+      c.restore();
+      const ax = x0 + e.agulha * L;
+      brilho(ax, y, 22, '#ffffff', 0.35); c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(ax - 2.5, y - 32, 5, 64, 2.5); c.fill();
+      metal(W / 2 - 46, 326, 92, 100, 18);   // reator
+      c.fillStyle = '#2a2f38'; c.beginPath(); c.roundRect(W / 2 - 32, 340, 64, 72, 12); c.fill();
+      const cor = e.coracoes > 1 ? '#45d3c8' : '#ff4d4d', pulso = 26 + Math.sin(e.t * 6) * 4;
+      brilho(W / 2, 376, pulso * 2, cor, 0.55);
+      const ng = c.createRadialGradient(W / 2 - 6, 370, 2, W / 2, 376, pulso); ng.addColorStop(0, '#ffffff'); ng.addColorStop(0.35, cor); ng.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = ng; c.beginPath(); c.arc(W / 2, 376, pulso, 0, 7); c.fill();
     }
     // efeitos de texto
-    c.font = '12px "Press Start 2P", monospace'; c.textAlign = 'center';
+    const fonte = getComputedStyle(document.documentElement).getPropertyValue('--font-pixel').trim() || 'system-ui';
+    c.font = `700 17px ${fonte}, system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
     e.efeitos = e.efeitos.filter((f) => e.t - f.t0 < 0.9);
     for (const f of e.efeitos) { c.globalAlpha = 1 - (e.t - f.t0) / 0.9; c.fillStyle = f.cor; c.fillText(f.txt ?? '', f.x, f.y - (e.t - f.t0) * 40); }
     c.globalAlpha = 1;
     // HUD
-    c.fillStyle = '#0b0816cc'; c.fillRect(0, 0, W, 44);
-    c.textAlign = 'left'; c.fillStyle = COR.ouro; c.fillText(`${Math.floor(e.pontos)} PTS`, 12, 28);
-    c.textAlign = 'center'; c.fillStyle = COR.texto; c.fillText(`${Math.max(0, Math.ceil(DURACAO - e.t))}s`, W / 2, 28);
-    c.textAlign = 'right'; c.fillStyle = COR.erro; c.fillText('♥'.repeat(Math.max(0, e.coracoes)) + '♡'.repeat(CORACOES - Math.max(0, e.coracoes)), W - 52, 28);
+    c.fillStyle = 'rgba(12,14,18,0.78)'; c.beginPath(); c.roundRect(8, 8, W - 16, 36, 18); c.fill();
+    c.font = `700 18px ${fonte}, system-ui, sans-serif`;
+    c.textAlign = 'left'; c.fillStyle = COR.ouro; c.fillText(`${Math.floor(e.pontos)} PTS`, 22, 32);
+    c.textAlign = 'center'; c.fillStyle = COR.texto; c.fillText(`${Math.max(0, Math.ceil(DURACAO - e.t))}s`, W / 2, 32);
+    c.textAlign = 'right'; c.fillStyle = COR.erro; c.fillText('♥'.repeat(Math.max(0, e.coracoes)) + '♡'.repeat(CORACOES - Math.max(0, e.coracoes)), W - 54, 32);
   }
 
   function comecar() {
@@ -215,7 +270,7 @@ export default function Minigame({ jogo, teste, aoFechar, aoTerminar }: Props) {
   return (
     <div className="minigame">
       <div className="minigame-tela">
-        <canvas ref={cv} width={W} height={H} onPointerDown={(ev) => { mover(ev); acao(); }} onPointerMove={(ev) => { if (ev.buttons || ev.pointerType !== 'mouse') mover(ev); }} />
+        <canvas ref={cv} width={W * ESCALA} height={H * ESCALA} onPointerDown={(ev) => { mover(ev); acao(); }} onPointerMove={(ev) => { if (ev.buttons || ev.pointerType !== 'mouse') mover(ev); }} />
         <button type="button" className="minigame-x" onClick={pedirParaSair} aria-label="Sair do minigame">✕</button>
         {fase === 'pronto' && (
           <div className="minigame-camada">

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { gerarSprite } from '@/lib/sprite';
+import ColonoNovo from './ColonoNovo';
 import type { MensagemChat } from '@/app/api/chat/route';
 import { CHAT_DURA_MS } from '@/lib/chat';
 import Entrar from './Entrar';
@@ -10,17 +10,9 @@ type Eu = { codigo: string; nome: string } | null;
 const INTERVALO = 4_000;
 
 function Avatar({ seed, url }: { seed: number; url: string | null }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    if (url) return;
-    const x = ref.current?.getContext('2d');
-    if (!x) return;
-    x.clearRect(0, 0, 12, 12);
-    gerarSprite(seed).forEach((l, j) => l.forEach((c, i) => { if (c) { x.fillStyle = c; x.fillRect(i, j, 1, 1); } }));
-  }, [seed, url]);
   return url
-    ? <img className="chat-avatar" src={url} alt="" width={24} height={24} /> // eslint-disable-line @next/next/no-img-element
-    : <canvas ref={ref} className="chat-avatar" width={12} height={12} aria-hidden />;
+    ? <img className="chat-avatar" src={url} alt="" width={26} height={26} /> // eslint-disable-line @next/next/no-img-element
+    : <ColonoNovo className="chat-avatar" seed={seed} tamanho={26} modo="cabeca" />;
 }
 
 const hora = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });

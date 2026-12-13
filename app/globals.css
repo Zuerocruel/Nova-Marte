@@ -132,7 +132,7 @@ input:focus, select:focus { outline: 3px solid var(--ouro); outline-offset: 0; }
 .contador { font-family: var(--pixel); font-size: clamp(31px, 5vw, 48px); color: var(--ouro); text-shadow: 0 2px 12px #000a; }
 
 .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
-.produto img, .produto .sem-img { width: 100%; aspect-ratio: 1; image-rendering: pixelated; background: var(--ceu); display: block; border: 1px solid var(--linha); }
+.produto img, .produto .sem-img { width: 100%; aspect-ratio: 1; background: var(--ceu); display: block; border: 1px solid var(--linha); }
 .produto { display: flex; flex-direction: column; }
 .produto h3 { text-transform: uppercase; }
 .produto p { font-size: 15px; margin: 4px 0; }
@@ -189,7 +189,7 @@ input:focus, select:focus { outline: 3px solid var(--ouro); outline-offset: 0; }
 .chat-lista li.mudo { display: block; }
 @media (max-width: 960px) { .chat-lista { height: min(42vh, 380px); } }
 .chat-lista li.minha p { color: var(--areia); }
-.chat-avatar { width: 24px; height: 24px; image-rendering: pixelated; background: var(--ceu); }
+.chat-avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--ceu); flex: none; }
 .chat-nome { font-weight: 600; text-decoration: none; }
 .chat-hora { color: var(--texto-2); font-size: 12px; }
 .chat-envio { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -320,7 +320,7 @@ details { margin-top: 8px; }
 /* ---------- minigames (canvas pixel com camadas DENTRO do jogo) ---------- */
 .minigame { width: min(380px, 100%); margin: 0 auto; }
 .minigame-tela { position: relative; border: 1px solid var(--borda); box-shadow: var(--sombra); background: var(--ceu); }
-.minigame canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; touch-action: none; cursor: crosshair; }
+.minigame canvas { display: block; width: 100%; height: auto; image-rendering: auto; touch-action: none; cursor: crosshair; }
 .minigame-x { position: absolute; top: 6px; right: 6px; width: 34px; height: 34px; border: 1px solid var(--borda); background: #140f26cc; color: var(--texto); cursor: pointer; font-size: 13px; }
 .minigame-camada { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
   padding: 22px; text-align: center; background: #140f26e6; }
@@ -354,7 +354,7 @@ details { margin-top: 8px; }
 .convite-linha .btn { padding: 10px 14px; font-size: 11px; }
 
 /* ---------- loja de moedas ---------- */
-.previa-traje { width: 100%; max-width: 140px; aspect-ratio: 1; image-rendering: pixelated; border: 1px solid var(--borda); display: block; }
+.previa-traje { width: 100% !important; max-width: 140px; height: auto !important; aspect-ratio: 1; border-radius: var(--raio-p); border: 1px solid var(--borda); display: block; }
 .comparar-lojas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
 .comparar-lojas > div { display: grid; gap: 6px; align-content: start; }
 .comparar-lojas small { color: var(--texto-2); font-size: 15px; }
@@ -464,8 +464,7 @@ details { margin-top: 8px; }
   padding: 14px; background: #0007; border: 1px solid var(--borda); margin-bottom: 6px; }
 .boneco-palco { display: grid; gap: 10px; justify-items: center; }
 .boneco-palco canvas {
-  width: 120px; height: 120px; image-rendering: pixelated; border: 1px solid var(--linha);
-  background: linear-gradient(#2d1b4a 0 55%, #9c3f24 55%); box-shadow: var(--sombra);
+  border: 1px solid var(--linha); box-shadow: var(--sombra);
 }
 .boneco-sortear { font-size: 11px; padding: 9px 10px; }
 .boneco-opcoes { display: grid; gap: 10px; }
@@ -693,5 +692,7 @@ input:focus, select:focus { outline: 2px solid var(--marte); outline-offset: 1px
 }
 @keyframes capa-passeio { from { transform: scale(1.04) translate(-1%, 0); } to { transform: scale(1.1) translate(1.5%, -1%); } }
 @media (prefers-reduced-motion: reduce) { .capa-foto { animation: none; } }
+.capa-anim { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.capa-texto { text-shadow: 0 2px 18px #000c; }
 .previa-loja { image-rendering: auto; border: 1px solid var(--linha); border-radius: var(--raio); box-shadow: var(--sombra-p); }
 .produto img, .modal-produto img, .modal-img, .outdoor-previa img { image-rendering: auto; }

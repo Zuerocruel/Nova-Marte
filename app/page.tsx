@@ -1,3 +1,4 @@
+import CapaAnimada from '@/components/CapaAnimada';
 import Cadastro from '@/components/Cadastro';
 import Contador from '@/components/Contador';
 import FaixaChegadas from '@/components/FaixaChegadas';
@@ -13,8 +14,8 @@ export default function Home() {
   return (
     <main>
       <section className="capa">
-        {/* tema novo: a capa é a própria colônia na arte nova do mapa */}
-        <div className="capa-foto" aria-hidden="true" />
+        {/* tema novo: capa animada com as peças da arte nova do mapa (casas, colonos, rover, pet) */}
+        <CapaAnimada />
         <div className="capa-texto">
           <p className="capa-sobre">SÉRIE ANIMADA · TEMPORADA 1</p>
           <h1 className="capa-titulo">OPERAÇÃO<br />MARTE ZERO</h1>

@@ -1,19 +1,10 @@
 'use client';
-import { useEffect, useRef } from 'react';
-import { gerarSprite } from '@/lib/sprite';
+import ColonoNovo from './ColonoNovo';
 
-/** Boneco do colono em tamanho grande (arte final se houver; senão o sprite gerado pelo seed). */
-export default function AvatarGrande({ seed, url, tamanho = 144 }: { seed: number; url: string | null; tamanho?: number }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    if (url) return;
-    const x = ref.current?.getContext('2d');
-    if (!x) return;
-    x.clearRect(0, 0, 12, 12);   // limpa antes (o boneco pode mudar depois da troca no perfil)
-    gerarSprite(seed).forEach((l, j) => l.forEach((c, i) => { if (c) { x.fillStyle = c; x.fillRect(i, j, 1, 1); } }));
-  }, [seed, url]);
-  const estilo = { width: tamanho, height: tamanho, imageRendering: 'pixelated' as const, background: 'var(--ceu)', border: '4px solid var(--borda)' };
+/** Boneco do colono em tamanho grande, no estilo novo (arte final enviada, se houver; senão o astronauta nas cores do cadastro). */
+export default function AvatarGrande({ seed, url, tamanho = 144, traje }: { seed: number; url: string | null; tamanho?: number; traje?: { corpo?: string; calca?: string } | null }) {
+  const estilo = { width: tamanho, height: tamanho, borderRadius: 'var(--raio)', border: '1px solid var(--linha)', boxShadow: 'var(--sombra-p)', background: 'var(--ceu)', objectFit: 'cover' as const };
   return url
     ? <img src={url} alt="" width={tamanho} height={tamanho} style={estilo} /> // eslint-disable-line @next/next/no-img-element
-    : <canvas ref={ref} width={12} height={12} style={estilo} aria-hidden />;
+    : <div style={{ ...estilo, overflow: 'hidden' }}><ColonoNovo seed={seed} tamanho={tamanho} traje={traje} animado /></div>;
 }
