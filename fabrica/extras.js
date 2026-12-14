@@ -6,6 +6,7 @@
 
 const SAI = document.createElement('canvas');
 const sx = SAI.getContext('2d');
+const NOVA = () => !!window.desenharMapaEp && EP.numero >= window.ARTE_NOVA_DESDE;   // ep. 19 em diante: mapa e bonecos na arte nova
 
 // ------------------------------------------------------------------ mundo (só o mapa, sem HUD do vídeo)
 function fotoMundo(t, alvo, zoom) {
@@ -16,12 +17,14 @@ function fotoMundo(t, alvo, zoom) {
   ctx.fillRect(0, 0, W, H);
   const tx = Math.round(W / 2 - p.x * zoom), ty = Math.round(H / 2 - p.y * zoom);
   ctx.setTransform(zoom, 0, 0, zoom, tx, ty);
-  ctx.drawImage(terreno, TER.x0 * CASA, TER.y0 * CASA);
+  if (!NOVA()) ctx.drawImage(terreno, TER.x0 * CASA, TER.y0 * CASA);
   const view = {
     x0: Math.floor(-tx / zoom / CASA), x1: Math.ceil((W - tx) / zoom / CASA),
     y0: Math.floor(-ty / zoom / CASA), y1: Math.ceil((H - ty) / zoom / CASA),
   };
   const energia = t >= tempoEnergia || EP.mundo.obras.some((o) => o.tipo === 'solar' && o.status === 'concluida');
+  if (NOVA()) window.desenharMapaEp(t, { x: p.x, y: p.y, z: zoom }, view, energia, tx, ty);
+  else {
   desenharCanteiro(t);
   desenharObras(t);
   desenharEsqueleto(t);
@@ -31,6 +34,7 @@ function fotoMundo(t, alvo, zoom) {
   desenharBase(t, energia);
   desenharPortaAbrigo(t);
   desenharFundadores(t);
+  }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (EP.estacao) {   // um pouco da poeira/clima da estação
     ctx.globalAlpha = 0.18; ctx.fillStyle = '#f6d7a7';
@@ -43,7 +47,7 @@ function fotoMundo(t, alvo, zoom) {
 function fundoMundo(w, h, escurecer = 0) {
   const k = Math.max(w / W, h / H) * 1.0001;
   const cw = w / k, ch = h / k;
-  sx.imageSmoothingEnabled = false;
+  sx.imageSmoothingEnabled = NOVA(); sx.imageSmoothingQuality = 'high';
   sx.drawImage(cv, (W - cw) / 2, (H - ch) / 2, cw, ch, 0, 0, w, h);
   if (escurecer) { sx.fillStyle = `rgba(20,15,38,${escurecer})`; sx.fillRect(0, 0, w, h); }
 }
@@ -78,8 +82,14 @@ function selo(texto, x, y, tam, fundo, cor = COR.ceu) {   // etiqueta colorida (
   return { w, h };
 }
 // personagem grande, com contorno escuro (pixel art ampliada sem borrar)
-function boneco(spr, x, y, escala, virar = false) {
+function boneco(spr, x, y, escala, virar = false, quem = null) {
   const w = spr.width * escala, h = spr.height * escala;
+  if (NOVA() && quem) {
+    const cores = quem.seed !== undefined ? window.coresNovas(quem.seed) : quem.id === 'lia' ? { traje: '#e8ebf1', acento: '#00b8a9', acento2: '#00b8a9' } : { traje: '#e2603b', acento: '#ffc83d', acento2: '#ffc83d' };
+    sx.save(); sx.translate(x, y + h * 0.46); sx.scale(escala * 0.8, escala * 0.8); sx.imageSmoothingEnabled = true;
+    ARTE.modoLonge(99); ARTE.astronautaNovo(sx, 0, 0, 's', 'parado', 0, cores, true, 1); sx.restore();
+    return;
+  }
   sx.save(); sx.translate(Math.round(x), Math.round(y)); if (virar) sx.scale(-1, 1);
   sx.globalAlpha = 0.35; sx.fillStyle = '#000'; sx.fillRect(-w * 0.4, h * 0.46, w * 0.8, escala * 1.4); sx.globalAlpha = 1;
   for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {   // contorno
@@ -137,9 +147,9 @@ function thumbYoutube(info) {
   // heróis do dia em tamanho grande
   const f = EP.mundo.fundadores;
   const heroi = info.problema && f.find((x) => (info.problema.heroi || '').includes(x.curto));
-  boneco(spriteMapa((heroi || f[0]).sprite), w - 250, h - 260, 26, true);
+  boneco(spriteMapa((heroi || f[0]).sprite), w - 250, h - 260, 26, true, heroi || f[0]);
   const vizinhos = info.novos.slice(0, 2);
-  vizinhos.forEach((c, i) => boneco(spriteDe(colonoPorCodigo.get(c.codigo) || c), w - 470 - i * 150, h - 150, 13, i % 2 === 0));
+  vizinhos.forEach((c, i) => boneco(spriteDe(colonoPorCodigo.get(c.codigo) || c), w - 470 - i * 150, h - 150, 13, i % 2 === 0, colonoPorCodigo.get(c.codigo) || c));
   if (info.problema) {
     let ft = 26; const txt = `! ${info.problema.titulo.toUpperCase()}`;
     sx.font = `${ft}px ${FONTE}`; while (sx.measureText(txt).width > 560 && ft > 14) { ft -= 2; sx.font = `${ft}px ${FONTE}`; }
@@ -235,7 +245,7 @@ function slideBemVindos(info) {
   lista.forEach((c, i) => {
     const cx = 60 + (i % cols) * cw + cw / 2, cy = 220 + Math.floor(i / cols) * ch;
     painel(cx - cw / 2 + 14, cy, cw - 28, ch - 24, COR.borda, 0.82);
-    boneco(spriteDe(colonoPorCodigo.get(c.codigo) || c), cx, cy + ch * 0.36, Math.min(14, ch / 30));
+    boneco(spriteDe(colonoPorCodigo.get(c.codigo) || c), cx, cy + ch * 0.36, Math.min(14, ch / 30), false, colonoPorCodigo.get(c.codigo) || c);
     escrever(c.nome, cx, cy + ch - 104, 30, '#fff', { maxW: cw - 70 });
     if (c.cargo_nome) escrever(c.cargo_nome.toUpperCase(), cx, cy + ch - 62, 16, COR.agua, { maxW: cw - 70, contorno: false });
   });
@@ -255,7 +265,7 @@ function slideChamada() {
   quebrar('Cadastre-se, ganhe sua casa na colônia e apareça nos próximos episódios.', 26, w - 300)
     .forEach((l, i) => escrever(l, w / 2, 460 + i * 48, 26, COR.areia, { contorno: false }));
   selo('LINK NA BIO', w / 2 - 190, 610, 40, COR.ouro);
-  EP.mundo.fundadores.forEach((f, i) => boneco(spriteMapa(f.sprite), w / 2 + (i ? 170 : -170), 930, 12, i === 1));
+  EP.mundo.fundadores.forEach((f, i) => boneco(spriteMapa(f.sprite), w / 2 + (i ? 170 : -170), 930, 12, i === 1, f));
   escrever(EP.site_tela, w / 2, h - 50, 26, '#fff');
   return png();
 }

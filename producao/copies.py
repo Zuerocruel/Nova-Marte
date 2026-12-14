@@ -100,11 +100,11 @@ def chegadas(d: dict, rede: str) -> list[str]:
         resto = d["novos_total"] - min(8, len(d["novos"]))
         if resto > 0:
             out.append(f"…e mais {resto}!")
-    novos_and = [a for a in d.get("andarilhos", []) if a.get("novo")]
+    novos_and = [a for a in d.get("andarilhos", []) if a.get("novo") or a["handle"] in d.get("citar", [])]
     if novos_and:
         out.append("🎒 Entrou pelos comentários (valeu pelo comentário!):" if len(novos_and) == 1 else
                    "🎒 Entraram pelos comentários (valeu pelos comentários!):")
-        out += [linha(a.get("cargo"), _quem(a.get("nome") or a["handle"], a["handle"], a["rede"], rede)) for a in novos_and[:8]]
+        out += [linha(a.get("cargo"), _quem(a.get("nome") or a["handle"], a["handle"], a["rede"], rede)) for a in novos_and[:20]]
     return out
 
 
@@ -137,9 +137,9 @@ def pauta(d: dict, r: dict) -> list[str]:
         nomes = ", ".join(c["nome"] for c in d["novos"][:6])
         resto = d["novos_total"] - min(6, len(d["novos"]))
         out.append(f"👋 Chegaram: {nomes}" + (f" e mais {resto}" if resto > 0 else ""))
-    novos_and = [a for a in d.get("andarilhos", []) if a.get("novo")]
+    novos_and = [a for a in d.get("andarilhos", []) if a.get("novo") or a["handle"] in d.get("citar", [])]
     if novos_and:
-        out.append("🎒 Pelos comentários: " + ", ".join(a["handle"] for a in novos_and[:8]))
+        out.append("🎒 Pelos comentários: " + ", ".join(a["handle"] for a in novos_and[:20]))
     if d["compras"]:
         grupos: dict[str, list[str]] = {}
         for c in d["compras"]:
@@ -275,6 +275,7 @@ def gerar(numero: int, pauta_editada: list[str] | None = None, ganchos_editados:
     """Pauta + ganchos + as 3 copies. Com os parâmetros, refaz as copies a partir do que foi editado no painel."""
     pasta = config.pasta_episodio(numero)
     d = config.ler_json(pasta / "dados.json")
+    d["citar"] = (config.ler_json(pasta / "correio.json") if (pasta / "correio.json").exists() else {}).get("citar") or []   # quem o episódio chamou sem ser novo
     r = config.ler_json(pasta / "roteiro.json")
     lt = config.ler_json(pasta / "linha_do_tempo.json") if (pasta / "linha_do_tempo.json").exists() else None
     p = [x for x in (pauta_editada if pauta_editada is not None else pauta(d, r)) if x.strip()]

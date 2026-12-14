@@ -626,7 +626,7 @@ function prepararCamera() {
       cameraKeys.push({ t: 0.15, alvo: c.camera.alvo, zoom: c.camera.zoom, D: Math.min(3.4, (c.fim - c.inicio) * 0.85) });
       continue;
     }
-    cameraKeys.push({ t: c.inicio, alvo: c.camera.alvo, zoom: c.camera.zoom, D: c.tipo === 'gancho' ? 2.6 : 1.25 });
+    cameraKeys.push({ t: c.inicio, alvo: c.camera.alvo, zoom: c.camera.zoom || 3, D: c.tipo === 'gancho' ? 2.6 : 1.25 });
     for (const f of c.focos) {
       const tipo = f.alvo.split(':')[0];
       cameraKeys.push({ t: Math.max(c.inicio + 0.05, f.t - 0.35), alvo: f.alvo, zoom: zoomFoco[tipo] || 6, D: 0.8 });
@@ -673,6 +673,10 @@ window.carregarEpisodio = async function (ep) {
 // corre para a própria casa) ou 'heroi' (só quem resolve vai até o lugar do problema).
 let VIDA = { reacao: null, alerta: null };
 function pontoNaObra(r, i) {
+  if (EP.numero >= 19) {   // colônia grande: espalhados em volta da obra, e não em filas
+    const a = Math.PI * (0.04 + 0.92 * ((i * 0.618) % 1)), d = 0.75 + 0.5 * ((i * 0.37) % 1), cx = (r.x0 + r.x1) / 2;
+    return { x: cx + Math.cos(a) * (r.x1 - r.x0) * d, y: r.y1 + 6 + Math.sin(a) * 44 * (d - 0.45) };
+  }
   const cols = Math.max(2, Math.floor((r.x1 - r.x0) / 11));
   return { x: r.x0 + 6 + (i % cols) * ((r.x1 - r.x0 - 12) / Math.max(1, cols - 1)), y: r.y1 + 7 + Math.floor(i / cols) * 9 };
 }
@@ -2428,7 +2432,7 @@ function cartao(cena, t, cam) {
     }
     texto(tit, W / 2, 290 - sobe, cena.tipo === 'boas_vindas' ? 48 : 32, COR.ouro);
     const ativos = cena.focos.filter((f) => t >= f.t);
-    ativos.slice(-4).forEach((f, i) => {
+    if (!(EP.numero >= 19 && cena.tipo === 'boas_vindas')) ativos.slice(-4).forEach((f, i) => {   // ep. 19: o nome já apareceu na chegada, não repete
       const [, id, slug] = f.alvo.split(':');
       const c = colonoPorCodigo.get(id);
       if (!c) return;
@@ -2658,12 +2662,15 @@ function desenhar(t) {
   // mundo
   const tx = Math.round(W / 2 - cam.x * cam.z), ty = Math.round(H * FOCO_Y - cam.y * cam.z);
   ctx.setTransform(cam.z, 0, 0, cam.z, tx, ty);
-  ctx.drawImage(terreno, TER.x0 * CASA, TER.y0 * CASA);
+  const novo = !!window.desenharMapaEp && EP.numero >= window.ARTE_NOVA_DESDE;   // ep. 19 em diante: mapa na arte nova (cenas_novas.js)
+  if (!novo) ctx.drawImage(terreno, TER.x0 * CASA, TER.y0 * CASA);
   const view = {
     x0: Math.floor(-tx / cam.z / CASA), x1: Math.ceil((W - tx) / cam.z / CASA),
     y0: Math.floor(-ty / cam.z / CASA), y1: Math.ceil((H - ty) / cam.z / CASA),
   };
   const energia = t >= tempoEnergia || EP.mundo.obras.some((o) => o.tipo === 'solar' && o.status === 'concluida');
+  if (novo) window.desenharMapaEp(t, cam, view, energia, tx, ty);
+  else {
   desenharCanteiro(t);
   desenharObras(t);
   if (EP.mundo.praca) PREDIOS.desenharBandeiraDaPraca(ctx, EP.mundo.praca, t);   // bandeira da Terra/OMZ ao vento
@@ -2677,10 +2684,11 @@ function desenhar(t) {
   desenharBase(t, energia);
   desenharPortaAbrigo(t);
   desenharFundadores(t);
+  }
   desenharAtaque(t);
   desenharNoite(cam, t, view, tx, ty, energia);
   ctx.setTransform(cam.z, 0, 0, cam.z, tx, ty);
-  desenharHudConserto(t);
+  if (!novo) desenharHudConserto(t);
 
   // tela
   ctx.setTransform(1, 0, 0, 1, 0, 0);

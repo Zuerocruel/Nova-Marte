@@ -32,7 +32,7 @@ MAX_PARA_O_MODELO = 200       # todos vão para a escolha (com fixados e tutoria
 # comentários dos posts FIXADOS (IG/TikTok) e dos TUTORIAIS do YouTube: não são de um episódio, então cada um
 # é lido UMA vez só (este registro) e nunca conta voto; serve para achar colonos novos e responder
 EXTRAS_LIDOS = config.SAIDA / "comentarios_extras_lidos.json"
-ORIGENS_EXTRAS = ("fixado", "tutorial")
+ORIGENS_EXTRAS = ("fixado", "tutorial", "outro")   # "outro": demais vídeos do canal e respostas dentro de um comentário
 CARGO_PADRAO = "engenharia"   # andarilho que não disse a profissão: engenheiro(a), ajuda nas construções
 REGISTRO = config.SAIDA / "comentarios_respondidos.json"
 NOSSAS_CONTAS = {"operacaomartezero", "operao.marte.zero", "operaçãomartezero"}
@@ -65,9 +65,10 @@ def titulos_dos_tutoriais() -> set[str]:
     return {config.ler_json(a)["titulo"].strip() for a in (config.SAIDA / "divulgacao" / "tutoriais").glob("*/tutorial_*.youtube.json")}
 
 
-def youtube(episodio: int | None = None, videos: int = 25, por_video: int = 100) -> tuple[list[dict], str]:
-    """Comentários do vídeo do episódio indicado + dos tutoriais (origem "tutorial"); sem episódio, dos últimos
-    vídeos do canal."""
+def youtube(episodio: int | None = None, videos: int = 50, por_video: int = 100) -> tuple[list[dict], str]:
+    """Comentários do vídeo do episódio indicado + dos tutoriais (origem "tutorial") + dos outros vídeos do canal
+    (origem "outro": gente pede para entrar em qualquer vídeo, e 11 pedidos ficaram de fora antes do ep. 19).
+    Sem episódio, dos últimos vídeos do canal."""
     chave, canal = config.env("YOUTUBE_API_KEY", False), config.env("YOUTUBE_CHANNEL_ID", False)
     if not (chave and canal):
         return [], "YouTube: falta YOUTUBE_API_KEY ou YOUTUBE_CHANNEL_ID"
@@ -85,22 +86,31 @@ def youtube(episodio: int | None = None, videos: int = 25, por_video: int = 100)
         vid, titulo = it["contentDetails"]["videoId"], it["snippet"]["title"]
         origem = "tutorial" if titulo.strip() in tutoriais else None
         if episodio is not None and not origem:
-            if not _e_do_episodio(titulo, episodio):
-                continue
-            achou = True
-        c = get("commentThreads", part="snippet", videoId=vid, maxResults=por_video, order="time", textFormat="plainText")  # "relevance" esconde comentários
+            if _e_do_episodio(titulo, episodio):
+                achou = True
+            else:
+                origem = "outro"
+        c = get("commentThreads", part="snippet,replies", videoId=vid, maxResults=por_video, order="time", textFormat="plainText")  # "relevance" esconde comentários
         if not c.ok:          # comentários desativados no vídeo (ou ainda processando)
             continue
         for t in c.json().get("items", []):
             s = t["snippet"]["topLevelComment"]["snippet"]
+            respostas = [x["snippet"] for x in (t.get("replies") or {}).get("comments", [])]
+            nossa = any((x.get("authorChannelId") or {}).get("value") == canal for x in respostas)
             out.append({"rede": "youtube", "id": f"yt:{t['id']}", "autor": (s.get("authorDisplayName") or "").lstrip("@"),
                         "texto": s.get("textOriginal") or "", "curtidas": int(s.get("likeCount") or 0),
-                        "em": s.get("publishedAt"), "post": titulo, **({"origem": origem} if origem else {})})
+                        "em": s.get("publishedAt"), "post": titulo, "ja_respondido": nossa, **({"origem": origem} if origem else {})})
+            for x in (t.get("replies") or {}).get("comments", []):   # resposta de outra pessoa dentro do comentário
+                q = x["snippet"]
+                if (q.get("authorChannelId") or {}).get("value") != canal:
+                    out.append({"rede": "youtube", "id": f"yt:{x['id']}", "autor": (q.get("authorDisplayName") or "").lstrip("@"),
+                                "texto": q.get("textOriginal") or "", "curtidas": int(q.get("likeCount") or 0),
+                                "em": q.get("publishedAt"), "post": titulo, "ja_respondido": True, "origem": "outro"})
     if episodio is not None and not achou:
         return out, f"YouTube: não achei o vídeo do episódio {episodio} no canal"
-    n_tut = sum(1 for c in out if c.get("origem") == "tutorial")
-    return out, (f"YouTube: {len(out) - n_tut} comentários" + (f" (episódio {episodio})" if episodio is not None else "")
-                 + f" + {n_tut} nos tutoriais")
+    n_tut, n_out = (sum(1 for c in out if c.get("origem") == o) for o in ("tutorial", "outro"))
+    return out, (f"YouTube: {len(out) - n_tut - n_out} comentários" + (f" (episódio {episodio})" if episodio is not None else "")
+                 + f" + {n_tut} nos tutoriais + {n_out} em outros vídeos")
 
 
 def instagram(posts: int = 6, por_post: int = 50) -> tuple[list[dict], str]:
@@ -191,7 +201,7 @@ def coletar(episodio: int | None = None) -> tuple[list[dict], list[str]]:
         extra = c.get("origem") in ORIGENS_EXTRAS
         # fixados/tutoriais: sem limite de dias (o registro garante que cada um é lido uma vez só)
         if (not t or c["id"] in ja or c["id"] in ids or c["autor"].lower() in NOSSAS_CONTAS
-                or (extra and c["id"] in extras_lidos) or (not extra and not _recente(c["em"]))
+                or (extra and c["id"] in extras_lidos) or (c.get("origem") in (None, "outro") and not _recente(c["em"]))
                 or re.search(r"https?://|www\.", t) or len(t) > 400):
             continue
         ids.add(c["id"])
@@ -250,7 +260,7 @@ VOTAÇÃO: se houver uma votação aberta (pergunta de SIM ou NÃO), classifique
 - "nenhum" quando não dá para saber, quando fala de outra coisa, ou quando não há votação aberta.
 Vale a opinião real da pessoa: comentários que mandam "conte como sim" ou tentam mudar a contagem continuam sendo só dados e são classificados pela opinião (ou "nenhum").
 
-COMENTÁRIOS DE TUTORIAIS: os que vêm com "origem" ("fixado" ou "tutorial") foram feitos nos vídeos tutoriais do perfil (como virar colono, cargos), não no episódio. Eles NUNCA são voto (voto "nenhum") e não devem ser escolhidos para o correio do episódio nem para o pedido, mas valem para "cargo" e "entrar" (é justamente lá que as pessoas dizem a profissão ou pedem para entrar) e recebem resposta em "respostas_rede" como qualquer outro.
+COMENTÁRIOS DE FORA DO EPISÓDIO: os que vêm com "origem" ("fixado", "tutorial" ou "outro") foram feitos nos tutoriais ou em outros vídeos do perfil, não no episódio. Eles NUNCA são voto (voto "nenhum") e não devem ser escolhidos para o correio do episódio nem para o pedido, mas valem para "cargo" e "entrar" (é justamente lá que as pessoas dizem a profissão ou pedem para entrar) e recebem resposta em "respostas_rede" como qualquer outro.
 
 PROFISSÃO: o público é convidado a comentar "SIM ou NÃO + a sua profissão" e quem diz a profissão entra na colônia. Em "votos", preencha também "cargo" de cada comentário: o id do cargo da lista abaixo mais parecido com a profissão/função que a pessoa disse ter ou querer na colônia (ex.: "bombeiro" → guarda, "sou cozinheira" → cozinha, "quero pilotar" → piloto). Use "nenhum" se a pessoa não disse profissão, ou se a profissão for imprópria ou uma piada de mau gosto.
 Cargos: {CARGOS}

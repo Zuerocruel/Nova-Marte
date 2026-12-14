@@ -5727,7 +5727,11 @@ function prepararTomadas() {
   const vermes = EP.problema && EP.problema.id === 'vermes-areia' && sol && /emissores/i.test(sol.fala);   // ep. 15
   const saudade = EP.problema && EP.problema.id === 'saudade-terra';   // ep. 17
   const conv = EP.problema && EP.problema.id === 'conversor-oxigenio' && sol && /eletrodo/i.test(sol.fala);   // ep. 18
-  if (prob && conv) {   // "O oxigênio da base está caindo. A máquina que fabrica o nosso ar apagou durante a madrugada."
+  const sal = EP.numero >= 19 && EP.problema && EP.problema.id === 'agua-percloratos';   // ep. 19
+  if (prob && sal) {   // "Alerta: tem veneno na água! O sensor achou percloratos, um sal tóxico do solo de Marte. Ninguém bebe nada!"
+    const um = palavraEm(prob, /^um$/i) ?? prob.fala_inicio + (prob.fim - prob.fala_inicio) * 0.5;
+    add(prob.inicio, um - 0.1, 'aguaSensor', prob); add(um - 0.1, prob.fim, 'aguaSal', prob);
+  } else if (prob && conv) {   // "O oxigênio da base está caindo. A máquina que fabrica o nosso ar apagou durante a madrugada."
     const mq = palavraEm(prob, /^m[aá]quina/i) ?? prob.fala_inicio + (prob.fim - prob.fala_inicio) * 0.55;
     add(prob.fala_inicio + 0.3, mq - 0.3, 'convQueda', prob); add(mq - 0.3, prob.fim - 0.2, 'convApaga', prob);
   } else if (prob && tempGlobal) {   // "Tempestade de poeira! Pode durar semanas e cobrir o planeta inteiro."
@@ -5757,7 +5761,10 @@ function prepararTomadas() {
     const a = prob.fala_inicio + 1.4, d = prob.fim - a;
     add(a, a + d * 0.45, 'monitor', prob); add(a + d * 0.45, prob.fim - 0.25, ehVentania() ? 'ventania' : 'alarme', prob);
   }
-  if (sol && conv) {   // "{heroi} descobre um eletrodo queimado, troca pela peça reserva e religa o conversor. Todo mundo respira aliviado."
+  if (sol && sal) {   // "{heroi} monta um filtro de carvão e resina: o sal fica preso, e a água sai limpa."
+    const mo = palavraEm(sol, /^monta/i) ?? sol.fala_inicio + (sol.fim - sol.fala_inicio) * 0.4, sl = palavraEm(sol, /^sal$/i, mo) ?? mo + (sol.fim - mo) * 0.5;
+    add(mo - 1.2, sl - 0.3, 'filtroMonta', sol); add(sl - 0.3, sol.fim, 'filtroLimpa', sol);
+  } else if (sol && conv) {   // "{heroi} descobre um eletrodo queimado, troca pela peça reserva e religa o conversor. Todo mundo respira aliviado."
     const ds = palavraEm(sol, /^descobre/i) ?? sol.fala_inicio + (sol.fim - sol.fala_inicio) * 0.35;
     const tr = palavraEm(sol, /^troca/i, ds) ?? ds + (sol.fim - ds) * 0.35;
     const td = palavraEm(sol, /^todo$/i, tr) ?? tr + (sol.fim - tr) * 0.6;
@@ -5843,7 +5850,9 @@ function prepararTomadas() {
   const pm = EP.cenas.find((c) => c.tipo === 'populacao' && c.marco);   // marco dos 50/100... colonos: festa
   if (pm) add(pm.fala_inicio + 0.1, pm.fim - 0.2, 'marco', pm);
   const bv = EP.cenas.find((c) => c.tipo === 'boas_vindas');
-  const BV_DO_EP = { 12: 'boasVindasRover' };
+  const BV_DO_EP = { 12: 'boasVindasRover', 19: 'portaCofre' };
+  const and = EP.numero >= 19 && EP.cenas.find((c) => c.tipo === 'andarilhos');
+  if (and) add(and.inicio, and.fim, 'filaComentarios', and);
   if (bv) add(bv.fala_inicio + 0.2, (palavraEm(bv, /^procur/i, bv.fala_inicio + 1) ?? palavraEm(bv, /^casa/i, bv.fala_inicio + 1) ?? bv.fim) - 0.35, BV_DO_EP[EP.numero] || 'boasVindas', bv);
   const cr = EP.cenas.find((c) => c.tipo === 'cratera');
   if (cr) { const f = (cr.focos || []).find((x) => x.alvo.startsWith('cratera:')); add(cr.fala_inicio + 0.3, (f ? f.t : cr.fim) - 0.1, 'cratera', cr); }
@@ -5866,7 +5875,8 @@ function prepararTomadas() {
   for (const m of EP.cenas.filter((c) => c.tipo === 'missao' && c.acao === 'descansar' && (c.tomadas || []).length))
     for (const [ini, fim, tipo] of trechosDasEtapas(m, true)) add(ini, fim, tipo, m);
   const vt = EP.cenas.find((c) => c.tipo === 'votacao');
-  if (vt && vt.votacao && vt.votacao.id === 'sinal-nave') add(vt.fala_inicio + 0.2, vt.fim - 0.2, 'sinalCeu', vt);
+  if (vt && vt.votacao && vt.votacao.id === 'gerador-gelo') add(vt.inicio, vt.fim, 'votaGelo', vt);
+  else if (vt && vt.votacao && vt.votacao.id === 'sinal-nave') add(vt.fala_inicio + 0.2, vt.fim - 0.2, 'sinalCeu', vt);
   else if (vt) add(vt.fala_inicio + 0.3, (palavraEm(vt, /^escreve/i, vt.fala_inicio + 2) ?? vt.fim) - 0.2, 'assembleia', vt);
   // Correio da colônia: uma tomada só do primeiro ao último comentário respondido (o estúdio não corta no meio)
   const correio = EP.cenas.filter((c) => c.tipo === 'correio');
@@ -5884,6 +5894,7 @@ function tomadaEm(t) {
 }
 
 function desenharTomada(tm, t) {
+  if (window.CENAS_NOVAS && window.CENAS_NOVAS[tm.tipo]) { window.desenharCenaNova(tm, t); return; }   // arte nova (cenas_novas.js)
   const k = (t - tm.ini) / (tm.fim - tm.ini);
   CENA_TOMADA = tm.cena;
   tx.setTransform(1, 0, 0, 1, 0, 0);

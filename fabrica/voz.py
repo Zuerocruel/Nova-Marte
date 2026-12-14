@@ -241,7 +241,7 @@ def conferir_fala(api: "Gemini", mp3, texto: str) -> str | None:
                "quatorze", "catorze", "quinze", "dezesseis", "dezessete", "dezoito", "dezenove", "vinte", "trinta",
                "quarenta", "cinquenta", "sessenta", "setenta", "oitenta", "noventa", "cem", "cento", "mil", "por", "menos", "graus"}
     # nomes podem soar diferente (Hiago → Iago, VinnY → Vinnie): não contam como palavra engolida
-    nomes = {w.lower() for w in re.findall(r"[A-ZÀ-Þ][A-Za-zÀ-ÿ]*", texto)}
+    nomes = {n for w in re.findall(r"[A-ZÀ-Þ][A-Za-zÀ-ÿ]*", texto) for n in norm(w)}   # sem acento, como o resto (Gegê = gege)
     # número escrito por extenso no texto TEM que ser ouvido igual ("cinquenta e dois" saiu "quinhentos e dois", 11/12);
     # só se ignora número quando o texto tem algarismo (aí a transcrição por extenso não bate letra a letra)
     com_digito = bool(re.search(r"\d", texto))

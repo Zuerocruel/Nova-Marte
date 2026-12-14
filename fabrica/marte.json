@@ -1,6 +1,10 @@
 {
   "_leia": "Primavera encurtada para 15 episódios a pedido do dono (verão começa no ep. 16). Clima de Marte e Problemas do Dia (usados por fabrica/eventos.py). Cada episódio é um dia na colônia. As estações seguem a ordem da Terra, mas comprimidas e muito mais extremas: o episódio 1 foi o pouso, no começo da primavera. 'episodios' é quantos episódios a estação dura (em Marte de verdade: primavera 194 sóis, verão 178, outono 142, inverno 154; aqui é proporcional, comprimido). Os problemas NÃO mexem no tempo das obras: são resolvidos no mesmo episódio, em paralelo. Marcadores nas falas: {heroi} (colono ou fundador que resolve, a câmera vai até ele), {temp} (temperatura falada), {estacao} (nome da estação). 'requer' = obra que precisa estar concluída. 'peso' = chance por estação (padrão 1; 0 = nunca). 'obras_da_categoria': quando a obra da categoria está pronta, os problemas dela ficam mais raros (peso × 'fator_protecao') e a câmera vai até a obra. 'alvo_com': obra que, pronta, vira o lugar do problema. 'reacao' (opcional): como a colônia reage no vídeo durante a solução — 'abrigar' (todos entram no módulo e saem quando o perigo passa), 'recolher' (cada um corre para casa) ou 'heroi' (só quem resolve vai até o lugar). Sem 'reacao': clima/ataque na colônia = recolher; o resto = heroi.",
-  "forcar_problema": {"16": "tempestade-global", "_": "ep. 16: o dono pediu outro problema (era o redemoinho) e o começo do verão"},
+  "forcar_problema": {
+    "16": "tempestade-global",
+    "_": "ep. 16: o dono pediu outro problema (era o redemoinho) e o começo do verão",
+    "19": "agua-percloratos"
+  },
   "inicio": {
     "estacao": "primavera",
     "dia": 1
@@ -82,7 +86,8 @@
   },
   "problemas": [
     {
-      "id": "cano-congelado", "isca": "A ÁGUA DA COLÔNIA CONGELOU?!",
+      "id": "cano-congelado",
+      "isca": "A ÁGUA DA COLÔNIA CONGELOU?!",
       "categoria": "agua",
       "titulo": "Cano de água congelado",
       "alvo": "base",
@@ -102,7 +107,8 @@
       ]
     },
     {
-      "id": "filtro-agua-entupido", "isca": "A ÁGUA PAROU DE VOLTAR!",
+      "id": "filtro-agua-entupido",
+      "isca": "A ÁGUA PAROU DE VOLTAR!",
       "categoria": "agua",
       "titulo": "Reciclador de água entupido",
       "alvo": "base",
@@ -116,7 +122,8 @@
       ]
     },
     {
-      "id": "extrator-gelo-travado", "isca": "O EXTRATOR DE GELO TRAVOU!",
+      "id": "extrator-gelo-travado",
+      "isca": "O EXTRATOR DE GELO TRAVOU!",
       "categoria": "agua",
       "titulo": "Extrator de gelo travado",
       "alvo": "colonia",
@@ -130,23 +137,38 @@
       ]
     },
     {
-      "id": "agua-percloratos", "isca": "TEM VENENO NA ÁGUA?!",
+      "id": "agua-percloratos",
+      "isca": "TEM VENENO NA ÁGUA?!",
       "categoria": "agua",
       "titulo": "Água contaminada",
       "alvo": "base",
       "alerta": [
         "O sensor acusou percloratos na água: um sal tóxico que existe no solo de Marte. Ninguém bebe nada até segunda ordem.",
-        "Água contaminada! O gelo novo veio cheio de sal tóxico do solo marciano."
+        "Água contaminada! O gelo novo veio cheio de sal tóxico do solo marciano.",
+        "Alerta: tem veneno na água! O sensor achou percloratos, um sal tóxico do solo de Marte. Ninguém bebe nada!"
       ],
       "solucao": [
         "{heroi} liga a destilação de emergência e ferve tudo duas vezes. Teste refeito: água potável.",
-        "{heroi} cria um filtro com carvão e resina de troca iônica. O sal fica para trás."
-      ]
+        "{heroi} cria um filtro com carvão e resina de troca iônica. O sal fica para trás.",
+        "{heroi} monta um filtro de carvão e resina: o sal fica preso, e a água sai limpa."
+      ],
+      "variante_desde": {
+        "19": [
+          2,
+          2
+        ]
+      },
+      "rotulo": "alerta na água"
     },
     {
-      "id": "conversor-oxigenio", "isca": "O OXIGÊNIO DESLIGOU!",
+      "id": "conversor-oxigenio",
+      "isca": "O OXIGÊNIO DESLIGOU!",
       "categoria": "oxigenio",
-      "cargos": ["engenharia", "energia", "robotica"],
+      "cargos": [
+        "engenharia",
+        "energia",
+        "robotica"
+      ],
       "titulo": "Conversor de oxigênio falhou",
       "alvo": "base",
       "alerta": [
@@ -159,9 +181,14 @@
       ]
     },
     {
-      "id": "vazamento-camara", "isca": "ESTAMOS PERDENDO AR!",
+      "id": "vazamento-camara",
+      "isca": "ESTAMOS PERDENDO AR!",
       "categoria": "oxigenio",
-      "cargos": ["engenharia", "energia", "robotica"],
+      "cargos": [
+        "engenharia",
+        "energia",
+        "robotica"
+      ],
       "titulo": "Vazamento na câmara de ar",
       "alvo": "base",
       "alerta": [
@@ -174,9 +201,14 @@
       ]
     },
     {
-      "id": "filtro-co2", "isca": "O AR ESTÁ FICANDO TÓXICO!",
+      "id": "filtro-co2",
+      "isca": "O AR ESTÁ FICANDO TÓXICO!",
       "categoria": "oxigenio",
-      "cargos": ["engenharia", "energia", "robotica"],
+      "cargos": [
+        "engenharia",
+        "energia",
+        "robotica"
+      ],
       "titulo": "Gás carbônico subindo",
       "alvo": "base",
       "alerta": [
@@ -189,9 +221,14 @@
       ]
     },
     {
-      "id": "valvula-tanque", "isca": "O OXIGÊNIO RESERVA TRAVOU!",
+      "id": "valvula-tanque",
+      "isca": "O OXIGÊNIO RESERVA TRAVOU!",
       "categoria": "oxigenio",
-      "cargos": ["engenharia", "energia", "robotica"],
+      "cargos": [
+        "engenharia",
+        "energia",
+        "robotica"
+      ],
       "titulo": "Válvula do tanque reserva travada",
       "alvo": "base",
       "alerta": [
@@ -204,7 +241,8 @@
       ]
     },
     {
-      "id": "robo-carga-parado", "isca": "NOSSO ROBÔ PAROU NO MEIO DO NADA!",
+      "id": "robo-carga-parado",
+      "isca": "NOSSO ROBÔ PAROU NO MEIO DO NADA!",
       "categoria": "manutencao",
       "titulo": "Robô de carga parado",
       "alvo": "colonia",
@@ -218,7 +256,8 @@
       ]
     },
     {
-      "id": "paineis-poeira", "isca": "A ENERGIA CAIU 40%!",
+      "id": "paineis-poeira",
+      "isca": "A ENERGIA CAIU 40%!",
       "categoria": "manutencao",
       "titulo": "Painéis solares cobertos de poeira",
       "alvo": "obra:fazenda-solar",
@@ -239,7 +278,8 @@
       ]
     },
     {
-      "id": "bateria-fria", "isca": "AS BATERIAS ESTÃO CONGELANDO!",
+      "id": "bateria-fria",
+      "isca": "AS BATERIAS ESTÃO CONGELANDO!",
       "categoria": "manutencao",
       "titulo": "Baterias congelando",
       "alvo": "base",
@@ -259,7 +299,8 @@
       ]
     },
     {
-      "id": "rover-atolado", "isca": "O ROVER ATOLOU NA DUNA!",
+      "id": "rover-atolado",
+      "isca": "O ROVER ATOLOU NA DUNA!",
       "categoria": "manutencao",
       "titulo": "Rover atolado na duna",
       "alvo": "colonia",
@@ -273,7 +314,8 @@
       ]
     },
     {
-      "id": "impressora-pecas", "isca": "A IMPRESSORA DE PEÇAS ENTUPIU!",
+      "id": "impressora-pecas",
+      "isca": "A IMPRESSORA DE PEÇAS ENTUPIU!",
       "categoria": "manutencao",
       "titulo": "Impressora de peças entupida",
       "alvo": "base",
@@ -287,7 +329,8 @@
       ]
     },
     {
-      "id": "fungo-estufa", "isca": "UM FUNGO INVADIU A ESTUFA!",
+      "id": "fungo-estufa",
+      "isca": "UM FUNGO INVADIU A ESTUFA!",
       "categoria": "manutencao",
       "titulo": "Fungo na estufa",
       "alvo": "obra:estufa",
@@ -302,10 +345,13 @@
       ]
     },
     {
-      "id": "besouros-ferrugem", "isca": "UM ENXAME ESTÁ COMENDO NOSSOS CABOS!",
+      "id": "besouros-ferrugem",
+      "isca": "UM ENXAME ESTÁ COMENDO NOSSOS CABOS!",
       "categoria": "ataque",
       "titulo": "Enxame de besouros-de-ferrugem",
-      "cargos": ["guarda"],
+      "cargos": [
+        "guarda"
+      ],
       "alvo": "colonia",
       "peso": {
         "primavera": 2,
@@ -323,7 +369,8 @@
       ]
     },
     {
-      "id": "vermes-areia", "isca": "VERMES DEBAIXO DAS NOSSAS CASAS?!",
+      "id": "vermes-areia",
+      "isca": "VERMES DEBAIXO DAS NOSSAS CASAS?!",
       "categoria": "ataque",
       "titulo": "Vermes de areia sob a colônia",
       "alvo": "colonia",
@@ -343,7 +390,8 @@
       ]
     },
     {
-      "id": "acaros-gelo", "isca": "BICHOS NAS ENTRADAS DE AR!",
+      "id": "acaros-gelo",
+      "isca": "BICHOS NAS ENTRADAS DE AR!",
       "categoria": "ataque",
       "titulo": "Ácaros de gelo nas entradas de ar",
       "alvo": "base",
@@ -363,7 +411,8 @@
       ]
     },
     {
-      "id": "lagarto-duna", "isca": "UM LAGARTO ESTÁ RONDANDO A COLÔNIA!",
+      "id": "lagarto-duna",
+      "isca": "UM LAGARTO ESTÁ RONDANDO A COLÔNIA!",
       "categoria": "ataque",
       "titulo": "Lagarto-de-duna curioso",
       "alvo": "colonia",
@@ -383,7 +432,8 @@
       ]
     },
     {
-      "id": "redemoinho", "isca": "UM REDEMOINHO GIGANTE VEM AÍ!",
+      "id": "redemoinho",
+      "isca": "UM REDEMOINHO GIGANTE VEM AÍ!",
       "categoria": "clima",
       "titulo": "Redemoinho de poeira gigante",
       "alvo": "colonia",
@@ -403,10 +453,17 @@
         "{heroi} vê o redemoinho pelo telescópio e dá o alerta a tempo. Todo mundo corre para dentro e espera o vento passar. Depois, só poeira para varrer.",
         "{heroi} traça a rota do redemoinho no radar: ele vai passar bem em cima da Fazenda Solar. A equipe deita os painéis no chão, e o vento passa por cima sem levar nenhum."
       ],
-      "variante_desde": {"16": [2, 2], "_": "da próxima vez que o redemoinho vier: alerta e solução com animação própria (redNasce/redEngole, redRota/redDeita/redPassa)"}
+      "variante_desde": {
+        "16": [
+          2,
+          2
+        ],
+        "_": "da próxima vez que o redemoinho vier: alerta e solução com animação própria (redNasce/redEngole, redRota/redDeita/redPassa)"
+      }
     },
     {
-      "id": "geiser-co2", "isca": "O CHÃO DE MARTE EXPLODIU!",
+      "id": "geiser-co2",
+      "isca": "O CHÃO DE MARTE EXPLODIU!",
       "categoria": "clima",
       "titulo": "Gêiseres de gás carbônico",
       "alvo": "colonia",
@@ -426,7 +483,8 @@
       ]
     },
     {
-      "id": "tempestade-global", "isca": "A MAIOR TEMPESTADE DE MARTE VEM AÍ!",
+      "id": "tempestade-global",
+      "isca": "A MAIOR TEMPESTADE DE MARTE VEM AÍ!",
       "categoria": "clima",
       "titulo": "Tempestade de poeira chegando",
       "alvo": "colonia",
@@ -446,7 +504,8 @@
       ]
     },
     {
-      "id": "tempestade-solar", "isca": "O SOL ATACOU A COLÔNIA!",
+      "id": "tempestade-solar",
+      "isca": "O SOL ATACOU A COLÔNIA!",
       "categoria": "clima",
       "titulo": "Tempestade solar",
       "alvo": "base",
@@ -470,7 +529,8 @@
       "reacao": "abrigar"
     },
     {
-      "id": "ventania", "isca": "VENTO DE 100 KM/H NA COLÔNIA!",
+      "id": "ventania",
+      "isca": "VENTO DE 100 KM/H NA COLÔNIA!",
       "categoria": "clima",
       "titulo": "Ventania de cem por hora",
       "alvo": "colonia",
@@ -490,7 +550,8 @@
       ]
     },
     {
-      "id": "geada-paineis", "isca": "GELO SECO COBRIU TUDO!",
+      "id": "geada-paineis",
+      "isca": "GELO SECO COBRIU TUDO!",
       "categoria": "clima",
       "titulo": "Geada de gelo seco",
       "alvo": "colonia",
@@ -510,7 +571,8 @@
       ]
     },
     {
-      "id": "nevasca-co2", "isca": "NEVOU GELO SECO EM MARTE!",
+      "id": "nevasca-co2",
+      "isca": "NEVOU GELO SECO EM MARTE!",
       "categoria": "clima",
       "titulo": "Nevasca de gelo seco",
       "alvo": "colonia",
@@ -530,7 +592,8 @@
       ]
     },
     {
-      "id": "noite-extrema", "isca": "A NOITE MAIS FRIA DO ANO!",
+      "id": "noite-extrema",
+      "isca": "A NOITE MAIS FRIA DO ANO!",
       "categoria": "clima",
       "titulo": "Noite mais fria do ano",
       "alvo": "base",
@@ -551,7 +614,8 @@
       "reacao": "abrigar"
     },
     {
-      "id": "broca-extrator", "isca": "A BROCA TRAVOU LÁ EMBAIXO!",
+      "id": "broca-extrator",
+      "isca": "A BROCA TRAVOU LÁ EMBAIXO!",
       "categoria": "agua",
       "titulo": "Broca do extrator travou",
       "alvo": "obra:extrator-gelo",
@@ -566,9 +630,14 @@
       ]
     },
     {
-      "id": "filtro-gerador", "isca": "O GERADOR DE AR ENTUPIU!",
+      "id": "filtro-gerador",
+      "isca": "O GERADOR DE AR ENTUPIU!",
       "categoria": "oxigenio",
-      "cargos": ["engenharia", "energia", "robotica"],
+      "cargos": [
+        "engenharia",
+        "energia",
+        "robotica"
+      ],
       "titulo": "Filtro do gerador entupido",
       "alvo": "obra:gerador-oxigenio",
       "requer": "gerador-oxigenio",
@@ -582,7 +651,8 @@
       ]
     },
     {
-      "id": "robo-fujao", "isca": "UM ROBÔ FUGIU DA COLÔNIA!",
+      "id": "robo-fujao",
+      "isca": "UM ROBÔ FUGIU DA COLÔNIA!",
       "categoria": "manutencao",
       "titulo": "Robô fujão",
       "alvo": "obra:oficina",
@@ -597,7 +667,8 @@
       ]
     },
     {
-      "id": "geladeira-cantina", "isca": "A GELADEIRA DA COLÔNIA PIFOU!",
+      "id": "geladeira-cantina",
+      "isca": "A GELADEIRA DA COLÔNIA PIFOU!",
       "categoria": "manutencao",
       "titulo": "Geladeira da cantina pifou",
       "alvo": "obra:cantina",
@@ -612,7 +683,8 @@
       ]
     },
     {
-      "id": "tosse-poeira", "isca": "A POEIRA ESTÁ DEIXANDO TODO MUNDO DOENTE!",
+      "id": "tosse-poeira",
+      "isca": "A POEIRA ESTÁ DEIXANDO TODO MUNDO DOENTE!",
       "categoria": "saude",
       "titulo": "Tosse da poeira",
       "alvo": "obra:enfermaria",
@@ -627,7 +699,8 @@
       ]
     },
     {
-      "id": "queimadura-frio", "isca": "O FRIO QUEIMOU UM COLONO!",
+      "id": "queimadura-frio",
+      "isca": "O FRIO QUEIMOU UM COLONO!",
       "categoria": "saude",
       "titulo": "Queimadura de frio",
       "alvo": "obra:enfermaria",
@@ -648,7 +721,8 @@
       ]
     },
     {
-      "id": "saudade-terra", "isca": "ALGUÉM QUER VOLTAR PARA A TERRA...",
+      "id": "saudade-terra",
+      "isca": "ALGUÉM QUER VOLTAR PARA A TERRA...",
       "categoria": "saude",
       "titulo": "Saudade da Terra",
       "alvo": "praca",
@@ -663,7 +737,8 @@
       ]
     },
     {
-      "id": "besouro-amigo", "isca": "OS BESOUROS ERAM DO BEM?!",
+      "id": "besouro-amigo",
+      "isca": "OS BESOUROS ERAM DO BEM?!",
       "categoria": "descoberta",
       "titulo": "Os besouros comem ferrugem",
       "alvo": "obra:laboratorio",
@@ -678,7 +753,8 @@
       ]
     },
     {
-      "id": "ovo-lagarto", "isca": "ACHAMOS UM OVO EM MARTE!",
+      "id": "ovo-lagarto",
+      "isca": "ACHAMOS UM OVO EM MARTE!",
       "categoria": "descoberta",
       "titulo": "Ovo de lagarto-de-duna",
       "alvo": "obra:laboratorio",
@@ -699,7 +775,8 @@
       ]
     },
     {
-      "id": "fossil", "isca": "ACHAMOS VIDA EM MARTE?!",
+      "id": "fossil",
+      "isca": "ACHAMOS VIDA EM MARTE?!",
       "categoria": "descoberta",
       "titulo": "Fóssil microscópico",
       "alvo": "obra:laboratorio",
@@ -714,7 +791,8 @@
       ]
     },
     {
-      "id": "chuva-meteoros", "isca": "CHUVA DE METEOROS NA COLÔNIA!",
+      "id": "chuva-meteoros",
+      "isca": "CHUVA DE METEOROS NA COLÔNIA!",
       "categoria": "clima",
       "titulo": "Chuva de meteoros",
       "alvo": "colonia",
@@ -735,7 +813,8 @@
       ]
     },
     {
-      "id": "reator-instavel", "isca": "O REATOR ESTÁ ESQUENTANDO!",
+      "id": "reator-instavel",
+      "isca": "O REATOR ESTÁ ESQUENTANDO!",
       "categoria": "manutencao",
       "titulo": "Reator instável",
       "alvo": "base",
@@ -755,7 +834,8 @@
       ]
     },
     {
-      "id": "nave-alienigena", "isca": "UMA NAVE DESCONHECIDA NO CÉU!",
+      "id": "nave-alienigena",
+      "isca": "UMA NAVE DESCONHECIDA NO CÉU!",
       "categoria": "ataque",
       "titulo": "Nave desconhecida no céu",
       "alvo": "colonia",

@@ -76,6 +76,12 @@ def historico(n: int) -> list[dict]:
     return saida
 
 
+def historico_herois(n: int, quantos: int = 8) -> list[dict]:
+    """Problemas (com heroi_codigo) dos últimos episódios."""
+    arqs = [config.SAIDA / f"ep{k:03d}" / "roteiro.json" for k in range(max(1, n - quantos), n)]
+    return [p for a in arqs if a.exists() and (p := config.ler_json(a).get("problema"))]
+
+
 def candidatos(est: dict, concluidas: set[str], hist: list[dict]) -> list[tuple[dict, float]]:
     recentes = {h["id"] for h in hist}
     ontem = hist[0]["categoria"] if hist else None
@@ -131,6 +137,10 @@ def escolher(n: int, d: dict, hist: list[dict] | None = None) -> dict | None:
     else:
         serve = lambda cargo: p["categoria"] in cargos.get(cargo or "", {}).get("categorias", [])
     do_cargo = [c for c in colonos if serve(c.get("cargo"))]
+    if n >= 19 and len(do_cargo) > 1:
+        # nome não se repete (dono, ep. 19): nem quem já é chamado nas boas-vindas de hoje, nem herói recente
+        ja = {c["codigo"] for c in d.get("novos", [])} | {h.get("heroi_codigo") for h in historico_herois(n)}
+        do_cargo = [c for c in do_cargo if c["codigo"] not in ja] or do_cargo
     if do_cargo:
         c = rnd.choice(do_cargo)
         cg = cargos[c["cargo"]]
@@ -159,7 +169,7 @@ def escolher(n: int, d: dict, hist: list[dict] | None = None) -> dict | None:
         alerta, solucao = p["alerta"][fixo[0]], p["solucao"][fixo[1]]
     reacao = p.get("reacao") or ("recolher" if p["categoria"] in ("clima", "ataque") and alvo == "colonia" else "heroi")
     return {"id": p["id"], "categoria": p["categoria"], "titulo": p["titulo"], "isca": p.get("isca"), "reacao": reacao,
-            "rotulo": marte()["categorias"][p["categoria"]], "alvo": alvo,
+            "rotulo": p.get("rotulo") or marte()["categorias"][p["categoria"]], "alvo": alvo,
             "alerta": alerta, "solucao": solucao, "heroi": heroi,
             **({"furia": {"pedido": furia["pedido"], "codigo": furia["codigo"], "nome": furia["nome"],
                           "falado": furia["falado"]}} if furia else {})}

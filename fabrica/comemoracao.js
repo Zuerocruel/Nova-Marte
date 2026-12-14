@@ -24,7 +24,7 @@
   // cores do boneco (as do cadastro): roupa = tronco, calça = pernas; pele e cabelo para quem tira o capacete
   function coresDe(seed) {
     const g = gerarSprite(seed);
-    return { acento: g[7][4] || '#3f8efc', acento2: g[9][4] || '#3f8efc', cabeca: { pele: g[3][3] || '#e0ac7e', cabelo: g[1][4] || '#2b1b10' } };
+    return { acento: g[7][4] || '#3f8efc', acento2: g[9][4] || '#3f8efc', cabeca: { pele: g[8][2] || '#e0ac7e', cabelo: g[1][4] || '#2b1b10' } };
   }
 
   // ------------------------------------------------------------------ mapa NOVO (arte_nova.js)

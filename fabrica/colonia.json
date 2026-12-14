@@ -1314,7 +1314,7 @@
       },
       "missao": {
         "titulo": "Estudar a fauna marciana",
-        "proxima": "uma nova obra",
+        "proxima": "vocês decidem a próxima obra",
         "cenas": [
           {
             "fala": "Missão do Dia: construir o Laboratório de Pesquisa. Besouros, vermes, lagartos: está na hora de entender quem mais mora em Marte.",
@@ -1363,7 +1363,7 @@
             ]
           },
           {
-            "fala": "Doutora Lia coloca a primeira amostra no microscópio e sorri.",
+            "fala": "Doutora Lia põe a pedra brilhante no microscópio. Os cristais piscam em ritmo, como um coração! Será que ela está viva?",
             "acao": "construir",
             "camera": {
               "alvo": "ator:lia",
@@ -1378,6 +1378,15 @@
             "progresso": [
               0.6,
               1
+            ],
+            "tomadas": [
+              {
+                "tipo": "labPedra",
+                "fala_ate": "Os cristais"
+              },
+              {
+                "tipo": "labCoracao"
+              }
             ]
           },
           {
@@ -1390,7 +1399,8 @@
             "progresso": [
               1,
               1
-            ]
+            ],
+            "tomada": "labLigado"
           }
         ],
         "fundacao": {
@@ -1414,8 +1424,13 @@
             "tomada": "labVidro",
             "fala": "Arcos de aço sobem e se cruzam no alto. Os robôs encaixam o vidro escuro, que segura a radiação.",
             "tomadas": [
-              {"tipo": "labArcos", "fala_ate": "Os robôs"},
-              {"tipo": "labVidro"}
+              {
+                "tipo": "labArcos",
+                "fala_ate": "Os robôs"
+              },
+              {
+                "tipo": "labVidro"
+              }
             ]
           },
           {
@@ -1424,8 +1439,13 @@
             "tomada": "labLuvas",
             "fala": "Dentro, bancadas de basalto polido e uma caixa de luvas: a amostra entra sem ninguém encostar nela.",
             "tomadas": [
-              {"tipo": "labBancada", "fala_ate": "uma caixa"},
-              {"tipo": "labLuvas"}
+              {
+                "tipo": "labBancada",
+                "fala_ate": "uma caixa"
+              },
+              {
+                "tipo": "labLuvas"
+              }
             ]
           },
           {
@@ -1434,7 +1454,12 @@
             "tomada": "labTelescopio",
             "fala": "No topo, a cúpula abre uma fresta, e o telescópio gira para as dunas."
           }
-        ]
+        ],
+        "acabamento": {
+          "tomada": "labSopro",
+          "fala": "Falta só a antessala: um sopro forte tira a poeira do traje de quem entra."
+        },
+        "isca": "A PEDRA DE MARTE TEM BATIMENTO?!"
       }
     }
   ]

@@ -170,7 +170,8 @@ def fala_das_compras(compras: list[dict], max_nomes: int = 6) -> Fala:
 
 def nome_falado(nome: str) -> str:
     """Para a narração: separa palavras grudadas ("BuracoNegrote" → "Buraco Negrote")."""
-    return re.sub(r"(?<=[a-zà-ÿ])(?=[A-ZÀ-Þ])", " ", nome)
+    partes = [p[:1].upper() + p[1:] for p in nome.split("_") if p] if "_" in nome else [nome]   # astro_ana → "Astro Ana" (minúsculo soou "astronauta")
+    return re.sub(r"(?<=[a-zà-ÿ])(?=[A-ZÀ-Þ])", " ", " ".join(partes))
 
 
 def handle_falado(handle: str) -> str:
@@ -184,7 +185,7 @@ def handle_falado(handle: str) -> str:
 
 def com_equipe(c: dict) -> str:
     """Nome falado + profissão, para as boas-vindas: "ZéGotinha da equipe de Engenharia"."""
-    return f"{c['falado']} {c['equipe']}" if c.get("equipe") else c["falado"]
+    return f"{nome_falado(c['falado'])}, {c['equipe']}" if c.get("equipe") else nome_falado(c["falado"])
 
 
 def fala_com_heroi(molde: str, heroi: dict, **campos) -> Fala:
@@ -327,7 +328,7 @@ def resultado_da_votacao(n: int) -> dict | None:
         fala = f"Deu empate nos comentários: {extenso(placar['sim'])} a {extenso(placar['nao'])}! {desempate['fala']} {fala}"
         placar = {**placar, "desempate": desempate["autor"]}
     elif placar:
-        fala = f"Placar da votação: {extenso(placar['sim'])} a {extenso(placar['nao'])}. {fala}"
+        fala = f"Placar da votação: {extenso(max(placar['sim'], placar['nao']))} a {extenso(min(placar['sim'], placar['nao']))}. {fala}"
     return {"id": v["id"], "tela": v["tela"], "resultado": resultado, "fala": fala, "camera": v.get("camera"),
             "placar": placar}
 
@@ -380,6 +381,8 @@ def cenas_da_missao(d: dict, obra: dict, missao: dict, p0: int, p1: int, rnd: ra
              "progresso": prog if prog is not None else mc.get("progresso", [0, 0]), "atores": mc.get("atores", {})}
         if mc.get("tomada"):   # a cena original tem animação própria (ex.: Lia encaixando a cúpula)
             o["tomadas"] = [{"tipo": mc["tomada"], "frac": [0.0, 1.0]}]
+        if mc.get("tomadas"):   # vários planos na mesma fala: [{"tipo", "fala_ate"}]
+            o["tomadas"] = tomadas_da_fala(mc["fala"], mc["tomadas"])
         return o
 
     def generica(fala: str, acao: str, alvo: str, zoom: float, prog) -> dict:
@@ -537,6 +540,10 @@ def montar(d: dict, ritmo: bool = False) -> dict:
 
     # 2b. resultado da votação do episódio anterior (quem comentou decidiu)
     res = resultado_da_votacao(n)
+    if res and res.get("placar"):   # nome não se repete: quem já entra na cena dos comentários não é escrito no placar
+        citar = {h.lower() for h in ler_correio(n).get("citar", [])}
+        ditos = citar | {a["handle"].lower() for a in d.get("andarilhos", []) if a.get("novo")}
+        res["placar"] = {**res["placar"], **{k: [x for x in res["placar"][k] if x.lower() not in ditos] for k in ("nomes_sim", "nomes_nao")}}
     if res:
         cenas.append(cena("resultado", "resultado", Fala().add(res["fala"]), camera=res.get("camera") or {"alvo": "colonia", "zoom": 3.4},
                           votacao={k: res[k] for k in ("id", "tela", "resultado")}, placar=res.get("placar")))
@@ -596,31 +603,21 @@ def montar(d: dict, ritmo: bool = False) -> dict:
                           colonos=[c["codigo"] for c in mostrados]))
 
     # 3b. andarilhos: comentaram dizendo a profissão e entraram na colônia (ainda sem casa, de mochila)
-    novos_and = [a for a in d.get("andarilhos", []) if a.get("novo")][:6]
+    #     Cada nome é dito UMA vez só, já junto da função (pedido do dono, ep. 19), e ninguém fica de fora da lista.
+    #     correio.json "citar": andarilho de antes que pediu para aparecer.
+    citar = {h.lower() for h in ler_correio(n).get("citar", [])}
+    novos_and = [a for a in d.get("andarilhos", []) if a.get("novo") or a["handle"].lower() in citar]
     if novos_and:
         cargos = config.cargos()
         um = len(novos_and) == 1
-        # pedido do dono (ep. 16): agradece → diz a FUNÇÃO de cada um (cargos.json "funcao") → agradece → orienta sobre o site
-        f = Fala().add(rnd.choice(["Chegou pelos comentários: ", "Entrou pelos comentários: "] if um else
-                                  ["Chegaram pelos comentários: ", "Entraram pelos comentários: "]))
-        f.lista([(handle_falado(a.get("nome") or a["handle"]), f"andarilho:{a['handle']}") for a in novos_and])
-        f.add("! Valeu demais pelo comentário!" if um else "! Valeu demais pelos comentários!")
+        f = Fala().add("Chegou gente pelos comentários, valeu demais! " if not um else "Mais um chegou pelos comentários, valeu demais! ")
         grupos: dict[str, list] = {}
         for a in novos_and:
-            grupos.setdefault(a.get("cargo") if a.get("cargo") in cargos else "", []).append(a)
-        for gi, (cg, gs) in enumerate(grupos.items()):
-            fal = lambda a: handle_falado(a.get("nome") or a["handle"])
-            nomes = " e ".join(fal(a) for a in gs) if len(gs) <= 2 else ", ".join(fal(a) for a in gs[:-1]) + " e " + fal(gs[-1])
-            if not cg:
-                f.add(f" {nomes} {'ajuda' if len(gs) == 1 else 'ajudam'} onde a colônia precisar.")
-            elif um or len(grupos) == 1:
-                eq = cargos[cg]["equipe"]
-                onde = "Na " + eq[3:] if eq.startswith("da ") else "No " + eq[3:] if eq.startswith("do ") else "Como " + eq
-                f.add(f" {onde}, a função {'sua' if um else 'de vocês'} é {cargos[cg]['funcao']}.")
-            else:
-                f.add(f" A função de {nomes}: {cargos[cg]['funcao']}." if gi == 0 else f" {nomes}: {cargos[cg]['funcao']}.")   # 09/12: mais curto
-        f.add(rnd.choice([" Obrigado por fazer parte da colônia! No site, o cadastro dá uma cápsula só sua para morar."] if um else
-                         [" Obrigado por fazerem parte da colônia! No site, cada cadastro ganha uma cápsula para morar."]))
+            grupos.setdefault(a.get("cargo") if a.get("cargo") in cargos else "engenharia", []).append(a)
+        for cg, gs in sorted(grupos.items(), key=lambda x: -len(x[1])):
+            f.add(f"Para {cargos[cg]['funcao']}: ")
+            f.lista([(handle_falado(a.get("nome") or a["handle"]), f"andarilho:{a['handle']}") for a in gs]).add(". ")
+        f.add("No site, o cadastro dá uma cápsula só sua!" if um else "No site, cada cadastro ganha uma cápsula!")
         cenas.append(cena("andarilhos", "andarilhos", f, camera={"alvo": "colonia", "zoom": 4.5}))
 
     # 4. compras pagas (o item aparece na casa de quem comprou)
@@ -770,7 +767,7 @@ def montar(d: dict, ritmo: bool = False) -> dict:
         "obra_extra": obra_extra,
         "estacao": {"id": est["id"], "nome": est["nome"], "falado": est["falado"], "dia": dia_est, "temp": temp, "efeito": est["efeito"]},
         # título/capa chamativo (pedido do dono, 7/12): sempre o que acontece de verdade no episódio
-        "isca": isca_do_episodio(problema, obra, concluida),
+        "isca": (missao.get("isca") if concluida else None) or isca_do_episodio(problema, obra, concluida),
         "problema": ({k: problema[k] for k in ("id", "categoria", "titulo", "rotulo") if k in problema}
                      | ({"isca": problema["isca"]} if problema.get("isca") else {})
                      | {"heroi": problema["heroi"]["nome"], "heroi_codigo": problema["heroi"].get("colono")}

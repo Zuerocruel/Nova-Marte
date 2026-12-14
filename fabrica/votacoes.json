@@ -59,7 +59,19 @@
       "tela": "OBRA TAMBÉM DE MADRUGADA?",
       "fala": "Tem gente querendo trabalhar na obra de madrugada, no frio. A colônia libera o turno da noite? Comenta SIM ou NÃO.",
       "sim": "Vocês decidiram: SIM. O turno da madrugada ganhou holofotes e muita sopa quente.",
-      "nao": "Vocês decidiram: NÃO. Noite é para descansar, e a obra continua só de dia."
+      "nao": "Vocês decidiram: NÃO. Noite é para descansar, e a obra continua só de dia.",
+      "cena_nao": {
+        "fala": "Dito e feito: quando escurece, o guindaste para, as janelas se apagam, e a colônia dorme sob as duas luas de Marte.",
+        "camera": {
+          "alvo": "colonia",
+          "zoom": 3.4
+        },
+        "tomadas": [
+          {
+            "tipo": "noiteDuasLuas"
+          }
+        ]
+      }
     },
     {
       "id": "pintar-modulo",
@@ -228,11 +240,23 @@
           }
         ]
       }
+    },
+    {
+      "id": "gerador-gelo",
+      "tela": "GERADOR DE OXIGÊNIO A GELO?",
+      "fala": "Chega de susto com o ar! Construímos um gerador novo, que derrete o gelo de Marte e tira o oxigênio dele? Comenta SIM ou NÃO.",
+      "sim": "Vocês decidiram: SIM. A colônia vai ganhar o gerador que tira oxigênio do gelo de Marte.",
+      "nao": "Vocês decidiram: NÃO. Sem gerador novo: a colônia continua com o conversor antigo.",
+      "camera": {
+        "alvo": "colonia",
+        "zoom": 3
+      }
     }
   ],
   "forcar": {
     "14": "enfermaria-isolamento",
     "15": "torre-vigia",
-    "16": "robos-escova"
+    "16": "robos-escova",
+    "19": "gerador-gelo"
   }
 }
