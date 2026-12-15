@@ -687,6 +687,26 @@ def duracao(arq: Path) -> float:
     return round(float(r.stdout.strip()), 3)
 
 
+def envelope(audio: str | None, k: float = 1.0) -> list[float]:
+    """Volume da fala quadro a quadro (0..1, FPS por segundo): a boca dos colonos abre pelo som de verdade."""
+    if not audio or not Path(audio).exists():
+        return []
+    cache = Path(audio).with_suffix(".vol.json")
+    if cache.exists():
+        return ler_json(cache)
+    import array
+    taxa = FPS * 200
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(audio), "-ac", "1", "-ar", str(taxa), "-f", "s16le", "-"], capture_output=True)
+    a = array.array("h", r.stdout)
+    rms = [(sum(x * x for x in a[i:i + 200]) / 200) ** 0.5 for i in range(0, len(a) - 199, 200)]
+    ref = sorted(rms)[int(len(rms) * 0.95)] if rms else 1
+    vol = [round(min(1.0, v / (ref or 1)), 2) for v in rms]
+    if k != 1.0:
+        vol = [vol[min(len(vol) - 1, int(i * k))] for i in range(int(len(vol) / k))]
+    gravar_json(cache, vol)
+    return vol
+
+
 # ------------------------------------------------------------------ linha do tempo
 def linha_do_tempo(rot: dict, falas: list[dict], vozes: dict) -> dict:
     t = ABERTURA * (1.6 if rot.get("ritmo") == "tenso" else 1)
@@ -704,7 +724,7 @@ def linha_do_tempo(rot: dict, falas: list[dict], vozes: dict) -> dict:
                       "tempo": k,
                       "texto": f["legenda"], "inicio": round(ini, 3), "fim_voz": round(fim_voz, 3), "fim": round(fim, 3),
                       "palavras": [{"p": w["p"], "i": round(ini + w["i"] / k, 3), "f": round(ini + w["f"] / k, 3)} for w in v["palavras"]],
-                      "audio": v["audio"]})
+                      "audio": v["audio"], **({"vol": envelope(v["audio"], k)} if (f.get("voz") or "narrador").split("_")[0] != "narrador" else {})})
         t = fim
     # cenas seguidas com o mesmo cenário viram um "plano" contínuo (a animação não recomeça a cada frase)
     for i, c in enumerate(cenas):
@@ -771,6 +791,11 @@ def efeitos(cenas: list[dict]) -> list[dict]:
             sfx.append({"tipo": "impacto", "t": round(c["inicio"] - 0.04, 3), "vol": 0.55})
         for s in c.get("sons", []):
             base = c["fim_voz"] if s.get("de") == "fim" else c["inicio"]
+            if "kf" in s:     # numa fração da cena (a mesma que a animação usa: kf = 0 no início, 1 no fim)
+                base = c["inicio"] + (c["fim"] - c["inicio"]) * s["kf"]
+            if s.get("na"):   # no começo de uma palavra da fala
+                w = next((w for w in c.get("palavras", []) if re.sub(r"[^\wà-ú]", "", w["p"].lower()).startswith(s["na"].lower())), None)
+                base = w["i"] if w else base
             t0 = max(0.0, base + s.get("t", 0.0))
             vol = s.get("vol", 1.0)
             ate = por_ref[s["ate"]]["inicio"] if s.get("ate") else None
@@ -1073,6 +1098,28 @@ SFX = {
     # ronco grave que corre debaixo da areia (a coisa que segue as pegadas)
     "ronco": ("aevalsrc=0.5*sin(2*PI*38*t)+0.35*sin(2*PI*57*t)+0.9*(random(0)-0.5):s=44100:d=2.8",
               "lowpass=f=150,volume=1.4,tremolo=f=9:d=0.5,afade=t=in:d=0.5,afade=t=out:st=1.8:d=1.0"),
+    # Parte 9: o pássaro-lira e o que ele imita, a festa desligando, o lápis, a areia, a coisa no fundo
+    "passaro": ("aevalsrc=0.4*sin(2*PI*2700*t+7*sin(2*PI*13*t))*pow(sin(PI*mod(t\\,0.3)/0.3)\\,2)*lt(t\\,1.2)"
+                "+0.35*sin(2*PI*(3600-1500*mod(t\\,0.11)/0.11)*t)*gte(t\\,1.25)*lt(t\\,1.9)"
+                "+0.3*sin(2*PI*2200*t+3*sin(2*PI*40*t))*pow(sin(PI*mod(t\\,0.5)/0.5)\\,4)*gte(t\\,1.95):s=44100:d=2.6",
+                "highpass=f=1200,volume=3,aecho=0.7:0.5:120|260:0.25|0.12,afade=t=out:st=2.3:d=0.3"),
+    "motosserra": ("aevalsrc=0.3*(sin(2*PI*(95*t+40*t*t))+0.5*sin(4*PI*(95*t+40*t*t))+0.33*sin(6*PI*(95*t+40*t*t))+0.25*sin(8*PI*(95*t+40*t*t)))"
+                   "+0.25*(random(0)-0.5):s=44100:d=1.6", "highpass=f=180,lowpass=f=4200,tremolo=f=26:d=0.35,afade=t=in:d=0.08,afade=t=out:st=1.2:d=0.4"),
+    "alarme_carro": ("aevalsrc=0.3*sin(2*PI*1150*t+60*sin(2*PI*3*t)):s=44100:d=1.7", "afade=t=in:d=0.03,afade=t=out:st=1.4:d=0.3"),
+    "camera": ("aevalsrc=0.8*sin(2*PI*2400*t)*exp(-150*t)+0.3*(random(0)-0.5)*exp(-120*t)+gte(t\\,0.09)*0.6*sin(2*PI*1800*(t-0.09))*exp(-160*(t-0.09))"
+               "+0.12*(random(0)-0.5)*gte(t\\,0.14)*lt(t\\,0.5):s=44100:d=0.6", "highpass=f=500,lowpass=f=7000"),
+    "desliga": ("aevalsrc=0.35*sin(2*PI*(520*t-230*t*t))*(1-t/1.1)+0.5*sin(2*PI*70*t)*exp(-12*t):s=44100:d=1.1", "lowpass=f=2600,afade=t=out:st=0.8:d=0.3"),
+    "lapis": ("anoisesrc=color=white:amplitude=0.6:d=0.45", "bandpass=f=3600:t=h:w=2400,volume=2,tremolo=f=34:d=0.7,afade=t=in:d=0.03,afade=t=out:st=0.25:d=0.2"),
+    "areiao": ("anoisesrc=color=brown:amplitude=0.95:d=1.6", "lowpass=f=1600,volume=2,afade=t=in:d=0.03,afade=t=out:st=0.25:d=1.3"),
+    "rugido": ("aevalsrc=0.5*sin(2*PI*29*t+3*sin(2*PI*0.7*t))+0.4*sin(2*PI*43*t+2*sin(2*PI*1.1*t))+0.6*(random(0)-0.5):s=44100:d=3.6",
+               "lowpass=f=230,volume=1.6,tremolo=f=5:d=0.4,aecho=0.8:0.7:400|900:0.4|0.25,afade=t=in:d=0.6,afade=t=out:st=2.4:d=1.2"),
+    "placas": ("aevalsrc=0.4*sin(2*PI*150*t+5*sin(2*PI*23*t))*(0.5+0.5*sin(2*PI*31*t))+0.15*(random(0)-0.5):s=44100:d=1.3",
+               "lowpass=f=1500,afade=t=in:d=0.1,afade=t=out:st=0.9:d=0.4"),
+    "toc": ("aevalsrc=0.6*sin(2*PI*420*t)*exp(-60*t)+0.3*(random(0)-0.5)*exp(-80*t):s=44100:d=0.15", "lowpass=f=2500"),
+    "ping": ("aevalsrc=0.4*sin(2*PI*1320*t)*exp(-3*t):s=44100:d=1.6", "volume=2.5,aecho=0.8:0.6:300|650:0.35|0.2"),
+    "estalo": ("anoisesrc=color=white:amplitude=0.5:d=0.3", "highpass=f=1500,afade=t=out:st=0.05:d=0.25"),
+    "passo_areia": ("anoisesrc=color=brown:amplitude=0.9:d=0.3", "lowpass=f=900,highpass=f=120,volume='exp(-16*t)':eval=frame,volume=1.6"),
+    "engole": ("aevalsrc=0.8*sin(2*PI*(170-110*t)*t)*exp(-4*t)+0.3*(random(0)-0.5)*exp(-6*t):s=44100:d=0.9", "lowpass=f=600"),
     "motor": ("aevalsrc=0.22*sin(2*PI*(170+50*t)*t)+0.12*sin(2*PI*(340+100*t)*t)+0.18*(random(0)-0.5):s=44100:d=4.5",
               "lowpass=f=1400,afade=t=in:d=0.8,afade=t=out:st=3.2:d=1.3"),
 }

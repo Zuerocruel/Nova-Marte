@@ -3909,12 +3909,38 @@ const THUMBS = {
     T('EXPEDIÇÃO NORTE', W / 2 + 300, H - 70, 46, COR.ciano, { maxW: W * 0.6 });
     return tela.toDataURL('image/png');
   },
+  // Parte 9: as duas Vegas lado a lado, com as ordens opostas à mostra, e um "?" vermelho entre elas
+  9(frase, t) {
+    const c = cenaEm(t);
+    const k = clamp((t - c.plano_ini) / Math.max(0.1, c.plano_fim - c.plano_ini)), kf = clamp((t - c.inicio) / Math.max(0.1, c.fim - c.inicio));
+    POS = []; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+    (CENAS[c.cena] || CENAS.estatica)(t, k, c.p || {}, kf, c);
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(px, 0, 0, PW, PH, 0, 0, W, H);
+    CAM = { vx: 0, vy: 0, vw: PW, vh: PH };
+    const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 1.0);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.6)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    for (const f of POS) f();
+    const fundo = ctx.createLinearGradient(0, H - 300, 0, H); fundo.addColorStop(0, 'rgba(0,0,0,0)'); fundo.addColorStop(1, 'rgba(0,0,0,0.92)');
+    ctx.fillStyle = fundo; ctx.fillRect(0, H - 300, W, 300);
+    // o "?" vermelho em cima da linha que separa as duas
+    ctx.save(); ctx.shadowColor = '#000'; ctx.shadowBlur = 30;
+    ctx.fillStyle = '#ff2b3a'; ctx.beginPath(); ctx.arc(W / 2, 470, 120, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    T('?', W / 2, 478, 190, '#ffffff');
+    const [l1, l2] = (frase || 'UMA NÃO É|HUMANA').split('|');
+    T(l1, W / 2, H - 175, 120, COR.ouro, { maxW: W * 0.9 });
+    if (l2) T(l2, W / 2, H - 70, 70, '#ffffff', { maxW: W * 0.9 });
+    ctx.fillStyle = COR.ouro; ctx.fillRect(60, 60, 470, 130); ctx.fillStyle = '#05040a'; ctx.fillRect(72, 72, 446, 106);
+    T('PARTE 9', 295, 128, 58, COR.ouro, { borda: false });
+    return tela.toDataURL('image/png');
+  },
 };
 function thumb(t, parte, frase) {
   let sobe = 0, zoom = 1.16;   // "FRASE~300,1.4" = sobe o quadro 300 px e aproxima 1,4x (sujeito baixo no quadro)
   if (frase.includes('~')) { const [f0, aj] = frase.split('~'); frase = f0; const [a1, a2] = aj.split(',').map(Number); sobe = a1 || 0; zoom = a2 || zoom; }
   if (frase.startsWith('@')) frase = frase.slice(1);   // "@FRASE" = thumb do quadro t, mesmo com arte própria
-  else if (THUMBS[parte]) return THUMBS[parte](frase);
+  else if (THUMBS[parte]) return THUMBS[parte](frase, t);
   const c = cenaEm(t);
   const k = clamp((t - c.plano_ini) / Math.max(0.1, c.plano_fim - c.plano_ini)), kf = clamp((t - c.inicio) / Math.max(0.1, c.fim - c.inicio));
   POS = []; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
