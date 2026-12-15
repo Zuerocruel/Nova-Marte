@@ -1314,7 +1314,7 @@
       },
       "missao": {
         "titulo": "Estudar a fauna marciana",
-        "proxima": "vocês decidem a próxima obra",
+        "proxima": "o Gerador a Gelo sobe do chão",
         "cenas": [
           {
             "fala": "Missão do Dia: construir o Laboratório de Pesquisa. Besouros, vermes, lagartos: está na hora de entender quem mais mora em Marte.",
@@ -1460,6 +1460,166 @@
           "fala": "Falta só a antessala: um sopro forte tira a poeira do traje de quem entra."
         },
         "isca": "A PEDRA DE MARTE TEM BATIMENTO?!"
+      }
+    },
+    {
+      "slug": "gerador-gelo",
+      "nome": "Gerador a Gelo",
+      "tipo": "geloOx",
+      "x": 0,
+      "y": -5,
+      "w": 4,
+      "h": 3,
+      "trabalho": 82,
+      "_origem": "votação do ep. 19 (gerador-gelo = SIM 4x0): gelo vira água, a corrente separa a água em oxigênio e hidrogênio",
+      "estado_inicial": {
+        "status": "planejada",
+        "progresso": 0
+      },
+      "missao": {
+        "titulo": "Tirar ar do gelo",
+        "proxima": "vocês decidem a próxima obra",
+        "cenas": [
+          {
+            "fala": "Missão do Dia: construir o Gerador a Gelo. O gelo vira água, e a água vira ar.",
+            "acao": "apresentar",
+            "camera": {
+              "alvo": "obra",
+              "zoom": 4.5
+            },
+            "progresso": [
+              0,
+              0
+            ]
+          },
+          {
+            "fala": "Comandante Vega crava as estacas do lado do Extrator: o gelo vai chegar direto pela esteira.",
+            "acao": "demarcar",
+            "camera": {
+              "alvo": "ator:vega",
+              "zoom": 6.5
+            },
+            "atores": {
+              "vega": [
+                3.2,
+                -1.4
+              ],
+              "lia": [
+                1.0,
+                -1.4
+              ]
+            },
+            "progresso": [
+              0,
+              0
+            ]
+          },
+          {
+            "fala": "Tanque de derreter, pilhas de placas e dois cilindros de oxigênio.",
+            "acao": "construir",
+            "camera": {
+              "alvo": "obra",
+              "zoom": 6
+            },
+            "progresso": [
+              0,
+              0.6
+            ]
+          },
+          {
+            "fala": "Doutora Lia liga a corrente. Na água, sobem bolhas dos dois lados: de um, oxigênio; do outro, hidrogênio!",
+            "acao": "construir",
+            "camera": {
+              "alvo": "ator:lia",
+              "zoom": 8
+            },
+            "atores": {
+              "lia": [
+                -8.6,
+                -1.4
+              ]
+            },
+            "progresso": [
+              0.6,
+              1
+            ],
+            "tomadas": [
+              {
+                "tipo": "geloBolhas"
+              }
+            ]
+          },
+          {
+            "fala": "Gerador ligado! Cada pedra de gelo agora vira ar para a colônia.",
+            "acao": "ligar",
+            "camera": {
+              "alvo": "colonia",
+              "zoom": 3.2
+            },
+            "progresso": [
+              1,
+              1
+            ],
+            "tomada": "geloLigado"
+          }
+        ],
+        "fundacao": {
+          "abre": "E já começou o Gerador a Gelo.",
+          "etapas": [
+            {
+              "tomada": "geloSonda",
+              "fala": "Embaixo da areia, o chão é congelado e duro como pedra. Um robô fura e mede o frio."
+            },
+            {
+              "tomada": "geloSapatas",
+              "fala": "As sapatas levam uma manta grossa: o calor da máquina não derrete o chão embaixo."
+            }
+          ],
+          "fecha": "Fundação: {pct} por cento!"
+        },
+        "etapas": [
+          {
+            "de": 0.15,
+            "ate": 0.4,
+            "tomada": "geloSerpentina",
+            "fala": "O tanque de derreter sobe com parede dupla. Dentro, uma serpentina de cobre esquenta tudo.",
+            "tomadas": [
+              {
+                "tipo": "geloTanque",
+                "fala_ate": "Dentro"
+              },
+              {
+                "tipo": "geloSerpentina"
+              }
+            ]
+          },
+          {
+            "de": 0.4,
+            "ate": 0.65,
+            "tomada": "geloCorrente",
+            "fala": "Depois, as pilhas de placas: é nelas que a corrente elétrica vai partir a água em dois gases.",
+            "tomadas": [
+              {
+                "tipo": "geloPlacas",
+                "fala_ate": "é nelas"
+              },
+              {
+                "tipo": "geloCorrente"
+              }
+            ]
+          },
+          {
+            "de": 0.65,
+            "ate": 0.85,
+            "tomada": "geloCilindros",
+            "fala": "Por fim, dois cilindros para guardar o oxigênio, e um cano até o Módulo de Pouso."
+          }
+        ],
+        "acabamento": {
+          "tomada": "geloSabao",
+          "fala": "Falta só o teste de vazamento: espuma de sabão em cada junta."
+        },
+        "isca": "TIRAMOS AR DO GELO DE MARTE!"
       }
     }
   ]

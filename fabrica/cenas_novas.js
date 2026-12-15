@@ -67,27 +67,36 @@ window.ARTE_NOVA_DESDE = 19;
     const d = o.dir || 1, cor = o.corpo, corS = mistCor(cor, '#1b1530', 0.35), cal = o.calca || cor, calS = mistCor(cal, '#1b1530', 0.35);
     const pele = o.pele || '#e0ac7e', peleS = mistCor(pele, '#5a2a18', 0.22), cab = o.cabelo || '#2b1b10';
     c.save(); c.translate(x, y - (o.pulo || 0) * s); c.scale(s * d, s);
-    const aj = o.pose === 'ajoelha';
-    const quad = aj ? { x: 0, y: -30 } : { x: 0, y: -50 };
+    const aj = o.pose === 'ajoelha', ag = o.pose === 'agacha';   // agacha: os dois joelhos dobrados, quadril baixo (ep. 20)
+    const quad = aj ? { x: 0, y: -30 } : ag ? { x: -4, y: -32 } : { x: 0, y: -50 };
+    // tronco inclinado (ep. 20: empurrar, soldar, debruçar): gira o corpo de cima em volta do quadril; os alvos das mãos
+    // continuam no espaço da tela (girados de volta aqui)
+    const tr = o.tronco || 0, cs = Math.cos(tr), sn = Math.sin(tr);
+    const gira = (p, sg = 1) => { const dx = p.x - quad.x, dy = p.y - quad.y; return { x: quad.x + dx * cs - dy * sn * sg, y: quad.y + dx * sn * sg + dy * cs }; };
+    const giraT = (c2) => { if (tr) { c2.translate(quad.x, quad.y); c2.rotate(tr); c2.translate(-quad.x, -quad.y); } };
     const omb = { x: 2, y: quad.y - 31 }, ombT = { x: -3, y: quad.y - 32 };
     // sombra
     c.fillStyle = 'rgba(0,0,0,0.22)'; c.beginPath(); c.ellipse(0, (o.pulo || 0) / 1, 22, 4, 0, 0, Math.PI * 2); c.fill();
-    const mloc = (p) => p ? { x: p.x * d, y: p.y } : null;   // alvos vêm no espaço da tela (já espelhados aqui)
+    const mloc = (p) => p ? gira({ x: p.x * d, y: p.y }, -1) : null;   // alvos vêm no espaço da tela (já espelhados aqui)
     // braço de trás
     const mT = mloc(o.maoT) || { x: ombT.x - 4, y: ombT.y + 30 };
     const cT = ik(ombT.x, ombT.y, mT.x, mT.y, 17, 17, 1);
+    c.save(); giraT(c);
     membro(c, ombT.x, ombT.y, cT.x, cT.y, cT.mx, cT.my, 7.5, corS, mistCor(corS, '#000', 0.3));
     el(c, cT.mx, cT.my, 4.2, 4.2, '#c9ced8');
+    c.restore();
     // pernas
     const perna = (qx, qy, jx, jy, px, py, frente) => {
       membro(c, qx, qy, jx, jy, px, py, 10, frente ? cal : calS, mistCor(frente ? calS : calS, '#000', 0.35));
       ar(c, px - 5, py - 5, 15, 6, 2.5, '#454b5a'); rt(c, px - 5, py - 0.8, 15, 1.6, '#2b2f3a');
     };
     if (aj) { perna(quad.x - 2, quad.y, -14, -3, -26, -1, false); perna(quad.x + 2, quad.y, 16, -22, 15, 0, true); }
+    else if (ag) { perna(quad.x - 2, quad.y, 12, -19, -3, 0, false); perna(quad.x + 2, quad.y, 17, -23, 7, 0, true); }
     else {
       const b = o.anda ? Math.sin(o.anda) * 7 : 0;
       perna(quad.x - 2, quad.y, -2 - b * 0.4, -25, -4 - b, 0, false); perna(quad.x + 2, quad.y, 2 + b * 0.4, -25, 4 + b, 0, true);
     }
+    giraT(c);
     // mochila (o capacete fica preso nela)
     ar(c, -19, quad.y - 34, 10, 26, 3, '#aeb4c0'); ar(c, -19, quad.y - 34, 10, 4, 2, '#d5d9e1'); el(c, -14, quad.y - 39, 6.5, 6, '#dfe3ea'); el(c, -12, quad.y - 40.5, 4, 3, '#16213a'); el(c, -11, quad.y - 41.5, 1.4, 0.9, 'rgba(255,255,255,0.6)');
     // tronco
@@ -133,7 +142,9 @@ window.ARTE_NOVA_DESDE = 19;
     el(c, cF.mx, cF.my, 4.4, 4.4, '#dfe3ea'); el(c, cF.mx + 1, cF.my - 1, 1.6, 1.2, 'rgba(255,255,255,0.7)');
     c.restore();
     // ponto da mão da frente no espaço do chamador (para desenhar o que ela segura)
-    return { maoF: { x: x + cF.mx * s * d, y: y - (o.pulo || 0) * s + cF.my * s }, boca: { x: x + 9.4 * s * d, y: y - (o.pulo || 0) * s + (quad.y - 47 + 8.6) * s } };
+    const pF = gira({ x: cF.mx, y: cF.my }), pT = gira({ x: cT.mx, y: cT.my }), pB = gira({ x: 9.4, y: quad.y - 47 + 8.6 });
+    return { maoF: { x: x + pF.x * s * d, y: y - (o.pulo || 0) * s + pF.y * s }, maoT: { x: x + pT.x * s * d, y: y - (o.pulo || 0) * s + pT.y * s },
+      boca: { x: x + pB.x * s * d, y: y - (o.pulo || 0) * s + pB.y * s } };
   }
 
   // ================================================================== MAPA
@@ -658,6 +669,518 @@ window.ARTE_NOVA_DESDE = 19;
         ctx.save(); ctx.translate(W / 2 + l * 215, 370); ctx.scale(s, s); ar(ctx, -170, -55, 340, 110, 28, liga ? c : '#140f26'); texto(r, 0, 4, 54, liga ? '#140f26' : c, { contorno: false }); ctx.restore();
       });
       if (t > tC + 2.4) selo('COMENTE + SUA PROFISSÃO', 1640, COR.agua, 34);
+    };
+  };
+
+  // ================================================================== ep. 20
+  const rob = (x, y, z, dir, o = {}, t = 0, tipo = 'formiga') => {
+    ctx.save(); ctx.translate(x, y); ctx.scale(z * 11, z * 11); ctx.imageSmoothingEnabled = true;
+    (tipo === 'tatu' ? A.tatuNovo : A.formigaNova)(ctx, 0, 0, dir, t, { vis: 1, ...o }); ctx.restore();
+  };
+  const heroiEp = () => EP.mundo.colonos.find((c) => c.codigo === (EP.problema || {}).heroi_codigo) || EP.mundo.colonos[3];
+  function estrelas(n = 120, ymax = H) { particulas(n, (i, a, b, c) => { ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(i * 1.7)); el(ctx, a * W, b * ymax, 1.5 + c * 2.2, 1.5 + c * 2.2, i % 9 ? '#ffffff' : '#9fd8ff'); }); }
+  function solGrande(x, y, r, t, raiva = 0) {
+    luz(x, y, r * 3.2, 'rgba(255,170,60,0.9)', 0.55 + raiva * 0.3);
+    const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r); g.addColorStop(0, '#fff6c8'); g.addColorStop(0.5, '#ffb43a'); g.addColorStop(1, '#e8561e');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    particulas(26, (i, a, b) => { const ang = a * Math.PI * 2, d = r * (0.2 + b * 0.7); ctx.globalAlpha = 0.25; el(ctx, x + Math.cos(ang) * d, y + Math.sin(ang) * d, 10 + b * 16, 8 + a * 12, '#ffe08a'); });
+  }
+  // "O Sol cuspiu uma tempestade de radiação": a mancha estoura num laço de fogo e a nuvem de partículas sai na direção de Marte
+  CENAS.solCospe = (t, k) => {
+    rt(ctx, 0, 0, W, H, grad(0, H, '#05030c', '#120a24', '#05030c')); estrelas(140);
+    const sx = 260, sy = 620, R = 300, ex = faixa(k, 0.18, 0.4), nuvem = suave(faixa(k, 0.3, 1));
+    solGrande(sx, sy, R, t, ex);
+    // o laço de plasma que se rompe
+    ctx.save(); ctx.strokeStyle = '#ffdf7a'; ctx.lineCap = 'round';
+    for (let j = 0; j < 4; j++) { const h = (120 + j * 40) * (0.4 + ex * 0.9); ctx.globalAlpha = 0.9 - j * 0.18; ctx.lineWidth = 16 - j * 3; ctx.beginPath(); ctx.moveTo(sx + 200, sy - 170); ctx.bezierCurveTo(sx + 300 + h, sy - 300 - h, sx + 420 + h, sy - 60, sx + 280, sy + 40); ctx.stroke(); }
+    ctx.restore();
+    if (ex > 0.6) luz(sx + 330, sy - 140, 380, 'rgba(255,255,220,1)', (1 - faixa(k, 0.38, 0.5)) * 0.9);
+    // a nuvem (ejeção de massa) avançando em leque
+    const fx = lerp(sx + 300, W + 120, nuvem);
+    particulas(320, (i, a, b, c) => {
+      const q = clamp(nuvem * 1.15 - a * 0.25), ang = (b - 0.5) * 0.9 + 0.35, d = q * 1150;
+      if (q <= 0) return; ctx.globalAlpha = (1 - q * 0.6) * 0.8;
+      el(ctx, sx + 280 + Math.cos(ang) * d + Math.sin(t * 3 + i) * 6, sy - 80 + Math.sin(ang) * d, 3 + c * 5, 3 + c * 5, i % 3 ? '#ffcf6a' : '#ff7a3a');
+    });
+    // Marte lá longe, embaixo à direita
+    const mx = 860, my = 1330; el(ctx, mx, my, 92, 92, '#c1592f'); el(ctx, mx - 26, my - 30, 60, 52, 'rgba(255,190,140,0.35)'); el(ctx, mx + 22, my + 18, 30, 16, 'rgba(90,30,20,0.4)');
+    if (nuvem > 0.75) luz(mx, my, 260, 'rgba(255,120,60,0.8)', (nuvem - 0.75) * 2.4);
+    return () => { selo('TEMPESTADE SOLAR', 180, '#ffcf6a', 40); if (nuvem > 0.55) texto('A CAMINHO DE MARTE', mx - 120, 1490, 30, '#ffffff', { maxW: 600 }); void fx; };
+  };
+  // "Marte não tem campo magnético para nos proteger": em cima a Terra com as linhas do escudo desviando as partículas;
+  // embaixo Marte, sem escudo: as mesmas partículas chegam direto na colônia
+  CENAS.solSemEscudo = (t, k) => {
+    rt(ctx, 0, 0, W, H, '#06040e'); estrelas(110);
+    const fluxo = (y0, y1, bate) => particulas(150, (i, a, b, c) => {
+      const x = ((t * (380 + c * 260) + a * 1400) % 1400) - 200, y = y0 + b * (y1 - y0);
+      const r = bate(x, y); if (!r) return; ctx.globalAlpha = 0.85; ln(ctx, r.x - 26, r.y, r.x, r.y, 4, i % 3 ? '#ffcf6a' : '#ff7a3a');
+    });
+    // TERRA (metade de cima)
+    const tx0 = 700, ty0 = 520;
+    ctx.save(); ctx.strokeStyle = 'rgba(110,200,255,0.55)'; ctx.lineWidth = 5;
+    for (let j = 1; j <= 4; j++) { ctx.beginPath(); ctx.ellipse(tx0 + 40 * j, ty0, 130 + j * 70, 70 + j * 46, 0, Math.PI * 0.5, Math.PI * 1.5); ctx.stroke(); ctx.beginPath(); ctx.ellipse(tx0 - 20 * j, ty0, 110 + j * 40, 70 + j * 46, 0, -Math.PI * 0.5, Math.PI * 0.5); ctx.stroke(); }
+    ctx.restore();
+    fluxo(240, 800, (x, y) => { const d = Math.hypot(x - tx0, (y - ty0) * 1.5); if (d < 470) return null; const vy = x > tx0 - 560 ? (y < ty0 ? -1 : 1) * Math.max(0, x - (tx0 - 560)) * 0.35 : 0; return { x, y: y + vy }; });
+    el(ctx, tx0, ty0, 120, 120, '#2f7fe0'); el(ctx, tx0 - 30, ty0 - 30, 50, 40, '#4fbf62'); el(ctx, tx0 + 40, ty0 + 30, 40, 50, '#4fbf62'); el(ctx, tx0 - 40, ty0 - 40, 80, 60, 'rgba(255,255,255,0.18)');
+    // MARTE (metade de baixo)
+    const mx0 = 700, my0 = 1250, a2 = faixa(k, 0.25, 0.5);
+    ln(ctx, 0, 940, W, 940, 4, 'rgba(255,255,255,0.15)');
+    fluxo(1000, 1500, (x, y) => { if (Math.hypot(x - mx0, y - my0) < 118) return null; return { x, y }; });
+    el(ctx, mx0, my0, 120, 120, '#c1592f'); el(ctx, mx0 - 34, my0 - 34, 70, 60, 'rgba(255,190,140,0.35)');
+    ctx.save(); ctx.translate(mx0 - 118, my0 - 6); ctx.fillStyle = '#e8ebf1'; ctx.beginPath(); ctx.ellipse(0, 0, 16, 22, 0, Math.PI * 0.5, Math.PI * 1.5); ctx.fill(); ctx.restore();   // a colônia, do lado do Sol
+    if (a2 > 0) particulas(18, (i, a, b) => { const q = (t * 2 + a) % 1; ctx.globalAlpha = (1 - q) * a2; el(ctx, mx0 - 125 - q * 30, my0 - 20 + b * 40, 6 + q * 14, 6 + q * 14, '#ff9a5a'); });
+    return () => {
+      ar(ctx, 60, 220, 420, 70, 16, '#140f26e6'); texto('TERRA: TEM ESCUDO', 270, 256, 28, '#8fdcff', { contorno: false, maxW: 380 });
+      ar(ctx, 60, 1010, 470, 70, 16, '#140f26e6'); texto('MARTE: SEM ESCUDO', 295, 1046, 28, a2 > 0 ? '#ff7a5a' : '#ffffff', { contorno: false, maxW: 430 });
+    };
+  };
+  // "conta todo mundo dentro do abrigo e fecha a porta": a fila entra correndo, o contador do tablet sobe e a porta redonda gira e fecha
+  CENAS.abrigoConta = (t, k) => {
+    const tot = (EP.populacao || 70), entra = suave(faixa(k, 0.05, 0.72)), fecha = suave(faixa(k, 0.72, 0.92));
+    ceuMarte(1080, ['#3a1a2e', '#a04a3a', '#f08a4a']); luz(W * 0.85, 300, 520, 'rgba(255,200,120,0.7)', 0.7);
+    particulas(40, (i, a, b) => { const q = (t * 0.7 + a) % 1; ctx.globalAlpha = 0.5; ln(ctx, W * (1 - q), b * 900, W * (1 - q) - 40, b * 900 + 10, 3, '#ffd27a'); });
+    morros(1000, '#7a3a2c', 120, 3); rt(ctx, 0, 1080, W, H, grad(1080, H, '#a9542f', '#4a2216'));
+    // o abrigo: monte de sacos de regolito com a porta redonda blindada
+    ctx.fillStyle = '#8a4a30'; ctx.beginPath(); ctx.ellipse(W / 2, 1180, 520, 470, 0, Math.PI, 0); ctx.fill();
+    for (let j = 0; j < 9; j++) for (let i = -8; i <= 8; i++) { const y = 1150 - j * 48, x = W / 2 + i * 70 + (j % 2) * 35, dx = (x - W / 2) / 520, dy = (1180 - y) / 470; if (dx * dx + dy * dy < 0.9) ar(ctx, x - 32, y - 20, 64, 40, 16, j % 2 ? '#b0623e' : '#a3583a'); }
+    const pcx = W / 2, pcy = 1060;
+    el(ctx, pcx, pcy, 170, 170, '#3a3f4b'); el(ctx, pcx, pcy, 150, 150, '#1a1622'); luz(pcx, pcy, 200, 'rgba(255,220,150,0.5)', 0.6 * (1 - fecha));
+    // gente correndo para dentro (silhuetas de traje com a cor de cada um), o tablet do herói conta
+    const n = Math.floor(entra * tot);
+    for (let i = 0; i < 7; i++) {
+      const q = (entra * 7 + i / 7) % 1, lado = i % 2 ? 1 : -1, c = EP.mundo.colonos[(i * 5 + Math.floor(entra * 9)) % EP.mundo.colonos.length];
+      if (entra >= 1 || fecha > 0) break;
+      const x = pcx + lado * lerp(520, 40, q), y = CHAO + 40 - q * 90, s = lerp(3.6, 1.8, q);
+      gente(x, y, s, { ...roupa(c.seed), capacete: true, dir: -lado, anda: t * 14 + i });
+    }
+    // porta girando e fechando
+    if (fecha > 0) {
+      ctx.save(); ctx.translate(lerp(pcx + 330, pcx, fecha), pcy); ctx.rotate(-fecha * 3);
+      el(ctx, 0, 0, 150, 150, '#9aa2b2'); el(ctx, 0, 0, 120, 120, '#c3c9d4'); for (let a = 0; a < 6; a++) { ctx.save(); ctx.rotate(a * Math.PI / 3); ar(ctx, -10, -140, 20, 40, 6, '#5d6575'); ctx.restore(); }
+      el(ctx, 0, 0, 40, 40, '#5d6575'); ln(ctx, -60, 0, 60, 0, 12, '#3a3f4b'); ctx.restore();
+    } else { ctx.save(); ctx.translate(pcx + 330, pcy); el(ctx, 0, 0, 150, 150, '#9aa2b2'); el(ctx, 0, 0, 120, 120, '#c3c9d4'); el(ctx, 0, 0, 40, 40, '#5d6575'); ctx.restore(); }
+    // o herói com o tablet, na frente
+    const h = heroiEp(), hx = 230;
+    const m = gente(hx, CHAO + 330, 6.2, { ...roupa(h.seed), capacete: true, dir: 1, maoF: { x: 30, y: -78 }, maoT: { x: 22, y: -70 } });
+    ctx.save(); ctx.translate(m.maoF.x + 10, m.maoF.y - 40); ctx.rotate(-0.15); ar(ctx, -70, -50, 140, 100, 12, '#22262e'); ar(ctx, -60, -40, 120, 80, 8, fecha > 0.9 ? '#1f7a4a' : '#16304a');
+    texto(`${Math.min(tot, n)}/${tot}`, 0, 2, 30, '#ffffff', { contorno: false, maxW: 110 }); ctx.restore();
+    return () => { placaNome(h.nome || 'luz', hx + 20, 860, COR.ouro, 'ASTRONOMIA'); selo(fecha > 0.9 ? 'TODOS DENTRO!' : 'PARA O ABRIGO!', 180, fecha > 0.9 ? COR.ok : '#ffcf6a', 40); };
+  };
+  // "A radiação passa, e a colônia está inteira": corte da parede do abrigo; a chuva de partículas para na camada de
+  // regolito, o medidor de dentro fica verde; no fim a tempestade some e todo mundo levanta o polegar
+  CENAS.abrigoPassa = (t, k) => {
+    const fim = suave(faixa(k, 0.62, 0.8)), chuva = 1 - fim;
+    rt(ctx, 0, 0, W, H, grad(0, H, '#1a0e20', '#3a1626'));
+    // parede em corte (diagonal, da esquerda): sacos de regolito
+    const wx = 330;
+    pol(ctx, [[0, 0], [wx, 0], [wx + 60, H], [0, H]], '#6a3420');
+    for (let j = 0; j < 22; j++) for (let i = 0; i < 4; i++) ar(ctx, 20 + i * 80 + (j % 2) * 40 + j * 2.6, 20 + j * 88, 72, 74, 22, (i + j) % 2 ? '#9a5232' : '#8a4a2c');
+    rt(ctx, wx + 20, 0, 50, H, grad(0, H, '#4a5568', '#2a3140'));   // chapa interna
+    // partículas batendo e morrendo na camada de fora
+    if (chuva > 0) particulas(90, (i, a, b, c) => {
+      const q = (t * (1.2 + c) + a) % 1, y = b * H, x = -60 + q * (60 + 140 + a * 120);
+      ctx.globalAlpha = chuva * 0.9; ln(ctx, x - 40, y - 6, x, y, 4, i % 3 ? '#ffcf6a' : '#ff7a3a');
+      if (q > 0.92) { ctx.globalAlpha = chuva; el(ctx, x, y, 10, 10, 'rgba(255,230,160,0.9)'); }
+    });
+    // dentro: a sala cheia, luz amarela, o medidor
+    rt(ctx, wx + 70, 0, W - wx - 70, H, grad(0, H, '#3a3348', '#241d30')); luz(W * 0.68, 400, 600, 'rgba(255,220,150,0.4)', 0.7);
+    for (let i = 0; i < 6; i++) {
+      const c = EP.mundo.colonos[(i * 7 + 2) % EP.mundo.colonos.length], x = 500 + (i % 3) * 190, y = 1650 + Math.floor(i / 3) * 170;
+      gente(x, y, 2.1, { ...roupa(c.seed), dir: i % 2 ? -1 : 1, pose: fim > 0.5 ? 'pe' : 'ajoelha', maoF: fim > 0.5 ? { x: 24, y: -104 + Math.sin(t * 8 + i) * 4 } : null, olhos: fim > 0.5 ? 'felizes' : 'abertos', boca: fim > 0.5 ? 'riso' : 'sorri', pulo: fim > 0.5 ? Math.abs(Math.sin(t * 6 + i)) * 6 : 0 });
+    }
+    const gx = 760, gy = 420; ar(ctx, gx - 190, gy - 120, 380, 240, 24, '#1b2233');
+    ctx.strokeStyle = '#3a4258'; ctx.lineWidth = 20; ctx.beginPath(); ctx.arc(gx, gy + 60, 130, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+    const ang = Math.PI * (1.15 + 0.08 + Math.sin(t * 7) * 0.02);
+    ctx.strokeStyle = COR.ok; ctx.lineWidth = 20; ctx.beginPath(); ctx.arc(gx, gy + 60, 130, Math.PI * 1.1, Math.PI * 1.3); ctx.stroke();
+    ln(ctx, gx, gy + 60, gx + Math.cos(ang) * 120, gy + 60 + Math.sin(ang) * 120, 8, '#ffffff'); el(ctx, gx, gy + 60, 14, 14, '#ffffff');
+    return () => {
+      ar(ctx, 30, 1460, 280, 70, 14, '#140f26e6'); texto(chuva > 0.1 ? 'LÁ FORA: PERIGO' : 'LÁ FORA: PASSOU', 170, 1495, 22, chuva > 0.1 ? '#ff7a5a' : COR.ok, { contorno: false, maxW: 250 });
+      texto('AQUI DENTRO: SEGURO', gx, gy + 92, 24, COR.ok, { contorno: false, maxW: 340 });
+      if (fim > 0.5) selo(`COLÔNIA INTEIRA: ${EP.populacao || 70}`, 180, COR.ok, 38);
+    };
+  };
+  // ------------------------------------------------------------------ ep. 20 · GERADOR A GELO (fundação, etapas)
+  // 15/12 (dono): "tudo se constrói sozinho, cadê os colonos, os nomes aparecendo" e "a construção tá muito rápida";
+  // depois: "falta refino, segurar as ferramentas, agachar, parece que você tá fazendo às pressas". Então: cada peça
+  // só anda pela mão de um colono (com o nome em cima), com a ferramenta NA MÃO (maçarico com mangueira, controle,
+  // tablet), agachando e inclinando o corpo quando o trabalho pede, e com respiração (ninguém congela)
+  function equipe(cargos, n, off = 0) {   // andarilhos novos primeiro (acabaram de chegar e já pegam no pesado), depois os colonos
+    const and = (EP.mundo.andarilhos || []).map((a) => ({ ...a, nome: a.nome || a.handle }));
+    const todos = [...and.filter((a) => a.novo), ...EP.mundo.colonos, ...and.filter((a) => !a.novo)];
+    let l = todos.filter((p) => cargos.includes(p.cargo));
+    if (l.length < n) l = l.concat(todos.filter((p) => !cargos.includes(p.cargo)));
+    return Array.from({ length: n }, (_, i) => l[(off + i) % l.length]);
+  }
+  const comprou = (p) => (EP.mundo.compras || []).some((k) => k.codigo && k.codigo === p.codigo);
+  function tagNome(p, x, y, a = 1) {   // crachá discreto; dourado só para quem comprou (memória: destaque de nomes)
+    if (a <= 0 || !p || x < -40 || x > W + 40) return;   // quem ainda está entrando na tela fica sem crachá
+    const ouro = comprou(p), nome = String(p.nome || p.handle || '').slice(0, 22);
+    ctx.save(); ctx.globalAlpha = clamp(a); ctx.font = `24px ${FONTE}`;
+    const w = ctx.measureText(nome).width + 48, h = 44, cx = clamp(x, w / 2 + 12, W - w / 2 - 12);
+    ar(ctx, cx - w / 2, y - h / 2, w, h, 12, ouro ? '#3a2a08ee' : '#140f26dd');
+    if (ouro) { ctx.strokeStyle = COR.ouro; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(cx - w / 2, y - h / 2, w, h, 12); ctx.stroke(); }
+    el(ctx, cx - w / 2 + 18, y, 7, 7, (typeof COR_ORIGEM !== 'undefined' && COR_ORIGEM[p.rede]) || '#9aa2b2');
+    texto(nome, cx + 8, y, 24, ouro ? COR.ouro : '#ffffff', { contorno: false, maxW: w - 34 });
+    ln(ctx, x, y + h / 2, x, y + h / 2 + 14, 3, ouro ? COR.ouro : 'rgba(20,15,38,0.85)');
+    ctx.restore();
+  }
+  /** Alvo de mão no espaço do boneco (pés em x, y; escala s; virado para d) a partir de um ponto da tela. */
+  const alvo = (x, y, s, d, X, Y) => ({ x: (X - x) / s, y: (Y - y) / s });   // maoF já é no espaço da tela (pessoaGrande espelha)
+  /** Um colono trabalhando: mãos em pontos da TELA (mF, mT), respiração leve, crachá guardado para a camada de cima. */
+  function operario(tags, p, x, y, s, o = {}, t = 0) {
+    const d = o.dir || 1, resp = Math.sin(t * 2.1 + (p.seed % 7)) * 1.4;
+    const oo = { ...roupa(p.seed), capacete: true, ...o };
+    if (o.mF) oo.maoF = alvo(x, y, s, d, o.mF.x, o.mF.y + resp * s * 0.3);
+    if (o.mT) oo.maoT = alvo(x, y, s, d, o.mT.x, o.mT.y + resp * s * 0.3);
+    if (!o.mF && !o.maoF) oo.maoF = { x: 6, y: -50 + resp };
+    const m = gente(x, y, s, oo);
+    const alt = o.pose === 'agacha' ? 92 : o.pose === 'ajoelha' ? 104 : 128;
+    tags.push([p, x, y - alt * s - (o.pulo || 0) * s]);
+    return m;
+  }
+  const soltarTags = (tags, a = 1) => {   // crachás que se encostariam sobem em escada
+    const ok = [];
+    for (const [p, x, y0] of tags.slice().sort((u, v) => v[2] - u[2])) {
+      let y = y0; while (ok.some(([ox, oy]) => Math.abs(ox - x) < 300 && Math.abs(oy - y) < 50)) y -= 52;
+      ok.push([x, y]); tagNome(p, x, y, a);
+    }
+  };
+  const tocha = (x, y, t) => {   // ponta do maçarico de solda acesa
+    luz(x, y, 90, 'rgba(255,240,190,1)', 0.8 + Math.sin(t * 40) * 0.2); el(ctx, x, y, 9, 9, '#ffffff');
+    particulas(10, (i, a, b) => { const q = (t * 2.2 + a) % 1; ctx.globalAlpha = 1 - q; el(ctx, x + (b - 0.5) * 120 * q, y + q * q * 160, 3.5, 3.5, '#ffd27a'); });
+  };
+  /** Ferramenta na mão (m = ponto da mão na tela, ang = para onde aponta). Devolve a ponta, para a chama/feixe. */
+  function ferramenta(tipo, m, ang, s, o = {}) {
+    ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(ang); ctx.scale(s, s);
+    let ponta = 0;
+    if (tipo === 'macarico') { ar(ctx, -6, -3.4, 16, 6.8, 2, '#2b2f3a'); rt(ctx, 10, -2.6, 12, 5.2, '#d9a441'); rt(ctx, 22, -1.2, 12, 2.4, '#aeb4c0'); ponta = 35; }
+    else if (tipo === 'controle') { ar(ctx, -7, -12, 14, 22, 3, '#2a3140'); el(ctx, 0, -5, 2.4, 2.4, '#e04f5f'); el(ctx, 0, 2, 2, 2, '#2bb673'); ln(ctx, 4, -12, 6, -22, 1.2, '#5d6575'); }
+    else if (tipo === 'tablet') { ar(ctx, -14, -10, 28, 20, 2.4, '#22262e'); ar(ctx, -12, -8, 24, 16, 1.6, o.tela || '#16304a'); if (o.linhas) for (let i = 0; i < 3; i++) rt(ctx, -9, -5 + i * 4.4, 8 + ((i * 7) % 10), 1.6, '#7fdcff'); }
+    else if (tipo === 'lanterna') { ar(ctx, -3, -2.6, 16, 5.2, 2, '#3a3f4b'); el(ctx, 14, 0, 2.2, 3.4, '#fff6c8'); ponta = 15; }
+    ctx.restore();
+    return { x: m.x + Math.cos(ang) * ponta * s, y: m.y + Math.sin(ang) * ponta * s };
+  }
+  const mangueira = (de, ate, cor = '#3a3f4b') => { ctx.strokeStyle = cor; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(de.x, de.y); ctx.quadraticCurveTo((de.x + ate.x) / 2, Math.max(de.y, ate.y) + 60, ate.x, ate.y); ctx.stroke(); };
+  const mochila = (x, y, s, d, pose) => ({ x: x - d * 14 * s, y: y - ((pose === 'agacha' ? 64 : 84) * s) });
+  function cortaChao(topo, cong = '#7fa6c4') {   // areia em cima, chão congelado embaixo, com os cristais de gelo
+    rt(ctx, 0, topo, W, 90, grad(topo, topo + 90, '#c98a5e', '#a86a48'));
+    rt(ctx, 0, topo + 90, W, H - topo - 90, grad(topo + 90, H, cong, '#3a4f66'));
+    particulas(70, (i, a, b, c) => { const x = a * W, y = topo + 110 + b * (H - topo - 140); pol(ctx, [[x, y - 10 - c * 8], [x + 7, y], [x, y + 10 + c * 8], [x - 7, y]], i % 3 ? 'rgba(230,248,255,0.55)' : 'rgba(255,255,255,0.8)'); });
+    particulas(40, (i, a, b) => el(ctx, a * W, topo + 100 + b * (H - topo - 120), 14, 9, 'rgba(70,40,30,0.35)'));
+  }
+  // "o chão é congelado e duro como pedra. Um robô fura e mede o frio": quem pilota segura o tablet com as duas mãos e
+  // olha para a tela; o outro, agachado e debruçado, empurra a vareta do termômetro para dentro do buraco, devagar
+  CENAS.geloSonda = (t, k) => {
+    const topo = 900, desce = faixa(k, 0.12, 0.92), fundo = topo + 90 + desce * 560, tags = [];
+    const [a, b] = equipe(['ciencia'], 2, 0);
+    ceuMarte(topo, ['#c9825c', '#eeb488', '#f8d6ae']); morros(topo - 40, '#c07048', 70, 4);
+    cortaChao(topo);
+    const rx = 640, bx = rx - 150;
+    rob(rx, topo, 1, -1, { trabalhando: desce > 0 && desce < 1 }, t);
+    rt(ctx, bx - 7, topo - 10, 14, fundo - topo + 10, '#c3c9d4'); for (let y = topo + ((t * 90) % 40); y < fundo; y += 40) ln(ctx, bx - 7, y, bx + 7, y - 14, 3, '#7d8597');
+    pol(ctx, [[bx - 11, fundo], [bx + 11, fundo], [bx, fundo + 26]], '#e8ebf1');
+    if (desce > 0 && desce < 1) particulas(12, (i, x, y) => { const q = (t * 1.6 + y) % 1; ctx.globalAlpha = 1 - q; el(ctx, bx + (x - 0.5) * 90 * q, topo - q * 40, 6, 5, fundo > topo + 100 ? '#e4f8ff' : '#c46c44'); });
+    // quem pilota: tablet nas duas mãos, cabeça baixa olhando a tela, o polegar tocando de vez em quando
+    const gx = 900, toque = Math.max(0, Math.sin(t * 3)) * 4;
+    const tab = { x: gx - 50, y: topo - 205 };
+    const m = operario(tags, a, gx, topo, 3, { dir: -1, mF: { x: tab.x - 22, y: tab.y + 4 - toque }, mT: { x: tab.x + 20, y: tab.y + 8 }, incl: 0.32 }, t);
+    ferramenta('tablet', tab, -0.15, 3, { tela: '#123a5a', linhas: true });
+    // quem mede: agachado, debruçado sobre o buraco, as duas mãos no cabo da vareta
+    const vx = 300, cabo = topo - 70 + desce * 150, sx = vx - 92, s2 = 3;
+    rt(ctx, vx - 5, cabo, 10, topo + 40 + desce * 210 - cabo, '#c3c9d4'); ar(ctx, vx - 22, cabo - 14, 44, 18, 6, '#e8742a');
+    operario(tags, b, sx, topo, s2, { dir: 1, pose: 'agacha', tronco: 0.42, mF: { x: vx - 4, y: cabo - 8 }, mT: { x: vx - 16, y: cabo - 2 }, incl: 0.35 }, t);
+    const temp = Math.round(lerp(-20, -63, desce)), ty = 230;
+    ar(ctx, 740, ty, 260, 310, 30, '#140f26e6'); rt(ctx, 855, ty + 90, 30, 160, '#2a3140'); el(ctx, 870, ty + 260, 34, 34, '#3fa7e6');
+    rt(ctx, 855, ty + 90 + 160 * (0.3 + desce * 0.6), 30, 160 * (0.7 - desce * 0.6) + 10, '#3fa7e6');
+    texto(`${temp} °C`, 870, ty + 50, 40, '#bfeaff', { contorno: false });
+    void m;
+    return () => { soltarTags(tags, faixa(k, 0.02, 0.12)); selo(desce > 0.4 ? 'CHÃO CONGELADO' : 'FURANDO A AREIA', 160, desce > 0.4 ? '#bfeaff' : COR.ouro, 38); };
+  };
+  // "As sapatas levam uma manta grossa: o calor da máquina não derrete o chão embaixo": um empurra o rolo inclinado,
+  // as duas mãos no rolo; o outro vem atrás de joelhos alisando a manta. Depois cada sapata desce do guincho e um
+  // colono segura pelas bordas, acompanhando até o chão (agacha no fim)
+  CENAS.geloSapatas = (t, k) => {
+    const topo = 1000, manta = faixa(k, 0.04, 0.42), sap = faixa(k, 0.42, 0.86), calor = faixa(k, 0.84, 0.95), tags = [];
+    const [a, b, c] = equipe(['engenharia'], 3, 0);
+    ceuMarte(topo, ['#c9825c', '#eeb488', '#f8d6ae']); morros(topo - 40, '#c07048', 60, 2);
+    cortaChao(topo);
+    rt(ctx, 0, topo - 6, W, 100, '#8a5a40');   // vala aberta
+    const x0 = 90, mw = 900 * suave(manta), s = 2.8;
+    ar(ctx, x0, topo + 40, Math.max(1, mw), 50, 12, '#f2c230'); for (let x = x0 + 20; x < x0 + mw - 20; x += 38) ln(ctx, x, topo + 44, x, topo + 86, 3, '#c9971a');
+    if (manta < 1) {
+      const rX = x0 + mw, rY = topo + 30, giro = mw / 52;
+      el(ctx, rX, rY, 52, 52, '#f2c230'); ctx.save(); ctx.translate(rX, rY); ctx.rotate(giro); ln(ctx, -40, 0, 40, 0, 4, '#c9971a'); ctx.restore(); el(ctx, rX, rY, 20, 20, '#c9971a');
+      const px = rX - 120;   // empurrando: corpo inclinado para a frente, braços esticados no rolo
+      operario(tags, a, px, topo + 20, s, { dir: 1, anda: t * 5, tronco: 0.45, mF: { x: rX - 46, y: rY - 22 }, mT: { x: rX - 50, y: rY - 6 }, incl: 0.1 }, t);
+      const ax = Math.max(x0 + 40, rX - 330), al = Math.sin(t * 3) * 26;   // de joelhos, alisando a manta com as duas mãos
+      operario(tags, b, ax, topo + 40, s, { dir: 1, pose: 'ajoelha', tronco: 0.5, mF: { x: ax + 90 + al, y: topo + 38 }, mT: { x: ax + 60 + al, y: topo + 40 }, incl: 0.4 }, t);
+    }
+    const n = 4, xs = [190, 410, 630, 850];
+    for (let i = 0; i < n; i++) {   // as sapatas: cada uma desce no seu quarto do tempo e fica
+      const q = suave(clamp(sap * n - i)); if (q <= 0) continue;
+      const y = lerp(topo - 520, topo + 36, q), x = xs[i];
+      if (q < 1) ln(ctx, x, 0, x, y - 180, 5, '#3a3f4b');
+      ar(ctx, x - 80, y - 40, 160, 50, 8, '#b9bfcc'); rt(ctx, x - 30, y - 140, 60, 100, '#9aa2b2'); for (let j = 0; j < 3; j++) rt(ctx, x - 22 + j * 20, y - 180, 6, 40, '#5d6575');
+      if (q < 1 && manta >= 1) {   // quem guia: mãos nas bordas da sapata; quando ela chega perto do chão, agacha junto
+        const d = x > 800 ? 1 : -1, gx = x + (d > 0 ? -150 : 150), baixo = y > topo - 160;
+        operario(tags, c, gx, topo + 20, s, { dir: d, pose: baixo ? 'agacha' : undefined, tronco: baixo ? 0.3 : 0.05,
+          mF: { x: x - d * 80, y: y - 22 }, mT: { x: x - d * 86, y: y - 4 }, incl: baixo ? 0.3 : -0.2 }, t);
+      }
+    }
+    if (sap >= 1) operario(tags, c, 990, topo + 20, s, { dir: -1, maoF: { x: -24, y: -104 } }, t);   // joinha no fim
+    if (calor > 0) for (let i = 0; i < 6; i++) {   // calor vindo de cima, parando na manta
+      const x = 150 + i * 160, q = (t * 0.7 + i * 0.17) % 1, y = lerp(topo - 420, topo + 30, q);
+      ctx.globalAlpha = calor * (1 - q * 0.3); ctx.strokeStyle = '#ff6a3a'; ctx.lineWidth = 10; ctx.beginPath();
+      for (let j = 0; j < 6; j++) ctx.lineTo(x + Math.sin(j * 1.4 + t * 6) * 16, y - 120 + j * 22); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    return () => {
+      soltarTags(tags);
+      selo(calor > 0 ? 'O CALOR PARA NA MANTA' : sap > 0 ? 'SAPATAS LARGAS' : 'MANTA ISOLANTE', 160, calor > 0 ? COR.ok : COR.ouro, 38);
+      if (calor > 0.3) texto('GELO EMBAIXO: INTACTO', W / 2, 1660, 32, '#bfeaff', { maxW: W - 120 });
+    };
+  };
+  // "O tanque de derreter sobe com parede dupla": o guindaste desce cada anel devagar; embaixo, um colono puxa a corda
+  // de guia, uma mão depois da outra, corpo para trás; nos andaimes, dois soldadores debruçados, maçarico na mão (com a
+  // mangueira até a mochila), correm a chama pela costura enquanto a outra mão apoia no anel
+  CENAS.geloTanque = (t, k) => {
+    ceuMarte(1150, ['#d08a5e', '#f0b98a', '#f9dcb4']); morros(1100, '#c07048', 80, 1); rt(ctx, 0, 1150, W, H, grad(1150, H, '#b8603c', '#6a2f1e'));
+    const tags = [], [s1, s2, g] = equipe(['engenharia'], 3, 3);
+    const cx = W / 2, base = 1300, Rr = 240, aneis = 4, prog = faixa(k, 0.04, 0.96) * aneis, esp = faixa(k, 0.55, 0.95);
+    ar(ctx, cx - Rr - 60, base - 10, (Rr + 60) * 2, 40, 10, '#8e96a6');   // laje
+    const feitos = Math.floor(prog), fase = prog - feitos;   // em cada anel: 0–0.55 descendo, 0.55–1 soldando
+    let anelY = null;
+    for (let i = 0; i <= Math.min(feitos, aneis - 1); i++) {
+      const desc = i < feitos ? 1 : suave(clamp(fase / 0.55)), y = base - (i + 1) * 110 - (1 - desc) * 420;
+      ar(ctx, cx - Rr, y, Rr * 2, 104, 10, i % 2 ? '#dfe3ea' : '#e8ebf1'); rt(ctx, cx - Rr, y + 100, Rr * 2, 6, i < feitos || fase > 0.55 ? '#7d8597' : '#c9ced8');
+      if (desc < 1) { ln(ctx, cx, 0, cx, y, 6, '#3a3f4b'); anelY = y; }
+    }
+    const nivel = Math.min(feitos + (fase > 0.55 ? 1 : 0), aneis), top = base - nivel * 110;
+    if (nivel >= 1 && esp > 0) {   // corte: as duas chapas e a espuma amarela entre elas
+      ctx.save(); ctx.beginPath(); ctx.rect(cx + Rr * 0.3, top, Rr * 0.7, base - top); ctx.clip();
+      rt(ctx, cx + Rr * 0.3, top, Rr, base - top, '#2a3140'); rt(ctx, cx + Rr - 90, top, 24, base - top, '#c3c9d4'); rt(ctx, cx + Rr - 24, top, 24, base - top, '#c3c9d4');
+      rt(ctx, cx + Rr - 66, top + (base - top) * (1 - esp), 42, (base - top) * esp, '#f2c230');
+      ctx.restore();
+    }
+    // andaimes e soldadores na altura da costura de agora
+    const costura = base - Math.max(1, Math.min(aneis, feitos + 1)) * 110 + 104, soldando = fase > 0.55 && k < 0.96, s = 2.3;
+    for (const [lado, p] of [[-1, s1], [1, s2]]) {
+      const ax = cx + lado * (Rr + 86), pe = costura + 60, d = -lado;
+      rt(ctx, ax - 74, pe, 148, 12, '#e8a92c'); ln(ctx, ax - 64, pe + 12, ax - 64, base + 20, 6, '#c98a1c'); ln(ctx, ax + 64, pe + 12, ax + 64, base + 20, 6, '#c98a1c');
+      const corre = soldando ? Math.sin(t * 1.3 + lado) * 14 : 0;   // a chama anda devagar pela costura
+      const ponto = { x: cx + lado * (Rr + 4), y: costura - 2 + corre };
+      const mao = { x: ponto.x - lado * 46, y: ponto.y + 10 };
+      operario(tags, p, ax, pe, s, { dir: d, tronco: 0.28, mF: mao, mT: { x: cx + lado * (Rr + 2), y: costura - 46 }, incl: 0.15 }, t);
+      const tip = ferramenta('macarico', mao, lado > 0 ? Math.PI + 0.15 : -0.15, 2.3);
+      mangueira(mao, mochila(ax, pe, s, d));
+      if (soldando) tocha(tip.x, tip.y, t + lado);
+    }
+    // quem guia o anel pela corda, no chão: puxa uma mão depois da outra, corpo para trás
+    const gx = cx - Rr - 190, gy = base + 300, puxa = anelY !== null, ph = t * 2.6;
+    const m1 = { x: gx + 70, y: gy - 230 + (puxa ? Math.sin(ph) * 16 : 0) }, m2 = { x: gx + 56, y: gy - 205 - (puxa ? Math.sin(ph) * 16 : 0) };
+    const mg = operario(tags, g, gx, gy, 2.6, { dir: 1, tronco: puxa ? -0.18 : 0, mF: m1, mT: m2, incl: -0.35 }, t);
+    if (puxa) ln(ctx, mg.maoF.x, mg.maoF.y, cx - Rr + 20, anelY + 100, 3, '#e8742a');
+    return () => { soltarTags(tags); selo(esp > 0.15 ? 'PAREDE DUPLA + ESPUMA' : 'ANEL POR ANEL', 160, COR.ouro, 38); };
+  };
+  // "Dentro, uma serpentina de cobre esquenta tudo": o tanque em corte; na escada, um colono debruçado vai dando o tubo
+  // de cobre com as duas mãos, volta por volta; no painel, outro pega a alavanca com a mão e puxa: o cobre acende e as
+  // pedras de gelo encolhem até virar água
+  CENAS.geloSerpentina = (t, k) => {
+    rt(ctx, 0, 0, W, H, grad(0, H, '#2a2030', '#1a1424'));
+    const tags = [], [a, b] = equipe(['engenharia', 'energia'], 2, 12);
+    const cx = 430, top = 560, fundo = 1520, Rr = 290, voltas = 7, coloca = faixa(k, 0.04, 0.55), liga = suave(faixa(k, 0.5, 0.62)), der = faixa(k, 0.6, 1);
+    rt(ctx, cx - Rr - 34, top, Rr * 2 + 68, fundo - top + 30, '#9aa2b2'); rt(ctx, cx - Rr - 20, top, Rr * 2 + 40, fundo - top + 16, '#f2c230'); rt(ctx, cx - Rr, top, Rr * 2, fundo - top, '#2a3140');
+    const agua = top + 140 + (1 - der) * 380;
+    rt(ctx, cx - Rr, agua, Rr * 2, fundo - agua, mistCor('#5a7a96', '#3f9fd8', der));
+    for (let i = 0; i < 8; i++) {   // pedras de gelo encolhendo
+      const sz = 110 * (1 - der * 0.85) * (0.7 + (i % 3) * 0.2); if (sz < 10) continue;
+      const x = cx - Rr + 70 + (i % 4) * 140 + Math.sin(t + i) * 6, y = top + 180 + Math.floor(i / 4) * 160 + der * 300;
+      ar(ctx, x - sz / 2, y - sz / 2, sz, sz, sz * 0.18, 'rgba(225,246,255,0.95)'); ar(ctx, x - sz * 0.36, y - sz * 0.36, sz * 0.4, sz * 0.22, 5, '#ffffff');
+    }
+    const nv = coloca * voltas, cobre = mistCor('#b8733a', '#ffb060', liga);
+    for (let i = 0; i < voltas; i++) {   // as voltas aparecem de baixo para cima conforme o tubo desce
+      const q = clamp(nv - i); if (q <= 0) break;
+      const y = fundo - 70 - i * 120; ctx.strokeStyle = cobre; ctx.lineWidth = 22; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.ellipse(cx, y, Rr - 50, 34, 0, Math.PI * (1 - q), Math.PI); ctx.stroke();
+      if (q >= 1) { ctx.beginPath(); ctx.ellipse(cx, y, Rr - 50, 34, 0, 0, Math.PI); ctx.stroke(); }
+      if (liga > 0) luz(cx, y, 300, 'rgba(255,140,60,0.6)', liga * 0.35);
+    }
+    if (der > 0.15) particulas(30, (i, x, y) => { const q = (t * 0.4 + y) % 1; ctx.globalAlpha = (1 - q) * 0.35 * der; el(ctx, cx - Rr + x * Rr * 2, agua - q * 200, 26 + q * 40, 26 + q * 40, '#ffffff'); });
+    // escada na borda; o colono num degrau alto, debruçado para dentro, dando o tubo mão sobre mão
+    const ex = cx + Rr + 40, s = 2.4;
+    ln(ctx, ex, top - 300, ex, fundo, 7, '#e8a92c'); ln(ctx, ex + 70, top - 300, ex + 70, fundo, 7, '#e8a92c');
+    for (let y = top - 280; y < fundo; y += 50) ln(ctx, ex, y, ex + 70, y, 6, '#c98a1c');
+    el(ctx, ex + 150, top - 330, 70, 70, '#b8733a'); el(ctx, ex + 150, top - 330, 40, 40, '#2a2030');   // rolo de tubo
+    const pe = top + 20, dar = coloca < 1 ? Math.sin(t * 2.4) * 12 : 0;
+    const mF = { x: ex - 30, y: top - 40 + dar }, mT = { x: ex - 10, y: top - 80 - dar };
+    operario(tags, a, ex + 35, pe, s, { dir: -1, tronco: coloca < 1 ? 0.4 : 0.1, mF, mT, incl: 0.45 }, t);
+    if (coloca < 1) {
+      ctx.strokeStyle = '#b8733a'; ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(ex + 110, top - 330);
+      ctx.quadraticCurveTo(ex + 40, top - 160, mT.x, mT.y); ctx.lineTo(mF.x, mF.y); ctx.lineTo(cx + Rr - 50, fundo - 70 - Math.min(voltas - 1, Math.floor(nv)) * 120); ctx.stroke();
+    }
+    // painel: a mão segura a alavanca de verdade e puxa
+    const px = 900, py = 1180; ar(ctx, px - 90, py - 150, 180, 220, 16, '#3a3f4b'); ar(ctx, px - 70, py - 130, 140, 70, 8, liga > 0.5 ? '#1f7a4a' : '#2a3140');
+    texto(liga > 0.5 ? 'ON' : 'OFF', px, py - 95, 30, liga > 0.5 ? '#bfffd0' : '#9aa2b2', { contorno: false });
+    const ang = lerp(-0.6, 0.9, liga) - Math.PI / 2, cabo = { x: px + Math.cos(ang) * 80, y: py + Math.sin(ang) * 80 };
+    ln(ctx, px, py, cabo.x, cabo.y, 12, '#5d6575'); el(ctx, cabo.x, cabo.y, 14, 14, '#c0392b');
+    const quer = k > 0.38;   // chega a mão no cabo antes de puxar
+    operario(tags, b, px - 150, 1560, 2.6, { dir: 1, tronco: quer ? 0.12 : 0, mF: quer ? cabo : { x: px - 120, y: 1390 }, mT: { x: px - 110, y: py + 40 }, incl: -0.1 }, t);
+    const temp = Math.round(lerp(-60, 4, der));
+    return () => {
+      soltarTags(tags); selo(liga > 0.5 ? 'SERPENTINA LIGADA' : 'SERPENTINA DE COBRE', 160, liga > 0.5 ? '#ffb060' : COR.ouro, 38);
+      ar(ctx, cx - 120, 300, 240, 80, 18, '#140f26e6'); texto(`${temp > 0 ? '+' : ''}${temp} °C`, cx, 340, 40, temp > 0 ? '#8fdcff' : '#bfeaff', { contorno: false });
+    };
+  };
+  // "Depois, as pilhas de placas": o plano dura ~2 s, então a pilha já vem quase pronta e a dupla traz UMA placa com
+  // calma: as duas mãos por baixo das pontas, passo curto, e AGACHA para assentar; depois a membrana é esticada
+  CENAS.geloPlacas = (t, k) => {
+    salaNova({ parede: '#d9dee8', parede2: '#9aa3b4', faixa: '#3f8efc', piso: '#7d8597' });
+    const tags = [], [a, b, c] = equipe(['engenharia', 'energia'], 3, 9);
+    const x0 = 290, base = CHAO - 40, pre = 3, ciclos = 4, pe = CHAO + 30, s = 2.5;
+    const f = faixa(k, 0.03, 0.97);
+    ar(ctx, x0 - 40, base, 520, 40, 10, '#3a3f4b'); rt(ctx, x0 - 30, base - 420, 24, 420, '#5d6575'); rt(ctx, x0 + 446, base - 420, 24, 420, '#5d6575'); ar(ctx, x0 - 40, base - 440, 520, 30, 10, '#3a3f4b');
+    for (let i = 0; i < pre * 2; i++) { const pl = i % 2 === 0, y = base - 20 - i * 24; ar(ctx, x0, y, 430, pl ? 18 : 8, 4, pl ? '#c9d3e0' : '#3f8efc'); if (pl) rt(ctx, x0, y, 430, 3, '#eef4fb'); }
+    const yTopo = base - 20 - pre * 2 * 24 - 4;
+    const anda = suave(clamp(f / 0.45)), desce = suave(clamp((f - 0.42) / 0.2)), mb = suave(clamp((f - 0.66) / 0.3));
+    const px = lerp(x0 + 215 + 330, x0 + 215, anda), py = lerp(yTopo - 70, yTopo, desce);
+    ar(ctx, px - 215, py, 430, 18, 4, '#c9d3e0'); rt(ctx, px - 215, py, 430, 3, '#eef4fb');
+    const baixo = desce > 0.5;
+    if (f < 0.66) {
+      for (const [p, lado] of [[a, -1], [b, 1]]) {
+        const ex = px + lado * 215, gx = ex + lado * 70, d = -lado;
+        operario(tags, p, gx, pe, s, { dir: d, anda: anda < 1 ? t * 5 + (lado > 0 ? 2 : 0) : 0, pose: baixo ? 'agacha' : undefined, tronco: baixo ? 0.25 : -0.08,
+          mF: { x: ex + lado * 6, y: py + 20 }, mT: { x: ex + lado * 22, y: py + 22 }, incl: 0.2 }, t);
+      }
+    } else {
+      ar(ctx, x0, yTopo - 10, Math.max(1, 430 * mb), 8, 4, '#3f8efc');
+      const mx = x0 + 430 * mb;
+      operario(tags, c, mx + 70, pe, s, { dir: -1, anda: mb < 1 ? t * 4 : 0, tronco: 0.15, mF: { x: mx + 4, y: yTopo - 8 }, mT: { x: mx + 14, y: yTopo - 4 }, incl: 0.25 }, t);
+      operario(tags, a, 120, pe, s, { dir: 1, mF: { x: 150, y: pe - 150 } }, t); operario(tags, b, 990, pe, s, { dir: -1, mF: { x: 960, y: pe - 150 } }, t);
+    }
+    const n = pre + (desce >= 1 ? 1 : 0);
+    return () => { soltarTags(tags); selo('PLACA, MEMBRANA, PLACA...', 160, COR.ouro, 36); ar(ctx, 700, 1760, 300, 80, 18, '#140f26e6'); texto(`${n * 2} / ${ciclos * 2}`, 850, 1800, 40, '#ffffff', { contorno: false }); };
+  };
+  // "é nelas que a corrente elétrica vai partir a água em dois gases": o colono da energia vem com o plugue vermelho nas
+  // duas mãos, debruça e encaixa na pilha (clique, luz); depois, de perto, entre duas placas, a água se parte devagar
+  CENAS.geloCorrente = (t, k) => {
+    const tags = [], [p] = equipe(['energia', 'engenharia'], 1, 3), perto = faixa(k, 0.32, 0.4);
+    if (perto < 1) {
+      salaNova({ parede: '#d9dee8', parede2: '#9aa3b4', faixa: '#3f8efc', piso: '#7d8597' });
+      const x0 = 380, base = CHAO - 40, s = 2.8;
+      ar(ctx, x0 - 40, base, 520, 40, 10, '#3a3f4b'); for (let i = 0; i < 10; i++) ar(ctx, x0, base - 20 - i * 24, 430, i % 2 ? 8 : 18, 4, i % 2 ? '#3f8efc' : '#c9d3e0');
+      ar(ctx, x0 - 24, base - 156, 24, 32, 4, '#5d6575');   // tomada da pilha
+      const enc = suave(faixa(k, 0.02, 0.26)), pe = CHAO + 40, gx = x0 - 180;
+      const plug = { x: lerp(x0 - 120, x0 - 30, enc), y: lerp(base - 110, base - 140, enc) };
+      operario(tags, p, gx, pe, s, { dir: 1, tronco: 0.12 + enc * 0.18, mF: { x: plug.x - 20, y: plug.y + 2 }, mT: { x: plug.x - 34, y: plug.y + 8 }, incl: 0.2 }, t);
+      ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, H - 300); ctx.quadraticCurveTo(gx, H - 200, plug.x - 30, plug.y + 4); ctx.stroke();
+      ar(ctx, plug.x - 30, plug.y - 12, 30, 24, 5, '#c0392b');
+      ln(ctx, x0 + 440, base - 140, W, H - 200, 12, '#22262e');
+      if (enc >= 1) luz(x0 - 15, base - 140, 300, 'rgba(255,250,170,1)', 0.6 * (1 - perto));
+      if (perto > 0) { ctx.globalAlpha = perto; rt(ctx, 0, 0, W, H, '#08131f'); ctx.globalAlpha = 1; }
+      return () => { soltarTags(tags, 1 - perto); selo(enc >= 1 ? 'LIGADO!' : 'CABO + E CABO −', 160, enc >= 1 ? COR.ok : COR.ouro, 38); };
+    }
+    const kk = faixa(k, 0.4, 1);
+    rt(ctx, 0, 0, W, H, grad(0, H, '#0e2236', '#08131f'));
+    rt(ctx, 60, 300, 120, 1200, '#c0392b'); rt(ctx, W - 180, 300, 120, 1200, '#2a2f3a'); rt(ctx, 180, 300, W - 360, 1200, 'rgba(80,170,230,0.35)');
+    texto('+', 120, 260, 70, '#ff6b5a'); texto('−', W - 120, 260, 70, '#cfd6e0');
+    ctx.strokeStyle = '#fff3a0'; ctx.lineWidth = 6; for (let r = 0; r < 3; r++) { ctx.globalAlpha = 0.3 + 0.5 * hashN(r, Math.floor(t * 8)); ctx.beginPath(); for (let i = 0; i <= 8; i++) { const x = 180 + i * (W - 360) / 8, y = 420 + r * 500 + (hashN(i + r * 9, Math.floor(t * 8)) - 0.5) * 50; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); } ctx.globalAlpha = 1;
+    for (let i = 0; i < 10; i++) {
+      const bx = 300 + (i % 3) * 240 + (Math.floor(i / 3) % 2) * 120, by = 420 + Math.floor(i / 3) * 280, fase = clamp((kk - i * 0.05) / 0.5);
+      if (fase <= 0) { el(ctx, bx, by, 26, 26, '#ff5a5a'); for (const sg of [-1, 1]) el(ctx, bx + sg * 26, by + 18, 15, 15, '#ffffff'); continue; }
+      const qo = suave(fase);
+      el(ctx, lerp(bx, 220, qo), by - qo * 40, 26, 26, '#ff5a5a');
+      for (const sg of [-1, 1]) el(ctx, lerp(bx + sg * 26, W - 220, qo), by + 18 + sg * 20 * qo, 15, 15, '#ffffff');
+    }
+    if (kk > 0.45) {
+      particulas(18, (i, a, b, c) => { const q = (t * (0.3 + c * 0.2) + b) % 1; el(ctx, 205 + a * 30, 1500 - q * 1200, 12 + c * 8, 12 + c * 8, 'rgba(255,190,190,0.9)'); });
+      particulas(36, (i, a, b, c) => { const q = (t * (0.35 + c * 0.2) + b) % 1; el(ctx, W - 230 + a * 30, 1500 - q * 1200, 9 + c * 6, 9 + c * 6, 'rgba(230,240,255,0.9)'); });
+    }
+    return () => {
+      if (kk > 0.45) { ar(ctx, 40, 1540, 300, 80, 16, '#140f26e6'); texto('OXIGÊNIO', 190, 1580, 30, '#ff9a8a', { contorno: false }); ar(ctx, W - 340, 1540, 300, 80, 16, '#140f26e6'); texto('HIDROGÊNIO', W - 190, 1580, 28, '#dfe8ff', { contorno: false, maxW: 270 }); }
+      selo('A CORRENTE PARTE A ÁGUA', 160, '#fff3a0', 36);
+    };
+  };
+  // "dois cilindros para guardar o oxigênio, e um cano até o Módulo de Pouso": o operador segura o controle do guindaste
+  // com as duas mãos olhando para cima; o guia põe as duas mãos no cilindro e agacha junto até ele assentar no berço;
+  // depois um colono agachado solda o cano trecho por trecho (maçarico na mão, a outra mão segurando o cano)
+  CENAS.geloCilindros = (t, k) => {
+    const c1 = suave(faixa(k, 0.03, 0.3)), c2 = suave(faixa(k, 0.3, 0.56)), cano = faixa(k, 0.56, 0.9), flui = faixa(k, 0.88, 0.96);
+    const tags = [], [op, gu, en] = equipe(['engenharia'], 3, 6), s = 2.5;
+    ceuMarte(1000, ['#3a2a4a', '#b0604a', '#f0a070']); el(ctx, 880, 460, 60, 60, '#ffe2b0'); luz(880, 460, 380, 'rgba(255,190,120,0.6)');
+    morros(960, '#8e4a36', 120, 3); rt(ctx, 0, 1000, W, H, grad(1000, H, '#b8603c', '#5a2a1c'));
+    ctx.fillStyle = '#e8ebf1'; ctx.beginPath(); ctx.ellipse(930, 1060, 120, 110, 0, Math.PI, 0); ctx.fill(); rt(ctx, 810, 1040, 240, 20, '#e8742a'); ar(ctx, 905, 990, 50, 70, 10, '#3a3f4b');
+    const cil = (y, q, x0 = 90) => {
+      const yy = lerp(260, y, q); ln(ctx, 420, 220, 420, yy - 50, 5, '#3a3f4b');
+      const g = ctx.createLinearGradient(0, yy - 60, 0, yy + 60); g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#dfe4ec'); g.addColorStop(1, '#8e96a6');
+      ar(ctx, x0, yy - 60, 660, 120, 60, g); rt(ctx, x0 + 140, yy - 60, 30, 120, '#3f8efc'); rt(ctx, x0 + 490, yy - 60, 30, 120, '#3f8efc'); texto('O₂', x0 + 330, yy, 50, '#2b3140', { contorno: false });
+      return yy;
+    };
+    for (const y of [1130, 1290]) for (const x of [210, 610]) pol(ctx, [[x - 70, y + 70], [x + 70, y + 70], [x + 40, y + 40], [x - 40, y + 40]], '#5d6575');
+    rt(ctx, 30, 200, 26, 1100, '#e8a92c'); rt(ctx, 30, 200, 470, 24, '#e8a92c'); for (let x = 56; x < 500; x += 40) ln(ctx, x, 224, x + 20, 200, 4, '#c98a1c');
+    let yc = null, movendo = false;
+    if (c1 > 0) { yc = cil(1110, c1); movendo = c1 < 1; }
+    if (c2 > 0) { yc = cil(1270, c2, 90); movendo = c2 < 1; }
+    if (cano <= 0) {
+      const ox = 160, oy = 1780, ctl = { x: ox + 40, y: oy - 190 };   // controle nas duas mãos, cabeça para cima
+      operario(tags, op, ox, oy, s, { dir: 1, mF: { x: ctl.x - 4, y: ctl.y + 6 }, mT: { x: ctl.x - 14, y: ctl.y + 12 }, incl: -0.4 }, t);
+      ferramenta('controle', ctl, 0.2, 2.5);
+      const gx = 880;
+      if (movendo && yc) {   // as duas mãos na barriga do cilindro; agacha quando ele chega perto do berço
+        const baixo = yc > 1000, gy = baixo ? yc + 190 : 1600;
+        operario(tags, gu, gx, gy, s, { dir: -1, pose: baixo ? 'agacha' : undefined, tronco: baixo ? 0.25 : 0, mF: { x: 760, y: yc + 30 }, mT: { x: 772, y: yc + 50 }, incl: baixo ? 0.2 : -0.3 }, t);
+      } else operario(tags, gu, gx, 1600, s, { dir: -1, maoF: { x: -24, y: -104 } }, t);
+    }
+    const pts = [[760, 1270], [800, 1270], [800, 1120], [880, 1120], [880, 1060]];
+    let L = 0; const seg = []; for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); L += d; }
+    const ponta = (d) => { for (let i = 1; i < pts.length; i++) { if (d <= seg[i - 1]) { const f = d / seg[i - 1]; return [lerp(pts[i - 1][0], pts[i][0], f), lerp(pts[i - 1][1], pts[i][1], f)]; } d -= seg[i - 1]; } return pts[pts.length - 1]; };
+    if (cano > 0) {
+      let falta = L * cano; ctx.strokeStyle = '#9fd4ff'; ctx.lineWidth = 22; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(...pts[0]);
+      for (let i = 1; i < pts.length && falta > 0; i++) { const f = Math.min(1, falta / seg[i - 1]); ctx.lineTo(lerp(pts[i - 1][0], pts[i][0], f), lerp(pts[i - 1][1], pts[i][1], f)); falta -= seg[i - 1]; }
+      ctx.stroke();
+      const [px, py] = ponta(L * cano);
+      if (cano < 1) {
+        const gx = px - 120, gy = py + 150, mao = { x: px - 40, y: py + 18 };
+        operario(tags, en, gx, gy, s, { dir: 1, pose: 'agacha', tronco: 0.3, mF: mao, mT: { x: px - 14, y: py - 6 }, incl: 0.25 }, t);
+        const tip = ferramenta('macarico', mao, -0.5, 2.5); mangueira(mao, mochila(gx, gy, s, 1, 'agacha')); tocha(tip.x, tip.y, t);
+      } else operario(tags, en, 700, 1600, s, { dir: 1, maoF: { x: 24, y: -104 } }, t);
+      if (flui > 0) for (let j = 0; j < 8; j++) { const [x, y] = ponta(((t * 0.35 + j / 8) % 1) * L); el(ctx, x, y, 10, 10, '#ffffff'); }
+    }
+    return () => { soltarTags(tags); selo(cano > 0 ? 'CANO ATÉ O MÓDULO' : 'DOIS CILINDROS DE O₂', 140, cano > 0 ? '#9fd4ff' : COR.ouro, 38); if (flui > 0) texto('AR CHEGANDO', 930, 920, 30, '#ffffff', { maxW: 300 }); };
+  };
+  // ------------------------------------------------------------------ ep. 20 · VOTAÇÃO: LUZ NO FUNDO DA CRATERA
+  // 15/12 (dono): os colonos olham PARA BAIXO, e a luz vem do fundo do buraco (não do céu). Visto de cima da borda:
+  // a cratera ocupa a tela, as paredes escurecem até o fundo, e lá embaixo uma luz pisca e sobe pelas paredes
+  CENAS.crateraLuz = (t, k, cena) => {
+    const tC = palavraEm(cena, /^comenta/i) ?? cena.inicio + (cena.fim - cena.inicio) * 0.55;
+    rt(ctx, 0, 0, W, H, grad(0, H, '#2a1418', '#4a2418'));
+    rt(ctx, 0, 0, W, 300, grad(0, 300, '#05040e', '#1a1230')); particulas(40, (i, a, b) => { ctx.globalAlpha = 0.7; el(ctx, a * W, b * 280, 2, 2, '#ffffff'); });
+    // a cratera vista de cima da borda: anéis cada vez mais fundos e escuros
+    const cx = W / 2, cy = 960;
+    const aneis = [[640, 470, '#6a3424'], [560, 400, '#4e2418'], [470, 330, '#3a1a14'], [370, 255, '#28110e'], [260, 175, '#1a0a0a'], [150, 100, '#0c0506']];
+    for (const [rx, ry, c] of aneis) { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(cx, cy + (640 - rx) * 0.18, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); }
+    // a luz no fundo: pisca, e o brilho sobe pelas paredes do buraco
+    const fy = cy + 90, pisca = Math.max(0, Math.sin(t * 2.2)) ** 4;
+    ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy + 50, 470, 330, 0, 0, Math.PI * 2); ctx.clip();
+    luz(cx, fy, 420, 'rgba(90,240,220,1)', 0.25 + pisca * 0.65);
+    ctx.globalAlpha = 0.12 + pisca * 0.3; pol(ctx, [[cx - 40, fy], [cx + 40, fy], [cx + 260, cy - 260], [cx - 260, cy - 260]], '#7ff6e6'); ctx.globalAlpha = 1;
+    ctx.restore();
+    el(ctx, cx, fy, 12 + pisca * 10, 8 + pisca * 6, mistCor('#2a6a66', '#e8ffff', pisca));
+    // a borda de perto (embaixo da tela) e os colonos de lanterna apontada para o fundo, cabeça baixa
+    ctx.fillStyle = '#7a3a26'; ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, 1560); ctx.quadraticCurveTo(W / 2, 1450, W, 1560); ctx.lineTo(W, H); ctx.fill();
+    rt(ctx, 0, 1640, W, H - 1640, grad(1640, H, '#6a3020', '#3a1a10'));
+    const quem = [[230, 1, EP.mundo.colonos[4]], [850, -1, EP.mundo.colonos[9]]];
+    for (const [x, d, c] of quem) {
+      const m = gente(x, 1700, 2.6, { ...roupa(c.seed), capacete: true, dir: d, incl: 0.55, maoF: { x: 40, y: -66 }, maoT: { x: 30, y: -60 } });
+      ctx.save(); ctx.globalAlpha = 0.16 + pisca * 0.06; pol(ctx, [[m.maoF.x, m.maoF.y - 6], [m.maoF.x, m.maoF.y + 6], [cx + d * 120, fy + 60], [cx - d * 30, fy - 60]], '#fff6c8'); ctx.restore();
+      ar(ctx, m.maoF.x - 12, m.maoF.y - 8, 24, 16, 4, '#3a3f4b'); el(ctx, m.maoF.x + d * 12, m.maoF.y, 5, 6, '#fff6c8');
+    }
+    return () => {
+      texto('VOTAÇÃO DA COLÔNIA', W / 2, 170, 34, COR.ouro); texto(((cena || {}).votacao || {}).tela || '', W / 2, 240, 34, '#ffffff', { maxW: W - 100 });
+      const a = saida(clamp((t - tC + 0.2) / 0.35));
+      if (a > 0) [['SIM', COR.ok, -1], ['NÃO', COR.alerta, 1]].forEach(([r, c, l], i) => {
+        const liga = Math.floor(t * 2) % 2 === i, s = a * (liga ? 1.08 : 1);
+        ctx.save(); ctx.translate(W / 2 + l * 215, 370); ctx.scale(s, s); ar(ctx, -170, -55, 340, 110, 28, liga ? c : '#140f26'); texto(r, 0, 4, 54, liga ? '#140f26' : c, { contorno: false }); ctx.restore();
+      });
+      if (t > tC + 2.4) selo('COMENTE + SUA PROFISSÃO', 1820, COR.agua, 34);
     };
   };
 

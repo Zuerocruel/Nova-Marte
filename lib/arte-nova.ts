@@ -1378,6 +1378,50 @@ const PINTORES = {
     k.strokeStyle = '#222'; k.lineWidth = 0.2; k.beginPath(); k.arc(cx + 12, base - 9, 2.3, 0, Math.PI * 2); k.stroke();
     miudeza(k, cx - 13, base + 2.6, 0); miudeza(k, cx - 10.5, base + 3, 3);
   },
+  // ---- gerador a gelo (ep. 20, votação do ep. 19): a esteira traz o gelo do Extrator (à direita) até o tanque de
+  // derreter isolado (faixas laranja, serpentina acesa na janelinha), a pilha de placas do eletrolisador no meio
+  // (cano azul de água entrando, cabos vermelho e preto) e os dois cilindros deitados de oxigênio à esquerda, com o
+  // cano que sai para a colônia
+  geloOx(k, W, H, en) {
+    const base = H - 4;
+    // esteira de gelo vindo do Extrator
+    poli(k, [[W + 2, base - 6], [W - 9, base - 17], [W - 10.4, base - 15.8], [W + 0.6, base - 4.8]], '#3a3f4b');
+    for (let i = 0; i < 5; i++) elipse(k, W - 1 - i * 2, base - 7.6 - i * 2, 0.75, 0.5, '#d6f2ff');
+    // tanque de derreter (isolado, parede dupla)
+    const tx = W - 13;
+    tanqueV(k, tx, base - 1, 7.5, 20, '#eef1f6');
+    for (const yy of [base - 6, base - 15]) ret(k, tx - 7.5, yy, 15, 1.2, PAL.laranja);
+    poli(k, [[tx - 4.5, base - 23], [tx + 4.5, base - 23], [tx + 2.5, base - 20.5], [tx - 2.5, base - 20.5]], '#7d8597');   // funil
+    for (let i = 0; i < 4; i++) elipse(k, tx - 2.4 + i * 1.6, base - 23.4 - (i % 2) * 0.5, 0.8, 0.5, '#cfefff');
+    arred(k, tx - 2.6, base - 12.6, 5.2, 3.4, 0.8, '#2a3140');   // janelinha da serpentina
+    ret(k, tx - 2, base - 11.8, 4, 1.9, en ? '#ff8a3d' : '#5a2c1a');
+    if (en) for (let i = 0; i < 3; i++) linha(k, tx - 1.6 + i * 1.4, base - 11.6, tx - 1 + i * 1.4, base - 10.2, 0.25, '#ffd27a');
+    rotulo(k, tx - 3.3, base - 16.6, 'H₂O', 1.7, '#1f4f7a');
+    // eletrolisador: pilha de placas sobre a base, cabos e caixa de comando
+    bloco(k, 21, base - 12, 17, 5, 7, '#e6e9ef', '#9aa2b2', 1, false);
+    for (let i = 0; i < 9; i++) {
+      const x = 22.4 + i * 1.6;
+      ret(k, x, base - 23, 1.1, 11, i % 2 ? '#8fa1b8' : '#c9d3e0'); ret(k, x, base - 23, 1.1, 0.6, '#eef4fb');
+    }
+    ret(k, 21.6, base - 24, 15.4, 1.2, PAL.metalEsc); ret(k, 21.6, base - 13.2, 15.4, 1.2, PAL.metalEsc);   // tampas
+    for (const yy of [base - 21, base - 15.5]) linha(k, 21.4, yy, 37.2, yy, 0.35, '#5d6575');   // tirantes
+    linha(k, 22, base - 24.6, 20, base - 28, 0.45, '#c0392b'); linha(k, 36.4, base - 24.6, 38.6, base - 28, 0.45, '#22262e');   // cabos + e −
+    arred(k, 24, base - 6.4, 6, 3.6, 0.5, '#2a3140'); ret(k, 24.5, base - 6, 5, 2.6, en ? '#3fd0c9' : '#28405c');
+    if (en) for (let i = 0; i < 4; i++) elipse(k, 33 + (i % 2) * 1.6, base - 18 - i * 1.4, 0.35, 0.35, 'rgba(235,250,255,0.9)');   // bolhas
+    rotulo(k, 31.4, base - 7.6, 'O₂ | H₂', 1.4, '#2b3140');
+    tubo(k, [[tx - 7.5, base - 8], [37.6, base - 8]], 1, '#5b8fd6');   // água do tanque para as placas
+    // dois cilindros deitados de oxigênio
+    for (const [yy, fx] of [[base - 15, '#3f8efc'], [base - 7, '#3f8efc']]) {
+      const g = k.createLinearGradient(0, yy - 3, 0, yy + 3); g.addColorStop(0, '#f8fafc'); g.addColorStop(0.5, '#dfe4ec'); g.addColorStop(1, '#9aa2b2');
+      arred(k, 2.5, yy - 3, 16, 6, 3, g); ret(k, 6, yy - 3, 1.1, 6, fx); ret(k, 14, yy - 3, 1.1, 6, fx);
+      for (const x of [5, 15]) { linha(k, x, yy + 3, x - 0.8, yy + 4.6, 0.5, PAL.metalEsc); }
+      rotulo(k, 8.2, yy + 1, 'O₂', 1.8, '#2b3140');
+    }
+    tubo(k, [[21, base - 10], [18.5, base - 10]], 0.9, '#9fd4ff');
+    tubo(k, [[2.5, base - 4], [-1, base - 4], [-1, base + 1]], 0.9, '#9fd4ff');   // o ar sai para a colônia
+    elipse(k, 20.4, base - 10, 0.8, 0.45, '#c0392b');
+    miudeza(k, 4, base + 3, 1); miudeza(k, W - 6, base + 3.2, 0);
+  },
   generico(k, W, H, en) { const base = H - 4; bloco(k, 3, base - 18, W - 6, 8, 10); janelas(k, 6, base - 7, 3, 5, 3, 2, en); porta(k, W - 10, base - 8, 5, 8, en); miudeza(k, 3, base + 3, 0); },
 };
 const VIVOS = {
