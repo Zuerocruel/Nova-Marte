@@ -1,16 +1,28 @@
 {
-  "_leia": "Modelo do campo \"tensao\" que vai dentro de \"campos\" no partes/parteNN/roteiro.json. Preencher ANTES de escrever as falas (blueprint → roteiro). motor/auditar.py confere. Explicação de cada item em formato/molde-episodio.md, seção 'Motor de tensão'.",
+  "_leia": "Modelo do campo \"tensao\" que vai dentro de \"campos\" no partes/parteNN/roteiro.json. Preencher ANTES de escrever as falas (blueprint → roteiro). motor/auditar.py confere. Explicação de cada item em formato/molde-episodio.md, seção 'Motor de tensão'. Da Parte 10 em diante o roteiro.json leva \"abertura_v2\": true na raiz (motor sem silêncio no começo e sem pausa longa no 1º minuto) e campos.tensao.promessa preenchido; o teste 9 do auditor trava sem isso.",
   "tensao": {
     "alvo_min": 11,
     "conexao_serie": "Qual mistério da bíblia esta parte avança (e qual fica aberto)",
+    "promessa": {
+      "cena": "A cena do momento mais forte da parte, o mesmo da capa e do título (ex.: 'verme'). Ela abre o vídeo (flash de até 4 s) e volta de verdade até 35 % da parte",
+      "flash": "A 1ª fala, curta, sem sol/hora: o que a capa promete já acontecendo (ex.: 'Isso aqui seguiu a gente por três quilômetros.')",
+      "contexto": "Até 20 s, em 1–2 frases, para quem nunca viu a série: 'Você é o __. Você e o __ estão perdidos no deserto de Marte, a __ da colônia, e o ar acaba em __.'",
+      "pergunta": "A pergunta que este vídeo responde, dita até 25 s (ex.: 'O que está deixando essas pegadas?')"
+    },
     "gancho_paradoxo": "Uma conta que não fecha no segundo zero. Ex.: 'Dois trajes. Duas pessoas. Três sombras na parede.'",
     "contador": {
       "objeto": "O objeto simples que 'você' usa para medir (ex.: riscos de giz na luva, gotas no visor, nós no cabo)",
       "mede": "O que ele mede (tempo, ar, distância do verme, tremor)",
-      "palavras": ["risco", "giz"]
+      "palavras": [
+        "risco",
+        "giz"
+      ]
     },
     "alivios": [
-      {"vitoria": "O respiro do meio da parte", "custo": "O perigo novo que essa mesma vitória cria"}
+      {
+        "vitoria": "O respiro do meio da parte",
+        "custo": "O perigo novo que essa mesma vitória cria"
+      }
     ],
     "regra_do_mundo": {
       "teste": "O teste prático que 'você' faz (luz, som, peso, ritmo)",
@@ -18,8 +30,15 @@
       "escala": "Como isso deixa a ameaça maior do que parecia (local → sistema)"
     },
     "dilema": {
-      "a": {"acao": "Caminho seguro", "perda": "O que se perde por ele"},
-      "b": {"acao": "Caminho arriscado", "risco": "A exposição que ele traz"}
+      "a": {
+        "acao": "Caminho seguro",
+        "perda": "O que se perde por ele"
+      },
+      "b": {
+        "acao": "Caminho arriscado",
+        "risco": "A exposição que ele traz"
+      }
     }
-  }
+  },
+  "abertura_v2": true
 }

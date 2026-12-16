@@ -60,6 +60,9 @@ SUSSURRO = ("whisper", "quiet", "soft", "uneasy", "scared", "nervous", "hushed")
 CORRIDA = ("urgent", "panick", "breathless", "shouting", "desperate")
 PAUSA = 0.45          # silêncio padrão depois de cada fala (s); a fala pode pedir mais ("pausa")
 ABERTURA = 0.8        # respiro antes da primeira fala
+ABERTURA_V2 = 0.25    # "abertura_v2" no roteiro.json: o vídeo já começa falando
+PRIMEIRO_MINUTO = 60.0
+PAUSA_MAX_V2 = 0.6    # no primeiro minuto da abertura v2, nenhuma pausa entre falas passa disso
 FIM = 4.0             # tela final depois da pergunta
 VELOCIDADE = 1.25     # pedido do dono (2/12): toda parte sai acelerada 1,25x; o original fica em parteNN_1x.mp4
 TAG = re.compile(r"\[[^\]]*\]\s*")
@@ -709,7 +712,10 @@ def envelope(audio: str | None, k: float = 1.0) -> list[float]:
 
 # ------------------------------------------------------------------ linha do tempo
 def linha_do_tempo(rot: dict, falas: list[dict], vozes: dict) -> dict:
-    t = ABERTURA * (1.6 if rot.get("ritmo") == "tenso" else 1)
+    # abertura v2 (estudo de retenção de 16/12): metade do público saía antes dos 30 s. O vídeo começa já com imagem e
+    # voz (sem o 1,3 s de silêncio) e o primeiro minuto não tem pausa longa entre as falas.
+    v2 = bool(rot.get("abertura_v2"))
+    t = ABERTURA_V2 if v2 else ABERTURA * (1.6 if rot.get("ritmo") == "tenso" else 1)
     cenas, capitulos = [], []
     for i, f in enumerate(falas):
         v = vozes[f["id"]]
@@ -719,6 +725,8 @@ def linha_do_tempo(rot: dict, falas: list[dict], vozes: dict) -> dict:
         ini = t
         fim_voz = ini + v["duracao"] / k
         pausa = max(f["pausa"], 1.5) if i + 1 < len(falas) and falas[i + 1].get("revela") else f["pausa"]
+        if v2 and ini < PRIMEIRO_MINUTO:
+            pausa = min(pausa, PAUSA_MAX_V2)
         fim = fim_voz + pausa
         cenas.append({**{q: f[q] for q in ("id", "ref", "bloco", "cena", "p", "relogio", "hud", "voz", "radio", "intercom", "mix", "sons", "tom", "cam", "revela")},
                       "tempo": k,
@@ -734,7 +742,7 @@ def linha_do_tempo(rot: dict, falas: list[dict], vozes: dict) -> dict:
         c["plano_fim"] = cenas[i + 1]["plano_fim"] if i + 1 < len(cenas) and cenas[i + 1]["cena"] == c["cena"] else c["fim"]
     total = t + FIM
     cenas[-1]["fim"] = cenas[-1]["plano_fim"] = round(total, 3)
-    return {"parte": rot["parte"], "titulo": rot["titulo"], "fps": FPS, "duracao": round(total, 3), "ritmo": rot.get("ritmo", ""),
+    return {"parte": rot["parte"], "titulo": rot["titulo"], "fps": FPS, "duracao": round(total, 3), "ritmo": rot.get("ritmo", ""), "abertura_v2": bool(rot.get("abertura_v2")),
             "cenas": cenas, "capitulos": capitulos, "sfx": efeitos(cenas) + transicoes(cenas), "ambiente": ambientes(cenas),
             "musica": trilha(cenas, total), "festa": festa_radio(rot, cenas)}
 
@@ -946,8 +954,9 @@ def escrever_md(n: int, rot: dict, lt: dict) -> Path:
     for ini, fim, nome, _ in planos:
         if fim - ini > 15 and nome != "pergunta":
             alertas.append(f"- ⚠ `{mmss(ini)}` cenário **{nome}** fica {fim - ini:.0f}s na tela: troque de cenário ou mostre o que a fala diz (máx. ~15 s)")
+    lim = 6 if rot.get("abertura_v2") else 9   # abertura v2: no primeiro minuto, fala de até ~6 s
     for cena in lt["cenas"]:
-        if cena["inicio"] < 60 and cena["fim"] - cena["inicio"] > 9:
+        if cena["inicio"] < 60 and cena["fim"] - cena["inicio"] > lim:
             alertas.append(f"- ⚠ `{mmss(cena['inicio'])}` fala de {cena['fim'] - cena['inicio']:.0f}s no primeiro minuto: quebre em frases curtas")
     linhas += ["", "## Ritmo (retenção)", "", "Câmera automática: cada fala vira tomadas de 2–4 s; regra: nenhum cenário parado mais de ~15 s, "
                "e no primeiro minuto nenhuma fala acima de ~9 s.", ""] + (alertas or ["- ✔ sem alertas"])

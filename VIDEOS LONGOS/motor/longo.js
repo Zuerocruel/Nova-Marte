@@ -2758,7 +2758,7 @@ const CENAS = {
         brilho(bx, chao - 4, 40, '#38e0bd', 0.1 + 0.5 * onda7(t, t7));
       } else {   // o dorso arqueando para fora e voltando, como uma baleia; com p.afunda ele vai embora
         const fim = p.afunda ? saida(clamp(kf * 0.85)) : 0, cx = 250 - fim * 40, cy = chao + 46, RR = 96;
-        const th0 = (p.afunda ? 0.6 + fim * 2.4 : -0.6 + saida(clamp(kf * 1.4)) * 1.4) + t * 0.12, pts = [];
+        const th0 = (p.afunda ? 0.6 + fim * 2.4 : -0.6 + saida(clamp(p.ja ? 1 : kf * 1.4)) * 1.4) + t * 0.12, pts = [];   // p.ja: já fora da areia (flash da abertura v2)
         for (let i = 0; i < 26; i++) { const th = th0 - i * 0.13; pts.push({ x: cx + Math.cos(Math.PI - th) * RR, y: cy - Math.sin(Math.PI - th) * RR * 0.95 }); }
         const lin = (x) => chao - 18 * Math.sin(x * 0.012 + 1);
         verme(pts, 15, t, { chao: lin(cx) + 2, t7, cabeca: false });
@@ -3808,6 +3808,7 @@ function titulo(t) {
   if (LT.ritmo !== 'tenso') return;
   const cp = (LT.capitulos || []).filter((x) => x.t <= t).pop();
   if (!cp || t - cp.t > 4.2) return;
+  if (LT.abertura_v2 && cp === LT.capitulos[0]) return;   // abertura v2: o flash não tem título de capítulo por cima
   const u = t - cp.t, nome = cp.nome.split('—').pop().trim(), n = LT.capitulos.indexOf(cp) + 1;
   const a = clamp(u / 0.4) * clamp((4.2 - u) / 0.6), letras = Math.floor(clamp((u - 0.25) / 1.0) * nome.length);
   ctx.save(); ctx.globalAlpha = a;
@@ -3856,7 +3857,8 @@ function desenhar(t) {
   titulo(t);
   legenda(c, t);
   const capitulo = LT.ritmo === 'tenso' && CAPS.has(c.plano_ini);   // começo de capítulo: abre do preto mais devagar
-  const entra = clamp((t - c.plano_ini) / (capitulo ? 0.6 : 0.15)), sai = clamp((c.plano_fim - t) / 0.12);
+  const flash = LT.abertura_v2 && c === LT.cenas[0];   // abertura v2: o 1º quadro já é a cena, sem subir do preto
+  const entra = flash ? 1 : clamp((t - c.plano_ini) / (capitulo ? 0.6 : 0.15)), sai = clamp((c.plano_fim - t) / 0.12);
   const escuro = 1 - Math.min(entra, t > LT.duracao - 2 ? clamp((LT.duracao - t) / 2) : 1, sai < 1 && c.plano_fim < LT.duracao - 0.1 ? Math.max(sai, 0.4) : 1);
   if (escuro > 0) { ctx.fillStyle = `rgba(0,0,0,${escuro})`; ctx.fillRect(0, 0, W, H); }
 }
