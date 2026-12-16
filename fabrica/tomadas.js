@@ -5729,7 +5729,11 @@ function prepararTomadas() {
   const conv = EP.problema && EP.problema.id === 'conversor-oxigenio' && sol && /eletrodo/i.test(sol.fala);   // ep. 18
   const sal = EP.numero >= 19 && EP.problema && EP.problema.id === 'agua-percloratos';   // ep. 19
   const solar = EP.numero >= 20 && EP.problema && EP.problema.id === 'tempestade-solar';   // ep. 20 (arte nova)
-  if (prob && solar) {   // "Alerta de clima! O Sol cuspiu uma tempestade de radiação. Marte não tem campo magnético para nos proteger."
+  const extr = EP.numero >= 21 && EP.problema && EP.problema.id === 'extrator-gelo-travado';   // ep. 21 (arte nova)
+  if (prob && extr) {   // "Falta de água! O extrator de gelo parou a dois metros de profundidade. A reserva de água começa a baixar."
+    const rs = palavraEm(prob, /^reserva/i) ?? prob.fala_inicio + (prob.fim - prob.fala_inicio) * 0.6;
+    add(prob.inicio, rs - 0.3, 'extTrava', prob); add(rs - 0.3, prob.fim, 'extReserva', prob);
+  } else if (prob && solar) {   // "Alerta de clima! O Sol cuspiu uma tempestade de radiação. Marte não tem campo magnético para nos proteger."
     const mt = palavraEm(prob, /^marte$/i) ?? prob.fala_inicio + (prob.fim - prob.fala_inicio) * 0.55;
     add(prob.inicio, mt - 0.1, 'solCospe', prob); add(mt - 0.1, prob.fim, 'solSemEscudo', prob);
   } else if (prob && sal) {   // "Alerta: tem veneno na água! O sensor achou percloratos, um sal tóxico do solo de Marte. Ninguém bebe nada!"
@@ -5765,7 +5769,10 @@ function prepararTomadas() {
     const a = prob.fala_inicio + 1.4, d = prob.fim - a;
     add(a, a + d * 0.45, 'monitor', prob); add(a + d * 0.45, prob.fim - 0.25, ehVentania() ? 'ventania' : 'alarme', prob);
   }
-  if (sol && solar) {   // "{heroi} conta todo mundo dentro do abrigo e fecha a porta. A radiação passa, e a colônia está inteira."
+  if (sol && extr && /diamante/i.test(sol.fala)) {   // "{heroi} troca a ponta da broca por uma de diamante. Rocha marciana nenhuma segura agora."
+    const ro = palavraEm(sol, /^rocha/i) ?? sol.fala_inicio + (sol.fim - sol.fala_inicio) * 0.62;
+    add(sol.fala_inicio + 0.6, ro - 0.2, 'brocaTroca', sol); add(ro - 0.2, sol.fim, 'brocaFura', sol);
+  } else if (sol && solar) {   // "{heroi} conta todo mundo dentro do abrigo e fecha a porta. A radiação passa, e a colônia está inteira."
     const ct = palavraEm(sol, /^conta$/i) ?? sol.fala_inicio + (sol.fim - sol.fala_inicio) * 0.35;
     const rd = palavraEm(sol, /^radia/i, ct) ?? ct + (sol.fim - ct) * 0.55;
     add(ct - 1.0, rd - 0.3, 'abrigoConta', sol); add(rd - 0.3, sol.fim, 'abrigoPassa', sol);
@@ -5885,8 +5892,11 @@ function prepararTomadas() {
   const vt = EP.cenas.find((c) => c.tipo === 'votacao');
   if (vt && vt.votacao && vt.votacao.id === 'gerador-gelo') add(vt.inicio, vt.fim, 'votaGelo', vt);
   else if (vt && vt.votacao && vt.votacao.id === 'explorar-cratera-noite' && EP.numero >= 20) add(vt.inicio, vt.fim, 'crateraLuz', vt);
+  else if (vt && vt.votacao && vt.votacao.id === 'estudar-pedra') add(vt.inicio, vt.fim, 'pedraVota', vt);
   else if (vt && vt.votacao && vt.votacao.id === 'sinal-nave') add(vt.fala_inicio + 0.2, vt.fim - 0.2, 'sinalCeu', vt);
   else if (vt) add(vt.fala_inicio + 0.3, (palavraEm(vt, /^escreve/i, vt.fala_inicio + 2) ?? vt.fim) - 0.2, 'assembleia', vt);
+  const ped = EP.cenas.find((c) => c.tipo === 'pedido');   // ep. 21: a missão secreta do noah ganhou cena própria
+  if (ped && EP.numero === 21) add(ped.fala_inicio + 0.2, ped.fim - 0.1, 'pedidoNoah', ped);
   // Correio da colônia: uma tomada só do primeiro ao último comentário respondido (o estúdio não corta no meio)
   const correio = EP.cenas.filter((c) => c.tipo === 'correio');
   if (correio.length) add(correio[0].inicio + 0.25, correio[correio.length - 1].fim - 0.15, 'correio', correio[0]);

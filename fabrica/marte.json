@@ -125,6 +125,7 @@
       "id": "extrator-gelo-travado",
       "isca": "O EXTRATOR DE GELO TRAVOU!",
       "categoria": "agua",
+      "cargos": ["engenharia", "robotica", "energia", "geologia"],
       "titulo": "Extrator de gelo travado",
       "alvo": "colonia",
       "alerta": [

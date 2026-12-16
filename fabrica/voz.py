@@ -220,6 +220,19 @@ def sem_ruido_final(pcm: bytes, taxa: int) -> bytes:
     return a[:corte].tobytes()
 
 
+def sotaque_de_portugal(api: "Gemini", mp3) -> bool:
+    """O Gemini às vezes fala com sotaque de Portugal (dono, ep. 21: "o final ficou com português de Portugal").
+    Pedir sotaque no estilo deixa a fala lenta e às vezes lê o pedido; então outra IA ouve e, se for de Portugal, regrava."""
+    try:
+        corpo = {"contents": [{"parts": [
+            {"inline_data": {"mime_type": "audio/mp3", "data": base64.b64encode(Path(mp3).read_bytes()).decode()}},
+            {"text": "Este áudio é português do Brasil ou de Portugal? Preste atenção no 's' chiado no fim das sílabas, nas vogais átonas engolidas e no 'te/de'. Responda só BRASIL ou PORTUGAL."}]}]}
+        r = api.s.post(f"{config.GEMINI_URL}/models/{config.GEMINI_MODELO_TRANSCRICAO}:generateContent", json=corpo, timeout=120)
+        return "PORTUGAL" in r.json()["candidates"][0]["content"]["parts"][0]["text"].upper()
+    except Exception:
+        return False
+
+
 def conferir_fala(api: "Gemini", mp3, texto: str) -> str | None:
     """Transcreve a fala gerada (Gemini Flash comum, outra cota) e diz o que está errado: a etiqueta lida em voz alta
     ("Clear diction..." no começo) ou palavras engolidas. None = fala certa (ou a conferência falhou: não trava)."""
@@ -235,7 +248,7 @@ def conferir_fala(api: "Gemini", mp3, texto: str) -> str | None:
     norm = lambda t: re.findall(r"[a-z]+", unicodedata.normalize("NFKD", t.lower()).encode("ascii", "ignore").decode())
     ouv = norm(ouvido.lower().replace("pra ", "para "))
     p0 = (norm(texto) or [""])[0][:4]   # algo dito ANTES da primeira palavra da fala = a etiqueta lida ("Clara dicção")
-    if ouv and ouv[0][:4] != p0 and any(o[:4] == p0 for o in ouv[1:6]):
+    if ouv and ouv[0][:4] != p0 and any(o[:4] == p0 for o in ouv[1:25]):   # 25: o estilo ("Say this in...") também pode ser lido
         return "etiqueta lida em voz alta"
     numeros = {"um", "dois", "tres", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez", "onze", "doze", "treze",
                "quatorze", "catorze", "quinze", "dezesseis", "dezessete", "dezoito", "dezenove", "vinte", "trinta",
@@ -472,6 +485,7 @@ def gerar_falas_gemini(roteiro: dict) -> dict:
         personagem = config.GEMINI_VOZES_PERSONAGENS.get(c.get("voz") or "")
         nome = personagem or config.GEMINI_VOZ
         estilo = config.GEMINI_ESTILO_PERSONAGEM if personagem else config.GEMINI_ESTILO
+        estilo = c.get("estilo_voz") or estilo   # ex.: forçar português do Brasil numa fala que saiu com sotaque de Portugal
         chave_de = lambda modelo: chave_cache(f"gemini:{nome}", c["fala"], modelo,
                                               {"estilo": estilo, "filtro": config.GEMINI_FILTRO, "fim": "estouro",
                                                **({} if personagem else {"etiqueta": config.GEMINI_ETIQUETA})})
@@ -494,6 +508,8 @@ def gerar_falas_gemini(roteiro: dict) -> dict:
                 mp3, meta = config.CACHE_VOZ / f"{h}.mp3", config.CACHE_VOZ / f"{h}.json"
                 pcm_para_mp3(pcm, taxa, mp3)
                 problema = "chiado no fim da fala" if cauda_suja(mp3) else conferir_fala(api, mp3, c["fala"])
+                if not problema and sotaque_de_portugal(api, mp3):
+                    problema = "sotaque de Portugal"
                 if not problema:
                     break
                 print(f"    {problema}: gerando de novo ({tentativa + 1}/4)")

@@ -48,10 +48,41 @@
       "nao": "Vocês decidiram: NÃO. O rádio ficou em silêncio, mas o sinal continua lá, toda noite, no mesmo horário."
     },
     {
+      "id": "estudar-pedra",
+      "tela": "CONTINUAR ESTUDANDO A PEDRA?",
+      "fala": "Notícia do Laboratório: a pedra que pisca mudou de ritmo. Desde que o robô achou o metal na cratera, os dois piscam juntos, no mesmo compasso. Continuamos estudando a pedra? Comenta SIM ou NÃO.",
+      "sim": "Vocês decidiram: SIM. A Doutora Lia segue estudando a pedra, agora lado a lado com o metal da cratera.",
+      "nao": "Vocês decidiram: NÃO. A pedra foi guardada numa caixa fechada... mas lá dentro ela continua piscando."
+    },
+    {
       "id": "explorar-cratera-noite",
       "tela": "EXPLORAR A CRATERA À NOITE?",
       "fala": "Uma luz piscou no fundo da cratera mais próxima. Mandamos uma equipe olhar de noite? Comenta SIM ou NÃO.",
-      "sim": "Vocês decidiram: SIM. A equipe desceu de lanterna e achou um pedaço de metal antigo, com riscos que ninguém entende.",
+      "sim": "Vocês decidiram: SIM.",
+      "cena_sim": {
+        "fala": "Naquela noite, o robozinho desceu a parede da cratera, com a equipe pilotando lá da borda. No fundo, debaixo da areia, apareceu um pedaço de metal antigo, cheio de riscos que ninguém entende. A garra do robô pegou a placa e trouxe até a borda, nas mãos da equipe.",
+        "camera": {
+          "alvo": "colonia",
+          "zoom": 3.4
+        },
+        "tomadas": [
+          {
+            "tipo": "crateraBorda",
+            "fala_ate": "No fundo"
+          },
+          {
+            "tipo": "crateraFundo",
+            "fala_ate": "cheio de riscos"
+          },
+          {
+            "tipo": "crateraMetal",
+            "fala_ate": "A garra"
+          },
+          {
+            "tipo": "crateraPega"
+          }
+        ]
+      },
       "nao": "Vocês decidiram: NÃO. A cratera foi cercada com fita, e a luz piscou de novo na noite seguinte."
     },
     {
@@ -257,6 +288,7 @@
     "14": "enfermaria-isolamento",
     "15": "torre-vigia",
     "16": "robos-escova",
-    "19": "gerador-gelo"
+    "19": "gerador-gelo",
+    "21": "estudar-pedra"
   }
 }

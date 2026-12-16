@@ -1616,8 +1616,8 @@
           }
         ],
         "acabamento": {
-          "tomada": "geloSabao",
-          "fala": "Falta só o teste de vazamento: espuma de sabão em cada junta."
+          "tomada": "geloPressao",
+          "fala": "Por fim, o teste de pressão: o tanque enche de ar e o ponteiro tem que ficar parado. Um sensor passa em cada junta."
         },
         "isca": "TIRAMOS AR DO GELO DE MARTE!"
       }
