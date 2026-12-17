@@ -1124,6 +1124,7 @@ SFX = {
                "lowpass=f=230,volume=1.6,tremolo=f=5:d=0.4,aecho=0.8:0.7:400|900:0.4|0.25,afade=t=in:d=0.6,afade=t=out:st=2.4:d=1.2"),
     "placas": ("aevalsrc=0.4*sin(2*PI*150*t+5*sin(2*PI*23*t))*(0.5+0.5*sin(2*PI*31*t))+0.15*(random(0)-0.5):s=44100:d=1.3",
                "lowpass=f=1500,afade=t=in:d=0.1,afade=t=out:st=0.9:d=0.4"),
+    "estatica": ("anoisesrc=color=white:amplitude=0.5:d=1.2", "bandpass=f=2200:t=h:w=2400,volume='0.6*(0.5+0.5*abs(sin(t*23)))*min(1,(1.2-t)*4)':eval=frame"),   # rajada curta de chiado de rádio
     "toc": ("aevalsrc=0.6*sin(2*PI*420*t)*exp(-60*t)+0.3*(random(0)-0.5)*exp(-80*t):s=44100:d=0.15", "lowpass=f=2500"),
     "ping": ("aevalsrc=0.4*sin(2*PI*1320*t)*exp(-3*t):s=44100:d=1.6", "volume=2.5,aecho=0.8:0.6:300|650:0.35|0.2"),
     "estalo": ("anoisesrc=color=white:amplitude=0.5:d=0.3", "highpass=f=1500,afade=t=out:st=0.05:d=0.25"),

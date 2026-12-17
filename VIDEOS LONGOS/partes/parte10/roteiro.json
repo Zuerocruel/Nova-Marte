@@ -1,0 +1,1387 @@
+{
+  "parte": 10,
+  "titulo": "A voz que aprendeu seu nome",
+  "voce": "VinnY",
+  "parceiro": "Batata",
+  "_leia": "Escolha do público na Parte 9 (comentários do YouTube, lidos em 17/12): IR 1 x 0 (@batata_fofo75 'Vamo ir, ficar aqui é pedir pra morrer'). Você é o VinnY (parte par). Blueprint v2 refeito com a crítica do ChatGPT (pedido do dono 17/12) e cruzamento com os Shorts APROVADO: Enzo Gabriel (@EnzoGabriel-o8j6c, Piloto de Rover, pediu missão especial nos eps. 19 e 20) lidera a equipe de resgate. Falas escritas em 17/12 (Daniel Silva na equipe, pedido do dono); aguardando o ok do dono antes de desenhar as cenas _nova e gerar a voz (Gemini Flash).",
+  "abertura_v2": true,
+  "ritmo": "tenso",
+  "estabilidade": 0.0,
+  "voz_motor": "gemini",
+  "velocidade": 1.0,
+  "tempo_mult": 1.0,
+  "pausa_mult": 1.0,
+  "alonga_pausas": 1.3,
+  "emocao_colonos": false,
+  "mix_limpo": true,
+  "alien": true,
+  "sem_esticar": true,
+  "estilo_colonos": "tense, low voice",
+  "campos": {
+    "relogio_motivo": "Sol 15, de 02:54 a ~03:20. O ar à vista no HUD, embaçado pelas gotas do visor",
+    "plantado": "A semente no bolso esquerdo do VinnY, comentada pelo intercom na corrida (volta no teste); o rover a 5 km/h (Parte 1)",
+    "anomalia": "A caixa de emergência fala com a voz do Batata, que não disse nada",
+    "fatos_reais": [
+      "Balizas de emergência transmitem sozinhas em 406 MHz por pelo menos 48 horas (sistema Cospas-Sarsat)",
+      "Os astronautas da Apollo andavam aos pulinhos (o 'bunny hop') na gravidade baixa; Marte tem 38% da gravidade da Terra",
+      "Navegação estimada: posição calculada só com velocidade x tempo (dead reckoning)",
+      "No vácuo e no ar fino o som quase não anda, mas passa por sólidos: dois capacetes encostados transmitem a voz pelo vidro"
+    ],
+    "loops": [
+      "Como a falsa Vega sabia que eles iam para a caixa",
+      "Desde quando ela escuta o intercom",
+      "O décimo terceiro monte",
+      "Quem escreve com a letra do Batata (continua aberto)"
+    ],
+    "cruzamento": "APROVADO 17/12: a colônia capta a baliza e monta uma equipe de resgate liderada por Enzo Gabriel, com Daniel Silva (@DanielSilva-f4b1x, pediu missão secreta no ep. 21) na equipe,, Piloto de Rover (andarilho @EnzoGabriel-o8j6c, que pediu missão especial). Nos Shorts: o ep. depois da Parte 10 mostra a colônia recebendo a baliza e o Enzo saindo com o rover. Combinar o momento com o dono",
+    "twist": "Pelo rádio da colônia, a voz do VinnY diz 'Não mandem ninguém. Eu estou seguro.' O Batata: 'Isso não saiu daqui.' A voz: 'Mas vai sair.' Doze montes chegando, e aparece um décimo terceiro",
+    "pergunta": "Vocês transmitem o aviso para o Enzo e a colônia, sabendo que ela escuta e aprende... ou ficam em silêncio, e o resgate segue a baliza direto até ela?",
+    "tensao": {
+      "alvo_min": 11,
+      "conexao_serie": "Fecha qual Vega mentia. Avança a coisa no fundo: ela não só imita, ela escuta tudo, até o intercom. Abre o resgate do Enzo (cruzamento) e o 13º monte",
+      "promessa": {
+        "cena": "caixaVoz",
+        "flash": "Batata... não abre. [pausa] Eu não falei isso.",
+        "contexto": "Você é o VinnY, o botânico da colônia. Você e o Batata, seu parceiro, estão perdidos no deserto de Marte, a quarenta e cinco quilômetros de casa. O rover voltou sem vocês, e o ar acaba em dezesseis minutos.",
+        "pergunta": "E duas comandantes Vega estão no rádio dando ordens opostas. Uma quer salvar vocês. A outra sabe o que vocês vão fazer antes de vocês decidirem.",
+        "descricao": "caixaVoz: o VinnY ajoelhado na caixa de emergência aberta, rádio desligado, e da caixa sai a voz dele mesmo; doze montes levantando ao fundo"
+      },
+      "gancho_paradoxo": "Rádio desligado. Ninguém falou. E a voz que sai da caixa é a sua",
+      "contador": {
+        "objeto": "As gotas que embaçam o visor por cima dos números do HUD; o VinnY limpa o vidro com a luva para ler o ar",
+        "mede": "O ar que resta (respiração ofegante = mais gotas)",
+        "palavras": [
+          "gota",
+          "gotas",
+          "visor",
+          "embaça"
+        ]
+      },
+      "alivios": [
+        {
+          "vitoria": "A conta do rover: 5 km/h, 15 min não dá. A Vega do 'fica parado' mentiu, e vocês estão indo para o lado certo",
+          "custo": "Pergunta nova: como a falsa sabia para onde vocês iam?"
+        },
+        {
+          "vitoria": "A caixa abre por rádio e tem cilindro novo: o ar sobe de minutos para horas",
+          "custo": "Antes de tocar no cilindro, a caixa agradece com a voz do Batata; e ao tirar o cilindro a baliza começa a transmitir sozinha e os doze montes viram juntos"
+        },
+        {
+          "vitoria": "Longe da baliza, no silêncio, o VinnY faz o teste e pega a falsa",
+          "custo": "A resposta mostra que ela ouve o intercom: não existe mais conversa segura"
+        }
+      ],
+      "regra_do_mundo": {
+        "teste": "O VinnY pergunta pelo rádio algo que nunca foi dito no rádio, só no intercom: onde está a semente",
+        "descoberta": "Ela responde com a voz do VinnY: 'no bolso esquerdo'. Ela escuta também o intercom de curto alcance",
+        "escala": "Tudo o que os dois falaram em 9 partes, até entre eles, está com ela, e agora ela fala com a colônia"
+      },
+      "dilema": {
+        "a": {
+          "acao": "TRANSMITIR o aviso para o Enzo e a colônia",
+          "perda": "Ela escuta e aprende como a colônia fala; o rádio chama os montes para vocês"
+        },
+        "b": {
+          "acao": "SILÊNCIO TOTAL",
+          "risco": "O Enzo e o resgate seguem a baliza, e a voz falsa do VinnY continua no canal da colônia"
+        }
+      },
+      "pista_escondida": "'Vinho', o apelido que o Batata só diz com os capacetes encostados, nunca no rádio nem no intercom: a voz falsa não sabe e nunca vai saber (a arma dos dois na Parte 11)"
+    }
+  },
+  "escaleta": [
+    "FLASH: a caixa fala com a voz do VinnY; contexto e prazo; 'Uma hora antes'",
+    "A corrida aos pulinhos, fora do pulso; a semente no bolso (intercom)",
+    "A conta do rover: a Vega do 'fica parado' mentiu. Como ela sabia?",
+    "A caixa: trava por rádio; 'Obrigado por abrir' na voz do Batata",
+    "Cilindro novo; a baliza dispara; os doze viram",
+    "Fuga da baliza; visor embaçado; limpar para ler",
+    "O teste: a pergunta da semente; ela ouve o intercom",
+    "A colônia responde: resgate do Enzo Gabriel a caminho",
+    "A voz do VinnY no canal da colônia; o 13º monte; TRANSMITIR ou SILÊNCIO"
+  ],
+  "checklist": {},
+  "blocos": [
+    {
+      "id": "flash",
+      "nome": "EU NÃO FALEI ISSO",
+      "falas": [
+        {
+          "t": "[whispers] Batata... [short pause] não abre.",
+          "c": "caixaVoz",
+          "p": {
+            "_nova": true,
+            "fase": "flash"
+          },
+          "voz": "vinny",
+          "radio": true,
+          "r": "SOL 15 · 03:03",
+          "h": {
+            "o2": "0 H 05",
+            "temp": -88,
+            "sinal": 2
+          },
+          "sons": [
+            {
+              "s": "estatica",
+              "de": "inicio",
+              "t": 0.1,
+              "vol": 0.5
+            }
+          ]
+        },
+        {
+          "t": "[whispers] Eu não falei isso.",
+          "c": "caixaVoz",
+          "p": {
+            "_nova": true,
+            "fase": "olha"
+          },
+          "voz": "vinny",
+          "intercom": true,
+          "revela": true,
+          "sons": [
+            {
+              "s": "ronco",
+              "kf": 0.4,
+              "vol": 0.7
+            }
+          ]
+        },
+        {
+          "t": "[tense] Você é o VinnY, botânico da colônia. Você e o Batata estão perdidos em Marte.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "doisNoEscuro"
+          }
+        },
+        {
+          "t": "[tense] Quarenta e cinco quilômetros de casa. [short pause] O rover voltou sem vocês.",
+          "c": "mapa",
+          "p": {
+            "_nova": true,
+            "modo": "distancia"
+          }
+        },
+        {
+          "t": "[serious] O ar acaba em dezesseis minutos. [short pause] E tem duas Vegas no rádio.",
+          "c": "duasVegas",
+          "p": {
+            "_nova": true,
+            "lado": true
+          }
+        },
+        {
+          "t": "[whispers] A comandante da colônia. [short pause] Duas vezes. [short pause] Uma delas não é humana.",
+          "c": "duasVegas",
+          "p": {
+            "_nova": true,
+            "interferencia": true
+          },
+          "revela": true
+        },
+        {
+          "t": "[serious] Nove minutos antes.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "rebobina"
+          },
+          "sons": [
+            {
+              "s": "whoosh",
+              "kf": 0.2,
+              "vol": 0.6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corrida",
+      "nome": "SEISCENTOS METROS",
+      "falas": [
+        {
+          "t": "[breathless] Vocês correm para o leste. [short pause] Seiscentos metros no escuro.",
+          "c": "corrida",
+          "p": {
+            "_nova": true,
+            "modo": "pulinhos"
+          },
+          "r": "SOL 15 · 02:54",
+          "h": {
+            "o2": "0 H 16",
+            "temp": -88,
+            "sinal": 1
+          },
+          "sons": [
+            {
+              "s": "batida",
+              "cada": 0.45,
+              "vezes": 8,
+              "vol": 0.5
+            }
+          ]
+        },
+        {
+          "t": "[tense] Aos pulinhos, como os astronautas na Lua. [short pause] Gasta menos ar.",
+          "c": "fato",
+          "p": {
+            "fato": "bunnyhop",
+            "_nova": true
+          }
+        },
+        {
+          "t": "[tense] Mas correr faz o chão tremer. [pause] Fora do pulso de sete segundos.",
+          "c": "mapaVermes",
+          "p": {
+            "_nova_vermes": true,
+            "vem": true
+          },
+          "sons": [
+            {
+              "s": "pulso",
+              "de": "fim",
+              "t": 0.1,
+              "vol": 0.6
+            }
+          ]
+        },
+        {
+          "t": "[uneasy] E lá atrás, os doze montes de areia viram para vocês.",
+          "c": "mapaVermes",
+          "p": {
+            "_nova_vermes": true,
+            "doze": true
+          },
+          "revela": true,
+          "sons": [
+            {
+              "s": "ronco",
+              "de": "inicio",
+              "t": 0.2,
+              "vol": 0.9
+            }
+          ]
+        },
+        {
+          "t": "[breathless] Respira devagar, VinnY. [short pause] Você embaça o visor inteiro.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "batataAponta"
+          },
+          "voz": "batata",
+          "intercom": true
+        },
+        {
+          "t": "[tense] A cada respirada, uma gota no vidro. [short pause] Bem em cima do número do ar.",
+          "c": "gotas",
+          "p": {
+            "_nova": true,
+            "sobreHud": true,
+            "n": 3
+          },
+          "h": {
+            "o2": "0 H 14",
+            "temp": -88,
+            "sinal": 1
+          },
+          "sons": [
+            {
+              "s": "gota",
+              "kf": 0.6,
+              "vol": 0.6
+            }
+          ]
+        },
+        {
+          "t": "[breathless] A semente tá contigo? [short pause] Não vai perder aquilo agora.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "batataOlhaBolso"
+          },
+          "voz": "batata",
+          "intercom": true
+        },
+        {
+          "t": "[breathless] Bolso esquerdo. [short pause] Do lado do coração. [short pause] Onde mais?",
+          "c": "semente",
+          "p": {
+            "_nova": true,
+            "bolso": true
+          },
+          "voz": "vinny",
+          "intercom": true
+        },
+        {
+          "t": "[tense] Pelo intercom. [short pause] O canal curto, de capacete para capacete. [short pause] O que não chama ninguém.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "intercomLuz"
+          }
+        }
+      ]
+    },
+    {
+      "id": "conta",
+      "nome": "O ROVER IMPOSSÍVEL",
+      "falas": [
+        {
+          "t": "[radio] VinnY, parem! [short pause] O rover chega em quinze minutos. Fiquem onde estão.",
+          "c": "duasVegas",
+          "p": {
+            "_nova": true,
+            "fala": "b"
+          },
+          "voz": "vega",
+          "radio": true,
+          "sons": [
+            {
+              "s": "estatica",
+              "de": "inicio",
+              "t": 0.1,
+              "vol": 0.5
+            }
+          ]
+        },
+        {
+          "t": "[radio] Não parem. [short pause] A caixa. [short pause] Seiscentos metros a leste.",
+          "c": "duasVegas",
+          "p": {
+            "_nova": true,
+            "fala": "a"
+          },
+          "voz": "vega",
+          "radio": true
+        },
+        {
+          "t": "[tense] As duas com a mesma voz. [short pause] As duas sabem a senha da estufa.",
+          "c": "duasVegas",
+          "p": {
+            "_nova": true,
+            "lado": true
+          }
+        },
+        {
+          "t": "[breathless] Quinze minutos. [short pause] De onde, Batata? [pause] O rover anda cinco por hora.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "contaDedos"
+          },
+          "voz": "vinny",
+          "intercom": true
+        },
+        {
+          "t": "[tense] Você faz a conta correndo. [short pause] Cinco quilômetros por hora... em quinze minutos... dá um quilômetro e um quarto.",
+          "c": "fato",
+          "p": {
+            "fato": "deadreckoning",
+            "_nova": true
+          }
+        },
+        {
+          "t": "[serious] E a colônia está a quarenta e cinco.",
+          "c": "mapa",
+          "p": {
+            "_nova": true,
+            "modo": "conta"
+          },
+          "revela": true
+        },
+        {
+          "t": "[breathless] Então a do fica parado... [short pause] mentiu.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "batataPara"
+          },
+          "voz": "batata",
+          "intercom": true
+        },
+        {
+          "t": "[tense] Uma pergunta fechada. [pause] Mas abre outra.",
+          "c": "duasVegas",
+          "p": {
+            "_nova": true,
+            "apagaB": true
+          }
+        },
+        {
+          "t": "[whispers] Como ela sabia que vocês iam para a caixa? [short pause] Ninguém disse isso no rádio.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "olhamAtras"
+          },
+          "revela": true,
+          "sons": [
+            {
+              "s": "tic",
+              "kf": 0.7,
+              "vol": 0.5
+            }
+          ]
+        },
+        {
+          "t": "[breathless] Corre, VinnY. [short pause] Pensa depois.",
+          "c": "corrida",
+          "p": {
+            "_nova": true,
+            "modo": "pulinhos",
+            "perto": true
+          },
+          "voz": "batata",
+          "intercom": true,
+          "h": {
+            "o2": "0 H 10",
+            "temp": -88,
+            "sinal": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "caixa",
+      "nome": "A CAIXA RESPONDE",
+      "falas": [
+        {
+          "t": "[tense] Uma luz verde no chão. [short pause] A caixa de emergência. [short pause] Laranja, do tamanho de um baú.",
+          "c": "caixaVoz",
+          "p": {
+            "_nova": true,
+            "fase": "chega"
+          },
+          "r": "SOL 15 · 03:02",
+          "h": {
+            "o2": "0 H 06",
+            "temp": -88,
+            "sinal": 1
+          }
+        },
+        {
+          "t": "[tense] Trancada. [short pause] Uma tela pequena: código de rádio para abrir.",
+          "c": "caixaVoz",
+          "p": {
+            "_nova": true,
+            "fase": "tela"
+          }
+        },
+        {
+          "t": "[breathless] Código por rádio... [short pause] É chamar todos eles pra cá.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "batataTela"
+          },
+          "voz": "batata",
+          "intercom": true
+        },
+        {
+          "t": "[tense] Seis minutos de ar. [pause] Não tem outra porta.",
+          "c": "gotas",
+          "p": {
+            "_nova": true,
+            "sobreHud": true,
+            "n": 6
+          },
+          "sons": [
+            {
+              "s": "gota",
+              "kf": 0.3,
+              "vol": 0.6
+            },
+            {
+              "s": "gota",
+              "kf": 0.7,
+              "vol": 0.6
+            }
+          ]
+        },
+        {
+          "t": "[tense] Você encosta a luva no visor. [short pause] Limpa as gotas. [short pause] Cinco minutos e meio.",
+          "c": "gotas",
+          "p": {
+            "_nova": true,
+            "limpa": true,
+            "n": 6
+          },
+          "h": {
+            "o2": "0 H 05",
+            "temp": -88,
+            "sinal": 1
+          }
+        },
+        {
+          "t": "[whispers] Batata... [short pause] não abre.",
+          "c": "caixaVoz",
+          "p": {
+            "_nova": true,
+            "fase": "flash"
+          },
+          "voz": "vinny",
+          "radio": true,
+          "sons": [
+            {
+              "s": "estatica",
+              "de": "inicio",
+              "t": 0.1,
+              "vol": 0.5
+            }
+          ]
+        },
+        {
+          "t": "[tense] A voz sai do alto-falante da caixa. [pause] É a sua voz.",
+          "c": "caixaVoz",
+          "p": {
+            "_nova": true,
+            "fase": "olha"
+          },
+          "revela": true,
+          "sons": [
+            {
+              "s": "ronco",
+              "kf": 0.5,
+              "vol": 0.7
+            }
+          ]
+        },
+        {
+          "t": "[whispers] Eu não falei isso.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "vinnyMaos"
+          },
+          "voz": "vinny",
+          "intercom": true
+        },
+        {
+          "t": "[breathless] Eu sei. [pause] Por isso mesmo eu vou abrir.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "batataDigita"
+          },
+          "voz": "batata",
+          "intercom": true
+        },
+        {
+          "t": "[tense] O Batata manda o código. [short pause] Três bipes no rádio. [short pause] A trava estala.",
+          "c": "caixaVoz",
+          "p": {
+            "_nova": true,
+            "fase": "abre"
+          },
+          "sons": [
+            {
+              "s": "bipe",
+              "de": "inicio",
+              "t": 0.3,
+              "cada": 0.4,
+              "vezes": 3,
+              "vol": 0.7
+            },
+            {
+              "s": "estalo",
+              "kf": 0.8,
+              "vol": 0.8
+            }
+          ]
+        },
+        {
+          "t": "[radio] Obrigado por abrir.",
+          "c": "caixaVoz",
+          "p": {
+            "_nova": true,
+            "fase": "agradece"
+          },
+          "voz": "batata",
+          "radio": true,
+          "revela": true
+        },
+        {
+          "t": "[tense] A voz do Batata. [pause] O Batata está do seu lado. [short pause] De boca fechada.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "batataCalado"
+          },
+          "sons": [
+            {
+              "s": "pulso",
+              "de": "fim",
+              "t": 0.1,
+              "vol": 0.6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "farol",
+      "nome": "A CAIXA É UM FAROL",
+      "falas": [
+        {
+          "t": "[tense] Dentro: dois cilindros cheios. [short pause] Um filtro novo. [short pause] Duas horas de ar.",
+          "c": "item",
+          "p": {
+            "item": "cilindro",
+            "n": 2,
+            "rotulo": "2 H DE AR"
+          },
+          "h": {
+            "o2": "2 H 00",
+            "temp": -88,
+            "sinal": 1
+          }
+        },
+        {
+          "t": "[tense] Você engata o primeiro. [short pause] O ar frio entra. [pause] Mas o visor continua embaçado.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "engataCilindro"
+          },
+          "sons": [
+            {
+              "s": "assobio",
+              "kf": 0.3,
+              "vol": 0.6
+            },
+            {
+              "s": "clique",
+              "kf": 0.15,
+              "vol": 0.8
+            }
+          ]
+        },
+        {
+          "t": "[tense] No fundo da caixa, uma luz vermelha acende sozinha.",
+          "c": "caixaVoz",
+          "p": {
+            "_nova": true,
+            "fase": "baliza"
+          },
+          "revela": true,
+          "sons": [
+            {
+              "s": "bipe",
+              "de": "inicio",
+              "t": 0.2,
+              "cada": 1.0,
+              "vezes": 4,
+              "vol": 0.6
+            }
+          ]
+        },
+        {
+          "t": "[serious] A baliza de emergência. [short pause] Quando o cilindro sai, ela começa a transmitir.",
+          "c": "fato",
+          "p": {
+            "fato": "baliza406",
+            "_nova": true
+          }
+        },
+        {
+          "t": "[serious] Na Terra, balizas assim chamam socorro por satélite por quarenta e oito horas. [short pause] Sem parar.",
+          "c": "fato",
+          "p": {
+            "fato": "baliza406",
+            "_nova": true,
+            "satelite": true
+          }
+        },
+        {
+          "t": "[tense] Aqui ela chama outra coisa.",
+          "c": "mapaVermes",
+          "p": {
+            "_nova_vermes": true,
+            "caixa": true
+          },
+          "sons": [
+            {
+              "s": "ronco",
+              "de": "inicio",
+              "t": 0.2,
+              "vol": 0.9
+            }
+          ]
+        },
+        {
+          "t": "[breathless] Desliga isso! [short pause] Arranca, quebra, qualquer coisa!",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "puxaBaliza"
+          },
+          "voz": "vinny",
+          "intercom": true
+        },
+        {
+          "t": "[breathless] Tá lacrada no casco, VinnY. [short pause] Foi feita pra ninguém desligar.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "balizaLacrada"
+          },
+          "voz": "batata",
+          "intercom": true
+        },
+        {
+          "t": "[tense] Os doze viram ao mesmo tempo. [pause] Para a caixa.",
+          "c": "mapaVermes",
+          "p": {
+            "_nova_vermes": true,
+            "caixa": true,
+            "vem": true
+          },
+          "revela": true
+        },
+        {
+          "t": "[tense] A caixa que salva vocês... [short pause] também diz onde vocês estão.",
+          "c": "caixaVoz",
+          "p": {
+            "_nova": true,
+            "fase": "farol"
+          }
+        },
+        {
+          "t": "[breathless] Pega o outro cilindro. [short pause] E sai andando. [short pause] No pulso.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "pegaCilindro"
+          },
+          "voz": "batata",
+          "intercom": true,
+          "sons": [
+            {
+              "s": "pulso",
+              "de": "fim",
+              "t": 0.1,
+              "vol": 0.6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fuga",
+      "nome": "NO PULSO",
+      "falas": [
+        {
+          "t": "[whispers] Três passos curtos a cada pulso. [short pause] Como na trilha. [short pause] Sem correr.",
+          "c": "passoPulso",
+          "p": {
+            "_nova": true
+          },
+          "r": "SOL 15 · 03:06",
+          "h": {
+            "o2": "1 H 58",
+            "temp": -88,
+            "sinal": 1
+          },
+          "sons": [
+            {
+              "s": "pulso",
+              "de": "fim",
+              "t": 0.1,
+              "vol": 0.6
+            }
+          ]
+        },
+        {
+          "t": "[tense] Atrás de vocês, a luz vermelha pisca na areia.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "balizaLonge"
+          }
+        },
+        {
+          "t": "[tense] E a areia em volta dela começa a subir.",
+          "c": "verme",
+          "p": {
+            "_nova": true,
+            "fase": "estufa",
+            "caixa": true
+          },
+          "sons": [
+            {
+              "s": "areiao",
+              "kf": 0.3,
+              "vol": 0.7
+            }
+          ]
+        },
+        {
+          "t": "[whispers] Não olha. [short pause] Conta comigo. [short pause] Um... dois... três.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "contaPassos"
+          },
+          "voz": "batata",
+          "intercom": true
+        },
+        {
+          "t": "[tense] O primeiro monte chega na caixa. [pause] E engole a caixa inteira.",
+          "c": "verme",
+          "p": {
+            "_nova": true,
+            "fase": "engoleCaixa"
+          },
+          "revela": true,
+          "sons": [
+            {
+              "s": "placas",
+              "kf": 0.4,
+              "vol": 0.8
+            },
+            {
+              "s": "engole",
+              "kf": 0.6,
+              "vol": 0.9
+            },
+            {
+              "s": "impacto",
+              "de": "fim",
+              "t": 0,
+              "vol": 0.7
+            }
+          ]
+        },
+        {
+          "t": "[tense] A luz vermelha some. [short pause] Lá embaixo, ela continua transmitindo.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "balizaSoterrada"
+          },
+          "sons": [
+            {
+              "s": "bipe",
+              "de": "inicio",
+              "t": 0.3,
+              "cada": 1.0,
+              "vezes": 3,
+              "vol": 0.35
+            }
+          ]
+        },
+        {
+          "t": "[tense] O seu visor embaça de novo. [short pause] Agora não é o ar. [pause] É você respirando rápido.",
+          "c": "gotas",
+          "p": {
+            "_nova": true,
+            "sobreHud": true,
+            "n": 4
+          }
+        },
+        {
+          "t": "[tense] Você limpa com a luva. [short pause] Duas horas no número. [short pause] E o coração a cento e trinta.",
+          "c": "gotas",
+          "p": {
+            "_nova": true,
+            "limpa": true,
+            "n": 4,
+            "pulso": 130
+          },
+          "h": {
+            "o2": "1 H 55",
+            "temp": -88,
+            "sinal": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "teste",
+      "nome": "A PERGUNTA",
+      "falas": [
+        {
+          "t": "[tense] Trezentos metros depois, o chão para de tremer.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "paramDunas"
+          },
+          "r": "SOL 15 · 03:10",
+          "h": {
+            "o2": "1 H 52",
+            "temp": -88,
+            "sinal": 1
+          }
+        },
+        {
+          "t": "[radio] VinnY. Batata. [short pause] Aqui é a Vega. Estão me ouvindo?",
+          "c": "duasVegas",
+          "p": {
+            "_nova": true,
+            "fala": "a"
+          },
+          "voz": "vega",
+          "radio": true,
+          "sons": [
+            {
+              "s": "estatica",
+              "de": "inicio",
+              "t": 0.1,
+              "vol": 0.5
+            }
+          ]
+        },
+        {
+          "t": "[tense] Qual delas? [pause] Você tem uma ideia.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "vinnyIdeia"
+          }
+        },
+        {
+          "t": "[serious] Ela só repete o que ouviu no rádio. [short pause] Então pergunte algo que nunca passou pelo rádio.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "dedoNoBotao"
+          }
+        },
+        {
+          "t": "[whispers] Vega. [short pause] Onde eu guardo a semente?",
+          "c": "radio",
+          "p": {
+            "_nova": true,
+            "mao": true,
+            "aperta": true
+          },
+          "voz": "vinny",
+          "radio": true
+        },
+        {
+          "t": "[tense] A semente só foi assunto pelo intercom. [short pause] Nunca no rádio.",
+          "c": "semente",
+          "p": {
+            "_nova": true,
+            "bolso": true
+          }
+        },
+        {
+          "t": "[tense] Silêncio. [pause] Um pulso. [pause] Dois.",
+          "c": "estatica",
+          "p": {
+            "_nova": true
+          },
+          "sons": [
+            {
+              "s": "pulso",
+              "de": "fim",
+              "t": 0.1,
+              "vol": 0.6
+            },
+            {
+              "s": "tic",
+              "kf": 0.5,
+              "vol": 0.5
+            }
+          ]
+        },
+        {
+          "t": "[radio] [whispers] No bolso esquerdo. [short pause] Do lado do coração.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "vozVinnyRadio"
+          },
+          "voz": "vinny",
+          "radio": true,
+          "revela": true
+        },
+        {
+          "t": "[tense] Não é a voz da Vega. [pause] É a sua.",
+          "c": "semente",
+          "p": {
+            "_nova": true,
+            "bolso": true,
+            "treme": true
+          }
+        },
+        {
+          "t": "[whispers] Ela ouviu... [short pause] o intercom.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "batataRecua"
+          },
+          "voz": "batata",
+          "intercom": true
+        },
+        {
+          "t": "[serious] O canal curto. [short pause] O que vocês achavam seguro. [pause] Ela escuta também.",
+          "c": "rainha",
+          "p": {
+            "_nova": true,
+            "sobVoces": true,
+            "escuta": true
+          },
+          "revela": true,
+          "sons": [
+            {
+              "s": "rugido",
+              "kf": 0.2,
+              "vol": 0.5
+            }
+          ]
+        },
+        {
+          "t": "[tense] Nove partes de conversa. [short pause] Cada piada. [short pause] Cada medo dito baixinho.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "ondasSom"
+          }
+        },
+        {
+          "t": "[tense] Tudo guardado lá embaixo.",
+          "c": "rainha",
+          "p": {
+            "_nova": true,
+            "sobVoces": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "capacete",
+      "nome": "CAPACETE COM CAPACETE",
+      "falas": [
+        {
+          "t": "[tense] O Batata desliga o intercom. [short pause] E encosta o capacete dele no seu.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "capacetesEncostam"
+          },
+          "r": "SOL 15 · 03:12",
+          "sons": [
+            {
+              "s": "toc",
+              "kf": 0.5,
+              "vol": 0.8
+            }
+          ]
+        },
+        {
+          "t": "[serious] No ar fino de Marte, a voz quase não anda. [short pause] Mas passa pelo vidro, de um capacete para o outro.",
+          "c": "fato",
+          "p": {
+            "fato": "somSolido",
+            "_nova": true
+          }
+        },
+        {
+          "t": "[whispers] Vinho. [short pause] Me escuta.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "capacetesClose"
+          },
+          "voz": "batata"
+        },
+        {
+          "t": "[tense] Vinho. [short pause] O apelido que ele só fala assim. [short pause] Cara a cara. [short pause] Nunca no rádio.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "capacetesClose",
+            "foco": "vinny"
+          }
+        },
+        {
+          "t": "[whispers] Se ela fala com a tua voz... [short pause] ela pode falar com a colônia.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "capacetesClose"
+          },
+          "voz": "batata"
+        },
+        {
+          "t": "[whispers] Com a baliza tocando lá embaixo... [short pause] a colônia já sabe onde a gente tá.",
+          "c": "mapa",
+          "p": {
+            "_nova": true,
+            "modo": "baliza"
+          },
+          "voz": "vinny"
+        }
+      ]
+    },
+    {
+      "id": "resgate",
+      "nome": "O RESGATE DO ENZO",
+      "falas": [
+        {
+          "t": "[radio] Expedição Norte, aqui é a colônia. [short pause] Recebemos a baliza.",
+          "c": "radio",
+          "p": {
+            "_nova": true,
+            "colonia": true
+          },
+          "voz": "vega",
+          "radio": true,
+          "r": "SOL 15 · 03:14",
+          "sons": [
+            {
+              "s": "estatica",
+              "de": "inicio",
+              "t": 0.1,
+              "vol": 0.5
+            }
+          ]
+        },
+        {
+          "t": "[radio] Equipe de resgate mobilizada. [short pause] Enzo Gabriel, piloto de rover, sai agora. [short pause] Com ele, o Daniel Silva.",
+          "c": "resgate",
+          "p": {
+            "_nova": true,
+            "enzo": true
+          },
+          "voz": "vega",
+          "radio": true,
+          "revela": true,
+          "sons": [
+            {
+              "s": "motor",
+              "kf": 0.4,
+              "vol": 0.5
+            }
+          ]
+        },
+        {
+          "t": "[radio] Confirmem a posição.",
+          "c": "resgate",
+          "p": {
+            "_nova": true,
+            "enzo": true,
+            "tela": true
+          },
+          "voz": "vega",
+          "radio": true
+        },
+        {
+          "t": "[tense] Resgate a caminho. [pause] Pela primeira vez em quatro sóis, alguém vem buscar vocês.",
+          "c": "mapa",
+          "p": {
+            "_nova": true,
+            "modo": "resgate"
+          },
+          "revela": true
+        },
+        {
+          "t": "[tense] Mas o rover deles vai seguir a baliza. [short pause] E a baliza está dentro de um verme.",
+          "c": "verme",
+          "p": {
+            "_nova": true,
+            "fase": "corteBaliza"
+          },
+          "revela": true
+        },
+        {
+          "t": "[tense] Você leva a mão ao botão do rádio. [pause] Antes de apertar...",
+          "c": "radio",
+          "p": {
+            "_nova": true,
+            "mao": true
+          }
+        },
+        {
+          "t": "[tense] Uma gota escorre no visor. [short pause] Você nem limpa.",
+          "c": "gotas",
+          "p": {
+            "_nova": true,
+            "sobreHud": true,
+            "n": 2
+          }
+        },
+        {
+          "t": "[radio] Colônia, aqui é o VinnY. [short pause] Não mandem ninguém. [short pause] Eu estou seguro.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "vozVinnyRadio",
+            "colonia": true
+          },
+          "voz": "vinny",
+          "radio": true,
+          "revela": true
+        },
+        {
+          "t": "[tense] A sua voz. [pause] O seu dedo nem encostou no botão.",
+          "c": "radio",
+          "p": {
+            "_nova": true,
+            "mao": true,
+            "semApertar": true
+          }
+        },
+        {
+          "t": "[breathless] Isso não saiu daqui!",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "batataIntercomSusto"
+          },
+          "voz": "batata",
+          "intercom": true
+        },
+        {
+          "t": "[radio] [whispers] Mas vai sair.",
+          "c": "rainha",
+          "p": {
+            "_nova": true,
+            "sobVoces": true,
+            "boca": true
+          },
+          "voz": "vinny",
+          "radio": true,
+          "revela": true,
+          "sons": [
+            {
+              "s": "rugido",
+              "kf": 0.2,
+              "vol": 0.6
+            }
+          ]
+        },
+        {
+          "t": "[tense] O Batata gritou pelo intercom. [pause] E ela respondeu.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "batataTapaBoca"
+          },
+          "revela": true
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "nome": "TRANSMITIR OU SILÊNCIO",
+      "falas": [
+        {
+          "t": "[tense] No escuro, os doze montes se levantam. [short pause] Em fila, na direção de vocês.",
+          "c": "mapaVermes",
+          "p": {
+            "_nova_vermes": true,
+            "vem": true
+          },
+          "r": "SOL 15 · 03:16",
+          "h": {
+            "o2": "1 H 46",
+            "temp": -88,
+            "sinal": 1
+          },
+          "sons": [
+            {
+              "s": "ronco",
+              "de": "inicio",
+              "t": 0.2,
+              "vol": 0.9
+            }
+          ]
+        },
+        {
+          "t": "[uneasy] E atrás deles... [pause] um décimo terceiro.",
+          "c": "mapaVermes",
+          "p": {
+            "_nova_vermes": true,
+            "treze": true
+          },
+          "revela": true,
+          "sons": [
+            {
+              "s": "pulso",
+              "de": "fim",
+              "t": 0.1,
+              "vol": 0.7
+            }
+          ]
+        },
+        {
+          "t": "[tense] Maior que todos. [short pause] Parado. [short pause] Como quem escuta.",
+          "c": "verme",
+          "p": {
+            "_nova": true,
+            "fase": "treze"
+          }
+        },
+        {
+          "t": "[tense] O rover do Enzo já saiu da colônia. [short pause] Quarenta e cinco quilômetros de rádio aberto.",
+          "c": "resgate",
+          "p": {
+            "_nova": true,
+            "enzo": true,
+            "estrada": true
+          },
+          "sons": [
+            {
+              "s": "motor",
+              "kf": 0.2,
+              "vol": 0.4
+            }
+          ]
+        },
+        {
+          "t": "[whispers] Se a gente avisa... [short pause] ela escuta, e aprende como a colônia fala.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "capacetesClose"
+          },
+          "voz": "batata"
+        },
+        {
+          "t": "[whispers] Se a gente cala... [short pause] o Enzo dirige direto pra boca dela.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "capacetesClose",
+            "foco": "vinny"
+          },
+          "voz": "vinny"
+        },
+        {
+          "t": "[tense] O visor embaça com a sua respiração. [short pause] Gota por gota.",
+          "c": "gotas",
+          "p": {
+            "_nova": true,
+            "sobreHud": true,
+            "n": 5
+          }
+        },
+        {
+          "t": "[tense] Uma transmissão. [pause] Cinco segundos de rádio. [short pause] Ou nenhuma.",
+          "c": "radio",
+          "p": {
+            "_nova": true,
+            "mao": true
+          }
+        },
+        {
+          "t": "[serious] Você transmite o aviso para o Enzo, sabendo que ela escuta tudo... [pause] ou fica em silêncio, e o resgate segue a baliza até ela?",
+          "c": "pergunta",
+          "p": {
+            "a": "TRANSMITIR · AVISAR O ENZO",
+            "b": "SILÊNCIO · NÃO ENSINAR NADA"
+          }
+        }
+      ]
+    }
+  ]
+}
