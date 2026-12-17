@@ -3,7 +3,8 @@
   "forcar_problema": {
     "16": "tempestade-global",
     "_": "ep. 16: o dono pediu outro problema (era o redemoinho) e o começo do verão",
-    "19": "agua-percloratos"
+    "19": "agua-percloratos",
+    "22": "rastejante-rubro"
   },
   "inicio": {
     "estacao": "primavera",
@@ -125,7 +126,12 @@
       "id": "extrator-gelo-travado",
       "isca": "O EXTRATOR DE GELO TRAVOU!",
       "categoria": "agua",
-      "cargos": ["engenharia", "robotica", "energia", "geologia"],
+      "cargos": [
+        "engenharia",
+        "robotica",
+        "energia",
+        "geologia"
+      ],
       "titulo": "Extrator de gelo travado",
       "alvo": "colonia",
       "alerta": [
@@ -412,24 +418,27 @@
       ]
     },
     {
-      "id": "lagarto-duna",
-      "isca": "UM LAGARTO ESTÁ RONDANDO A COLÔNIA!",
+      "id": "rastejante-rubro",
+      "isca": "UM PREDADOR DE MARTE CERCOU A COLÔNIA!",
       "categoria": "ataque",
-      "titulo": "Lagarto-de-duna curioso",
+      "titulo": "Rastejante Rubro na colônia",
+      "fauna": "rastejante",
       "alvo": "colonia",
       "peso": {
         "primavera": 1,
-        "verao": 2,
+        "verao": 1,
         "outono": 1,
-        "inverno": 0
+        "inverno": 1
       },
       "alerta": [
-        "Um lagarto-de-duna do tamanho de um carro está rondando a colônia, atraído pelo calor das casas.",
-        "Visitante inesperado: um lagarto-de-duna gigante cheirando a porta da base."
+        "Um Rastejante Rubro, caçador de seis patas dos cânions, está rondando a colônia, atraído pelo calor das casas."
       ],
       "solucao": [
-        "{heroi} acende as luzes estroboscópicas. O lagarto se assusta e volta para as dunas, sem ninguém se machucar.",
-        "{heroi} deixa uma placa de metal quente longe da base. O lagarto vai tomar sol lá e esquece da gente."
+        "{heroi} comanda o contra-ataque: holofotes piscando em volta da colônia e o rover avançando de faróis acesos. Cego de tanta luz, o bicho recua para o cânion."
+      ],
+      "cargos": [
+        "guarda",
+        "energia"
       ]
     },
     {

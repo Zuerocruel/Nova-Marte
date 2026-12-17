@@ -663,21 +663,32 @@ def montar(d: dict, ritmo: bool = False) -> dict:
     # 5. Missão do Dia (5 cenas, da primeira obra não concluída)
     obra = next((o for o in d["obras"] if o["status"] != "concluida"), None)
     catalogo = {o["slug"]: o for o in config.colonia()["obras"]}
-    if obra is None:
-        raise SystemExit("Todas as obras de colonia.json estão concluídas: cadastre a próxima obra lá.")
-    missao = catalogo[obra["slug"]]["missao"]
-    if len(missao["cenas"]) != 5:
-        raise SystemExit(f"A missão de {obra['slug']} precisa ter 5 cenas (tem {len(missao['cenas'])}).")
-    obra = {**obra, "trabalho": obra.get("trabalho") or catalogo[obra["slug"]].get("trabalho")}
-    p0, p1 = avanco_da_obra(d, obra, n)
-    dia = int(obra.get("dias") or 0) + 1
-    concluida = p1 >= 100
-    for i, mc in enumerate(cenas_da_missao(d, obra, missao, p0, p1, rnd), 1):
-        cenas.append(cena(f"missao_{i}", "missao", Fala().add(mc["fala"]),
-                          passo=i, acao=mc["acao"], camera=mc["camera"], extra=mc.get("extra", 0),
-                          progresso=mc["progresso"], atores=mc["atores"],
-                          **({"tomadas": mc["tomadas"]} if mc.get("tomadas") else {})))
-    proxima = missao["proxima"] if concluida else f"a obra {'da' if obra['nome'].split()[0].lower().endswith('a') else 'do'} {obra['nome']} continua"
+    # sem obra em andamento: o dia pode ser uma missão de ESTUDO (colonia.json "estudos", por episódio). Ep. 22: o arco
+    # da pedra que pisca e da placa da cratera, antes das próximas obras (decisão do dono, 16/12)
+    estudo = config.colonia().get("estudos", {}).get(str(n)) if obra is None else None
+    if obra is None and not estudo:
+        raise SystemExit("Todas as obras de colonia.json estão concluídas: cadastre a próxima obra (ou um estudo) lá.")
+    if estudo:
+        obra, p0, p1, dia, concluida = {"slug": None, "nome": estudo["titulo"]}, 0, 0, 0, False
+        for i, mc in enumerate(estudo["cenas"], 1):
+            cenas.append(cena(f"missao_{i}", "missao", Fala().add(mc["fala"]), passo=i, acao="estudar",
+                              camera=mc.get("camera") or {"alvo": "obra:laboratorio", "zoom": 5}, extra=mc.get("extra", 0),
+                              progresso=[1, 1], atores={}, tomadas=tomadas_da_fala(mc["fala"], mc["tomadas"])))
+        proxima, missao = estudo["proxima"], {}
+    else:
+        missao = catalogo[obra["slug"]]["missao"]
+        if len(missao["cenas"]) != 5:
+            raise SystemExit(f"A missão de {obra['slug']} precisa ter 5 cenas (tem {len(missao['cenas'])}).")
+        obra = {**obra, "trabalho": obra.get("trabalho") or catalogo[obra["slug"]].get("trabalho")}
+        p0, p1 = avanco_da_obra(d, obra, n)
+        dia = int(obra.get("dias") or 0) + 1
+        concluida = p1 >= 100
+        for i, mc in enumerate(cenas_da_missao(d, obra, missao, p0, p1, rnd), 1):
+            cenas.append(cena(f"missao_{i}", "missao", Fala().add(mc["fala"]),
+                              passo=i, acao=mc["acao"], camera=mc["camera"], extra=mc.get("extra", 0),
+                              progresso=mc["progresso"], atores=mc["atores"],
+                              **({"tomadas": mc["tomadas"]} if mc.get("tomadas") else {})))
+        proxima = missao["proxima"] if concluida else f"a obra {'da' if obra['nome'].split()[0].lower().endswith('a') else 'do'} {obra['nome']} continua"
 
     # 5a'. obra pronta hoje: no fim do dia a colônia já começa a PRÓXIMA obra e deixa a fundação pronta
     obra_extra = None
@@ -737,10 +748,18 @@ def montar(d: dict, ritmo: bool = False) -> dict:
     cam_gancho = {"alvo": f"obra:{prox}", "zoom": 5} if prox else {"alvo": "panorama", "zoom": 2.2}
     cenas.append(cena("gancho", "gancho", f, camera=cam_gancho))
 
+    # estudo dos Shorts, parte 2 (17/12, ep. 22 em diante): quem chega pelo feed decide em 2 s. O vídeo abre NO
+    # problema (1ª fala e 1º quadro); a abertura vira uma frase curta que já chama para a votação do fim
+    gancho_primeiro = n >= 22 and not ritmo
+    ids = [c["id"] for c in cenas]
+    if gancho_primeiro and "problema" in ids and "abertura" in ids:
+        f = Fala().add(f"Operação Marte Zero, episódio {extenso(n)}. E no fim tem votação: vocês decidem o que a "
+                       f"colônia faz. Comenta SIM ou NÃO!" if votacao else f"Operação Marte Zero, episódio {extenso(n)}.")
+        cenas[ids.index("abertura")] = cena("abertura", "abertura", f, camera={"alvo": "base", "zoom": 4.2})
     # ordem da história: o problema estoura logo no começo (depois da abertura) e é resolvido logo ANTES da obra
     ids = [c["id"] for c in cenas]
-    if "problema" in ids:   # modo ritmo: o problema É a primeira frase do vídeo (o gancho dos 2 primeiros segundos)
-        cenas.insert(0 if ritmo else 1, cenas.pop(ids.index("problema")))
+    if "problema" in ids:   # modo ritmo / gancho primeiro: o problema É a primeira frase do vídeo
+        cenas.insert(0 if (ritmo or gancho_primeiro) else 1, cenas.pop(ids.index("problema")))
     ids = [c["id"] for c in cenas]
     if "solucao" in ids:
         sol = cenas.pop(ids.index("solucao"))
@@ -752,22 +771,24 @@ def montar(d: dict, ritmo: bool = False) -> dict:
         "numero": n,
         "titulo": titulo,
         "ritmo": ritmo,
+        "gancho_primeiro": gancho_primeiro,   # 1º quadro = problema, sem preto, fim emendado no começo
         "missao_obra": obra["slug"],
         # "Construindo a Estufa Hidropônica" (a obra leva vários episódios); a partir do 2º dia "… · dia 2"
-        "missao_titulo": (f"Inauguração d{'a' if obra['nome'].split()[0].lower().endswith('a') else 'o'} {obra['nome']}"
+        "missao_titulo": (estudo["titulo"] if estudo else
+                          f"Inauguração d{'a' if obra['nome'].split()[0].lower().endswith('a') else 'o'} {obra['nome']}"
                           if concluida else titulo_da_missao(obra, dia)),
         "proxima": proxima,
         # obra terminou hoje? a PRÓXIMA já aparece demarcada no chão no fim do episódio (estacas + placa)
         "proxima_obra": (next((o["slug"] for o in d["obras"] if o["status"] != "concluida" and o["slug"] != obra["slug"]), None)
                          if concluida else None),
-        "obra_progresso": [p0, p1],     # % de ontem → % ao fim deste episódio (gravado ao publicar)
+        "obra_progresso": None if estudo else [p0, p1],     # % de ontem → % ao fim deste episódio (gravado ao publicar)
         "obra_dia": dia,
         "obra_concluida": concluida,
         # obra pronta hoje: a próxima já sai com a fundação feita (gravado ao publicar, como obra_progresso)
         "obra_extra": obra_extra,
         "estacao": {"id": est["id"], "nome": est["nome"], "falado": est["falado"], "dia": dia_est, "temp": temp, "efeito": est["efeito"]},
         # título/capa chamativo (pedido do dono, 7/12): sempre o que acontece de verdade no episódio
-        "isca": (missao.get("isca") if concluida else None) or isca_do_episodio(problema, obra, concluida),
+        "isca": (estudo.get("isca") if estudo else None) or (missao.get("isca") if concluida else None) or isca_do_episodio(problema, obra, concluida),
         "problema": ({k: problema[k] for k in ("id", "categoria", "titulo", "rotulo") if k in problema}
                      | ({"isca": problema["isca"]} if problema.get("isca") else {})
                      | {"heroi": problema["heroi"]["nome"], "heroi_codigo": problema["heroi"].get("colono")}
@@ -837,8 +858,9 @@ def linha_do_tempo(roteiro: dict, falas: dict) -> dict:
     cenas = []
     for c in roteiro["cenas"]:
         v = falas[c["id"]]
-        dur = max(config.CENA_MINIMA, config.PAUSA_ANTES + v["duracao"] + config.PAUSA_DEPOIS) + float(c.get("extra") or 0)
-        fala_ini = t + config.PAUSA_ANTES
+        antes = 0.05 if (roteiro.get("gancho_primeiro") and not cenas) else config.PAUSA_ANTES   # a voz já entra no 1º quadro
+        dur = max(config.CENA_MINIMA, antes + v["duracao"] + config.PAUSA_DEPOIS) + float(c.get("extra") or 0)
+        fala_ini = t + antes
         focos = [{"t": round(fala_ini + tempo_do_caractere(v, m["pos"]), 3), "alvo": m["foco"]} for m in c["marcas"]]
         palavras = [{"p": w["p"], "i": round(fala_ini + w["i"], 3), "f": round(fala_ini + w["f"], 3)} for w in v["palavras"]]
         cenas.append({**{k: x for k, x in c.items() if k != "marcas"},

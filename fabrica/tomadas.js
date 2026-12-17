@@ -277,6 +277,74 @@ function ator(pal0, P, t, E = 3) {
   return { maoF: bF.fim, cotF: bF.meio, maoT: bT.fim, cab: { x: cab.x, y: cab.y } };
 }
 
+// ator DE FRENTE para a câmera (correio, dono 17/12: quem responde olha para o público). Só do quadril para cima, que a
+// mesa cobre as pernas. Simétrico: dois braços, dois olhos, capacete inteiro, painel do peito no meio.
+function atorFrente(pal0, P, t, E = 3) {
+  const traje = COM_TRAJE();
+  const pal = traje ? { ...pal0, roupa: '#eef0f7', calca: '#e4e7f2', acento: pal0.roupa, acento2: pal0.calca } : pal0;
+  const quadril = { x: P.x, y: P.chao - 8 * E - (P.pulo || 0) };
+  const resp = Math.round(Math.sin(t * 2.2 + P.x) * 0.6);
+  const ombro = { x: P.x, y: quadril.y - 6.4 * E + resp };
+  const roupaEsc = escurece(pal.roupa, 0.78);
+  // pernas (dono 17/12: "estão flutuando, não têm pernas"): duas pernas de frente, do quadril até o chão, com a
+  // joelheira e a bota; a mesa cobre a parte de baixo, mas o começo delas aparece embaixo do cinto
+  const calcaEsc = escurece(pal.calca, 0.75);
+  for (const lado of [-1, 1]) {
+    const lx = quadril.x + lado * 1.5 * E;
+    R(lx - 1.1 * E, quadril.y - 0.6 * E, 2.2 * E, P.chao - quadril.y, lado < 0 ? pal.calca : calcaEsc);
+    if (traje) R(lx - 1.1 * E, quadril.y + 3.4 * E, 2.2 * E, 1.4 * E, pal.acento2);
+    R(lx - 1.4 * E, P.chao - 1.3 * E, 2.8 * E, 1.3 * E, traje ? '#3b3f55' : '#3a2f63');
+  }
+  // mochila aparecendo dos dois lados, atrás do tronco
+  R(ombro.x - 3.9 * E, ombro.y + 0.4 * E, 7.8 * E, 5 * E, '#9aa0b5');
+  // tronco (um pouco mais largo de frente)
+  tx.fillStyle = pal.roupa;
+  tx.beginPath(); tx.moveTo(ombro.x - 3.4 * E, ombro.y); tx.lineTo(ombro.x + 3.4 * E, ombro.y); tx.lineTo(quadril.x + 2.8 * E, quadril.y); tx.lineTo(quadril.x - 2.8 * E, quadril.y); tx.fill();
+  tx.globalAlpha = 0.3; R(ombro.x + 1.8 * E, ombro.y, 1.4 * E, 6.4 * E, '#9aa0c0'); tx.globalAlpha = 1;   // lado na sombra (sol à esquerda)
+  R(quadril.x - 2.8 * E, quadril.y - 1 * E, 5.6 * E, 1 * E, '#2a2140'); R(quadril.x - 0.5 * E, quadril.y - 1 * E, 1 * E, 1 * E, '#ffc83d');
+  if (traje) {
+    R(ombro.x - 1.5 * E, ombro.y + 1.2 * E, 3 * E, 2.1 * E, pal.acento);
+    R(ombro.x - 1.1 * E, ombro.y + 1.6 * E, 0.6 * E, 0.6 * E, '#4ed37a');
+    R(ombro.x + 0.4 * E, ombro.y + 1.6 * E, 0.6 * E, 0.6 * E, Math.floor(t * 2 + P.x) % 2 ? '#ff5a5a' : '#7a2030');
+  } else R(ombro.x - 0.7 * E, ombro.y + 1.4 * E, 1.4 * E, 1 * E, '#eef0f8');
+  // braços: um de cada lado; alvo opcional (maoE / maoD), senão caídos e balançando de leve
+  const braco = (lado, alvo) => {
+    const o = { x: ombro.x + lado * 3 * E, y: ombro.y + 0.4 * E };
+    const a = alvo || { x: o.x + lado * 0.8 * E + Math.sin(t * 1.6 + lado) * 0.3 * E, y: o.y + 6.6 * E };
+    const b = ik(o, a, 3.5 * E, 3.5 * E, lado);
+    seg(o, b.meio, 1.9 * E, lado < 0 ? pal.roupa : roupaEsc); seg(b.meio, b.fim, 1.7 * E, lado < 0 ? pal.roupa : roupaEsc);
+    R(b.fim.x - 1 * E, b.fim.y - 1 * E, 2 * E, 2 * E, traje ? escurece(pal.acento, 0.8) : '#c9ced9');
+    return b;
+  };
+  const bE = braco(-1, P.maoE), bD = braco(1, P.maoD);
+  // cabeça de frente: capacete inteiro, rosto no meio, dois olhos, boca
+  const cab = { x: ombro.x, y: ombro.y - 6.6 * E + (P.cabeca || 0) * 0.4 };
+  const cc = { x: cab.x, y: cab.y + 3 * E }, rc = 5 * E;
+  if (traje) {
+    tx.fillStyle = '#d9dceb'; tx.beginPath(); tx.arc(cc.x, cc.y, rc, 0, Math.PI * 2); tx.fill();
+    tx.fillStyle = '#1d2c5c'; tx.beginPath(); tx.arc(cc.x, cc.y + 0.2 * E, rc - 1 * E, 0, Math.PI * 2); tx.fill();
+  }
+  R(cab.x - 3.2 * E, cab.y, 6.4 * E, 6 * E, pal.pele);
+  if (pal.chapeu && !traje) R(cab.x - 3.4 * E, cab.y - 0.8 * E, 6.8 * E, 2 * E, pal.cabelo);
+  else { R(cab.x - 3.2 * E, cab.y - 0.6 * E, 6.4 * E, 1.8 * E, pal.cabelo); R(cab.x - 3.2 * E, cab.y, 0.9 * E, 2.4 * E, pal.cabelo); R(cab.x + 2.3 * E, cab.y, 0.9 * E, 2.4 * E, pal.cabelo); }
+  const pisca = (t + P.x * 0.13) % 3.1 < 0.12;
+  for (const lx of [-1.6, 0.6]) R(cab.x + lx * E, cab.y + 2.4 * E + (pisca ? 0.5 * E : 0), 1 * E, pisca ? 0.3 * E : 1 * E, '#1b1530');
+  const boca = P.fala ? Math.abs(Math.sin(t * 12)) : 0;
+  if (P.fala) R(cab.x - 0.8 * E, cab.y + 4.2 * E, 1.6 * E, (0.4 + boca * 0.8) * E, '#1b1530');
+  else if (P.alegre) R(cab.x - 1 * E, cab.y + 4.4 * E, 2 * E, 0.6 * E, '#1b1530');
+  tx.globalAlpha = 0.5; R(cab.x - 2.4 * E, cab.y + 3.6 * E, 0.8 * E, 0.6 * E, '#ff8fa3'); R(cab.x + 1.6 * E, cab.y + 3.6 * E, 0.8 * E, 0.6 * E, '#ff8fa3'); tx.globalAlpha = 1;
+  if (traje) {
+    tx.globalAlpha = 0.18; tx.fillStyle = '#9fd8ff'; tx.beginPath(); tx.arc(cc.x, cc.y, rc - 0.6 * E, 0, Math.PI * 2); tx.fill(); tx.globalAlpha = 1;
+    tx.lineWidth = 1.1 * E;
+    tx.strokeStyle = '#eef0f7'; tx.beginPath(); tx.arc(cc.x, cc.y, rc - 0.5 * E, Math.PI * 0.55, Math.PI * 1.75); tx.stroke();
+    tx.strokeStyle = '#a9adc2'; tx.beginPath(); tx.arc(cc.x, cc.y, rc - 0.5 * E, Math.PI * 1.75, Math.PI * 2.55); tx.stroke();
+    tx.globalAlpha = 0.85; tx.strokeStyle = '#ffffff'; tx.lineWidth = 0.7 * E;
+    tx.beginPath(); tx.arc(cc.x, cc.y, rc - 2 * E, Math.PI * 1.1, Math.PI * 1.4); tx.stroke(); tx.globalAlpha = 1;
+    R(cc.x - 3.4 * E, cc.y + rc - 1.4 * E, 6.8 * E, 1.4 * E, pal.acento);
+  }
+  return { maoE: bE.fim, maoD: bD.fim, cab: { x: cab.x, y: cab.y } };
+}
+
 // ferramenta na mão (alinhada com o antebraço)
 function ferramentaT(tipo, mao, cot, t, E = 3) {
   const dx = mao.x - cot.x, dy = mao.y - cot.y, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
@@ -974,15 +1042,17 @@ function tomadaCorreio(t, k, cena) {
   const pose = (id, x, dir) => {
     const fala = resposta && quem === id, ri = resposta && quem !== id && Math.sin(t * 3) > 0.2;
     const a = Math.sin(t * 9), pul = fala ? Math.abs(Math.sin(t * 7)) * 10 : ri ? Math.abs(Math.sin(t * 11)) * 4 : 0;
-    const P = { x, chao: mesa + 2, dir, pulo: pul, alegre: resposta || kc > 0.7, cabeca: resposta ? 0 : -4,
-      maoF: fala ? { x: x + dir * (28 + a * 8), y: tampo - 70 - a * 16 } : (ri ? { x: x + dir * 8, y: tampo - 34 } : { x: x + dir * 16, y: tampo - 2 }),
-      maoT: fala ? { x: x - dir * 20, y: tampo - 50 + a * 10 } : { x: x - dir * 4, y: tampo - 2 } };
-    return { r: ator(FUNDADOR_PAL[id], P, t, E), fala };
+    // de frente para a câmera (dono 17/12): quem fala gesticula com uma mão e apoia a outra na mesa; quem ouve ri
+    const P = { x, chao: mesa + 2, pulo: pul, alegre: resposta || kc > 0.7, fala, cabeca: resposta ? 0 : -2,
+      maoE: fala ? { x: x - 30 - a * 6, y: tampo - 64 - a * 14 } : (ri ? { x: x - 14, y: tampo - 30 } : { x: x - 18, y: tampo - 2 }),
+      maoD: { x: x + 18, y: tampo - 2 } };
+    void dir;
+    return { r: atorFrente(FUNDADOR_PAL[id], P, t, E), fala };
   };
   const v = pose('vega', TW * 0.26, 1), l = pose('lia', TW * 0.74, -1);
   R(8, tampo, TW - 16, 6, '#8a5a30'); R(8, tampo + 6, TW - 16, TH - tampo, '#5a3a20');   // tampo + frente da mesa (cobre as pernas)
   for (let x = 30; x < TW - 30; x += 54) R(x, tampo + 16, 30, 3, '#6b4a2e');
-  for (const [mx, d] of [[TW * 0.26 + 24, -1], [TW * 0.74 - 24, 1]]) {   // microfones na mesa, virados para cada um
+  for (const [mx, d] of [[TW * 0.26 + 26, -1], [TW * 0.74 + 26, -1]]) {   // microfones na mesa, virados para cada um
     R(mx - 1, tampo - 22, 3, 22, '#4a4466'); R(mx - 6 + d * 2, tampo - 34, 12, 13, '#2a2140'); R(mx - 5 + d * 2, tampo - 33, 10, 4, '#6b6f86');
   }
   if (Math.floor(t * 2) % 2) R(TW / 2 - 3, tampo + 26, 6, 6, '#e04f5f');   // luz de gravação
@@ -5730,7 +5800,11 @@ function prepararTomadas() {
   const sal = EP.numero >= 19 && EP.problema && EP.problema.id === 'agua-percloratos';   // ep. 19
   const solar = EP.numero >= 20 && EP.problema && EP.problema.id === 'tempestade-solar';   // ep. 20 (arte nova)
   const extr = EP.numero >= 21 && EP.problema && EP.problema.id === 'extrator-gelo-travado';   // ep. 21 (arte nova)
-  if (prob && extr) {   // "Falta de água! O extrator de gelo parou a dois metros de profundidade. A reserva de água começa a baixar."
+  const lag = EP.numero >= 22 && EP.problema && EP.problema.id === 'rastejante-rubro';   // ep. 22 (fauna de Marte)
+  if (prob && lag) {   // "Ataque selvagem! Um Rastejante Rubro, caçador de seis patas dos cânions, está rondando a colônia, atraído pelo calor das casas."
+    const at = palavraEm(prob, /^atra/i) ?? prob.fala_inicio + (prob.fim - prob.fala_inicio) * 0.7;
+    add(prob.inicio, at - 0.2, 'rubRonda', prob); add(at - 0.2, prob.fim, 'rubCalor', prob);
+  } else if (prob && extr) {   // "Falta de água! O extrator de gelo parou a dois metros de profundidade. A reserva de água começa a baixar."
     const rs = palavraEm(prob, /^reserva/i) ?? prob.fala_inicio + (prob.fim - prob.fala_inicio) * 0.6;
     add(prob.inicio, rs - 0.3, 'extTrava', prob); add(rs - 0.3, prob.fim, 'extReserva', prob);
   } else if (prob && solar) {   // "Alerta de clima! O Sol cuspiu uma tempestade de radiação. Marte não tem campo magnético para nos proteger."
@@ -5769,7 +5843,11 @@ function prepararTomadas() {
     const a = prob.fala_inicio + 1.4, d = prob.fim - a;
     add(a, a + d * 0.45, 'monitor', prob); add(a + d * 0.45, prob.fim - 0.25, ehVentania() ? 'ventania' : 'alarme', prob);
   }
-  if (sol && extr && /diamante/i.test(sol.fala)) {   // "{heroi} troca a ponta da broca por uma de diamante. Rocha marciana nenhuma segura agora."
+  if (sol && lag && /contra-ataque/i.test(sol.fala)) {   // "{heroi} comanda o contra-ataque: holofotes piscando… e o rover avançando de faróis acesos. Cego de tanta luz, o bicho recua para o cânion."
+    const rv = palavraEm(sol, /^rover/i) ?? sol.fala_inicio + (sol.fim - sol.fala_inicio) * 0.5;
+    const cg = palavraEm(sol, /^cego/i) ?? sol.fala_inicio + (sol.fim - sol.fala_inicio) * 0.72;
+    add(sol.fala_inicio + 0.6, rv - 0.5, 'rubLuzes', sol); add(rv - 0.5, cg - 0.1, 'rubRover', sol); add(cg - 0.1, sol.fim, 'rubFoge', sol);
+  } else if (sol && extr && /diamante/i.test(sol.fala)) {   // "{heroi} troca a ponta da broca por uma de diamante. Rocha marciana nenhuma segura agora."
     const ro = palavraEm(sol, /^rocha/i) ?? sol.fala_inicio + (sol.fim - sol.fala_inicio) * 0.62;
     add(sol.fala_inicio + 0.6, ro - 0.2, 'brocaTroca', sol); add(ro - 0.2, sol.fim, 'brocaFura', sol);
   } else if (sol && solar) {   // "{heroi} conta todo mundo dentro do abrigo e fecha a porta. A radiação passa, e a colônia está inteira."
@@ -5887,7 +5965,7 @@ function prepararTomadas() {
   if (lig && (lig.tomadas || []).length) for (const [ini, fim, tipo] of trechosDasEtapas(lig)) add(ini, fim, tipo, lig);
   else if (lig) add(lig.fala_inicio + 0.1, lig.fim - 0.2, 'inauguracao', lig);
   // fim do dia sem obra nova: a equipe descansa (ep. 17, a fundação da próxima ficou para o episódio seguinte)
-  for (const m of EP.cenas.filter((c) => c.tipo === 'missao' && c.acao === 'descansar' && (c.tomadas || []).length))
+  for (const m of EP.cenas.filter((c) => c.tipo === 'missao' && (c.acao === 'descansar' || c.acao === 'estudar') && (c.tomadas || []).length))
     for (const [ini, fim, tipo] of trechosDasEtapas(m, true)) add(ini, fim, tipo, m);
   const vt = EP.cenas.find((c) => c.tipo === 'votacao');
   if (vt && vt.votacao && vt.votacao.id === 'gerador-gelo') add(vt.inicio, vt.fim, 'votaGelo', vt);
@@ -5905,6 +5983,13 @@ function prepararTomadas() {
   for (const m of comEtapa) for (const [ini, fim, tipo] of trechosDasEtapas(m)) add(ini, fim, tipo, m);
   const c = constr[Math.min(constr.length - 1, 1)] || constr[0];
   if (!comEtapa.length && c && !EP.cenas.some((x) => x.acao === 'plantar' && x === c)) add(c.inicio + (c.fim - c.inicio) * 0.2, c.fim - (c.fim - c.inicio) * 0.12, 'obra', c);
+  // ep. 22+ (gancho primeiro): a tomada do problema ocupa o vídeo desde o 1º quadro (nada de mapa parado no começo)
+  const p0 = EP.gancho_primeiro && EP.cenas[0] && EP.cenas[0].tipo === 'problema' ? EP.cenas[0] : null;
+  if (p0) {
+    const tp = TOMADAS.filter((x) => x.cena === p0).sort((a, b) => a.ini - b.ini)[0];
+    if (tp) tp.ini = 0;
+    else TOMADAS.push({ ini: 0, fim: p0.fim - 0.2, tipo: ehVentania() ? 'ventania' : 'alarme', cena: p0 });
+  }
   planejarRitmo();
 }
 function tomadaEm(t) {

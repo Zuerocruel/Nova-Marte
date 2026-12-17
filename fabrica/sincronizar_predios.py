@@ -44,6 +44,24 @@ def gerar_arte() -> Path:
     return ARTE_SAIDA
 
 
+FAUNA_FONTE = FABRICA.parent / "lib" / "fauna.ts"
+FAUNA_SAIDA = FABRICA / "fauna.js"
+
+
+def gerar_fauna() -> Path:
+    """fabrica/fauna.js a partir de lib/fauna.ts (os bichos de Marte), dentro de `const FAUNA = (() => { ... })()`."""
+    src = FAUNA_FONTE.read_text(encoding="utf-8")
+    nomes = re.findall(r"^export (?:function|const) (\w+)", src, flags=re.M)
+    corpo = re.sub(r"^// @ts-nocheck\n", "", src)
+    corpo = re.sub(r"^export ", "", corpo, flags=re.M)
+    js = ("// GERADO por fabrica/sincronizar_predios.py a partir de lib/fauna.ts: NÃO edite aqui.\n"
+          "const FAUNA = (() => {\n" + corpo + "\nreturn { " + ", ".join(nomes) + " };\n})();\n")
+    if not FAUNA_SAIDA.exists() or FAUNA_SAIDA.read_text(encoding="utf-8") != js:
+        FAUNA_SAIDA.write_text(js, encoding="utf-8")
+    return FAUNA_SAIDA
+
+
 if __name__ == "__main__":
+    print(gerar_fauna())
     print(gerar())
     print(gerar_arte())

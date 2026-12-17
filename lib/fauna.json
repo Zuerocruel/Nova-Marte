@@ -1,0 +1,173 @@
+{
+  "_leia": "Fauna da Operação Marte Zero (dono, 17/12/2026). Fonte única dos dados: o site lê daqui e a fábrica de vídeos também. Os desenhos ficam em lib/fauna.ts (gerado para fabrica/fauna.js). Espécies fictícias, coerentes com Marte: ar fino de gás carbônico, frio, radiação, gravidade de 38%, solo com óxido de ferro e percloratos. Nenhum bicho da Terra na fauna nativa. 'desenho' diz se já existe arte pronta em lib/fauna.ts. 'status' inicial: desconhecida | rastros | avistada | catalogada.",
+  "tipos": {
+    "nativa": "Espécies de Marte, descobertas pelos colonos. A fauna principal da série.",
+    "introduzida": "Animais da Terra mantidos em habitats fechados. Só numa fase avançada da colônia (com Biodomo de Conservação).",
+    "experimental": "Organismos criados no Laboratório Xenobiológico e nos biodomos. Só depois do Laboratório Xenobiológico."
+  },
+  "habitats": [
+    {"id": "deserto", "nome": "Desertos", "onde": "Dunas do Norte (bioma do mapa ao norte da colônia) e as planícies de areia em volta", "clima": "vento forte, dias quentes para Marte (até 0 °C), noites de -80 °C"},
+    {"id": "canion", "nome": "Cânions", "onde": "Cânion do Oeste, uma fenda funda a oeste da colônia (ainda não desenhada no mapa)", "clima": "sombra quase o dia todo, frio estável, abrigado do vento"},
+    {"id": "caverna", "nome": "Cavernas", "onde": "Tubos de lava nas paredes das crateras batizadas", "clima": "escuro total, temperatura estável, protegido da radiação"},
+    {"id": "polar", "nome": "Regiões polares", "onde": "Calota de gelo bem ao norte, além das Dunas do Norte", "clima": "gelo de água e gelo seco, -120 °C no inverno"},
+    {"id": "subterraneo", "nome": "Regiões subterrâneas", "onde": "Túneis profundos a leste, na direção da cidade subterrânea alienígena", "clima": "quente perto do núcleo, úmido, sem luz"}
+  ],
+  "especies": [
+    {
+      "id": "escavador", "nome": "Escavador Marciano", "tipo": "nativa", "porte": "pequeno", "desenho": true,
+      "tamanho": {"comprimento_m": 0.35, "altura_m": 0.15, "peso_kg": 2},
+      "habitat": ["deserto", "caverna"], "raridade": "comum",
+      "descricao": "Bichinho blindado que vive em tocas rasas e sai ao meio-dia, quando o chão esquenta.",
+      "aparencia": "Corpo redondo coberto de placas de óxido de ferro em faixas, como telhas. Garras da frente grandes e brancas, de quartzo. Focinho pontudo e olhos minúsculos, protegidos por uma película.",
+      "alimentacao": "Raspa o líquen preto que cresce embaixo das pedras e come os sais do solo (percloratos não fazem mal a ele).",
+      "comportamento": "Tímido. Cava em segundos quando sente vibração. Se for pego, vira uma bola de placas.",
+      "animacoes": ["andar", "farejar", "cavar", "enrolar"],
+      "ciencia": "O sangue tem um pigmento à base de ferro que segura o oxigênio por dias. As garras de quartzo crescem de novo quando quebram.",
+      "perigo": 0, "status": "desconhecida"
+    },
+    {
+      "id": "luminar", "nome": "Luminar", "tipo": "nativa", "porte": "pequeno", "desenho": false,
+      "tamanho": {"comprimento_m": 0.5, "altura_m": 0.05, "peso_kg": 0.3},
+      "habitat": ["caverna", "subterraneo"], "raridade": "incomum",
+      "descricao": "Um tapete mole e translúcido que se arrasta pelo teto das cavernas e acende em ondas de luz.",
+      "aparencia": "Disco gelatinoso, quase transparente, com veias que brilham em verde-água. Na borda, franjas finas que tateiam a rocha.",
+      "alimentacao": "Absorve minerais dissolvidos no gelo das paredes.",
+      "comportamento": "Vive em grupos. Quando um acende, os vizinhos respondem, e a luz corre pela caverna como uma onda.",
+      "animacoes": ["rastejar", "pulsar", "onda_de_luz", "encolher"],
+      "ciencia": "A luz vem de cristais vivos dentro das veias. Ninguém sabe ainda por que eles piscam juntos.",
+      "perigo": 0, "status": "desconhecida"
+    },
+    {
+      "id": "rastejante", "nome": "Rastejante Rubro", "tipo": "nativa", "porte": "grande", "desenho": true,
+      "tamanho": {"comprimento_m": 6, "altura_m": 1.6, "peso_kg": 1800},
+      "habitat": ["canion", "caverna"], "raridade": "incomum",
+      "descricao": "Caçador de seis patas que vive na sombra dos cânions e enxerga o calor, não a luz.",
+      "aparencia": "Seis metros de corpo baixo e musculoso, vermelho-ferrugem, com uma couraça de placas escuras e espinhos de osso que crescem nos ombros. Cicatrizes de garra no flanco. Rabo comprido que termina num ferrão em clava. Seis patas grossas com esporões nos joelhos e garras pretas e curvas. Cabeça larga em cunha, com chifres para trás, mandíbula cheia de dentes de quartzo, olhos vermelhos em fenda e duas fossetas que brilham em laranja quando ele sente calor.",
+      "alimentacao": "Caça Escavadores Marcianos e qualquer coisa morna que se mexa.",
+      "comportamento": "Noturno e territorial. É atraído por fontes de calor. Os olhos são feitos para o escuro: luz forte e piscando o deixa cego por alguns minutos, e ele foge.",
+      "animacoes": ["andar", "farejar_calor", "correr", "recuar_da_luz", "ameacar"],
+      "ciencia": "As fossetas sentem diferenças de um décimo de grau a 50 metros. As patas de articulação dupla deixam ele subir paredes de cânion na gravidade baixa.",
+      "perigo": 2, "status": "desconhecida"
+    },
+    {
+      "id": "planador", "nome": "Planador", "tipo": "nativa", "porte": "medio", "desenho": false,
+      "tamanho": {"comprimento_m": 1.2, "envergadura_m": 4, "peso_kg": 3},
+      "habitat": ["canion", "deserto"], "raridade": "comum",
+      "descricao": "Uma asa-delta viva, levíssima, que sobe nas correntes de ar quente das bordas dos cânions.",
+      "aparencia": "Membrana fina e cor de areia, esticada entre quatro varetas de cartilagem. Corpo estreito, com uma crista que serve de leme.",
+      "alimentacao": "Filtra esporos e poeira orgânica do ar enquanto plana.",
+      "comportamento": "Passa o dia no ar e pousa de asas abertas nas paredes do cânion. Some antes das tempestades.",
+      "animacoes": ["planar", "virar", "pousar", "dobrar_asas"],
+      "ciencia": "Pesa tão pouco que plana no ar fino de Marte, que tem 1% da densidade do ar da Terra.",
+      "perigo": 0, "status": "desconhecida"
+    },
+    {
+      "id": "rochifero", "nome": "Rochífero", "tipo": "nativa", "porte": "medio", "desenho": false,
+      "tamanho": {"comprimento_m": 1.8, "altura_m": 1, "peso_kg": 600},
+      "habitat": ["deserto", "canion"], "raridade": "incomum",
+      "descricao": "Parece uma pedra até começar a andar. Come rocha, bem devagar.",
+      "aparencia": "Casco de basalto rachado, igual ao chão em volta. Embaixo, quatro patas curtas e uma boca larga, de lábios duros.",
+      "alimentacao": "Litotrófico: mói rocha e tira energia do ferro.",
+      "comportamento": "Quase parado. Anda poucos metros por dia. Se for incomodado, fica imóvel e vira pedra.",
+      "animacoes": ["andar_lento", "moer", "ficar_imovel"],
+      "ciencia": "Pode viver centenas de anos. Algumas pedras do mapa podem ser Rochíferos dormindo.",
+      "perigo": 1, "status": "desconhecida"
+    },
+    {
+      "id": "vulpino", "nome": "Vulpino de Marte", "tipo": "nativa", "porte": "medio", "desenho": false,
+      "tamanho": {"comprimento_m": 0.9, "altura_m": 0.45, "peso_kg": 6},
+      "habitat": ["polar", "deserto"], "raridade": "incomum",
+      "descricao": "Ágil e curioso, chega perto da colônia para ver o que os colonos estão fazendo.",
+      "aparencia": "Corpo fino e comprido, coberto de filamentos isolantes que parecem pelo. Orelhas enormes, finas como folha, que soltam o calor. Cauda longa para equilíbrio nos pulos.",
+      "alimentacao": "Oportunista: Escavadores, líquen e restos que encontra.",
+      "comportamento": "Anda em dupla. Pula muito longe na gravidade baixa. Rouba objetos brilhantes.",
+      "animacoes": ["trotar", "pular", "farejar", "sentar_e_observar"],
+      "ciencia": "Os filamentos guardam ar parado e funcionam como um casaco. As orelhas viram radiadores ao sol.",
+      "perigo": 0, "status": "desconhecida"
+    },
+    {
+      "id": "escavador_colossal", "nome": "Escavador Colossal", "tipo": "nativa", "porte": "grande", "desenho": false,
+      "tamanho": {"comprimento_m": 7, "altura_m": 3, "peso_kg": 9000},
+      "habitat": ["subterraneo", "deserto"], "raridade": "rara",
+      "descricao": "Parente gigante do Escavador Marciano. Abre túneis em que cabe um rover.",
+      "aparencia": "As mesmas placas em faixas, mas do tamanho de portas. Garras da frente como pás de escavadeira.",
+      "alimentacao": "Veios de gelo e minerais profundos.",
+      "comportamento": "Passa a vida embaixo da terra. Quando passa perto, o chão treme e as casas vibram.",
+      "animacoes": ["cavar", "emergir", "afundar"],
+      "ciencia": "Os túneis abandonados podem virar abrigos e caminhos para a colônia.",
+      "perigo": 2, "status": "desconhecida"
+    },
+    {
+      "id": "nomade", "nome": "Nômade", "tipo": "nativa", "porte": "grande", "desenho": false,
+      "tamanho": {"comprimento_m": 3, "altura_m": 3.5, "peso_kg": 400},
+      "habitat": ["deserto", "polar"], "raridade": "comum",
+      "descricao": "Bichos de pernas muito longas que migram em bandos entre os polos, seguindo o gelo das estações.",
+      "aparencia": "Corpo pequeno no alto de quatro pernas finas e compridas. Pescoço curto e cabeça com um bico largo.",
+      "alimentacao": "Raspa a geada e o líquen do gelo.",
+      "comportamento": "Pacífico. Os bandos passam perto da colônia na troca de estação. Nunca param.",
+      "animacoes": ["caminhar_em_bando", "raspar_gelo", "chamar"],
+      "ciencia": "Fazem a viagem de um polo a outro duas vezes por ano marciano.",
+      "perigo": 0, "status": "desconhecida"
+    },
+    {
+      "id": "tita", "nome": "Titã de Marte", "tipo": "nativa", "porte": "colossal", "desenho": true,
+      "tamanho": {"comprimento_m": 16, "altura_m": 7, "peso_kg": 60000},
+      "habitat": ["canion", "deserto"], "raridade": "lendaria",
+      "descricao": "O maior animal já visto em Marte. Lento, pacífico e tão grande que parece um morro andando.",
+      "aparencia": "Seis patas como colunas. Costas cobertas de placas de basalto com manchas de líquen preto. Pescoço baixo e comprido, cabeça blindada com uma boca larga que raspa o chão.",
+      "alimentacao": "Pasta campos inteiros de líquen e lambe paredes de rocha cheias de sal.",
+      "comportamento": "Anda sozinho, seguindo sempre a mesma rota por séculos. Não ataca, mas não desvia: o que estiver no caminho é pisoteado.",
+      "animacoes": ["andar_lento", "pastar", "olhar"],
+      "ciencia": "As placas das costas guardam calor do dia para a noite. Na gravidade de Marte, um bicho desse tamanho consegue andar.",
+      "perigo": 3, "status": "desconhecida"
+    },
+    {
+      "id": "verme_abissal", "nome": "Verme Abissal", "tipo": "nativa", "porte": "colossal", "desenho": false,
+      "tamanho": {"comprimento_m": 40, "diametro_m": 3, "peso_kg": 80000},
+      "habitat": ["subterraneo", "deserto"], "raridade": "rara",
+      "descricao": "Verme gigante das profundezas. Os vermes de areia do episódio 15 eram filhotes dele.",
+      "aparencia": "Corpo em anéis duros, cor de areia escura. A boca abre em três partes, com fileiras de dentes de quartzo.",
+      "alimentacao": "Engole areia e filtra o que tem dentro.",
+      "comportamento": "Sente vibração a quilômetros. Sobe à superfície só em tempestade, quando ninguém vê.",
+      "animacoes": ["emergir", "mergulhar", "rugir"],
+      "ciencia": "Pode viver mais de mil anos. Os anéis do corpo crescem um por ano, como os de uma árvore.",
+      "perigo": 3, "status": "rastros"
+    },
+    {
+      "id": "asas_do_deserto", "nome": "Asas do Deserto", "tipo": "nativa", "porte": "grande", "desenho": false,
+      "tamanho": {"comprimento_m": 2, "envergadura_m": 12, "peso_kg": 25},
+      "habitat": ["deserto", "polar"], "raridade": "rara",
+      "descricao": "Voadores enormes que aparecem em bando na frente das tempestades de poeira.",
+      "aparencia": "Asas gigantes e escuras, com veias cor de cobre. Corpo leve e cauda dupla. Voam em formação de V.",
+      "alimentacao": "Comem os Planadores e os esporos que a tempestade levanta.",
+      "comportamento": "Só aparecem antes das tempestades grandes. Para os colonos, vê-los é sinal de que a poeira está vindo.",
+      "animacoes": ["voar_em_bando", "planar", "mergulhar"],
+      "ciencia": "Sobem com o ar quente na frente da tempestade e viajam junto com ela.",
+      "perigo": 1, "status": "desconhecida"
+    },
+    {
+      "id": "ancestral", "nome": "Ancestral", "tipo": "nativa", "porte": "desconhecido", "desenho": false,
+      "tamanho": {"comprimento_m": null, "altura_m": null, "peso_kg": null},
+      "habitat": ["subterraneo"], "raridade": "lendaria",
+      "descricao": "Ninguém nunca viu. Só existem marcas nas rochas, que parecem muito antigas.",
+      "aparencia": "Desconhecida. As marcas sugerem algo com muitas pernas e enorme.",
+      "alimentacao": "Desconhecida.",
+      "comportamento": "Desconhecido.",
+      "animacoes": [],
+      "ciencia": "Pode ter vivido na época em que Marte tinha rios. Ou pode ainda estar lá embaixo.",
+      "perigo": null, "status": "desconhecida"
+    }
+  ],
+  "futuro": {
+    "introduzida": [
+      {"id": "abelha_estufa", "nome": "Abelhas da Estufa", "obs": "Polinizam a Estufa Hidropônica. Colmeia selada."},
+      {"id": "tilapia", "nome": "Tilápias do Aquário", "obs": "Aquaponia: o peixe aduba as plantas."},
+      {"id": "galinha", "nome": "Galinhas do Biodomo", "obs": "Ovos frescos. Só com o Biodomo de Conservação."}
+    ],
+    "experimental": [
+      {"id": "liquen_filtro", "nome": "Líquen-Filtro", "obs": "Líquen marciano modificado para tirar o perclorato da água."},
+      {"id": "minhoca_rubra", "nome": "Minhoca Rubra", "obs": "Faz o solo marciano virar terra de plantar."}
+    ]
+  },
+  "construcoes": ["Centro de Biodiversidade", "Laboratório Xenobiológico", "Estação de Observação", "Reserva Biológica", "Habitat Experimental", "Centro Veterinário", "Banco Genético", "Biodomo de Conservação"]
+}

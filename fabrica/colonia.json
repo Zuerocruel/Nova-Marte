@@ -1622,5 +1622,54 @@
         "isca": "TIRAMOS AR DO GELO DE MARTE!"
       }
     }
-  ]
+  ],
+  "estudos": {
+    "22": {
+      "titulo": "Pedra e placa frente a frente",
+      "isca": "A PEDRA ENCOSTOU NA PLACA ALIENÍGENA!",
+      "proxima": "a equipe tenta entender as linhas da placa",
+      "cenas": [
+        {
+          "fala": "Missão do dia: frente a frente! A placa da cratera entra no Laboratório, dentro de uma caixa forrada, e vai para a mesa de testes.",
+          "tomadas": [
+            {
+              "tipo": "estudoTraz"
+            }
+          ]
+        },
+        {
+          "fala": "Primeiro, a limpeza: pincel macio e ar comprimido, nada de água. Cada risco do metal fica à mostra.",
+          "tomadas": [
+            {
+              "tipo": "estudoLimpa"
+            }
+          ]
+        },
+        {
+          "fala": "Agora, devagar: o braço robótico leva a pedra até a placa, milímetro por milímetro. E a pedra pisca cada vez mais rápido.",
+          "tomadas": [
+            {
+              "tipo": "estudoAproxima"
+            }
+          ]
+        },
+        {
+          "fala": "Encostou! Os riscos da placa acendem, um por um, e formam linhas que atravessam o metal inteiro.",
+          "tomadas": [
+            {
+              "tipo": "estudoAcende"
+            }
+          ]
+        },
+        {
+          "fala": "Ninguém sabe o que essas linhas querem dizer. A equipe fotografou tudo, e a pedra não para de piscar.",
+          "tomadas": [
+            {
+              "tipo": "estudoFoto"
+            }
+          ]
+        }
+      ]
+    }
+  }
 }

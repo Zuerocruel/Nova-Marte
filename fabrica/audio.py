@@ -249,7 +249,8 @@ def montar_pasta(pasta: Path, nome_final: str, manter_quadros: bool = False) -> 
         raise SystemExit(f"Faltam quadros: {n} de {esperado}. Rode a filmagem de novo.")
 
     ritmo = bool(lt.get("ritmo"))
-    print(f"  música: {gerar_musica(pasta / 'musica.wav', lt['duracao'], laco=ritmo)}")
+    laco = ritmo or bool(lt.get("gancho_primeiro"))   # fim emenda no começo: música sem entrar/sair aos poucos
+    print(f"  música: {gerar_musica(pasta / 'musica.wav', lt['duracao'], laco=laco)}")
     tem_voz = gerar_narracao(pasta / "narracao.wav", lt)
     efeitos = None
     arq_cortes = pasta / "cortes_ritmo.json"

@@ -806,7 +806,7 @@ window.ARTE_NOVA_DESDE = 19;
   // tablet), agachando e inclinando o corpo quando o trabalho pede, e com respiração (ninguém congela)
   function equipe(cargos, n, off = 0) {   // andarilhos novos primeiro (acabaram de chegar e já pegam no pesado), depois os colonos
     const and = (EP.mundo.andarilhos || []).map((a) => ({ ...a, nome: a.nome || a.handle }));
-    const todos = [...and.filter((a) => a.novo), ...EP.mundo.colonos, ...and.filter((a) => !a.novo)];
+    const todos = [...and.filter((a) => a.novo), ...EP.mundo.colonos, ...and.filter((a) => !a.novo)].filter((p) => !p.ausente);   // quem está na expedição não aparece
     let l = todos.filter((p) => cargos.includes(p.cargo));
     if (l.length < n) l = l.concat(todos.filter((p) => !cargos.includes(p.cargo)));
     return Array.from({ length: n }, (_, i) => l[(off + i) % l.length]);
@@ -1864,6 +1864,279 @@ window.ARTE_NOVA_DESDE = 19;
     };
   };
 
+  // ------------------------------------------------------------------ ep. 22 · PROBLEMA: O RASTEJANTE RUBRO (fauna de Marte)
+  // o desenho vem de lib/fauna.ts (FAUNA.desenharRastejante), o mesmo do catálogo do site; s = pixels por metro
+  function rastejante(x, y, s, dir, t, o = {}) { FAUNA.desenharRastejante(ctx, x, y, s, dir, t, o); }
+  function casaDomo(x, y, r, t, porta = true) {
+    sombra(x, y + 4, r * 1.1, 0.3);
+    ctx.fillStyle = '#d9dde6'; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.86, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#aeb6c4'; ctx.beginPath(); ctx.ellipse(x + r * 0.25, y, r * 0.75, r * 0.86, 0, Math.PI, 0); ctx.fill();
+    for (let i = 1; i < 4; i++) { ctx.strokeStyle = 'rgba(90,100,120,0.35)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y, r * i / 4, r * 0.86, 0, Math.PI, 0); ctx.stroke(); }
+    ar(ctx, x - r * 0.62, y - r * 0.5, r * 0.3, r * 0.22, 6, '#ffd58a'); luz(x - r * 0.47, y - r * 0.39, r * 0.9, 'rgba(255,200,120,1)', 0.35);
+    if (porta) { ar(ctx, x + r * 0.15, y - r * 0.5, r * 0.36, r * 0.5, 10, '#5d6575'); ar(ctx, x + r * 0.2, y - r * 0.44, r * 0.26, r * 0.12, 4, '#ffd58a'); }
+  }
+  // "Um Rastejante Rubro, caçador de seis patas dos cânions, está rondando a colônia": entardecer, as casas atrás; ele
+  // vem baixo, farejando o ar, as fossetas da cabeça acesas; do 1º quadro em diante (é o gancho do vídeo)
+  CENAS.rubRonda = (t, k) => {
+    const hz = 860;
+    ceuMarte(hz, ['#4a2a3a', '#b0603e', '#f0a46a']); el(ctx, 820, 300, 40, 40, '#ffe0b0'); luz(820, 300, 320, 'rgba(255,190,130,0.8)');
+    morros(hz - 20, '#9a5238', 60, 7); rt(ctx, 0, hz, W, H - hz, grad(hz, H, '#a65a38', '#4a2418')); chaoMarte(hz, 21, false);
+    casaDomo(170, hz + 40, 150, t); casaDomo(520, hz + 10, 110, t); casaDomo(930, hz + 60, 190, t);
+    const x = lerp(640, 540, suave(faixa(k, 0, 0.7)));
+    // pegadas de seis patas atrás dele, em três fileiras
+    for (let i = 0; i < 7; i++) for (const dy of [-16, 4, 24]) ar(ctx, x + 470 + i * 80 + (dy > 0 ? 30 : 0), 1270 + dy, 40, 14, 6, 'rgba(40,15,10,0.32)');
+    rastejante(x, 1260, 150, -1, t, { anda: 0.6, fareja: true, calor: 0.9, ameaca: k > 0.35 });
+    poeiraNoAr(t, 30);
+    return () => { selo('TEM ALGO LÁ FORA!', 160, COR.alerta, 40); ar(ctx, 640, 260, 380, 110, 18, '#140f26e6'); texto('6 METROS', 830, 300, 40, '#ffffff', { contorno: false }); texto('1,8 TONELADA', 830, 345, 18, COR.ouro, { contorno: false }); };
+  };
+  // "atraído pelo calor das casas": câmera térmica; as casas brilham em amarelo e vermelho, o chão frio em azul; o corpo
+  // dele é frio (azul), só as duas fossetas da cabeça brilham; seta até a porta mais quente
+  CENAS.rubCalor = (t, k) => {
+    const hz = 860, cor = (v) => mistCor(mistCor('#14062a', '#3a2ad0', clamp(v * 2)), mistCor('#ff3a1a', '#fff27a', clamp(v * 2 - 1)), clamp(v * 1.6 - 0.6));
+    rt(ctx, 0, 0, W, H, grad(0, H, '#0a0420', '#1c0c4a'));
+    rt(ctx, 0, hz, W, H - hz, grad(hz, H, '#22107a', '#0a0430'));
+    for (const [x, y, r, v] of [[170, hz + 40, 150, 0.9], [520, hz + 10, 110, 0.75], [930, hz + 60, 190, 1]]) {
+      luz(x, y - r * 0.4, r * 2.2, 'rgba(255,120,40,1)', 0.45 + Math.sin(t * 3 + x) * 0.05);
+      ctx.fillStyle = cor(v * 0.85); ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.86, 0, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = cor(v); ctx.beginPath(); ctx.ellipse(x, y - r * 0.25, r * 0.55, r * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    const x = lerp(600, 520, suave(k)), s = 140;
+    ctx.save(); ctx.filter = 'grayscale(1) sepia(1) hue-rotate(190deg) saturate(2) brightness(0.55)'; rastejante(x, 1200, s, -1, t, { anda: 0.5, fareja: true, calor: 0 }); ctx.restore(); ctx.filter = 'none';
+    // as fossetas: dois pontos quentes na ponta da cabeça
+    const hx = x - (6 * s) * 0.48, hy = 1200 - 1.6 * s * 0.74;
+    for (const [dx, dy] of [[0, 0], [10, 22]]) { luz(hx - dx, hy + dy, 70, 'rgba(255,200,80,1)', 0.8); el(ctx, hx - dx, hy + dy, 8, 6, '#fff27a'); }
+    ctx.setLineDash([18, 14]); ln(ctx, hx - 20, hy - 10, 1010 - 180, 880, 5, 'rgba(255,255,255,0.7)'); ctx.setLineDash([]);
+    for (let i = 0; i < 20; i++) rt(ctx, 990, 1500 - i * 30, 40, 30, cor(i / 19));
+    texto('+20°', 1010, 880, 20, '#ffffff', { contorno: false }); texto('-60°', 1010, 1530, 20, '#ffffff', { contorno: false });
+    ln(ctx, 60, 60, 160, 60, 5, '#ffffff'); ln(ctx, 60, 60, 60, 160, 5, '#ffffff'); ln(ctx, W - 60, H - 60, W - 160, H - 60, 5, '#ffffff'); ln(ctx, W - 60, H - 60, W - 60, H - 160, 5, '#ffffff');
+    if (Math.floor(t * 2) % 2) el(ctx, 90, 220, 10, 10, '#ff3a3a');
+    texto('REC', 150, 220, 22, '#ffffff', { contorno: false });
+    return () => selo('ELE ENXERGA O CALOR', 160, '#ffb070', 36);
+  };
+  // "{heroi} comanda o contra-ataque: holofotes piscando em volta da colônia": o herói (guarda) abre a caixa de força e
+  // puxa a alavanca; os postes piscam branco; o bicho para de avançar e encolhe a cabeça (olho em fenda fechando)
+  CENAS.rubLuzes = (t, k) => {
+    const tags = [], h = heroiEp(), hz = 860, liga = k > 0.35, flash = liga && Math.floor(t * 9) % 2 === 0;
+    ceuMarte(hz, ['#2a1a3a', '#7a3e3e', '#c0724a']); morros(hz - 20, '#7a3e2e', 60, 7);
+    rt(ctx, 0, hz, W, H - hz, grad(hz, H, '#7a3e28', '#2a120c')); chaoMarte(hz, 23, false);
+    casaDomo(930, hz + 60, 190, t);
+    for (const px of [120, 470, 760]) { rt(ctx, px - 8, hz - 260, 16, 300, '#5d6575'); ar(ctx, px - 30, hz - 290, 60, 40, 8, '#2a3140'); el(ctx, px, hz - 270, 18, 14, flash ? '#ffffff' : '#6a7080'); if (flash) luz(px, hz - 270, 700, 'rgba(255,255,255,1)', 0.75); }
+    if (flash) { ctx.save(); ctx.globalAlpha = 0.18; rt(ctx, 0, 0, W, H, '#ffffff'); ctx.restore(); }
+    const rc = liga ? Math.min(1, (k - 0.35) * 3) : 0;
+    rastejante(lerp(960, 900, faixa(k, 0, 0.35)), 1230, 140, -1, t, { anda: liga ? 0 : 0.4, recua: rc, calor: 1 - rc, ameaca: !liga });
+    const cx = 160, cy = 1040, puxa = suave(faixa(k, 0.2, 0.35));
+    ar(ctx, cx - 70, cy - 90, 140, 180, 12, '#3a4258'); listras(cx - 70, cy + 70, 140, 20); ar(ctx, cx - 58, cy - 78, 116, 60, 6, liga ? '#1f6a4a' : '#5a1a20');
+    texto(liga ? 'LIGADO' : 'DESL.', cx, cy - 48, 18, '#ffffff', { contorno: false });
+    const al = { x: cx + 20, y: cy + lerp(-10, 50, puxa) }; ln(ctx, cx, cy + 10, al.x, al.y, 10, '#c3c9d4'); el(ctx, al.x, al.y, 14, 14, '#e04f5f');
+    operario(tags, h, 300, 1300, 3.2, { dir: -1, mF: al, mT: { x: al.x + 20, y: al.y + 30 }, incl: -0.1, boca: liga ? 'aberta' : 'o' }, t);
+    return () => { soltarTags(tags, faixa(k, 0.02, 0.1)); selo(liga ? 'HOLOFOTES PISCANDO!' : 'CONTRA-ATAQUE!', 160, liga ? '#ffffff' : COR.alerta, 40); };
+  };
+  // "e o rover avançando de faróis acesos": o rover entra pela esquerda com os faróis em feixe; o Rastejante ameaça com
+  // as mandíbulas, mas a luz bate nos olhos e ele levanta a frente, recuando
+  CENAS.rubRover = (t, k) => {
+    const hz = 820, q = suave(faixa(k, 0, 0.75));
+    ceuMarte(hz, ['#1e1430', '#5a2e3a', '#a0583e']); morros(hz - 10, '#6a3428', 70, 9);
+    rt(ctx, 0, hz, W, H - hz, grad(hz, H, '#6a3424', '#22100a')); chaoMarte(hz, 27, false);
+    const rx = lerp(-200, 250, q), ry = 1290, E = 15;
+    // feixes dos faróis (por baixo do rover e do bicho)
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const dy of [-40, 0]) { const g = ctx.createLinearGradient(rx + 13 * E, 0, W, 0); g.addColorStop(0, 'rgba(255,250,220,0.55)'); g.addColorStop(1, 'rgba(255,250,220,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(rx + 13 * E, ry - 6 * E + dy); ctx.lineTo(W + 40, ry - 330 + dy); ctx.lineTo(W + 40, ry + 140 + dy); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+    const rc = clamp((k - 0.4) * 2.2);
+    rastejante(lerp(880, 960, rc), 1250, 125, -1, t, { recua: rc, ameaca: rc < 0.6, calor: 0.3, anda: rc > 0.2 ? 0.6 : 0 });
+    ctx.save(); ctx.translate(rx, ry); ctx.scale(E, E); ARTE.roverNovo(ctx, 0, 0, 1, t, q < 1, true); ctx.restore();
+    for (const dy of [-40, 0]) { luz(rx + 13.4 * E, ry - 6 * E + dy, 90, 'rgba(255,250,220,1)', 0.9); el(ctx, rx + 13.4 * E, ry - 6 * E + dy, 12, 10, '#ffffff'); }
+    poeiraNoAr(t, 20);
+    return () => selo(rc > 0.5 ? 'CEGO DE TANTA LUZ!' : 'FARÓIS NA CARA DELE!', 160, '#fff2b0', 38);
+  };
+  // "Cego de tanta luz, o bicho recua para o cânion": ele dá meia-volta e corre para a fenda do cânion no horizonte,
+  // encolhendo até sumir lá dentro; colonos saem das casas aliviados
+  CENAS.rubFoge = (t, k) => {
+    const tags = [], hz = 820, q = suave(faixa(k, 0, 0.75));
+    ceuMarte(hz, ['#3a2440', '#a0583e', '#e89a62']); el(ctx, 300, 260, 34, 34, '#ffe0b0');
+    morros(hz - 10, '#a85c3c', 80, 9);
+    rt(ctx, 0, hz, W, H - hz, grad(hz, H, '#b0603c', '#4a2418')); chaoMarte(hz, 25, false);
+    // a fenda do cânion: um corte escuro no chão, com a parede iluminada de um lado
+    pol(ctx, [[560, hz + 6], [1080, hz - 4], [1080, hz + 120], [820, hz + 70], [640, hz + 40]], '#2a120c');
+    pol(ctx, [[560, hz + 6], [1080, hz - 4], [1080, hz + 22], [620, hz + 18]], '#d08050');
+    pol(ctx, [[640, hz + 40], [820, hz + 70], [1080, hz + 120], [1080, hz + 136], [800, hz + 86]], '#8a4428');
+    const lx = lerp(460, 860, q), ly = lerp(1200, hz + 60, q), ls = lerp(110, 7, q);
+    particulas(26, (i, a, b) => { const u = (t * 1.2 + a) % 1; ctx.globalAlpha = (1 - u) * 0.5 * (1 - q * 0.6); el(ctx, lx - 1.2 * ls + (b - 0.5) * 2 * u * ls, ly - u * 60, 0.3 * ls + u * 40, 0.2 * ls + u * 26, '#d89a6a'); });
+    ctx.globalAlpha = 1;
+    ctx.save(); ctx.globalAlpha = 1 - faixa(k, 0.9, 1); rastejante(lx, ly, ls, 1, t, { corre: 1, calor: 0 }); ctx.restore();
+    casaDomo(150, 1180, 170, t); casaDomo(1000, 1230, 200, t);
+    // os colonos só saem das casas quando o bicho já está longe
+    const [a, b] = equipe(['guarda', 'engenharia', 'botanica'], 2, 2), sai = faixa(k, 0.55, 0.9);
+    ctx.save(); ctx.globalAlpha = faixa(k, 0.5, 0.6);
+    operario(tags, a, 200 + sai * 100, 1300, 2.6, { dir: 1, maoF: { x: 30, y: -96 }, boca: 'sorri' }, t);
+    operario(tags, b, 960 - sai * 110, 1330, 2.6, { dir: -1, maoF: { x: 26, y: -60 + Math.sin(t * 6) * 20 }, boca: 'riso' }, t);
+    ctx.restore();
+    poeiraNoAr(t, 24);
+    return () => { soltarTags(tags, faixa(k, 0.6, 0.7)); selo(q > 0.8 ? 'NINGUÉM SE MACHUCOU' : 'DE VOLTA PRO CÂNION', 160, COR.ok, 38); };
+  };
+
+  // ------------------------------------------------------------------ ep. 22 · ESTUDO: A PEDRA E A PLACA FRENTE A FRENTE
+  // a sala escura do Laboratório (a mesma cor da cena da pedra do ep. 19), mesa de testes com tampo claro
+  function salaLab(t) {
+    salaNova({ parede: '#4a5878', parede2: '#283150', faixa: '#22b59a', piso: '#39435a' });
+    equipSala(t, true, [[50, 330], [860, 330]]);
+  }
+  function mesaTeste(x, y, w) {
+    sombra(x, y + 270, w * 0.55, 0.3);
+    ar(ctx, x - w / 2, y, w, 34, 10, '#c3c9d4'); rt(ctx, x - w / 2, y + 6, w, 6, 'rgba(255,255,255,0.5)');
+    rt(ctx, x - w / 2 + 30, y + 34, 24, 230, '#5d6575'); rt(ctx, x + w / 2 - 54, y + 34, 24, 230, '#5d6575'); rt(ctx, x - w / 2 + 30, y + 170, w - 60, 14, '#4a5262');
+  }
+  /** A placa da cratera com os riscos acendendo: acende 0..1 (risco por risco), linhas 0..1 (atravessam o metal). */
+  function placaAcesa(x, y, s, t, acende, linhas, pisca) {
+    metalPlaca(x, y, s, 0, t, pisca);
+    if (acende <= 0 && linhas <= 0) return;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(-0.12); ctx.scale(s, s);
+    ctx.save(); ctx.beginPath(); ctx.moveTo(-120, -46); ctx.lineTo(104, -58); ctx.lineTo(128, 30); ctx.lineTo(-112, 52); ctx.closePath(); ctx.clip();
+    const cor = 'rgba(120,255,230,1)', vivo = 0.75 + 0.25 * batida(t);
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 9; i++) {
+      const a = clamp(acende * 9 - i); if (a <= 0) break;
+      const bx = -84 + i * 20, by = -6 + (i % 2) * 6;
+      for (const [lw, al] of [[9, 0.25], [3.6, 1]]) { ctx.strokeStyle = cor; ctx.globalAlpha = a * al * vivo; ctx.lineWidth = lw; ctx.beginPath();
+        ctx.moveTo(bx, by - 14); ctx.lineTo(bx + (hashN(i, 7) - 0.5) * 14, by + 4); if (hashN(i, 8) > 0.4) ctx.lineTo(bx + 10, by + 14 * (hashN(i, 9) > 0.5 ? 1 : -0.3)); ctx.stroke(); }
+    }
+    // linhas: saem dos riscos e correm até as bordas da chapa, em ângulos retos (parece circuito, ou parece mapa)
+    const rotas = [[[-84, -20], [-84, -44]], [[-44, 8], [-44, 30], [-10, 30], [-10, 48]], [[-4, -20], [-4, -36], [40, -36], [40, -56]],
+      [[16, 8], [60, 8], [60, 26], [126, 26]], [[-64, 8], [-100, 8], [-100, -10], [-122, -10]], [[96, -40], [96, -20], [70, -18]], [[-60, 26], [-60, 46]]];
+    rotas.forEach((r, j) => {
+      const a = clamp(linhas * rotas.length - j); if (a <= 0) return;
+      let resto = a * r.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - r[i][0], p[1] - r[i][1]), 0);
+      for (const [lw, al] of [[8, 0.25], [3, 1]]) {
+        ctx.strokeStyle = cor; ctx.globalAlpha = al * vivo; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(r[0][0], r[0][1]);
+        let sobra = resto;
+        for (let i = 1; i < r.length && sobra > 0; i++) { const d = Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]), f = Math.min(1, sobra / d);
+          ctx.lineTo(lerp(r[i - 1][0], r[i][0], f), lerp(r[i - 1][1], r[i][1], f)); sobra -= d; }
+        ctx.stroke();
+      }
+    });
+    ctx.restore(); ctx.restore(); ctx.globalAlpha = 1;
+    luz(x, y, 260 * s * 0.5, 'rgba(90,255,220,1)', 0.25 * Math.max(acende, linhas));
+  }
+  function caixaForrada(x, y, w, h, tampa) {   // estojo de transporte: espuma cinza por dentro, tampa que abre para trás
+    sombra(x, y + h / 2 + 6, w * 0.55, 0.3);
+    ar(ctx, x - w / 2, y - h / 2, w, h, 14, '#2b2f3a'); ar(ctx, x - w / 2 + 12, y - h / 2 + 12, w - 24, h - 24, 10, '#4a4f5c');
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 3; j++) el(ctx, x - w / 2 + 34 + i * (w - 60) / 7, y - h / 2 + 30 + j * (h - 60) / 2, 7, 5, '#3a3f4b');
+    rt(ctx, x - 40, y + h / 2 - 8, 80, 10, '#e8742a');
+    if (tampa < 1) { const th = h * (1 - tampa); ar(ctx, x - w / 2 - 4, y - h / 2 - 6 - (h - th) * 0.1, w + 8, th + 6, 14, '#22262e'); rt(ctx, x - w / 2 + 20, y - h / 2 + th * 0.45, w - 40, 6, '#3a3f4b'); ar(ctx, x - 50, y - h / 2 - 22, 100, 18, 8, '#5d6575'); }
+    else ar(ctx, x - w / 2 - 4, y - h / 2 - 70, w + 8, 64, 14, '#22262e');
+  }
+  // "A placa da cratera entra no Laboratório, dentro de uma caixa forrada, e vai para a mesa de testes": dois colonos
+  // trazem o estojo pelas alças, põem na mesa e abrem; a placa aparece deitada na espuma
+  CENAS.estudoTraz = (t, k) => {
+    const tags = [], [a, b] = equipe(['ciencia', 'geologia'], 2, 0);
+    salaLab(t); mesaTeste(700, 960, 560);
+    const anda = suave(faixa(k, 0, 0.5)), desce = suave(faixa(k, 0.5, 0.65)), abre = suave(faixa(k, 0.66, 0.85));
+    const cx = lerp(260, 700, anda), cy = lerp(880, 920, desce) + (anda < 1 ? Math.sin(t * 8) * 4 : 0), w = 320, h = 90;
+    if (abre > 0.3) { ctx.save(); ctx.globalAlpha = clamp((abre - 0.3) * 2); metalPlaca(cx, cy - 8, 1.0, 0, t, batida(t) * 0.5); ctx.restore(); }
+    caixaForrada(cx, cy, w, h, abre);
+    const solta = desce >= 1, s = 3.1;
+    if (!solta) {
+      operario(tags, a, cx - w / 2 - 70, CHAO, s, { dir: 1, anda: anda < 1 ? t * 5 : 0, mF: { x: cx - w / 2 + 6, y: cy - 6 }, mT: { x: cx - w / 2 + 14, y: cy + 4 }, incl: 0.1 }, t);
+      operario(tags, b, cx + w / 2 + 70, CHAO, s, { dir: -1, anda: anda < 1 ? t * 5 : 0, mF: { x: cx + w / 2 - 6, y: cy - 6 }, mT: { x: cx + w / 2 - 14, y: cy + 4 }, incl: 0.1 }, t);
+    } else {
+      operario(tags, a, cx - w / 2 - 90, CHAO, s, { dir: 1, mF: { x: cx - 40, y: cy - h / 2 - 30 }, incl: 0.25, boca: 'o' }, t);
+      operario(tags, b, cx + w / 2 + 100, CHAO, s, { dir: -1, maoF: { x: 20, y: -70 }, incl: 0.2, boca: 'o' }, t);
+    }
+    return () => { soltarTags(tags, faixa(k, 0.02, 0.1)); selo(abre > 0.5 ? 'A PLACA NO LABORATÓRIO' : 'CAIXA FORRADA', 160, '#7fffe0', 38); };
+  };
+  // "a limpeza: pincel macio e ar comprimido, nada de água": a placa de perto, a poeira cobrindo os riscos; um pincel
+  // passa da esquerda para a direita e o bico de ar sopra atrás dele, e os riscos vão aparecendo
+  CENAS.estudoLimpa = (t, k) => {
+    rt(ctx, 0, 0, W, H, grad(0, H, '#2a3348', '#12161f'));
+    ar(ctx, 40, 360, W - 80, 820, 40, '#c3c9d4'); ar(ctx, 60, 380, W - 120, 780, 30, '#aeb6c4');
+    luz(540, 300, 700, 'rgba(255,250,230,0.5)', 0.5);
+    const px = 540, py = 770, s = 3.6, varre = faixa(k, 0.05, 0.9), sx = lerp(80, 1000, varre);
+    metalPlaca(px, py, s, 0, t, 0);
+    ctx.save(); ctx.beginPath(); ctx.rect(sx, 0, W - sx, H); ctx.clip();   // poeira só onde o pincel ainda não passou
+    particulas(220, (i, a, b, c) => { ctx.globalAlpha = 0.55 + c * 0.3; el(ctx, 100 + a * 880, 570 + b * 400, 14 + c * 26, 8 + c * 14, i % 3 ? '#9a6a4a' : '#b8825a'); });
+    ctx.restore(); ctx.globalAlpha = 1;
+    // poeira saindo no ar, atrás do pincel
+    particulas(30, (i, a, b) => { const u = (t * 1.6 + a) % 1; ctx.globalAlpha = (1 - u) * 0.6; el(ctx, sx - 40 - u * 260, 700 + (b - 0.5) * 300 - u * 120, 6 + u * 10, 5 + u * 8, '#c08a62'); });
+    ctx.globalAlpha = 1;
+    // braços com luva: o pincel (mão de cima) e o bico de ar (mão de baixo), entrando pela borda
+    const pin = { x: sx, y: 700 + Math.sin(t * 9) * 30 }, bic = { x: sx - 160, y: 900 };
+    ln(ctx, W + 40, 300, pin.x + 120, pin.y - 120, 70, '#e8ebf1'); el(ctx, pin.x + 110, pin.y - 110, 44, 40, '#2a3140');
+    ctx.save(); ctx.translate(pin.x, pin.y); ctx.rotate(-0.7); ar(ctx, 0, -12, 150, 24, 10, '#c9763a'); rt(ctx, -20, -16, 24, 32, '#c3c9d4');
+    for (let i = 0; i < 9; i++) ln(ctx, -20, -14 + i * 3.5, -70, -20 + i * 5, 3, '#f0e6c8'); ctx.restore();
+    ln(ctx, -40, 1300, bic.x - 120, bic.y + 80, 70, '#e8ebf1'); el(ctx, bic.x - 110, bic.y + 70, 44, 40, '#2a3140');
+    ctx.save(); ctx.translate(bic.x, bic.y); ctx.rotate(-0.4); ar(ctx, -110, -18, 110, 36, 12, '#3a4258'); rt(ctx, 0, -6, 70, 12, '#aeb4c0'); ctx.restore();
+    mangueira({ x: bic.x - 110, y: bic.y + 10 }, { x: -20, y: 1180 }, '#e04f5f');
+    particulas(12, (i, a) => { const u = (t * 4 + a) % 1; ctx.globalAlpha = (1 - u) * 0.5; el(ctx, bic.x + 70 + u * 120, bic.y - 26 - u * 50, 8 + u * 14, 4 + u * 6, '#ffffff'); });
+    ctx.globalAlpha = 1;
+    return () => { selo('LIMPEZA SEM ÁGUA', 160, '#bfeaff', 40); texto(`${Math.round(varre * 9)} / 9 RISCOS À MOSTRA`, W / 2, 1180, 28, '#ffffff'); };
+  };
+  // "o braço robótico leva a pedra para perto da placa. Dez centímetros... cinco... dois...": de lado, na mesa, a placa
+  // em pé no suporte à direita; o braço vem da esquerda com a pedra na garra; régua e contador; as duas luzes piscam
+  // cada vez mais rápido e em sincronia; quem controla o braço fica atrás, com o tablet
+  CENAS.estudoAproxima = (t, k) => {
+    const tags = [], [op] = equipe(['robotica', 'ciencia'], 1, 1);
+    salaLab(t); mesaTeste(560, 1000, 960);
+    // (dono 17/12) movimento contínuo, sem contagem: a distância é um número real e o braço desliza; um tremor leve de
+    // motor fino na garra; a pedra pisca cada vez mais rápido conforme chega perto
+    const dist = lerp(10, 0.6, suave(faixa(k, 0.04, 0.98))), ritmo = 1 + (10 - dist) * 0.25, p = batida(t * ritmo);
+    // a placa em pé no suporte
+    rt(ctx, 780, 960, 120, 40, '#5d6575'); rt(ctx, 830, 740, 20, 230, '#7d8597');
+    ctx.save(); ctx.translate(840, 760); ctx.rotate(Math.PI / 2 - 0.12); metalPlaca(0, 0, 1.25, 0, t, p); ctx.restore();
+    // o braço: base na mesa, ombro, cotovelo, garra com a pedra
+    const gx = 800 - 40 - dist * 30, gy = 760 + Math.sin(t * 23) * 0.8, base = { x: 180, y: 1000 }, omb = { x: 180, y: 860 };
+    const cot = ik(omb.x, omb.y, gx - 60, gy, 300, 280, -1);
+    ar(ctx, base.x - 70, base.y - 40, 140, 44, 10, '#e8742a'); listras(base.x - 70, base.y - 10, 140, 12);
+    ln(ctx, base.x, base.y - 30, omb.x, omb.y, 46, '#c3c9d4'); el(ctx, omb.x, omb.y, 34, 34, '#5d6575');
+    ln(ctx, omb.x, omb.y, cot.x, cot.y, 40, '#e8ebf1'); el(ctx, cot.x, cot.y, 28, 28, '#5d6575'); ln(ctx, cot.x, cot.y, gx - 60, gy, 34, '#e8ebf1');
+    el(ctx, gx - 60, gy, 22, 22, '#3a3f4b'); ln(ctx, gx - 50, gy - 14, gx - 10, gy - 40, 10, '#3a3f4b'); ln(ctx, gx - 50, gy + 14, gx - 10, gy + 40, 10, '#3a3f4b');
+    pedraBrilho(gx, gy + 30, 42, p);
+    // um feixe fino de laser de medição entre a pedra e a placa (sem números)
+    ctx.save(); ctx.globalAlpha = 0.5 + 0.2 * Math.sin(t * 8); ln(ctx, gx + 40, gy + 30, 780, gy + 30, 3, '#ff5a5a'); ctx.restore();
+    // quem controla, atrás da mesa, à direita
+    const tab = { x: 930, y: 1030 };
+    operario(tags, op, 1000, CHAO, 2.6, { dir: -1, mF: { x: tab.x - 20, y: tab.y }, mT: { x: tab.x + 18, y: tab.y + 6 }, incl: 0.25 }, t);
+    ferramenta('tablet', tab, 0.1, 2.6, { tela: '#123a5a', linhas: true });
+    return () => {
+      soltarTags(tags, faixa(k, 0.02, 0.1)); selo('DEVAGAR...', 160, COR.ouro, 40);
+    };
+  };
+  // "Encostou! Os riscos da placa acendem, um por um, e formam linhas que atravessam o metal inteiro": a placa enorme;
+  // a pedra encosta pela esquerda com um clarão; os 9 riscos acendem em fila e as linhas correm até as bordas
+  CENAS.estudoAcende = (t, k) => {
+    rt(ctx, 0, 0, W, H, grad(0, H, '#0c1220', '#04060c'));
+    const clarao = 1 - faixa(k, 0, 0.12), acende = faixa(k, 0.1, 0.55), linhas = faixa(k, 0.5, 0.95), p = batida(t * 1.8);
+    luz(540, 760, 900, 'rgba(60,220,190,1)', 0.15 + 0.35 * Math.max(acende, linhas));
+    placaAcesa(600, 760, 3.7, t, acende, linhas, p);
+    pedraBrilho(110, 820, 70, p);
+    if (clarao > 0) { ctx.save(); ctx.globalAlpha = clarao * 0.85; rt(ctx, 0, 0, W, H, '#d8fff5'); ctx.restore(); }
+    particulas(40, (i, a, b, c) => { const u = (t * 0.6 + a) % 1; ctx.globalAlpha = (1 - u) * 0.6 * Math.max(acende, linhas); el(ctx, 140 + b * 880, 1000 - u * 520, 2 + c * 3, 2 + c * 3, '#9dffe9'); });
+    ctx.globalAlpha = 1;
+    return () => { selo(linhas > 0.2 ? 'LINHAS NO METAL' : 'ENCOSTOU!', 160, '#7fffe0', 44); texto(`RISCOS ACESOS: ${Math.round(acende * 9)} / 9`, W / 2, 1180, 30, '#ffffff'); };
+  };
+  // "Ninguém sabe o que essas linhas querem dizer. A equipe fotografou tudo": a mesa de longe, a placa acesa deitada,
+  // a Lia de um lado com o tablet fotografando (flash) e outro colono do outro lado, de braços cruzados, pensando; a
+  // foto aparece grande na tela do tablet; a pedra continua piscando ao lado da placa
+  CENAS.estudoFoto = (t, k) => {
+    const tags = [], [c] = equipe(['ciencia', 'geologia'], 1, 2), p = batida(t * 1.8);
+    salaLab(t); mesaTeste(560, 980, 620);
+    placaAcesa(560, 930, 1.3, t, 1, 1, p); pedraBrilho(330, 960, 26, p);
+    const tab = { x: 300, y: 1000 }, foto = Math.floor(t * 0.9) % 2 === 0 && (t * 0.9) % 1 < 0.08;
+    gente(200, CHAO + 6, 3.4, { ...LIA, dir: 1, maoF: { x: 30, y: -86 }, maoT: { x: 34, y: -80 }, incl: 0.1, boca: 'o' });
+    ferramenta('tablet', { x: 300, y: CHAO - 290 }, 0, 3.4, { tela: '#16304a' });
+    if (foto) { luz(300, CHAO - 290, 600, 'rgba(255,255,255,1)', 0.9); ctx.save(); ctx.globalAlpha = 0.25; rt(ctx, 0, 0, W, H, '#ffffff'); ctx.restore(); }
+    operario(tags, c, 900, CHAO, 3.2, { dir: -1, maoF: { x: 14, y: -64 }, maoT: { x: 22, y: -66 }, incl: 0.15, boca: 'o' }, t);
+    void tab;
+    return () => {
+      soltarTags(tags, faixa(k, 0.02, 0.1)); tagNome({ nome: 'Doutora Lia', rede: '' }, 200, CHAO - 470, faixa(k, 0.02, 0.1));
+      const fa = suave(faixa(k, 0.35, 0.55));
+      if (fa > 0) { ctx.save(); ctx.globalAlpha = fa; ar(ctx, 150, 260, 780, 440, 22, '#e8ebf1'); ar(ctx, 170, 280, 740, 360, 12, '#0c1220');
+        ctx.beginPath(); ctx.rect(170, 280, 740, 360); ctx.clip(); placaAcesa(540, 460, 2.6, t, 1, 1, p); ctx.restore();
+        ctx.save(); ctx.globalAlpha = fa; texto('FOTO 1 DE 48', 540, 672, 22, '#2a3140', { contorno: false }); ctx.restore(); }
+      selo('NINGUÉM SABE O QUE É', 160, '#7fffe0', 40);
+    };
+  };
+
   /** Desenha a cena nova na tela cheia, com um empurrão leve de câmera. */
   function desenharCenaNova(tm, t) {
     const k = clamp((t - tm.ini) / (tm.fim - tm.ini)), z = 1 + k * 0.05;
@@ -1876,7 +2149,7 @@ window.ARTE_NOVA_DESDE = 19;
     ctx.drawImage(vinheta, 0, 0);
     if (extra) extra();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    const corte = clamp(1 - (t - tm.ini) / 0.12);
+    const corte = (EP.gancho_primeiro && tm.ini <= 0) ? 0 : clamp(1 - (t - tm.ini) / 0.12);   // ep. 22+: o 1º quadro do vídeo sem clarão
     if (corte > 0) { ctx.globalAlpha = corte * 0.5; rt(ctx, 0, 0, W, H, '#ffffff'); }
     ctx.restore(); ctx.globalAlpha = 1;
   }

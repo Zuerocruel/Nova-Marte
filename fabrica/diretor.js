@@ -2408,13 +2408,13 @@ function cartao(cena, t, cam) {
   ctx.globalAlpha = a;
   const sobe = (1 - saida(clamp((t - cena.inicio) / 0.45))) * 40;
   if (cena.tipo === 'abertura') {
-    const k = clamp((t - 0.6) / 0.8);
+    const k = clamp((t - cena.inicio - 0.6) / 0.8);
     ctx.globalAlpha = a * k;
     texto('OPERAÇÃO', W / 2, 400 + (1 - saida(k)) * 50, 60, COR.texto);
     texto('MARTE ZERO', W / 2, 490 + (1 - saida(k)) * 50, 84, COR.ouro);
     texto(`EPISÓDIO ${EP.numero}`, W / 2, 600, 36, COR.texto);
     const sub = EP.missao_titulo.toUpperCase();
-    const n = Math.floor(clamp((t - 1.6) / 1.4) * sub.length);
+    const n = Math.floor(clamp((t - cena.inicio - 1.6) / 1.4) * sub.length);
     if (n > 0) texto(sub.slice(0, n), W / 2, 680, 26, COR.agua);
   } else if (cena.tipo === 'populacao') {
     const [de, para] = cena.contagem;
@@ -2637,13 +2637,15 @@ function legendaGrande(t) {
 
 // ------------------------------------------------------------------ quadro
 function desenhar(t) {
+  // ep. 22+ (gancho primeiro): o último meio segundo repete o 1º quadro, e o vídeo recomeça sem emenda aparente
+  if (EP.gancho_primeiro && t > EP.duracao - 0.5) t = 0.02;
   solDoVideo(t);
   // corte para uma tomada (cena de lado, em close) — tomadas.js; a narração continua por cima
   const tm = window.tomadaEm && window.tomadaEm(t);
   if (tm) {
     window.desenharTomada(tm, t);
     legendaGrande(t);
-    if (EP.ritmo) return;   // modo ritmo: sem entrar/sair do preto (o último quadro emenda no primeiro)
+    if (EP.ritmo || EP.gancho_primeiro) return;   // sem entrar/sair do preto (o último quadro emenda no primeiro)
     const pr = Math.max(1 - clamp(t / 0.6), clamp((t - (EP.duracao - 0.9)) / 0.9));
     if (pr > 0) { ctx.globalAlpha = pr; ret(0, 0, W, H, '#000'); ctx.globalAlpha = 1; }
     return;
@@ -2710,7 +2712,7 @@ function desenhar(t) {
 
   // entra e sai do preto
   // corte curto (Instagram/TikTok) começa já na ação: sem entrar do preto
-  const preto = EP.ritmo ? 0 : Math.max(EP.curto ? 0 : 1 - clamp(t / 0.6), clamp((t - (EP.duracao - 0.9)) / 0.9));
+  const preto = (EP.ritmo || EP.gancho_primeiro) ? 0 : Math.max(EP.curto ? 0 : 1 - clamp(t / 0.6), clamp((t - (EP.duracao - 0.9)) / 0.9));
   if (preto > 0) { ctx.globalAlpha = preto; ret(0, 0, W, H, '#000'); ctx.globalAlpha = 1; }
 }
 
