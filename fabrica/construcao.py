@@ -330,6 +330,50 @@ ROTEIROS["abrigo"] = {
                 "Cada seguidor vira colono na Operação Marte Zero. Link na bio 👆\n\n"
                 "#operacaomartezero #marte #pixelart #radiacao #colonizarmarte"),
 }
+ROTEIROS["laboratorio"] = {
+    "nome": "Laboratório de Pesquisa",
+    # primeiro da série na ARTE NOVA: cenas próprias em construcao_laboratorio.js (obra dos eps. 18 e 19); aprovado em 18/12
+    "etapas": [
+        {"id": "abertura", "min": 7, "fala_em": 0.05,
+         "fala": "Essa pedra pisca como um coração. Para estudar ela, só com um laboratório. Mas como se constrói um em Marte, do zero?"},
+        {"id": "topo", "etapa": 1, "sol": 1, "titulo": "TOPO DO MORRO", "sub": "Cortado em degraus", "min": 17,
+         "fala": "Etapa um: aplainar. A Comandante Vega escolhe um morro alto, de frente para as dunas. "
+                 "O trator corta o topo em degraus, e a terra desce por uma calha até virar a rampa de acesso."},
+        {"id": "molas", "etapa": 2, "sol": 3, "titulo": "LAJE SOBRE MOLAS", "sub": "Doze molas na rocha firme", "min": 19,
+         "fala": "Etapa dois: a fundação. Um robô escuta o eco do chão e acha a rocha firme. Em cima dela vão doze molas gigantes, "
+                 "e a laje desce por cima. Para testar, um peso cai do lado… e o ponteiro nem mexe!"},
+        {"id": "arcos", "etapa": 3, "sol": 5, "titulo": "ARCOS DE AÇO", "sub": "Levantados no cabo", "min": 16,
+         "fala": "Etapa três: a estrutura. Os arcos chegam deitados no chão. Os colonos puxam os cabos, e eles levantam, "
+                 "um de cada lado, até se cruzarem lá no alto. Um pino trava tudo."},
+        {"id": "vidro", "etapa": 4, "sol": 7, "titulo": "VIDRO ESCURO", "sub": "Filtra a radiação", "min": 18,
+         "fala": "Etapa quatro: o vidro. Ele é escuro, para filtrar a radiação. Cada painel sobe na ventosa, e um colono guia até o encaixe. "
+                 "Depois, a sala enche de ar, e um sensor passa em cada junta. Nenhum vazamento!"},
+        {"id": "dentro", "etapa": 5, "sol": 9, "titulo": "BANCADAS", "sub": "Basalto polido e caixa de luvas", "min": 17,
+         "fala": "Etapa cinco: por dentro. O basalto, rocha de vulcão, é polido até brilhar e vira bancada. "
+                 "Do lado, a caixa de luvas: a amostra entra por uma portinha, e ninguém encosta nela."},
+        {"id": "telescopio", "etapa": 6, "sol": 10, "titulo": "TELESCÓPIO", "sub": "De olho nas dunas", "min": 13,
+         "fala": "Etapa seis: o telescópio. A cúpula abre uma fresta, e ele não aponta para o céu: aponta para as dunas, "
+                 "de olho nos bichos de Marte."},
+        {"id": "sopro", "etapa": 7, "sol": 11, "titulo": "SOPRO DE AR", "sub": "A poeira fica na porta", "min": 12,
+         "fala": "Etapa sete: a entrada. A poeira de Marte estraga qualquer aparelho. Então a porta fecha, o ar sopra forte, "
+                 "e o traje sai limpinho."},
+        {"id": "pedra", "sol": 12, "min": 14,
+         "fala": "Laboratório ligado! A doutora Lia põe a pedra no microscópio. Uma piscada… outra… no mesmo ritmo, "
+                 "igual a um coração. Será que ela está viva?"},
+        {"id": "voo", "sol": 12, "min": 7,
+         "fala": "Laboratório de Pesquisa: de um morro vazio ao maior mistério de Marte, com a mão de cada colono."},
+        {"id": "convite", "min": 8,
+         "fala": "Qual a próxima: Oficina, Cantina, Enfermaria ou Gerador a Gelo? Comenta aí. E cada seguidor vira colono em Marte."},
+    ],
+    "capa": {"t": 0, "plano": {}, "linhas": [], "thumb": {"y0": 560, "plano": {}, "linhas": []}},   # desenhadas pela própria obra
+    "legenda": ("Como se constrói um LABORATÓRIO em Marte? 🔬🚀 De um morro vazio até a pedra que pisca como um coração, etapa por etapa: "
+                "o topo cortado em degraus, a laje em cima de doze molas gigantes, os arcos de aço levantados no cabo, o vidro escuro que "
+                "filtra a radiação, a caixa de luvas, o telescópio virado para as dunas e o sopro que limpa o traje. "
+                "Com os colonos de verdade trabalhando na obra.\n\n"
+                "Qual a próxima? Oficina, Cantina, Enfermaria ou Gerador a Gelo? Comenta! 👇\n"
+                "Cada seguidor vira colono na Operação Marte Zero. Link na bio 👆\n\n"
+                "#operacaomartezero #marte #laboratorio #comoefeito #colonizarmarte"),
+}
 INICIO_FALA = 0.45     # respiro entre o começo da etapa e a narração
 SOBRA = 0.9            # respiro depois da fala
 
@@ -349,7 +393,7 @@ def linha_do_tempo(obra: str, sem_voz: bool, motor: str | None = None) -> tuple[
     t, etapas = 0.0, []
     for e in rot["etapas"]:
         f = falas[e["id"]]
-        ini, fala_ini = t, t + INICIO_FALA
+        ini, fala_ini = t, t + e.get("fala_em", INICIO_FALA)
         fim = max(fala_ini + f["duracao"] + SOBRA, ini + e["min"])
         etapas.append({k: e.get(k) for k in ("id", "etapa", "sol", "titulo", "sub")}
                       | {"ini": round(ini, 3), "fim": round(fim, 3), "fala_ini": round(fala_ini, 3),
@@ -377,6 +421,8 @@ async def _gerar(obra: str, previa: list[float] | None, sem_voz: bool, abas: int
                 await pagina.add_script_tag(url="construcao.js")
                 if (config.FABRICA / f"construcao_{obra}.js").exists():   # cena própria da obra (a antena mora no construcao.js)
                     await pagina.add_script_tag(url=f"construcao_{obra}.js")
+                if (config.FABRICA / f"construcao_{obra}_2.js").exists():   # obra grande, dividida em dois arquivos
+                    await pagina.add_script_tag(url=f"construcao_{obra}_2.js")
                 await pagina.wait_for_function("typeof window.carregarConstrucao === 'function'")
                 return pagina, await pagina.evaluate("i => carregarConstrucao(i)", info)
 

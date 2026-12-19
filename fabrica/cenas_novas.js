@@ -2153,5 +2153,8 @@ window.ARTE_NOVA_DESDE = 19;
     if (corte > 0) { ctx.globalAlpha = corte * 0.5; rt(ctx, 0, 0, W, H, '#ffffff'); }
     ctx.restore(); ctx.globalAlpha = 1;
   }
+  // ferramentas para os vídeos extras na arte nova (construcao_laboratorio.js em diante)
+  window.KIT_NOVO = { A, hashN, el, rt, ar, ln, pol, grad, lerpP, faixa, luz, roupa, LIA, VEGA, selo, mistCor, ik, CHAO, ceuMarte, morros, salaNova, gente, particulas,
+    rob, equipe, tagNome, operario, soltarTags, ferramenta, mangueira, mochila, sombra, chaoMarte, horizonteColonia, poeiraNoAr, parafuso, listras, equipSala, mesaTeste, pedraBrilho, batida, estrelas, CENAS };
   window.coresNovas = coresDe; window.CENAS_NOVAS = CENAS; window.desenharCenaNova = desenharCenaNova; window.desenharMapaEp = desenharMapaEp;
 })();

@@ -1050,7 +1050,7 @@ function hud(t, tc) {
     ctx.globalAlpha = 1;
   }
   if (OBR().hudExtra) OBR().hudExtra(t, e, k, tc);
-  if (e.id === 'convite') {
+  if (e.id === 'convite' && !OBR().conviteProprio) {
     ctx.globalAlpha = saida(k * 3);
     caixa(70, 420, W - 140, 300, 0.9, COR.ouro);
     texto('QUAL OBRA VOCÊ', W / 2, 500, 40, '#ffffff');
