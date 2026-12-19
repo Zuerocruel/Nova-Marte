@@ -363,19 +363,30 @@ def dados_episodios() -> dict:
             "extras": dados_extras(n, pasta, est),
             "votacao": dados_votacao(pasta),
         })
+    # votação encerrada: o episódio seguinte já foi ao ar contando o resultado
+    no_ar = {e["numero"] for e in lista if e["publicado_em"]}
+    for e in lista:
+        if e["votacao"]:
+            e["votacao"]["encerrada"] = bool(e["votacao"]["resultado"]) and e["numero"] + 1 in no_ar
     publicados = [n for n, e in no_banco.items() if e.get("publicado_em")]
     return {"episodios": lista[::-1], "proximo": (max(publicados) + 1) if publicados else 1, "auto": est["auto_postar"]}
 
 
 def dados_votacao(pasta: Path) -> dict | None:
-    """Pergunta SIM ou NÃO do fim do episódio e o resultado marcado (abre o próximo episódio)."""
+    """Pergunta SIM ou NÃO do fim do episódio e o resultado: o marcado no painel ou, sem marcação, o que o
+    roteiro do episódio seguinte já usou (decidido pelo placar dos comentários)."""
     rot = pasta / "roteiro.json"
     v = config.ler_json(rot).get("votacao") if rot.exists() else None
     if not v:
         return None
     arq = pasta / "votacao.json"
     marcado = config.ler_json(arq) if arq.exists() else {}
-    return {"tela": v["tela"], "resultado": marcado.get("resultado") if marcado.get("id") == v["id"] else None}
+    resultado = marcado.get("resultado") if marcado.get("id") == v["id"] else None
+    seguinte = config.pasta_episodio(int(pasta.name[2:]) + 1) / "roteiro.json"
+    if not resultado and seguinte.exists():
+        usado = config.ler_json(seguinte).get("resultado_votacao") or {}
+        resultado = usado.get("resultado") if usado.get("id") == v["id"] else None
+    return {"tela": v["tela"], "resultado": resultado}
 
 
 def dados_extras(n: int, pasta: Path, est: dict) -> dict:

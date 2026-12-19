@@ -456,6 +456,7 @@ function blocoVotacao(e) {
   const v = e.votacao;
   if (!v) return '';
   const rot = { sim: '✅ SIM', nao: '❌ NÃO' };
+  if (v.encerrada) return `<p class="mudo" style="margin:10px 0">🗳️ Votação encerrada: ${esc(v.tela)} · <b>${rot[v.resultado]}</b></p>`;
   return `<div class="aviso" style="margin:10px 0">🗳️ <b>Votação:</b> ${esc(v.tela)} · ${v.resultado ? `decidido: <b>${rot[v.resultado]}</b>` : '<span class="mudo">ainda sem resultado — conte os comentários e marque antes de gerar o próximo episódio</span>'}
     <div class="linha" style="margin-top:6px">${botao('SIM venceu', 'votacao', { numero: e.numero, resultado: 'sim' }, v.resultado === 'sim' ? 'aprovar' : '')}
     ${botao('NÃO venceu', 'votacao', { numero: e.numero, resultado: 'nao' }, v.resultado === 'nao' ? 'aprovar' : '')}
@@ -463,6 +464,14 @@ function blocoVotacao(e) {
 }
 
 // ================================================================ EPISÓDIOS
+// Os últimos ficam à vista; os mais velhos, já publicados e sem nada pendente, ficam recolhidos.
+const EPS_A_VISTA = 3;
+const epsAbertos = new Set();   // o que você abriu continua aberto quando o painel se atualiza
+const abrirFechar = (k) => `${epsAbertos.has(k) ? 'open' : ''} ontoggle="epsAbertos[this.open?'add':'delete']('${k}')"`;
+const redePendente = (s) => s.status === 'conferir'   // envio/agendamento de dias atrás já aconteceu: não conta
+  || (['enviando', 'agendado'].includes(s.status) && Date.now() - new Date(s.publicar_em || s.em || 0) < 2 * 864e5);
+const epAntigo = (e, i) => i >= EPS_A_VISTA && (e.publicado_em || !e.video) && !e.gerando && !e.postando
+  && !Object.values(e.redes || {}).some(redePendente);
 async function rEpisodios() {
   const d = await get('/api/episodios');
   const form = `<h2>Gerar episódio</h2><div class="card"><div class="linha">
@@ -471,7 +480,7 @@ async function rEpisodios() {
       <label class="chk"><input id="epSemVoz" type="checkbox"> prévia sem voz (não gasta créditos)</label>
       <button class="btn publicar" onclick="gerarEp()">▶ Gerar episódio</button></div>
       <p class="mudo">Roda a fábrica inteira (coleta no Supabase → roteiro → voz → filmagem → montagem) em segundo plano, uns 5 minutos. Ao terminar, gera as copies e o vídeo aparece aqui para aprovar.</p></div>`;
-  const cards = bloco('auto', blocoAuto(d.auto)) + d.episodios.map((e) => {
+  const cardEp = (e) => {
     const estado = e.publicado_em ? '<span class="st publicado">publicado</span>' : e.aprovado_em ? '<span class="st aprovado">aprovado</span>' : e.video ? '<span class="st aguardando">aguardando aprovação</span>' : '<span class="st neutro">sem vídeo</span>';
     return bloco('ep' + e.numero, `<div class="card"><div class="ep">
       <div>${e.video ? `<video controls preload="metadata" src="${e.video}"></video>` : '<p class="mudo">Ainda sem vídeo.</p>'}
@@ -497,7 +506,11 @@ async function rEpisodios() {
         ${!e.aprovado_em || e.sem_voz ? '<p class="mudo">Publicar só libera depois de Aprovar (e com voz).</p>' : ''}
         ${e.video ? blocoRedes(e) : ''}
       </div></div>${blocoExtras(e)}</div>`);
-  }).join('');
+  };
+  const antigos = d.episodios.filter(epAntigo);
+  const cards = bloco('auto', blocoAuto(d.auto)) + d.episodios.filter((e) => !antigos.includes(e)).map(cardEp).join('') +
+    (antigos.length ? bloco('antigos', `<details ${abrirFechar('todos')}><summary><b>📁 Episódios anteriores (${antigos.length})</b></summary>${antigos.map((e) =>
+      `<details style="margin:10px 0 0 14px" ${abrirFechar('ep' + e.numero)}><summary>${esc(e.titulo)} ${e.publicado_em ? '<span class="st publicado">publicado</span>' : '<span class="st neutro">sem vídeo</span>'}</summary>${cardEp(e)}</details>`).join('')}</details>`) : '');
   if (!document.getElementById('epNum')) remendar(bloco('form', form) + cards + bloco('fila', `<h2>Fila de produção</h2><div class="card" id="logsFila">${htmlFila()}</div>`));
   else remendar($('#conteudo').children[0].outerHTML + cards + bloco('fila', `<h2>Fila de produção</h2><div class="card" id="logsFila">${htmlFila()}</div>`));
 }
