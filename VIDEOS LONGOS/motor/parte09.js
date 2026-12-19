@@ -91,7 +91,7 @@ const P9 = (function () {
   const visor = (x, y, e, d) => ({ x: x + d * e * 2.5, y: y + e * 1.5, rx: e * 13, ry: e * 14.5 });
   // o colono de perto: capacete do tamanho certo para a cabeça, ombros do traje, o rosto inteiro atrás do visor
   function rosto(x, y, e, quem, d, t, o = {}) {
-    const s = (v) => v * e, ab = o.olho ?? 1, V = visor(x, y, e, d), faixa = quem === 'vinny' ? VV : quem === 'vega' ? VG : VB;
+    const s = (v) => v * e, ab = o.olho ?? 1, V = visor(x, y, e, d), faixa = o.faixa || (quem === 'vinny' ? VV : quem === 'vega' ? VG : VB);
     g.fillStyle = '#c4c8d6'; g.beginPath(); g.roundRect(x - s(27), y + s(13), s(54), s(48), s(13)); g.fill();                       // ombros
     g.fillStyle = '#e4e6f0'; g.beginPath(); g.roundRect(x - s(26), y + s(13), s(52), s(44), s(12)); g.fill();
     A(0.5, () => { g.fillStyle = '#b8bccb'; g.beginPath(); g.roundRect(x + d * s(4) - s(9), y + s(26), s(18), s(14), s(3)); g.fill(); });   // caixa do peito
@@ -103,7 +103,7 @@ const P9 = (function () {
     R(x + d * s(5) - s(3), y - s(18.2), s(6), s(3), '#fff4c2');                                                                    // lanterna
     g.fillStyle = '#9aa0b5'; g.beginPath(); g.ellipse(V.x, V.y, V.rx + s(1.4), V.ry + s(1.4), 0, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#1e2440'; g.beginPath(); g.ellipse(V.x, V.y, V.rx, V.ry, 0, 0, Math.PI * 2); g.fill();
-    const pele = quem === 'vega' ? '#c99a76' : quem === 'vinny' ? '#e2b48e' : '#d3a07a', cab = quem === 'vega' ? '#2a1a1e' : quem === 'vinny' ? '#5a3a22' : '#2e2018';
+    const pele = o.pele ? o.pele : quem === 'vega' ? '#c99a76' : quem === 'vinny' ? '#e2b48e' : '#d3a07a', cab = o.cab ? o.cab : quem === 'vega' ? '#2a1a1e' : quem === 'vinny' ? '#5a3a22' : '#2e2018';
     const vx = V.x + d * s(0.6), vy = V.y + s(0.8);
     const el = (ex, ey, rx, ry, cor, i0 = 0, f0 = Math.PI * 2) => { g.fillStyle = cor; g.beginPath(); g.ellipse(ex, ey, rx, ry, 0, i0, f0); g.fill(); };
     g.save(); g.beginPath(); g.ellipse(V.x, V.y, V.rx, V.ry, 0, 0, Math.PI * 2); g.clip();

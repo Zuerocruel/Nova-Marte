@@ -287,7 +287,7 @@ GEMINI_MODELO = os.environ.get("GEMINI_MODELO") or "gemini-3.8-flash-tts"
 # quando a cota do dia do modelo principal acaba, a voz continua neste (pedido do dono, 10/12/2026)
 GEMINI_MODELO_RESERVA = "gemini-3.8-flash-lite-tts"
 GEMINI_MODELO_PRINCIPAL = GEMINI_MODELO
-GEMINI_VOZES = {"narrador": "Charon", "batata": "Puck", "vinny": "Iapetus", "vega": "Kore"}
+GEMINI_VOZES = {"narrador": "Charon", "batata": "Puck", "vinny": "Iapetus", "vega": "Kore", "enzo": "Achird"}
 GEMINI_FILTRO = "loudnorm=I=-17:TP=-2:LRA=11"   # o nível do narrador das Partes 1–4 (ElevenLabs, ~-17 LUFS)
 # juntar falas num pedido só (economiza a cota grátis, mas o corte nas pausas às vezes erra a fala): só com GEMINI_JUNTAR=1
 GEMINI_JUNTAR = os.environ.get("GEMINI_JUNTAR") == "1"
@@ -495,6 +495,7 @@ def gerar_voz_gemini(falas: list[dict]) -> dict:
     s = requests.Session()
     s.headers.update({"x-goog-api-key": chave_api, "Content-Type": "application/json"})
     pend = [f for f in falas if not (CACHE / f"{chave_gemini(f)}.json").exists()]
+    pend = list({chave_gemini(f): f for f in pend}.values())   # fala repetida (ex.: o flash da abertura) só gasta um pedido
     lotes = []   # por voz, na ordem do roteiro, até GEMINI_LOTE caracteres
     for voz in GEMINI_VOZES:
         fs = [f for f in pend if f["voz"].split("_")[0] == voz]

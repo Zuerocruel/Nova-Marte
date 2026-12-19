@@ -1,0 +1,1139 @@
+{
+ "parte": 11,
+ "titulo": "Ela nunca viu o céu",
+ "voce": "Batata",
+ "parceiro": "VinnY",
+ "_leia": "APROVADO pelo dono em 19/12. Voto da Parte 10 (YouTube, lido em 19/12): TRANSMITIR 1x0 (@batata_fofo75, que sugeriu guiar o Enzo pelas estrelas). Blueprint feito em 2 rodadas com o ChatGPT a pedido do dono. Cenas em motor/parte11.js, parte11_cenas.js e parte11_acoes.js (as ações são achadas pelo id da fala: inserir ou tirar uma fala muda os ids do bloco).",
+ "abertura_v2": true,
+ "ritmo": "tenso",
+ "estabilidade": 0.0,
+ "voz_motor": "gemini",
+ "velocidade": 1.0,
+ "tempo_mult": 1.0,
+ "pausa_mult": 1.0,
+ "alonga_pausas": 1.3,
+ "emocao_colonos": false,
+ "mix_limpo": true,
+ "alien": true,
+ "sem_esticar": true,
+ "estilo_colonos": "tense, low voice",
+ "campos": {
+  "relogio_motivo": "Sol 15, de 03:16 a 04:04. Sete fatias de giz no cilindro, apagadas com o dedo",
+  "plantado": "O giz (teste, contador e comparação da letra); a promessa do Enzo de não falar mais; o cilindro cheio da Parte 8",
+  "anomalia": "O rádio tem três Batatas, e o verdadeiro ainda não abriu a boca",
+  "fatos_reais": [
+   "Marte não tem Estrela Polar: o polo norte do céu marciano fica a uns 9 graus de Deneb",
+   "Vega é uma das estrelas mais brilhantes do céu, branco-azulada, a 25 anos-luz",
+   "Vega já foi a estrela do norte da Terra, há uns 14 mil anos (precessão)",
+   "Velocidade de encontro: 5 + 3 = 8 km/h; 45 km levam 5 h 37"
+  ],
+  "loops": [
+   "Quem dirige o rover do zigue-zague",
+   "Quem escreve com a letra do Batata, e de onde tira o ar",
+   "Ela aprendeu a frase do céu: o que vai fazer com ela",
+   "O Enzo chega a tempo?"
+  ],
+  "cruzamento": "Enzo Gabriel e Daniel Silva no rover do resgate (aprovado em 17/12). Nos Shorts, o ep. que mostra a saída do Enzo precisa sair ANTES desta parte",
+  "twist": "Os faróis são de um rover de verdade, mas não do Enzo: zigue-zague, as marcas que não são nossas. E a segunda linha do recado: NÃO É RESGATE",
+  "pergunta": "[serious] Você vai até os faróis, sem saber quem está no volante... [pause] ou segue a letra para o oeste, atrás de alguém que nunca mostrou o rosto?",
+  "tensao": {
+   "alvo_min": 9,
+   "conexao_serie": "Avança a coisa que escuta (não conhece o que nunca ouviu) e separa dela o escritor. Reabre as marcas em zigue-zague",
+   "promessa": {
+    "cena": "tresBatatas",
+    "flash": "Enzo, sou eu! O Batata! / Não escuta esse aí. Eu sou o Batata.",
+    "contexto": "Você é o Batata. Você e o VinnY, seu parceiro, estão perdidos em Marte.",
+    "pergunta": "Como o resgate vai saber qual é você?"
+   },
+   "gancho_paradoxo": "Três Batatas no rádio. E você ainda não abriu a boca",
+   "contador": {
+    "objeto": "Círculo de giz no cilindro, com sete fatias de 15 minutos, apagadas com o dedo",
+    "mede": "O ar que resta",
+    "palavras": [
+     "fatia",
+     "giz"
+    ]
+   },
+   "alivios": [
+    {
+     "vitoria": "O teste do giz desvia os doze para o leste",
+     "custo": "Ninguém manda giz pelo rádio"
+    },
+    {
+     "vitoria": "O Enzo confere a estrela Vega e muda de rota",
+     "custo": "Ela aprende a frase: o truque só servia uma vez"
+    },
+    {
+     "vitoria": "Quem escreve tem ar: a conta pode fechar",
+     "custo": "Ninguém nunca viu o rosto dele"
+    }
+   ],
+   "regra_do_mundo": {
+    "teste": "Escreve LESTE calado: nada. Escreve OESTE e diz leste: os doze vão para o leste",
+    "descoberta": "Ela só sabe o que escuta",
+    "escala": "Então não é ela quem escreve: são dois"
+   },
+   "dilema": {
+    "a": {
+     "acao": "IR ATÉ OS FARÓIS (leste)",
+     "perda": "Um rover de verdade, com ar, mas ninguém sabe quem dirige, e o recado diz que não é resgate"
+    },
+    "b": {
+     "acao": "SEGUIR A LETRA (oeste)",
+     "risco": "Uma hora de ar para achar alguém que nunca mostrou o rosto"
+    }
+   }
+  }
+ },
+ "escaleta": [
+  "FLASH: três Batatas no rádio",
+  "A conta do ar não fecha",
+  "Teste do giz: ela só sabe o que escuta",
+  "Três Batatas; a baliza anda",
+  "Onde está a Vega? (a estrela)",
+  "O céu como mapa; 'Levanta a cabeça'",
+  "O recado TEM AR",
+  "Ela não escreve: são dois",
+  "Faróis no leste, em zigue-zague",
+  "NÃO É RESGATE; FARÓIS ou LETRA"
+ ],
+ "checklist": {},
+ "blocos": [
+  {
+   "id": "gancho",
+   "nome": "QUAL DELES SOU EU?",
+   "falas": [
+    {
+     "t": "[urgent] Enzo, sou eu! [short pause] É o Batata!",
+     "c": "tresBatatas",
+     "p": {
+      "_nova": true,
+      "fase": "flash",
+      "n": 1
+     },
+     "voz": "batata",
+     "radio": true,
+     "r": "SOL 15 · 03:34",
+     "h": {
+      "o2": "1 H 28",
+      "temp": -88,
+      "sinal": 1
+     },
+     "sons": [
+      {
+       "s": "estatica",
+       "kf": 0.1,
+       "vol": 0.5
+      }
+     ]
+    },
+    {
+     "t": "[tense] Não escuta esse aí. [short pause] Eu sou o Batata.",
+     "c": "tresBatatas",
+     "p": {
+      "_nova": true,
+      "fase": "flash",
+      "n": 2
+     },
+     "voz": "batata",
+     "radio": true,
+     "revela": true
+    },
+    {
+     "t": "[tense] Você é o Batata. [pause] E ainda não abriu a boca.",
+     "c": "tresBatatas",
+     "p": {
+      "_nova": true,
+      "fase": "calado"
+     }
+    },
+    {
+     "t": "[tense] Você e o VinnY, seu parceiro, estão perdidos em Marte.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "doisNoDeserto"
+     }
+    },
+    {
+     "t": "[serious] O resgate está vindo. [short pause] Mas tem uma coisa debaixo da areia falando com a sua voz.",
+     "c": "resgate",
+     "p": {
+      "_nova": true,
+      "enzo": true,
+      "corte": true
+     }
+    },
+    {
+     "t": "[tense] Uma hora e vinte e oito de ar. [short pause] Como o resgate vai saber qual dos três é você?",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "fatiasGiz",
+      "n": 6
+     }
+    },
+    {
+     "t": "[serious] Dezoito minutos antes.",
+     "c": "cenario",
+     "p": {
+      "_nova": true,
+      "ceu": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "conta",
+   "nome": "A CONTA NÃO FECHA",
+   "falas": [
+    {
+     "t": "[tense] Doze montes vêm na sua direção. [short pause] O maior está parado atrás deles.",
+     "c": "mapaVermes",
+     "p": {
+      "_nova": true,
+      "vem": true,
+      "treze": true
+     },
+     "r": "SOL 15 · 03:16",
+     "h": {
+      "o2": "1 H 46",
+      "temp": -88,
+      "sinal": 1
+     },
+     "sons": [
+      {
+       "s": "ronco",
+       "kf": 0.4,
+       "vol": 0.7
+      }
+     ]
+    },
+    {
+     "t": "[tense] Vocês encostam os capacetes. [short pause] Assim dá para conversar sem ela escutar.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "capacetes"
+     }
+    },
+    {
+     "t": "[whispers] Vamos avisar o Enzo. [pause] Mas antes, a conta.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "capacetesClose"
+     },
+     "voz": "batata"
+    },
+    {
+     "t": "[tense] Você pega o giz e risca um círculo no cilindro.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "fatiasGiz",
+      "n": 7,
+      "desenha": true
+     }
+    },
+    {
+     "t": "[tense] Sete fatias. [short pause] Quinze minutos de ar em cada uma.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "fatiasGiz",
+      "n": 7
+     }
+    },
+    {
+     "t": "[serious] O rover anda cinco por hora. [short pause] Vocês, a pé, três.",
+     "c": "mapa",
+     "p": {
+      "_nova": true,
+      "encontro": true
+     }
+    },
+    {
+     "t": "[serious] Quarenta e cinco quilômetros entre os dois.",
+     "c": "mapa",
+     "p": {
+      "_nova": true,
+      "encontro": true,
+      "passo": 2
+     }
+    },
+    {
+     "t": "[tense] Mesmo andando um para o outro... [pause] cinco horas e trinta e sete.",
+     "c": "mapa",
+     "p": {
+      "_nova": true,
+      "encontro": true,
+      "conta": true
+     },
+     "revela": true
+    },
+    {
+     "t": "[whispers] E a gente tem uma e quarenta e cinco.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "capacetesClose",
+      "foco": "vinny"
+     },
+     "voz": "vinny"
+    },
+    {
+     "t": "[whispers] Calma, Vinho. [short pause] Primeiro, o Enzo não pode dirigir pra boca dela.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "capacetesClose"
+     },
+     "voz": "batata"
+    }
+   ]
+  },
+  {
+   "id": "teste",
+   "nome": "O TESTE DO GIZ",
+   "falas": [
+    {
+     "t": "[tense] Só que avisar como, [short pause] se ela escuta tudo?",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "radioMao"
+     }
+    },
+    {
+     "t": "[tense] Você olha para o giz na mão. [pause] Ela escuta tudo. [short pause] Mas será que ela lê o que está escrito?",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "olhaGiz"
+     }
+    },
+    {
+     "t": "[focused] Você escreve na luva, bem grande: leste. [short pause] Sem falar uma palavra.",
+     "c": "testeGiz",
+     "p": {
+      "_nova": true,
+      "fase": "escreve",
+      "palavra": "LESTE"
+     }
+    },
+    {
+     "t": "[whispers] Passa um pulso. [pause] Passam dois. [pause] Nenhum monte se mexe.",
+     "c": "testeGiz",
+     "p": {
+      "_nova": true,
+      "fase": "nada"
+     },
+     "r": "SOL 15 · 03:20",
+     "h": {
+      "o2": "1 H 42",
+      "temp": -88,
+      "sinal": 1
+     },
+     "sons": [
+      {
+       "s": "pulso",
+       "kf": 0.4,
+       "vol": 0.7
+      }
+     ]
+    },
+    {
+     "t": "[focused] Você apaga com o dedo. [short pause] Agora escreve: oeste. [pause] E liga o intercom.",
+     "c": "testeGiz",
+     "p": {
+      "_nova": true,
+      "fase": "escreve",
+      "palavra": "OESTE"
+     }
+    },
+    {
+     "t": "[loud] VinnY, vamos pro leste! [short pause] Corre pro leste!",
+     "c": "testeGiz",
+     "p": {
+      "_nova": true,
+      "fase": "fala",
+      "palavra": "OESTE"
+     },
+     "voz": "batata",
+     "intercom": true
+    },
+    {
+     "t": "[tense] Os doze viram juntos. [pause] Para o leste.",
+     "c": "mapaVermes",
+     "p": {
+      "_nova": true,
+      "vira": "leste"
+     },
+     "revela": true,
+     "sons": [
+      {
+       "s": "ronco",
+       "kf": 0.2,
+       "vol": 0.9
+      }
+     ]
+    },
+    {
+     "t": "[tense] No giz, oeste. [short pause] Na sua boca, leste. [pause] E ela acreditou na boca.",
+     "c": "testeGiz",
+     "p": {
+      "_nova": true,
+      "fase": "mostra",
+      "palavra": "OESTE"
+     }
+    },
+    {
+     "t": "[whispers] Ela só sabe o que escuta.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "capacetesClose",
+      "foco": "vinny"
+     },
+     "voz": "vinny"
+    },
+    {
+     "t": "[tense] Você ganhou distância. [short pause] Mas ninguém manda giz pelo rádio.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "radioMao"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tres",
+   "nome": "TRÊS BATATAS",
+   "falas": [
+    {
+     "t": "[tense] Três e trinta e quatro. [short pause] Você apaga a primeira fatia. [short pause] E aperta o botão.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "fatiasGiz",
+      "n": 6,
+      "apaga": true
+     },
+     "r": "SOL 15 · 03:34",
+     "h": {
+      "o2": "1 H 28",
+      "temp": -88,
+      "sinal": 1
+     }
+    },
+    {
+     "t": "[tense] Enzo, aqui é o Batata. [short pause] Não segue a baliza! [short pause] Ela tá dentro de um verme!",
+     "c": "radio",
+     "p": {
+      "_nova": true,
+      "mao": true
+     },
+     "voz": "batata",
+     "radio": true,
+     "sons": [
+      {
+       "s": "estatica",
+       "kf": 0.1,
+       "vol": 0.5
+      }
+     ]
+    },
+    {
+     "t": "[radio] Dentro de um quê?",
+     "c": "resgate",
+     "p": {
+      "_nova": true,
+      "enzo": true,
+      "cabine": true
+     },
+     "voz": "enzo",
+     "radio": true
+    },
+    {
+     "t": "[urgent] Enzo, sou eu! [short pause] É o Batata!",
+     "c": "tresBatatas",
+     "p": {
+      "_nova": true,
+      "fase": "flash",
+      "n": 1
+     },
+     "voz": "batata",
+     "radio": true,
+     "sons": [
+      {
+       "s": "estatica",
+       "kf": 0.1,
+       "vol": 0.5
+      }
+     ]
+    },
+    {
+     "t": "[tense] Essa não foi você.",
+     "c": "tresBatatas",
+     "p": {
+      "_nova": true,
+      "fase": "calado"
+     }
+    },
+    {
+     "t": "[tense] Não escuta esse aí. [short pause] Eu sou o Batata.",
+     "c": "tresBatatas",
+     "p": {
+      "_nova": true,
+      "fase": "flash",
+      "n": 2
+     },
+     "voz": "batata",
+     "radio": true,
+     "revela": true
+    },
+    {
+     "t": "[tense] Nem essa.",
+     "c": "tresBatatas",
+     "p": {
+      "_nova": true,
+      "fase": "calado",
+      "n": 3
+     }
+    },
+    {
+     "t": "[radio] Tô ouvindo três Batatas. [short pause] E eu nunca falei com nenhum de vocês!",
+     "c": "resgate",
+     "p": {
+      "_nova": true,
+      "enzo": true,
+      "cabine": true
+     },
+     "voz": "enzo",
+     "radio": true
+    },
+    {
+     "t": "[tense] O Enzo chegou à colônia depois que vocês partiram. [pause] Nunca ouviu a sua voz de verdade.",
+     "c": "resgate",
+     "p": {
+      "_nova": true,
+      "enzo": true,
+      "fotos": true
+     }
+    },
+    {
+     "t": "[tense] Na tela dele, a baliza começa a andar para o sul. [pause] Direto para o rover.",
+     "c": "mapa",
+     "p": {
+      "_nova": true,
+      "balizaAnda": true
+     },
+     "revela": true,
+     "sons": [
+      {
+       "s": "bipe",
+       "kf": 0.4,
+       "vol": 0.7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vega",
+   "nome": "ONDE ESTÁ A VEGA?",
+   "falas": [
+    {
+     "t": "[whispers] Qualquer senha que a gente já usou... [short pause] ela conhece.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "capacetesClose",
+      "foco": "vinny"
+     },
+     "voz": "vinny"
+    },
+    {
+     "t": "[tense] Você olha para cima. [pause] O céu está inteiro aceso. [pause] E ela mora debaixo da areia.",
+     "c": "ceuEstrelas",
+     "p": {
+      "_nova": true,
+      "fase": "abre"
+     }
+    },
+    {
+     "t": "[focused] Enzo, não acredita na minha voz. [pause] Pergunta pra nós três: onde tá a Vega?",
+     "c": "radio",
+     "p": {
+      "_nova": true,
+      "mao": true
+     },
+     "voz": "batata",
+     "radio": true
+    },
+    {
+     "t": "[radio] A comandante? [pause] Tá. [short pause] Vamos lá, Batatas: onde tá a Vega?",
+     "c": "resgate",
+     "p": {
+      "_nova": true,
+      "enzo": true,
+      "cabine": true
+     },
+     "voz": "enzo",
+     "radio": true
+    },
+    {
+     "t": "[calm] A Vega está na colônia.",
+     "c": "tresBatatas",
+     "p": {
+      "_nova": true,
+      "fase": "responde",
+      "n": 1
+     },
+     "voz": "batata",
+     "radio": true
+    },
+    {
+     "t": "[calm] Na colônia. [short pause] No comando.",
+     "c": "tresBatatas",
+     "p": {
+      "_nova": true,
+      "fase": "responde",
+      "n": 2
+     },
+     "voz": "batata",
+     "radio": true
+    },
+    {
+     "t": "[tense] As duas respostas estão certas. [pause] Mas nenhuma das duas olhou para cima.",
+     "c": "tresBatatas",
+     "p": {
+      "_nova": true,
+      "fase": "calado"
+     }
+    },
+    {
+     "t": "[softly] Levanta a cabeça, Enzo.",
+     "c": "ceuEstrelas",
+     "p": {
+      "_nova": true,
+      "fase": "aponta"
+     },
+     "voz": "batata",
+     "radio": true,
+     "revela": true
+    },
+    {
+     "t": "[softly] Acha Deneb, no alto do céu do norte. [short pause] A estrela mais brilhante ali perto, meio azulada... [short pause] é a Vega.",
+     "c": "ceuEstrelas",
+     "p": {
+      "_nova": true,
+      "fase": "liga"
+     },
+     "voz": "batata",
+     "radio": true
+    },
+    {
+     "t": "[tense] Silêncio no rádio. [pause] Um pulso inteiro.",
+     "c": "resgate",
+     "p": {
+      "_nova": true,
+      "enzo": true,
+      "paraBrisa": true
+     },
+     "sons": [
+      {
+       "s": "pulso",
+       "kf": 0.4,
+       "vol": 0.7
+      }
+     ]
+    },
+    {
+     "t": "[awed] Achei! [pause] O Daniel tá com o capacete colado no vidro. [short pause] Oi, Batata!",
+     "c": "resgate",
+     "p": {
+      "_nova": true,
+      "enzo": true,
+      "paraBrisa": true,
+      "daniel": true
+     },
+     "voz": "enzo",
+     "radio": true
+    },
+    {
+     "t": "[tense] Ela sabe o nome. [pause] Mas nunca viu a estrela.",
+     "c": "ceuEstrelas",
+     "p": {
+      "_nova": true,
+      "fase": "sob"
+     },
+     "revela": true
+    }
+   ]
+  },
+  {
+   "id": "rota",
+   "nome": "O CÉU COMO MAPA",
+   "falas": [
+    {
+     "t": "[focused] Agora apaga a baliza da tela. [short pause] Marte não tem Estrela Polar. [short pause] O norte do céu fica perto de Deneb.",
+     "c": "ceuEstrelas",
+     "p": {
+      "_nova": true,
+      "fase": "polo"
+     },
+     "voz": "batata",
+     "radio": true
+    },
+    {
+     "t": "[focused] Põe Deneb no meio do para-brisa. [short pause] E não fala mais nada. [pause] Cada palavra que você disser, ela aprende.",
+     "c": "ceuEstrelas",
+     "p": {
+      "_nova": true,
+      "fase": "rota"
+     },
+     "voz": "batata",
+     "radio": true
+    },
+    {
+     "t": "[radio] Fechado. [short pause] Daqui pra frente, não falo mais nada.",
+     "c": "resgate",
+     "p": {
+      "_nova": true,
+      "enzo": true,
+      "cabine": true
+     },
+     "voz": "enzo",
+     "radio": true
+    },
+    {
+     "t": "[tense] Lá longe, o rover vira e sai da linha da baliza. [pause] O verme continua vindo, para um caminho vazio.",
+     "c": "resgate",
+     "p": {
+      "_nova": true,
+      "enzo": true,
+      "desvia": true
+     },
+     "sons": [
+      {
+       "s": "motor",
+       "kf": 0.4,
+       "vol": 0.7
+      }
+     ]
+    },
+    {
+     "t": "[tense] O Enzo está vivo, [short pause] e no caminho certo. [pause] Mas o rádio chia de novo.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "radioMao"
+     },
+     "sons": [
+      {
+       "s": "estatica",
+       "kf": 0.4,
+       "vol": 0.7
+      }
+     ]
+    },
+    {
+     "t": "[whispers] Levanta a cabeça.",
+     "c": "tresBatatas",
+     "p": {
+      "_nova": true,
+      "fase": "aprende"
+     },
+     "voz": "batata",
+     "radio": true,
+     "revela": true
+    },
+    {
+     "t": "[tense] É a sua voz. [short pause] É a sua frase. [pause] Ela acabou de aprender o truque.",
+     "c": "tresBatatas",
+     "p": {
+      "_nova": true,
+      "fase": "calado"
+     }
+    }
+   ]
+  },
+  {
+   "id": "respira",
+   "nome": "QUEM TEM AR?",
+   "falas": [
+    {
+     "t": "[tense] Vocês andam no pulso. [short pause] Três passos, param. [short pause] Mais três, param.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "passoPulso"
+     },
+     "r": "SOL 15 · 03:47",
+     "h": {
+      "o2": "1 H 15",
+      "temp": -88,
+      "sinal": 1
+     },
+     "sons": [
+      {
+       "s": "pulso",
+       "kf": 0.4,
+       "vol": 0.7
+      }
+     ]
+    },
+    {
+     "t": "[tense] Outra fatia some debaixo do seu dedo. [pause] Sobram cinco.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "fatiasGiz",
+      "n": 5,
+      "apaga": true
+     }
+    },
+    {
+     "t": "[whispers] Sabia que a Vega já foi a Estrela do Norte da Terra? [short pause] Uns catorze mil anos atrás.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "capacetesClose"
+     },
+     "voz": "batata"
+    },
+    {
+     "t": "[whispers] E perdeu o emprego? [pause] Coitada.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "capacetesClose",
+      "foco": "vinny"
+     },
+     "voz": "vinny"
+    },
+    {
+     "t": "[tense] Você quase ri. [short pause] Mas a lanterna do VinnY para no chão.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "lanternaChao"
+     }
+    },
+    {
+     "t": "[tense] Tem letras riscadas na areia. [short pause] O vento ainda nem mexeu nas bordas.",
+     "c": "recado",
+     "p": {
+      "_nova": true,
+      "fase": "acha"
+     },
+     "revela": true
+    },
+    {
+     "t": "[tense] Tem ar. [pause] E uma seta para o oeste.",
+     "c": "recado",
+     "p": {
+      "_nova": true,
+      "fase": "le",
+      "linha1": "TEM AR",
+      "seta": "oeste"
+     }
+    },
+    {
+     "t": "[scared whisper] Batata... [short pause] essa letra é a sua.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "vinnyAponta"
+     },
+     "voz": "vinny"
+    },
+    {
+     "t": "[tense] O mesmo lacinho no A, igualzinho ao do seu caderno. [pause] Só que o seu giz está na sua mão.",
+     "c": "recado",
+     "p": {
+      "_nova": true,
+      "fase": "compara"
+     }
+    }
+   ]
+  },
+  {
+   "id": "deducao",
+   "nome": "ELA NÃO ESCREVE",
+   "falas": [
+    {
+     "t": "[whispers] Foi ela. [short pause] Só pode ter sido ela.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "capacetesClose",
+      "foco": "vinny"
+     },
+     "voz": "vinny"
+    },
+    {
+     "t": "[whispers] Não. [pause] Ela nem entendeu o que eu escrevi na luva.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "capacetesClose"
+     },
+     "voz": "batata"
+    },
+    {
+     "t": "[tense] Ela imita a sua voz. [short pause] Mas a letra é de outro alguém. [pause] São dois.",
+     "c": "recado",
+     "p": {
+      "_nova": true,
+      "fase": "dois"
+     },
+     "revela": true
+    },
+    {
+     "t": "[focused] A sua cabeça faz o que sempre faz: conta.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "batataPensa"
+     }
+    },
+    {
+     "t": "[tense] Os riscos no túnel. [short pause] O recado no caderno. [short pause] O cilindro cheio na chaminé.",
+     "c": "recado",
+     "p": {
+      "_nova": true,
+      "fase": "memoria"
+     }
+    },
+    {
+     "t": "[tense] Tem alguém andando na frente de vocês a noite inteira. [pause] E quem anda, respira.",
+     "c": "pegadas",
+     "p": {
+      "_nova": true,
+      "frente": true
+     }
+    },
+    {
+     "t": "[whispers] Se deixou um cilindro cheio pra gente... [short pause] é porque tem mais.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "capacetesClose"
+     },
+     "voz": "batata",
+     "revela": true
+    },
+    {
+     "t": "[tense] Pela primeira vez, a conta pode fechar. [pause] Mas você nunca viu o rosto de quem escreve.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "fatiasGiz",
+      "n": 4,
+      "apaga": true
+     },
+     "r": "SOL 15 · 04:01",
+     "h": {
+      "o2": "1 H 01",
+      "temp": -88,
+      "sinal": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "farois",
+   "nome": "LUZ NO LESTE",
+   "falas": [
+    {
+     "t": "[breathless] Batata! [short pause] Olha a luz!",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "vinnyAponta"
+     },
+     "voz": "vinny",
+     "intercom": true,
+     "revela": true
+    },
+    {
+     "t": "[tense] No leste, dois faróis sobem e descem pelas dunas.",
+     "c": "farois",
+     "p": {
+      "_nova": true,
+      "fase": "longe"
+     },
+     "sons": [
+      {
+       "s": "motor",
+       "kf": 0.3,
+       "vol": 0.4
+      }
+     ]
+    },
+    {
+     "t": "[radio] Batata! [short pause] Achei vocês! [short pause] Vem pra luz!",
+     "c": "farois",
+     "p": {
+      "_nova": true,
+      "fase": "voz"
+     },
+     "voz": "enzo",
+     "radio": true,
+     "sons": [
+      {
+       "s": "estatica",
+       "kf": 0.1,
+       "vol": 0.5
+      }
+     ]
+    },
+    {
+     "t": "[tense] É a voz do Enzo. [pause] Mas o Enzo prometeu que não ia falar mais.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "radioMao"
+     }
+    },
+    {
+     "t": "[focused] Faz cinquenta minutos que o Enzo saiu. [short pause] Dá uns quatro quilômetros. [pause] Ainda faltam quarenta.",
+     "c": "mapa",
+     "p": {
+      "_nova": true,
+      "enzoLonge": true
+     }
+    },
+    {
+     "t": "[whispers] E a colônia fica no sul, Batata. [pause] Aquilo vem do leste.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "capacetesClose",
+      "foco": "vinny"
+     },
+     "voz": "vinny"
+    },
+    {
+     "t": "[tense] A voz é falsa. [short pause] Mas a luz clareia a areia, e o motor treme debaixo da sua bota. [pause] Tem um rover ali.",
+     "c": "farois",
+     "p": {
+      "_nova": true,
+      "fase": "perto"
+     },
+     "revela": true,
+     "sons": [
+      {
+       "s": "motor",
+       "kf": 0.3,
+       "vol": 0.7
+      }
+     ]
+    },
+    {
+     "t": "[tense] E ele não vem reto. [short pause] Vira para um lado, depois para o outro.",
+     "c": "farois",
+     "p": {
+      "_nova": true,
+      "fase": "zigue"
+     }
+    },
+    {
+     "t": "[whispers] Zigue-zague. [pause] As marcas que não são nossas.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "capacetesClose"
+     },
+     "voz": "batata",
+     "revela": true
+    }
+   ]
+  },
+  {
+   "id": "final",
+   "nome": "FARÓIS OU LETRA",
+   "falas": [
+    {
+     "t": "[tense] O farol varre o chão e acende uma segunda linha, embaixo da primeira.",
+     "c": "recado",
+     "p": {
+      "_nova": true,
+      "fase": "segunda"
+     },
+     "r": "SOL 15 · 04:04",
+     "h": {
+      "o2": "0 H 58",
+      "temp": -88,
+      "sinal": 1
+     }
+    },
+    {
+     "t": "[whispers] Não é resgate.",
+     "c": "recado",
+     "p": {
+      "_nova": true,
+      "fase": "le2",
+      "linha1": "TEM AR",
+      "linha2": "NÃO É RESGATE"
+     },
+     "revela": true,
+     "sons": [
+      {
+       "s": "ronco",
+       "kf": 0.5,
+       "vol": 0.6
+      }
+     ]
+    },
+    {
+     "t": "[tense] No leste, um rover de verdade. [short pause] Tem cabine, tem ar. [pause] Mas você não sabe quem dirige.",
+     "c": "farois",
+     "p": {
+      "_nova": true,
+      "fase": "perto"
+     }
+    },
+    {
+     "t": "[tense] No oeste, só escuro. [short pause] E alguém que escreve igual a você.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "doisLados"
+     }
+    },
+    {
+     "t": "[whispers] Só dá tempo de escolher um, Batata.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "capacetesClose",
+      "foco": "vinny"
+     },
+     "voz": "vinny"
+    },
+    {
+     "t": "[tense] Quatro fatias de giz. [pause] O seu dedo já está em cima da próxima.",
+     "c": "acao",
+     "p": {
+      "_nova": true,
+      "a": "fatiasGiz",
+      "n": 4
+     }
+    },
+    {
+     "t": "[serious] Você vai até os faróis, sem saber quem está no volante... [pause] ou segue a letra para o oeste, atrás de alguém que nunca mostrou o rosto?",
+     "c": "pergunta",
+     "p": {
+      "a": "FARÓIS · IR ATÉ O ROVER",
+      "b": "LETRA · SEGUIR PARA O OESTE"
+     }
+    }
+   ]
+  }
+ ]
+}
