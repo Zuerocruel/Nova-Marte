@@ -153,6 +153,10 @@ def escolher(n: int, d: dict, hist: list[dict] | None = None) -> dict | None:
         cg = next((cargos[x] for x in f.get("cargos", []) if serve(x)), None)
         heroi = {"falado": f.get("falado", f["nome"]), "nome": f["curto"], "foco": f"fundador:{f['id']}",
                  **({"cargo": cg["id"]} if cg else {})}
+    fixo_h = next((a for a in d.get("andarilhos", []) if a["handle"] == p.get("heroi_fixo")), None)
+    if fixo_h:   # a história já escolheu quem resolve (ep. 23: o Enzo sai no resgate)
+        cg = cargos[fixo_h["cargo"]]
+        heroi = {"falado": f"{fixo_h['nome']}, {cg['equipe']},", "nome": fixo_h["nome"], "foco": f"andarilho:{fixo_h['handle']}", "cargo": cg["id"]}
     # lugar do problema: a obra ligada a ele, se já estiver pronta (ex.: radiação → Abrigo; água → Extrator)
     alvo = p.get("alvo", "base")
     for obra, lugar in p.get("alvo_com", {}).items():

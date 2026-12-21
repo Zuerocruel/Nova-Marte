@@ -4,6 +4,7 @@ import { textoPublico } from '@/lib/texto';
 import colonia from '@/fabrica/colonia.json';
 import marte from '@/fabrica/marte.json';
 import { loteDaVila, posCratera, varianteDaCapsula } from '@/lib/mundo';
+import { NO_RESGATE } from '@/lib/expedicao';
 import NOMES_ANDARILHOS from '@/lib/nomes_andarilhos.json';
 
 /**
@@ -151,6 +152,7 @@ export async function estadoColonia(): Promise<EstadoColonia> {
   const andDb = await db().from('andarilhos').select('handle, rede, cargo, seed').is('personagem_codigo', null).order('id').limit(300);
   // nome de exibição escolhido pelo dono (o @ real continua o mesmo: é por ele que o cadastro liga o andarilho)
   const andarilhos: AndarilhoNoMapa[] = (andDb.error ? [] : (andDb.data ?? []) as AndarilhoNoMapa[])
+    .filter((a) => !NO_RESGATE.has(a.handle.trim().replace(/^@/, '').toLowerCase()))
     .map((a) => ({ ...a, nome: (NOMES_ANDARILHOS as Record<string, string>)[`${a.rede}:${a.handle.toLowerCase()}`] ?? null }));
 
   return {

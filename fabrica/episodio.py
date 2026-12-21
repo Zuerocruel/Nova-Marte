@@ -459,6 +459,9 @@ def coletar(numero: int, so_fundadores: bool = False) -> dict:
     # andarilhos (entraram pelos comentários, sem casa) FAZEM PARTE da colônia (dono, ep. 11): entram na população;
     # os andarilhos novos deste episódio só contam hoje
     anda = dados.get("andarilhos", [])
+    resg = config.expedicao().get("resgate") or {}
+    if numero > int(resg.get("partiu_ep", 10**6)):   # equipe do resgate (ep. 23): fora da colônia a partir do dia seguinte
+        anda = dados["andarilhos"] = [x for x in anda if x["handle"] not in resg.get("andarilhos", [])]
     dados["populacao"] += len(anda)
     dados["populacao_anterior"] = dados.get("populacao_anterior", 0) + sum(1 for x in anda if not x.get("novo"))
     fora_aqui = [c for c in dados["mundo"] if c["codigo"] in fora]

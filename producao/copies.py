@@ -253,7 +253,7 @@ def montar(n: int, r: dict, lt: dict | None, linhas_pauta: list[str], g: dict, t
           "Quer virar personagem? Link na bio 👆 Cadastre-se e procure seu nome no mapa.", "", tags]
 
     chegou_tt = ", ".join(x for x in (chegadas(d, "tiktok") if d else []) if x[:1] not in ("C", "…", "🎒"))
-    tt = (f"{titulo} 🚀 Ep. {n} da {NOME}. " + (f"{'Chegou' if chegou_tt.count(',') == 0 else 'Chegaram'}: {chegou_tt}. Valeu pelo comentário! " if chegou_tt else "") + f"{g['historia']} "
+    tt = (f"{titulo} 🚀 Ep. {n} da {NOME}. " + (f"{'Chegou' if chegou_tt.count(', ') <= 1 else 'Chegaram'}: {chegou_tt}. Valeu pelo comentário! " if chegou_tt else "") + f"{g['historia']} "
           + (f"🎬 O final está no episódio completo no YouTube: Operação Marte Zero! {g['seguir']} "
              f"Também no Insta @operacaomartezero! " if corte else
              f"{g['comentar']} {g.get('correio', '')} {g['seguir']} Também no Insta @operacaomartezero e no YouTube! ")

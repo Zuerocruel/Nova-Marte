@@ -58,7 +58,7 @@ APPS = {
 }
 # YouTube pelo celular (desde 05/12/2026, no lugar do n8n): o Compartilhar abre o editor de Shorts
 YT_UPLOAD = "com.google.android.youtube/com.google.android.apps.youtube.app.application.Shell_UploadActivity"
-YT_SEGUNDO_CAPA = 3.0    # quadro do vídeo usado como miniatura (o app só deixa escolher um quadro): título do episódio
+YT_SEGUNDO_CAPA = float(os.environ.get("YT_SEGUNDO_CAPA") or 3.0)    # quadro do vídeo usado como miniatura (o app só deixa escolher um quadro): título do episódio
 YT_MAX_S = 178.0         # Shorts: até 3 min
 CLIPPER = "ca.zgrs.clipper"
 

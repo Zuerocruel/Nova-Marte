@@ -524,7 +524,7 @@ def montar(d: dict, ritmo: bool = False) -> dict:
     else:
         f.add(f"A população segue firme: {plural(pop, 'colono', 'colonos')} na Operação Marte Zero.")
     fora = d.get("na_expedicao") or []
-    if fora:   # a colônia sabe que eles saíram: a conta já vem sem eles, e a fala diz por quê
+    if fora and not (problema and problema["categoria"] == "resgate"):   # (no dia do socorro o problema já disse os nomes) a colônia sabe que eles saíram: a conta já vem sem eles, e a fala diz por quê
         nomes = fora[0] if len(fora) == 1 else ", ".join(fora[:-1]) + " e " + fora[-1]
         f.add(f" {nomes} {'está' if len(fora) == 1 else 'estão'} fora, na Expedição Norte.")
     marco = max((x for x in MARCOS if antes < x <= pop), default=None) if d["colonos_total"] else None
@@ -755,6 +755,8 @@ def montar(d: dict, ritmo: bool = False) -> dict:
     if gancho_primeiro and "problema" in ids and "abertura" in ids:
         f = Fala().add(f"Operação Marte Zero, episódio {extenso(n)}. E no fim tem votação: vocês decidem o que a "
                        f"colônia faz. Comenta SIM ou NÃO!" if votacao else f"Operação Marte Zero, episódio {extenso(n)}.")
+        if estudo and estudo.get("promessa"):   # o que o vídeo promete para o fim (ep. 23: para onde o robô vai)
+            f = Fala().add(f"Operação Marte Zero, episódio {extenso(n)}. {estudo['promessa']}")
         cenas[ids.index("abertura")] = cena("abertura", "abertura", f, camera={"alvo": "base", "zoom": 4.2})
     # ordem da história: o problema estoura logo no começo (depois da abertura) e é resolvido logo ANTES da obra
     ids = [c["id"] for c in cenas]

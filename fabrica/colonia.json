@@ -1670,6 +1670,63 @@
           ]
         }
       ]
+    },
+    "23": {
+      "titulo": "Ligando a placa na energia",
+      "isca": "O ROBÔ ACORDOU SOZINHO!",
+      "promessa": "Fica até o fim: vocês é que decidem o que fazer com esse robô!",
+      "proxima": "de madrugada, o robô volta a andar",
+      "capa": {"cena": "roboAponta", "k": 0.55},
+      "cenas": [
+        {
+          "fala": "Missão do dia: ligar a placa! Uma bateria separada, um cabo grosso e um robozinho reserva na outra ponta. Se der errado, a colônia não sente nada.",
+          "tomadas": [
+            {
+              "tipo": "placaCabo"
+            }
+          ]
+        },
+        {
+          "fala": "Três, dois, um... ligou! Os riscos acendem, a luz corre pelo cabo, e o robozinho abre os olhos. Ninguém apertou o botão dele.",
+          "tomadas": [
+            {
+              "tipo": "placaLiga",
+              "fala_ate": "e o robozinho"
+            },
+            {
+              "tipo": "roboAcorda"
+            }
+          ]
+        },
+        {
+          "fala": "Ele solta o cabo, passa no meio da equipe e sai pela porta. Ninguém está no controle.",
+          "tomadas": [
+            {
+              "tipo": "roboSai"
+            }
+          ]
+        },
+        {
+          "fala": "O robô atravessa a colônia, chega ao muro leste e para. Levanta o braço e aponta para a areia. Lá, não tem nada.",
+          "tomadas": [
+            {
+              "tipo": "roboAtravessa",
+              "fala_ate": "Levanta"
+            },
+            {
+              "tipo": "roboAponta"
+            }
+          ]
+        },
+        {
+          "fala": "A equipe tira a bateria dele. Os olhos apagam... e acendem de novo. Sem bateria nenhuma, ele continua apontando.",
+          "tomadas": [
+            {
+              "tipo": "roboSemBateria"
+            }
+          ]
+        }
+      ]
     }
   }
 }

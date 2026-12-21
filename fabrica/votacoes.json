@@ -287,8 +287,15 @@
       "id": "ligar-placa",
       "tela": "LIGAR A PLACA NA ENERGIA?",
       "fala": "As linhas acesas da placa parecem fios, como num circuito. Ligamos a placa na energia da colônia para ver o que ela faz? Comenta SIM ou NÃO.",
-      "sim": "Vocês decidiram: SIM. A placa vai ser ligada na energia, com todo mundo a uma distância segura.",
+      "sim": "Vocês decidiram: SIM. A placa vai ser ligada, mas numa bateria separada, do jeito que vocês pediram nos comentários.",
       "nao": "Vocês decidiram: NÃO. A placa fica desligada... mas as linhas continuam acesas sozinhas."
+    },
+    {
+      "id": "seguir-robo",
+      "tela": "SEGUIR O ROBÔ PARA O LESTE?",
+      "fala": "O socorro chamou do norte, mas o robô aponta para o leste. Mandamos uma equipe até lá, no meio do nada? Comenta SIM ou NÃO.",
+      "sim": "Vocês decidiram: SIM. Uma equipe vai seguir para o leste, na direção que o robô aponta.",
+      "nao": "Vocês decidiram: NÃO. Ninguém passa do muro leste... mas o robô continua lá, apontando."
     }
   ],
   "forcar": {
@@ -297,6 +304,7 @@
     "16": "robos-escova",
     "19": "gerador-gelo",
     "21": "estudar-pedra",
-    "22": "ligar-placa"
+    "22": "ligar-placa",
+    "23": "seguir-robo"
   }
 }

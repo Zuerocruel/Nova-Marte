@@ -4,7 +4,8 @@
     "16": "tempestade-global",
     "_": "ep. 16: o dono pediu outro problema (era o redemoinho) e o começo do verão",
     "19": "agua-percloratos",
-    "22": "rastejante-rubro"
+    "22": "rastejante-rubro",
+    "23": "baliza-socorro"
   },
   "inicio": {
     "estacao": "primavera",
@@ -83,9 +84,26 @@
     "ataque": "ATAQUE SELVAGEM",
     "clima": "ALERTA DE CLIMA",
     "saude": "SAÚDE DA COLÔNIA",
-    "descoberta": "DESCOBERTA DO DIA"
+    "descoberta": "DESCOBERTA DO DIA",
+    "resgate": "PEDIDO DE SOCORRO"
   },
   "problemas": [
+    {
+      "id": "baliza-socorro",
+      "_": "ep. 23, cruzamento com a Expedição Norte (Partes 10 e 11): só entra forçado. heroi_fixo = andarilho que resolve; ele e o Daniel ficam fora da colônia do ep. 24 em diante (expedicao.json resgate)",
+      "isca": "UM PEDIDO DE SOCORRO NO DESERTO!",
+      "categoria": "resgate",
+      "titulo": "Baliza de socorro da Expedição Norte",
+      "alvo": "base",
+      "heroi_fixo": "EnzoGabriel-o8j6c",
+      "peso": {"primavera": 0, "verao": 0, "outono": 0, "inverno": 0},
+      "alerta": [
+        "O VinnY e o Batata chamaram do deserto. E, no mesmo dia, um robô da colônia acordou sozinho!"
+      ],
+      "solucao": [
+        "{heroi} sai para o resgate, com o Daniel Silva. Faróis acesos, portão aberto, rumo ao norte: quarenta e cinco quilômetros de deserto. O resgate continua nos vídeos longos, no YouTube."
+      ]
+    },
     {
       "id": "cano-congelado",
       "isca": "A ÁGUA DA COLÔNIA CONGELOU?!",

@@ -2137,6 +2137,353 @@ window.ARTE_NOVA_DESDE = 19;
     };
   };
 
+  // ------------------------------------------------------------------ ep. 23 · O SOCORRO E O ROBÔ QUE ACORDOU
+  // Geografia fixa em todas as cenas: NORTE = para a esquerda (rover saindo) e, no mapa, para cima; LESTE = para a direita.
+  const VERDE_PLACA = '#7fffe0';
+  /**
+   * Robozinho reserva: pernas curtas, corpo branco com faixa laranja, bateria amarela nas costas, visor com dois olhos
+   * da mesma cor dos riscos da placa. Pés em (x, y); altura ~84 unidades.
+   * o: { dir, olhos 0..1, braco 0..1 (levanta e aponta para a frente), anda (fase), cabeca (rad), bateria, treme }
+   */
+  function reserva(x, y, s, o, t) {
+    const d = o.dir || 1, ol = clamp(o.olhos ?? 1), bob = o.anda ? Math.abs(Math.sin(o.anda)) * 1.6 : 0, tr = (o.treme || 0) * Math.sin(t * 60);
+    sombra(x, y + 2, 22 * s, 0.3);
+    ctx.save(); ctx.translate(x + tr * s, y); ctx.scale(s * d, s); ctx.lineJoin = 'round';
+    const p = o.anda ? Math.sin(o.anda) * 7 : 0;
+    // braço de trás
+    ln(ctx, -9, -46 - bob, -13 + p * 0.4, -26 - bob, 5, '#8e96a6'); el(ctx, -13 + p * 0.4, -24 - bob, 4, 4, '#5d6575');
+    for (const [px, cor] of [[-7 - p, '#8e96a6'], [7 + p, '#aeb4c0']]) {   // pernas e pés
+      ln(ctx, px * 0.55 + (px < 0 ? -2 : 2), -20 - bob, px, -5, 6, cor); el(ctx, px * 0.8, -13 - bob / 2, 3.6, 3.6, '#5d6575');
+      ar(ctx, px - 7, -6, 16, 7, 3, '#3a3f4b'); rt(ctx, px - 7, -1, 16, 2, '#22262e');
+    }
+    ctx.translate(0, -bob);
+    // bateria nas costas (ou o encaixe vazio)
+    if (o.bateria === false) { ar(ctx, -22, -47, 7, 22, 2, '#1b1e26'); for (let i = 0; i < 3; i++) rt(ctx, -20, -43 + i * 6, 4, 2, '#d9a441'); }
+    else { ar(ctx, -26, -48, 11, 24, 3, '#c9971a'); ar(ctx, -26, -48, 9, 24, 3, '#f2c230'); rt(ctx, -24, -44, 5, 2, '#2a2d36'); rt(ctx, -24, -40, 5, 2, '#2a2d36'); }
+    // corpo
+    ar(ctx, -17, -52, 34, 34, 8, '#8e96a6'); ar(ctx, -17, -52, 31, 33, 8, '#e8ebf1'); rt(ctx, -17, -32, 32, 5, '#e8742a'); rt(ctx, -17, -27, 32, 1.4, '#9a4412');
+    ar(ctx, 0, -48, 11, 12, 2, '#2a3140');
+    for (let i = 0; i < 3; i++) rt(ctx, 2, -46 + i * 3.4, 3 + ((i * 5) % 5), 1.6, ol > 0.3 ? VERDE_PLACA : '#3f4a5c');
+    for (const [q, w] of [[-13, -48], [-13, -22], [11, -22]]) el(ctx, q, w, 1.2, 1.2, '#7d8597');
+    rt(ctx, -11, -45, 7, 1.6, '#c3c9d4'); rt(ctx, -11, -42, 5, 1.6, '#c3c9d4');
+    // cabeça
+    ctx.save(); ctx.translate(1, -53); ctx.rotate(o.cabeca || 0);
+    rt(ctx, -4, -5, 8, 7, '#5d6575'); ar(ctx, -17, -31, 35, 27, 9, '#8e96a6'); ar(ctx, -17, -31, 32, 26, 9, '#f2f4f8'); ar(ctx, -10, -26, 27, 17, 6, '#0f1626');
+    ln(ctx, -8, -31, -11, -41, 2, '#7d8597'); el(ctx, -11, -42, 2.6, 2.6, ol > 0.3 ? VERDE_PLACA : '#5d6575');
+    const pisca = (t % 3.4) < 0.1 && ol >= 1 ? 0.15 : 1;
+    for (const ex of [-2, 10]) {
+      el(ctx, ex, -17.5, 4, 5, '#1c2740'); if (ol <= 0) continue;
+      ctx.save(); ctx.globalAlpha = Math.min(1, ol * 1.4); el(ctx, ex, -17.5, 3.4, 4.6 * ol * pisca, VERDE_PLACA); el(ctx, ex + 1, -19, 1, 1.3 * pisca, '#ffffff'); ctx.restore();
+    }
+    rt(ctx, -8, -25, 12, 1.5, 'rgba(255,255,255,0.35)');
+    if (ol > 0.05) luz(4, -17, 42, 'rgba(90,255,220,1)', 0.45 * ol);
+    ctx.restore();
+    // braço da frente: solto ao lado do corpo ou esticado, com um dedo apontando
+    const b = suave(o.braco || 0), ang = lerp(Math.PI / 2 + (o.anda ? Math.sin(o.anda + 2) * 0.35 : 0.08), -0.1, b), ox = 9, oy = -45;
+    const cx = ox + Math.cos(ang) * 14, cy = oy + Math.sin(ang) * 14, mx = ox + Math.cos(ang) * 28, my = oy + Math.sin(ang) * 28;
+    ln(ctx, ox, oy, cx, cy, 6.4, '#5d6575'); ln(ctx, ox, oy, cx, cy, 5, '#c3c9d4'); ln(ctx, cx, cy, mx, my, 5.8, '#5d6575'); ln(ctx, cx, cy, mx, my, 4.4, '#dfe3ea');
+    el(ctx, ox, oy, 4.6, 4.6, '#e8742a'); el(ctx, cx, cy, 3, 3, '#5d6575'); el(ctx, mx, my, 4, 4, '#3a3f4b');
+    ln(ctx, mx, my, mx + Math.cos(ang) * 9, my + Math.sin(ang) * 9, 2.6, '#3a3f4b'); ln(ctx, mx, my, mx + Math.cos(ang + 0.9) * 5, my + Math.sin(ang + 0.9) * 5, 2.4, '#3a3f4b');
+    ctx.restore();
+  }
+  const ENZO = () => (EP.mundo.andarilhos || []).find((a) => /enzogabriel/i.test(a.handle)) || EP.mundo.colonos[1];
+  const DANIEL = () => ({ ...((EP.mundo.andarilhos || []).find((a) => /danielsilva/i.test(a.handle)) || EP.mundo.colonos[2]), nome: 'Daniel Silva' });
+  const cilindro = (x, y, s) => {
+    ar(ctx, x - 9 * s, y - 34 * s, 18 * s, 34 * s, 7 * s, '#3d6ea8'); ar(ctx, x - 9 * s, y - 34 * s, 7 * s, 34 * s, 6 * s, '#7fa9d8');
+    rt(ctx, x - 9 * s, y - 22 * s, 18 * s, 4 * s, '#ffffff'); ar(ctx, x - 4 * s, y - 40 * s, 8 * s, 7 * s, 2, '#aeb4c0');
+  };
+  // quem saiu no resgate não aparece no resto do dia
+  const time23 = (cargos, n, off = 0) => equipe(cargos, n + 4, off).filter((p) => !/enzogabriel|danielsilva/i.test(p.handle || '')).slice(0, n);
+  const feixeRover = (x, y, alc) => {   // farol para a esquerda
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createLinearGradient(x, 0, x - alc, 0); g.addColorStop(0, 'rgba(255,246,210,0.55)'); g.addColorStop(1, 'rgba(255,246,210,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - alc, y - alc * 0.17); ctx.lineTo(x - alc, y + alc * 0.3); ctx.closePath(); ctx.fill(); ctx.restore();
+  };
+
+  // "Pedido de socorro! O VinnY e o Batata chamaram do deserto": do 1º quadro, a sala de rádio em alerta vermelho; no
+  // telão, o ponto da baliza pulsando no norte; a Vega debruçada no microfone, a onda do rádio tremendo
+  CENAS.socorroRadio = (t) => {
+    const pul = (t * 1.1) % 1, verm = 0.5 + 0.5 * Math.sin(t * 7);
+    rt(ctx, 0, 0, W, H, grad(0, H, '#2a1420', '#140a14'));
+    for (let x = 20; x < W; x += 266) ar(ctx, x, 60, 246, 1120, 20, 'rgba(255,255,255,0.03)');
+    for (const lx of [90, 990]) { ar(ctx, lx - 36, 232, 72, 26, 8, '#3a3f4b'); el(ctx, lx, 232, 30, 26, '#ff3b4a'); luz(lx, 232, 560, 'rgba(255,40,60,1)', 0.25 + verm * 0.45); }
+    // o telão
+    ar(ctx, 70, 270, 940, 640, 34, '#0a0d14'); ar(ctx, 90, 290, 900, 600, 24, '#0b2130');
+    ctx.save(); ctx.beginPath(); ctx.roundRect(90, 290, 900, 600, 24); ctx.clip();
+    for (let i = 0; i < 12; i++) { ln(ctx, 90 + i * 82, 290, 90 + i * 82, 890, 1.5, 'rgba(110,210,255,0.14)'); ln(ctx, 90, 290 + i * 60, 990, 290 + i * 60, 1.5, 'rgba(110,210,255,0.14)'); }
+    ctx.strokeStyle = 'rgba(230,150,100,0.35)'; ctx.lineWidth = 4;
+    for (let j = 0; j < 6; j++) { ctx.beginPath(); for (let x = 90; x <= 990; x += 20) ctx.lineTo(x, 470 + j * 52 + Math.sin(x * 0.011 + j) * 22); ctx.stroke(); }
+    const bx = 610, by = 430, cx = 560, cy = 800;
+    for (let i = 0; i < 3; i++) { const q = (pul + i / 3) % 1; ctx.globalAlpha = 1 - q; ctx.strokeStyle = '#ff4a5a'; ctx.lineWidth = 9 * (1 - q) + 2; ctx.beginPath(); ctx.arc(bx, by, 24 + q * 190, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.globalAlpha = 1; el(ctx, bx, by, 24, 24, '#ff4a5a'); el(ctx, bx, by, 11, 11, '#ffffff'); luz(bx, by, 220, 'rgba(255,60,80,1)', 0.7);
+    ctx.setLineDash([16, 14]); ln(ctx, cx, cy - 34, bx, by + 34, 5, 'rgba(255,255,255,0.65)'); ctx.setLineDash([]);
+    ctx.fillStyle = '#bfeaff'; for (const [dx, r] of [[-34, 20], [0, 28], [36, 18]]) { ctx.beginPath(); ctx.ellipse(cx + dx, cy, r, r * 0.9, 0, Math.PI, 0); ctx.fill(); }
+    ctx.restore();
+    // a Vega debruçada e, na frente, a mesa do rádio com a onda da transmissão
+    gente(250, 1500, 5.2, { ...VEGA, dir: 1, tronco: 0.24, boca: Math.floor(t * 6) % 2 ? 'o' : 'aberta', maoF: { x: 44, y: -76 }, maoT: { x: 34, y: -72 } });
+    ar(ctx, 600, 960, 420, 180, 18, '#22262e'); ar(ctx, 620, 978, 380, 104, 10, '#0b1a14');
+    ctx.strokeStyle = '#ff6a7a'; ctx.lineWidth = 6; ctx.beginPath(); for (let x = 630; x < 990; x += 6) ctx.lineTo(x, 1030 + Math.sin(x * 0.21 + t * 24) * 34 * Math.abs(Math.sin(x * 0.02 + t * 5))); ctx.stroke();
+    for (let i = 0; i < 6; i++) el(ctx, 646 + i * 64, 1110, 9, 9, ['#ff5a5a', '#ffc83d', '#4ed37a'][(i + Math.floor(t * 4)) % 3]);
+    ln(ctx, 520, 1140, 480, 1040, 8, '#aeb4c0'); ar(ctx, 450, 984, 54, 68, 20, '#3a3f4b'); for (let i = 0; i < 4; i++) rt(ctx, 457, 996 + i * 13, 40, 3, '#7d8597');
+    ar(ctx, -20, 1132, W + 40, 60, 12, '#5a5468'); rt(ctx, 0, 1184, W, H - 1184, grad(1184, H, '#2c2836', '#120e18')); for (let x = 60; x < W; x += 240) ar(ctx, x, 1230, 200, 420, 14, 'rgba(255,255,255,0.03)');
+    ctx.save(); ctx.globalAlpha = 0.1 * verm; rt(ctx, 0, 0, W, H, '#ff2038'); ctx.restore();
+    return () => {
+      selo('PEDIDO DE SOCORRO', 160, COR.alerta, 48);
+      texto('NORTE', 190, 344, 28, '#ffffff', { contorno: false }); ln(ctx, 275, 362, 275, 328, 5, '#ffffff'); ln(ctx, 275, 328, 265, 340, 5, '#ffffff'); ln(ctx, 275, 328, 285, 340, 5, '#ffffff');
+      texto('VINNY E BATATA', bx + 10, by + 76, 28, '#ffb0b8', { maxW: 420 }); texto('COLÔNIA', cx, cy + 34, 22, '#bfeaff', { contorno: false }); texto('45 KM', 740, 660, 38, '#ffffff');
+    };
+  };
+  // "um robô da colônia acordou sozinho!": o rosto do robozinho no escuro; os olhos falham, falham, e acendem de uma vez
+  CENAS.roboOlhos = (t, k) => {
+    const f = faixa(k, 0.18, 0.5), ol = k > 0.5 ? 1 : f > 0 && Math.sin(t * 31) > 0.2 ? f * 0.7 : 0;
+    rt(ctx, 0, 0, W, H, grad(0, H, '#141c2c', '#06080e'));
+    for (let i = 0; i < 5; i++) { ar(ctx, 60 + i * 200, 260, 160, 760, 12, 'rgba(120,140,180,0.07)'); el(ctx, 90 + i * 200, 300, 5, 5, i % 2 ? '#5a2a30' : '#2a5a40'); }
+    if (ol > 0) luz(560, 700, 1000, 'rgba(60,230,200,1)', 0.4 * ol);
+    reserva(500, 1690, 14 + k * 0.8, { dir: 1, olhos: ol, cabeca: lerp(0.3, -0.03, suave(faixa(k, 0.45, 0.65))), treme: k > 0.18 && k < 0.6 ? 0.25 : 0 }, t);
+    return () => selo(ol >= 1 ? 'QUEM LIGOU ELE?' : '. . .', 160, VERDE_PLACA, 46);
+  };
+
+  // "Enzo Gabriel, piloto de rover, sai para o resgate, com o Daniel Silva": a garagem; o Enzo corre com o cilindro de
+  // ar nos braços até o rover; o Daniel vem atrás com a maleta de primeiros socorros
+  CENAS.resgGaragem = (t, k) => {
+    const tags = [], s = 3.5, chao = 1330, q = suave(faixa(k, 0, 0.72));
+    rt(ctx, 0, 0, W, chao, grad(0, chao, '#3a4258', '#5d6880'));
+    for (let i = 0; i < 9; i++) { rt(ctx, i * 130, 280, 6, chao - 280, 'rgba(0,0,0,0.12)'); rt(ctx, i * 130 + 6, 280, 3, chao - 280, 'rgba(255,255,255,0.06)'); }
+    for (const x of [200, 540, 880]) { ar(ctx, x - 110, 236, 220, 24, 12, '#fff6d8'); luz(x, 250, 420, 'rgba(255,240,200,0.6)', 0.5); }
+    ar(ctx, 40, 470, 210, 380, 14, '#2a3140');
+    for (let i = 0; i < 6; i++) { ar(ctx, 70 + (i * 37) % 60, 484 + i * 60, 60, 26, 5, ['#e8742a', '#8e96a6', '#f2c230'][i % 3]); ln(ctx, 64, 514 + i * 60, 226, 514 + i * 60, 4, '#4a5262'); }
+    rt(ctx, 0, chao, W, H - chao, grad(chao, H, '#4a5060', '#1e222c')); listras(0, chao, W, 26); for (let i = 0; i < 6; i++) rt(ctx, 0, chao + 70 + i * i * 22, W, 3, 'rgba(0,0,0,0.2)');
+    for (const x of [90, 990]) { el(ctx, x, 330, 24, 22, '#ffb03a'); luz(x + Math.cos(t * 5) * 60, 330, 420, 'rgba(255,160,40,1)', 0.4 + 0.3 * Math.sin(t * 5)); }
+    ctx.save(); ctx.translate(760, chao + 70); ctx.scale(24, 24); ARTE.roverNovo(ctx, 0, 0, -1, t, false, null); ctx.restore();   // de frente para a esquerda (norte)
+    const e = ENZO(), da = DANIEL(), ex = lerp(-60, 540, q), dx = lerp(-330, 210, q), ye = chao + 110, yd = chao + 170, corre = q < 1;
+    const mx = dx + 58, my = yd - 44 * s;
+    operario(tags, da, dx, yd, s, { dir: 1, anda: corre ? t * 9 : 0, tronco: 0.12, mF: { x: mx, y: my }, mT: { x: mx - 12, y: my } }, t);
+    ar(ctx, mx - 60, my + 4, 120, 82, 12, '#ffffff'); rt(ctx, mx - 60, my + 78, 120, 5, '#c9ced8'); rt(ctx, mx - 9, my + 18, 18, 54, '#e04f5f'); rt(ctx, mx - 27, my + 36, 54, 18, '#e04f5f'); ln(ctx, mx - 20, my + 2, mx + 20, my + 2, 9, '#5d6575');
+    const ax = ex + 74, ay = ye - 40 * s;   // o cilindro abraçado contra o peito
+    operario(tags, e, ex, ye, s, { dir: 1, anda: corre ? t * 9 + 1 : 0, tronco: 0.1, mT: { x: ax - 6, y: ay - 86 }, mF: { x: ax - 4, y: ay - 20 } }, t);
+    cilindro(ax, ay + 10, 4.2); el(ctx, ax - 30, ay - 40, 15, 15, '#dfe3ea');
+    return () => { soltarTags(tags, faixa(k, 0.04, 0.12)); selo('EQUIPE DE RESGATE', 160, COR.ouro, 44); };
+  };
+  // "Faróis acesos, portão aberto, rumo ao norte": de noite, o portão norte sobe e o rover passa por baixo, para a
+  // esquerda, com os faróis varrendo a areia; dois colonos acenam em cima do muro
+  CENAS.resgPortao = (t, k) => {
+    const tags = [], hz = 960, chao = 1290;
+    rt(ctx, 0, 0, W, hz, grad(0, hz, '#0a0a20', '#1e1a3a', '#4a2a3a')); estrelas(150, hz - 120); el(ctx, 250, 400, 28, 24, '#c9bfb0'); el(ctx, 380, 330, 13, 12, '#a89c90');
+    morros(hz, '#3a1e24', 90, 2); rt(ctx, 0, hz, W, H - hz, grad(hz, H, '#5a2e24', '#1c0c0c')); chaoMarte(hz + 60, 5, false);
+    const abre = suave(faixa(k, 0, 0.32)), rx = lerp(1300, -330, faixa(k, 0.2, 1) ** 1.2), alt = chao - 740;
+    // vão do portão: a luz da colônia lá dentro e a porta subindo
+    ar(ctx, 470, 700, 560, chao - 690, 18, '#141220'); ctx.save(); ctx.beginPath(); ctx.rect(490, 740, 520, alt); ctx.clip();
+    rt(ctx, 490, 740, 520, alt, grad(740, chao, '#6a5a4a', '#a07850')); luz(750, 1080, 420, 'rgba(255,200,120,1)', 0.5);
+    ctx.restore();
+    const py = 740 - abre * (alt - 20);   // o farol só passa por baixo da porta
+    ctx.save(); ctx.beginPath(); ctx.rect(0, Math.min(py + alt, chao), W, H); ctx.clip(); feixeRover(rx - 262, chao - 180, 900); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(490, 740, 520, alt); ctx.clip(); rt(ctx, 490, py, 520, alt, '#7d8597'); for (let i = 0; i < 8; i++) { rt(ctx, 490, py + i * 72, 520, 5, '#5d6575'); rt(ctx, 490, py + i * 72 + 5, 520, 3, 'rgba(255,255,255,0.2)'); }
+    listras(490, py + alt - 34, 520, 34); ctx.restore();
+    ctx.save(); ctx.translate(rx, chao + 30); ctx.scale(22, 22); ARTE.roverNovo(ctx, 0, 0, -1, t, k > 0.18, roupa(ENZO().seed).corpo); ctx.restore();
+    if (abre > 0.6) luz(rx - 268, chao - 180, 120, 'rgba(255,248,220,1)', 0.9);
+    // pilar da direita na frente do rover, viga e luzes
+    rt(ctx, 1010, 640, 90, chao - 600, grad(640, chao, '#8e96a6', '#4a5262')); rt(ctx, 410, 600, 690, 100, '#aeb4c0'); rt(ctx, 410, 690, 690, 12, '#5d6575'); listras(410, 600, 690, 18);
+    if (rx > 700 || rx < 150) rt(ctx, 430, 690, 60, chao - 670, grad(640, chao, '#9aa2b2', '#4a5262'));
+    for (const lx of [460, 1040]) { const on = Math.floor(t * 4) % 2; el(ctx, lx, 588, 16, 14, on ? '#ffb03a' : '#6a4a1a'); luz(lx, 588, 180, 'rgba(255,170,50,1)', on ? 0.6 : 0.1); }
+    const [a, b] = time23(['guarda', 'engenharia'], 2, 1);
+    operario(tags, a, 610, 602, 2, { dir: -1, maoF: { x: -22, y: -100 + Math.sin(t * 8) * 8 } }, t); operario(tags, b, 890, 602, 2, { dir: -1, maoF: { x: -20, y: -98 + Math.sin(t * 7 + 1) * 8 } }, t);
+    poeiraNoAr(t, 30, '#b08a70');
+    return () => { soltarTags(tags, faixa(k, 0.04, 0.12)); texto('PORTÃO NORTE', 755, 656, 34, '#1b1530', { contorno: false }); selo('RUMO AO NORTE', 160, COR.ouro, 44); };
+  };
+  // "quarenta e cinco quilômetros de deserto": o rover pequenininho nas dunas, a luz vermelha da baliza pulsando lá longe
+  CENAS.resgDeserto = (t, k) => {
+    rt(ctx, 0, 0, W, H, grad(0, 1000, '#060616', '#141434', '#4a2440')); estrelas(230, 900);
+    const pul = 0.5 + 0.5 * Math.sin(t * 5), bx = 200, by = 890;
+    const duna = (y, alt, fase, vel, c1, c2) => {
+      const f = (x) => y - Math.sin(x * 0.0042 + fase + k * vel) * alt - Math.sin(x * 0.011 + fase * 2 + k * vel * 2) * alt * 0.22;
+      ctx.fillStyle = grad(y - alt, y + 420, c1, c2); ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W + 20; x += 20) ctx.lineTo(x, f(x)); ctx.lineTo(W, H); ctx.closePath(); ctx.fill(); return f;
+    };
+    duna(955, 32, 1, -0.2, '#4a2030', '#2a1020');
+    luz(bx, by, 260, 'rgba(255,40,60,1)', 0.35 + pul * 0.6); el(ctx, bx, by, 7 + pul * 4, 7 + pul * 4, '#ff5a6a');
+    const f = duna(1120, 62, 2.6, -0.5, '#7a3a30', '#2e1218'), x = lerp(920, 470, k), y = f(x), inc = Math.atan2(f(x + 30) - f(x - 30), 60);
+    for (let i = 1; i < 26; i++) { const q = x + 40 + i * 24; if (q < W) el(ctx, q, f(q) + 8, 8, 3, 'rgba(30,10,14,0.55)'); }
+    feixeRover(x - 64, y - 48, 380);
+    ctx.save(); ctx.translate(x, y + 4); ctx.rotate(inc); ctx.scale(5.6, 5.6); ARTE.roverNovo(ctx, 0, 0, -1, t, true, roupa(ENZO().seed).corpo); ctx.restore();
+    duna(1430, 90, 0.4, -1.3, '#4a2222', '#140808'); poeiraNoAr(t, 40, '#c09a80');
+    return () => {
+      const cont = k > 0.5; selo(cont ? 'CONTINUA NOS VÍDEOS LONGOS' : '45 KM DE DESERTO', 160, cont ? '#ffffff' : COR.ouro, 40);
+      texto('BALIZA', bx, by - 60, 24, '#ffb0b8', { contorno: false }); if (cont) texto('EXPEDIÇÃO NORTE', W / 2, 262, 40, COR.ouro);
+    };
+  };
+
+  function bateriaMesa(x, y, s, carga) {   // a bateria separada do teste (base em x, y)
+    ar(ctx, x - 60 * s, y - 84 * s, 120 * s, 84 * s, 10 * s, '#c9971a'); ar(ctx, x - 60 * s, y - 84 * s, 112 * s, 84 * s, 10 * s, '#f2c230'); rt(ctx, x - 60 * s, y - 24 * s, 116 * s, 8 * s, '#2a2d36');
+    ar(ctx, x - 40 * s, y - 70 * s, 74 * s, 34 * s, 5 * s, '#14202e'); for (let i = 0; i < 4; i++) rt(ctx, x + (-34 + i * 17) * s, y - 63 * s, 12 * s, 20 * s, i < carga * 4 ? '#4ed37a' : '#24384a');
+    for (const px of [-34, 30]) ar(ctx, x + (px - 9) * s, y - 98 * s, 18 * s, 16 * s, 3 * s, px < 0 ? '#e04f5f' : '#2a3140');
+  }
+  function cabo(pts, larg, corre, cor = '#2a2d36') {   // cabo grosso por pontos (curva suave); corre 0..1 = a luz andando por ele
+    const u = pts.length - 1;
+    const tr = () => { ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); for (let i = 1; i < u; i++) { const f = i === u - 1; ctx.quadraticCurveTo(pts[i].x, pts[i].y, f ? pts[u].x : (pts[i].x + pts[i + 1].x) / 2, f ? pts[u].y : (pts[i].y + pts[i + 1].y) / 2); } };
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const [c, w] of [['rgba(0,0,0,0.35)', larg + 6], [cor, larg], ['rgba(255,255,255,0.18)', larg * 0.25]]) { ctx.strokeStyle = c; ctx.lineWidth = w; tr(); ctx.stroke(); }
+    if (corre > 0) {
+      let L = 0; for (let i = 1; i <= u; i++) L += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+      ctx.setLineDash([L * corre, L * 3]);
+      for (const [w, a] of [[larg * 1.5, 0.3], [larg * 0.6, 1]]) { ctx.strokeStyle = VERDE_PLACA; ctx.globalAlpha = a; ctx.lineWidth = w; tr(); ctx.stroke(); }
+    }
+    ctx.restore();
+  }
+  // "Uma bateria separada, um cabo grosso e um robozinho reserva na outra ponta": um colono põe a bateria na mesa com
+  // as duas mãos; o outro, agachado, encaixa o plugue do cabo no peito do robô desligado
+  CENAS.placaCabo = (t, k) => {
+    const tags = [], [a, b] = time23(['robotica', 'energia', 'engenharia'], 2, 0), s = 3.2;
+    salaLab(t); mesaTeste(380, 970, 700);
+    rt(ctx, 130, 930, 150, 42, '#5d6575'); placaAcesa(205, 850, 0.95, t, 0.25, 0, batida(t) * 0.5); pedraBrilho(84, 955, 28, batida(t));
+    const poe = suave(faixa(k, 0.18, 0.42)), bx = lerp(560, 420, poe), by = lerp(900, 970, poe) - Math.sin(poe * Math.PI) * 60;
+    const liga = suave(faixa(k, 0.5, 0.78)), rx = 880, ry = CHAO + 170, alvoX = rx - 30, alvoY = ry - 228;
+    const plug = { x: lerp(700, alvoX, liga), y: lerp(CHAO + 40, alvoY, liga) };
+    operario(tags, a, bx + 150, CHAO + 10, s, { dir: -1, tronco: 0.1, mF: { x: bx + 56, y: by - 44 }, mT: { x: bx + 40, y: by - 12 }, incl: 0.2 }, t);
+    bateriaMesa(bx, by, 1.3, 1);
+    if (poe >= 1) cabo([{ x: 290, y: 880 }, { x: 325, y: 960 }, { x: 376, y: 850 }], 14, 0);
+    reserva(rx, ry, 5.4, { dir: -1, olhos: 0, cabeca: 0.3 }, t);
+    if (k > 0.44) {
+      cabo([{ x: 459, y: 850 }, { x: 520, y: 900 }, { x: 470, y: CHAO + 40 }, { x: 520, y: CHAO + 170 }, { x: 700, y: CHAO + 150 }, plug], 22, 0);
+      operario(tags, b, 640, CHAO + 180, s, { dir: 1, pose: 'agacha', tronco: 0.12, mF: plug, mT: { x: plug.x - 26, y: plug.y + 14 }, incl: 0 }, t);
+      ar(ctx, plug.x - 24, plug.y - 18, 48, 38, 8, '#e8742a');
+    }
+    return () => { soltarTags(tags, faixa(k, 0.02, 0.1)); selo(k > 0.5 ? 'ROBÔ RESERVA' : k > 0.16 ? 'BATERIA SEPARADA' : 'O GRANDE TESTE', 160, k > 0.5 ? VERDE_PLACA : COR.ouro, 44); };
+  };
+  // "Três, dois, um... ligou! Os riscos acendem, a luz corre pelo cabo": a placa de perto, a chave na mão da Lia; ela
+  // baixa, os riscos acendem em fila e a luz sai pela direita, dentro do cabo
+  CENAS.placaLiga = (t, k, c) => {
+    const tl = palavraEm(c, /^ligou/i) ?? lerp(c.inicio, c.fim, 0.2), u = t - tl, on = u >= 0;
+    const ac = clamp(u / 0.9), li = clamp((u - 0.5) / 0.9), co = clamp((u - 1.1) / 1.0);
+    rt(ctx, 0, 0, W, H, grad(0, H, '#111a2c', '#05070d'));
+    for (let i = 0; i < 4; i++) ar(ctx, 30 + i * 265, 230, 245, 630, 18, 'rgba(140,170,220,0.05)');
+    if (on) luz(480, 640, 1000, 'rgba(60,230,200,1)', 0.15 + 0.35 * ac);
+    ar(ctx, 40, 860, W - 80, 46, 14, '#aeb4c0'); rt(ctx, 40, 868, W - 80, 6, 'rgba(255,255,255,0.5)'); rt(ctx, 0, 906, W, H, grad(906, H, '#20283a', '#080b12'));
+    cabo([{ x: 760, y: 640 }, { x: 960, y: 660 }, { x: 860, y: 900 }, { x: 960, y: 1010 }, { x: 1140, y: 1040 }], 40, co);
+    ar(ctx, 726, 590, 74, 100, 14, '#e8742a'); placaAcesa(440, 640, 2.7, t, ac, li, on ? batida(t * 1.8) : batida(t) * 0.4);
+    // a chave: base, lâmina de cobre e o punho vermelho; a mão da Lia desce com ele
+    const g = lerp(-1.05, 0.1, clamp((u + 0.22) / 0.22)), px = 330, py = 1120, P = (r) => [px + Math.cos(g) * r, py + Math.sin(g) * r], [hx, hy] = P(262);
+    ar(ctx, 270, 1080, 360, 84, 14, '#3a4258'); listras(270, 1146, 360, 18); ar(ctx, 520, 1092, 40, 44, 6, '#d9a441');
+    ln(ctx, px, py, ...P(215), 24, '#c9763a'); ln(ctx, px, py, ...P(215), 8, '#ffb070'); el(ctx, px, py, 26, 26, '#d9a441');
+    ln(ctx, 1140, hy - 170, hx + 50, hy - 16, 84, '#aeb6c4'); ln(ctx, 1140, hy - 178, hx + 56, hy - 24, 62, '#e8ebf1'); ln(ctx, ...P(205), ...P(310), 34, '#e04f5f');
+    el(ctx, hx + 12, hy - 10, 48, 40, '#00b8a9'); for (let i = 0; i < 4; i++) el(ctx, hx - 20 + i * 18, hy + 18, 12, 17, '#00a094');
+    if (on && u < 0.35) { ctx.save(); ctx.globalAlpha = (1 - u / 0.35) * 0.8; rt(ctx, 0, 0, W, H, '#dffff7'); ctx.restore(); }
+    if (on) particulas(26, (i, a, b, z) => { const q = (u * 1.1 + a) % 1; ctx.globalAlpha = (1 - q) * ac; el(ctx, 130 + b * 640, 760 - q * 420, 3 + z * 4, 3 + z * 4, '#b8fff0'); });
+    return () => {
+      const ini = c.fala_inicio ?? c.inicio, conta = 3 - Math.floor(clamp((t - ini) / Math.max(0.3, tl - ini)) * 3);
+      if (!on) texto(String(Math.max(1, conta)), W / 2, 330, 190, '#ffffff'); else selo('LIGOU!', 160, VERDE_PLACA, 60);
+    };
+  };
+  // "e o robozinho abre os olhos. Ninguém apertou o botão dele": o robô de corpo inteiro; a luz chega pelo cabo, ele
+  // treme, levanta a cabeça; a Lia e um colono recuam; ampliado, o botão dele continua em DESLIGADO
+  CENAS.roboAcorda = (t, k) => {
+    const tags = [], [a] = time23(['robotica'], 1, 0), chega = faixa(k, 0, 0.14), ac = faixa(k, 0.14, 0.3), rec = suave(faixa(k, 0.24, 0.45));
+    salaLab(t); const rx = 540, ry = CHAO + 90, py = ry - 262;
+    luz(rx, ry - 480, 760, 'rgba(60,230,200,1)', 0.35 * ac);
+    gente(200 - rec * 60, CHAO + 40, 3.5, { ...LIA, capacete: true, dir: 1, tronco: -0.2 * rec, maoF: { x: 26, y: -74 - rec * 14 }, maoT: { x: 20, y: -70 - rec * 10 } });
+    operario(tags, a, 890 + rec * 70, CHAO + 40, 3.5, { dir: -1, tronco: -0.22 * rec, maoF: { x: -28, y: -70 - rec * 22 }, maoT: { x: -20, y: -60 - rec * 26 } }, t);
+    reserva(rx, ry, 8.6, { dir: 1, olhos: ac * (ac < 1 && Math.sin(t * 40) > 0.3 ? 0.4 : 1), cabeca: lerp(0.32, 0, suave(ac)) + (k > 0.55 ? Math.sin((k - 0.55) * 9) * 0.1 : 0), treme: ac > 0 && ac < 1 ? 0.5 : 0 }, t);
+    cabo([{ x: -30, y: CHAO + 150 }, { x: 180, y: CHAO + 210 }, { x: 330, y: CHAO + 120 }, { x: rx - 60, y: py + 6 }], 26, chega); ar(ctx, rx - 74, py - 18, 64, 44, 8, '#e8742a');
+    const z = suave(faixa(k, 0.42, 0.55));
+    if (z > 0) {   // o botão, ampliado
+      ctx.save(); ctx.translate(850, 470); ctx.scale(z, z); el(ctx, 0, 0, 166, 166, '#140f26'); el(ctx, 0, 0, 154, 154, '#c3c9d4'); ar(ctx, -78, -72, 156, 76, 38, '#3a3f4b'); el(ctx, -40, -34, 32, 32, '#e04f5f'); el(ctx, -48, -42, 10, 8, 'rgba(255,255,255,0.6)'); ctx.restore();
+      ln(ctx, 836, 634, 706, 930, 6, '#140f26'); el(ctx, 706, 930, 10, 10, '#140f26');
+    }
+    return () => { soltarTags(tags, faixa(k, 0.02, 0.1)); selo(ac >= 1 ? 'NINGUÉM LIGOU ELE' : 'A LUZ CHEGOU...', 160, VERDE_PLACA, 44); if (z > 0.8) texto('DESLIGADO', 850, 520, 26, '#a01c2c', { contorno: false, maxW: 230 }); };
+  };
+  // "Ele solta o cabo, passa no meio da equipe e sai pela porta": o plugue cai no chão soltando faísca; o robô anda
+  // entre dois colonos, que abrem passagem; a porta desliza e a luz de Marte entra
+  CENAS.roboSai = (t, k) => {
+    const tags = [], [a, b] = time23(['robotica', 'ciencia'], 2, 1), solta = faixa(k, 0.04, 0.16), an = faixa(k, 0.14, 0.95), rx = lerp(230, 1010, an), ry = CHAO + 80;
+    salaLab(t);
+    const pa = suave(faixa(k, 0.48, 0.66)), vao = CHAO - 584; ar(ctx, 830, 560, 270, CHAO - 560, 16, '#22262e'); ctx.save(); ctx.beginPath(); ctx.rect(850, 584, 230, vao); ctx.clip();
+    rt(ctx, 850, 584, 230, vao, grad(584, CHAO, '#e8a070', '#f8d6ae')); rt(ctx, 850, CHAO - 130, 230, 140, '#c07048'); rt(ctx, 850, 584 - pa * vao, 230, vao, '#8e96a6'); listras(850, CHAO - 34 - pa * vao, 230, 34); ctx.restore();
+    if (pa > 0) luz(960, 900, 620, 'rgba(255,200,140,1)', 0.5 * pa);
+    const plug = { x: lerp(262, 190, solta), y: lerp(ry - 190, ry + 60, solta ** 2) };
+    const perto = (x) => suave(clamp(1 - Math.abs(rx - x) / 260)), ra = perto(480), rb = perto(700);
+    operario(tags, b, 720 + rb * 34, CHAO - 10, 3.1, { dir: -1, tronco: -0.25 * rb, maoF: { x: -14 - rb * 14, y: -54 - rb * 30 }, maoT: { x: -4 - rb * 20, y: -50 - rb * 34 } }, t);
+    reserva(rx, ry, 5.6, { dir: 1, olhos: 1, anda: an > 0 && an < 1 ? t * 7 : 0, cabeca: -0.02 }, t);
+    cabo([{ x: -30, y: ry + 40 }, { x: 60, y: ry + 90 }, { x: 120, y: ry + 70 }, plug], 24, 0); ar(ctx, plug.x - 24, plug.y - 18, 50, 38, 8, '#e8742a');
+    if (solta >= 1 && k < 0.4) particulas(9, (i, q, r) => { const u = (t * 2.4 + q) % 1; ctx.globalAlpha = 1 - u; el(ctx, plug.x + 26 + (r - 0.3) * 130 * u, plug.y - u * 90 + u * u * 80, 4, 4, '#ffe08a'); });
+    operario(tags, a, 440 - ra * 50, CHAO + 210, 3.4, { dir: 1, tronco: -0.2 * ra, maoF: { x: 26, y: -58 - ra * 26 }, maoT: { x: 16, y: -54 - ra * 20 } }, t);
+    return () => { soltarTags(tags, faixa(k, 0.02, 0.1)); selo('SEM NINGUÉM NO CONTROLE', 160, COR.alerta, 40); };
+  };
+  // "O robô atravessa a colônia, chega ao muro leste e para": travelling para a direita; casas e colonos ficam para trás
+  CENAS.roboAtravessa = (t, k) => {
+    const tags = [], hz = 860, an = suave(faixa(k, 0, 0.86)), off = an * 1500, ry = 1260;
+    ceuMarte(hz, ['#c9825c', '#eeb488', '#f8d6ae']); el(ctx, 260, 360, 34, 34, '#fff6e0'); luz(260, 360, 380, 'rgba(255,240,200,1)', 0.5);
+    ctx.fillStyle = '#c98a62'; ctx.beginPath(); ctx.moveTo(0, hz + 20); for (let x = 0; x <= W; x += 20) { const q = x + off * 0.15; ctx.lineTo(x, hz - 40 - Math.sin(q * 0.006) * 34 - Math.sin(q * 0.017) * 10); } ctx.lineTo(W, hz + 20); ctx.fill();
+    rt(ctx, 0, hz, W, H - hz, grad(hz, H, '#c06a44', '#6a2f1e'));
+    for (const [x, r] of [[180, 150], [560, 190], [980, 140], [1330, 170]]) casaDomo(x - off * 0.75, hz + 120, r, t);
+    const mu = 2240 - off;   // muro leste, no fim do caminho
+    rt(ctx, mu, hz - 40, 90, 440, grad(hz - 40, hz + 400, '#d5d9e1', '#8e96a6')); rt(ctx, mu - 15, hz - 60, 120, 28, '#e8ebf1'); listras(mu, hz + 210, 90, 26);
+    for (let i = 0; i < 26; i++) { const x = ((hashN(i, 3) * 2600 - off) % 2600 + 2600) % 2600 - 60, r = hashN(i, 7); el(ctx, x, 1130 + hashN(i, 5) * 640, 10 + r * 18, 5 + r * 8, 'rgba(90,40,26,0.55)'); }
+    time23(['botanica', 'cozinha', 'medicina', 'engenharia'], 3, 3).forEach((p, i) => {
+      const x = 640 + i * 480 - off, d = x < 430 ? 1 : -1;
+      if (x > -120 && x < W + 120) operario(tags, p, x, 1130 + (i % 2) * 24, 2.9, { dir: d, maoF: { x: d * 22, y: -62 - Math.abs(Math.sin(t * 2 + i)) * 10 } }, t);
+    });
+    for (let i = 1; i < 9; i++) if (an > i * 0.03) ar(ctx, 416 - i * 62 - 14, ry + 14 + (i % 2) * 16, 30, 11, 5, 'rgba(70,28,18,0.4)');
+    reserva(430, ry + 20, 6, { dir: 1, olhos: 1, anda: k < 0.86 ? t * 7.5 : 0 }, t); poeiraNoAr(t, 36);
+    return () => { soltarTags(tags); selo(k > 0.8 ? 'MURO LESTE' : 'PARA ONDE ELE VAI?', 160, k > 0.8 ? COR.ouro : '#ffffff', 44); };
+  };
+  // "Levanta o braço e aponta para a areia. Lá, não tem nada": o robô no muro, de lado; o braço sobe devagar; à direita,
+  // só deserto vazio, com o vento passando
+  CENAS.roboAponta = (t, k) => {
+    const hz = 900, b = faixa(k, 0.06, 0.4);
+    ceuMarte(hz, ['#a8603e', '#e09a6a', '#f8d6ae']); luz(900, 860, 700, 'rgba(255,225,170,1)', 0.5);
+    ctx.fillStyle = '#d09468'; ctx.beginPath(); ctx.moveTo(0, hz + 10); for (let x = 0; x <= W; x += 20) ctx.lineTo(x, hz - 12 - Math.sin(x * 0.004 + 1) * 14); ctx.lineTo(W, hz + 10); ctx.fill();
+    rt(ctx, 0, hz, W, H - hz, grad(hz, H, '#cc7a50', '#7a3a24'));
+    for (let j = 0; j < 9; j++) { const y = hz + 26 + j * j * 9; ctx.strokeStyle = 'rgba(110,50,30,0.3)'; ctx.lineWidth = 2 + j * 0.8; ctx.beginPath(); for (let x = 0; x <= W; x += 20) ctx.lineTo(x, y + Math.sin(x * 0.01 + j * 2) * (3 + j)); ctx.stroke(); }
+    // o muro atrás do robô, à esquerda, em perspectiva
+    pol(ctx, [[-10, 560], [330, 720], [330, 1010], [-10, 1200]], '#aeb4c0'); pol(ctx, [[-10, 530], [350, 700], [350, 730], [-10, 580]], '#e8ebf1'); for (let i = 1; i < 4; i++) ln(ctx, i * 85, 625 + i * 38, i * 85, 1140 - i * 42, 4, 'rgba(60,66,80,0.35)');
+    particulas(46, (i, a, c, z) => { const x = (a * 1400 + t * (260 + z * 240)) % 1400 - 100, y = 780 + c * 420; ctx.globalAlpha = 0.12 + z * 0.25; ln(ctx, x, y, x + 60 + z * 70, y - 3, 2 + z * 2, '#ffe0b8'); });
+    reserva(360, 1290, 8.4, { dir: 1, olhos: 1, braco: b }, t);
+    return () => { selo(k > 0.62 ? 'NÃO TEM NADA LÁ' : 'ELE APONTA PARA O LESTE', 160, k > 0.62 ? '#ffffff' : VERDE_PLACA, 42); };
+  };
+  // "A equipe tira a bateria dele. Os olhos apagam... e acendem de novo": um colono ajoelhado puxa a bateria das costas
+  // com as duas mãos; os olhos morrem; os olhos voltam; todos recuam. O braço nunca desce
+  CENAS.roboSemBateria = (t, k, c) => {
+    const tags = [], [a, b] = time23(['engenharia', 'robotica'], 2, 2), hz = 900;
+    const tA = palavraEm(c, /^apagam/i) ?? lerp(c.inicio, c.fim, 0.35), tV = palavraEm(c, /^acendem/i) ?? lerp(c.inicio, c.fim, 0.5);
+    const puxa = suave(clamp((t - tA + 0.9) / 0.8)), fora = t >= tA, volta = t >= tV, su = suave(clamp((t - tV) / 0.35));
+    ceuMarte(hz, ['#7a3e3a', '#c87a54', '#f0b98a']); morros(hz + 6, '#b8704a', 34, 3); rt(ctx, 0, hz, W, H - hz, grad(hz, H, '#b8643f', '#5a281a')); chaoMarte(hz, 8, false);
+    if (volta) luz(600, 760, 900, 'rgba(60,240,205,1)', 0.35 * su);
+    const rx = 540, ry = 1300, s = 7.6, bat = { x: rx - 156 - puxa * 90, y: ry - 270 + puxa * 24 };
+    operario(tags, b, 900 + su * 50, 1500, 3.7, { dir: -1, tronco: -0.24 * su, maoF: { x: -20 - su * 8, y: -60 - su * 26 }, maoT: { x: -12, y: -56 - su * 30 } }, t);
+    reserva(rx, ry, s, { dir: 1, olhos: volta ? 0.4 + su * 0.6 : fora ? 0 : 1, braco: 1, bateria: puxa <= 0.02, cabeca: fora && !volta ? 0.2 : volta ? lerp(0.2, 0, su) : 0, treme: volta && su < 1 ? 0.5 : 0 }, t);
+    if (puxa > 0.02) { ar(ctx, bat.x - 42, bat.y - 96, 84, 184, 20, '#c9971a'); ar(ctx, bat.x - 42, bat.y - 96, 70, 184, 20, '#f2c230'); rt(ctx, bat.x - 26, bat.y - 66, 38, 14, '#2a2d36'); rt(ctx, bat.x - 26, bat.y - 38, 38, 14, '#2a2d36'); }
+    operario(tags, a, 185 - su * 25, 1390, 3.9, { dir: 1, pose: 'ajoelha', tronco: 0.05 - 0.2 * su, mF: { x: bat.x - 30, y: bat.y + 60 }, mT: { x: bat.x - 36, y: bat.y - 10 }, incl: volta ? -0.15 : 0.1 }, t);
+    poeiraNoAr(t, 26);
+    return () => { soltarTags(tags, faixa(k, 0.02, 0.1)); selo(volta ? 'SEM BATERIA NENHUMA!' : fora ? 'APAGOU...' : 'TIRANDO A BATERIA', 160, volta ? COR.alerta : '#ffffff', 44); };
+  };
+  // votação: a colônia vista de cima; ao norte a baliza e o rover do Enzo indo; a leste o robô no muro apontando para o
+  // vazio (só areia: nada é mostrado lá). Depois os botões
+  CENAS.votaLeste = (t, k, cena) => {
+    const tC = palavraEm(cena, /^comenta/i) ?? lerp(cena.inicio, cena.fim, 0.6), tL = palavraEm(cena, /^rob[ôo]/i) ?? lerp(cena.inicio, cena.fim, 0.2);
+    rt(ctx, 0, 0, W, H, grad(0, H, '#b8643f', '#a5563a', '#8a4430'));
+    particulas(240, (i, a, b, z) => { ctx.globalAlpha = 0.35; el(ctx, a * W, b * H, 3 + z * 12, 2 + z * 7, i % 3 ? '#8a4028' : '#d08a60'); });
+    for (const [x, y, r] of [[160, 700, 70], [860, 600, 48], [200, 1560, 90], [900, 1640, 60]]) { el(ctx, x, y, r, r * 0.8, '#7a3a26'); el(ctx, x + 6, y + 8, r * 0.8, r * 0.62, '#944a30'); }
+    const cx = 350, cy = 1090, by = 560, pul = (t * 1.1) % 1;
+    el(ctx, cx, cy, 236, 196, '#c9ced8'); el(ctx, cx, cy, 218, 180, '#a85a3c');
+    for (const [dx, dy, r] of [[0, 0, 46], [-110, -50, 30], [-60, 80, 32], [70, -84, 30], [96, 50, 32], [-130, 40, 24], [10, 124, 24], [-40, -110, 24]]) { el(ctx, cx + dx + 6, cy + dy + 8, r, r * 0.9, 'rgba(0,0,0,0.25)'); el(ctx, cx + dx, cy + dy, r, r * 0.9, '#e8ebf1'); el(ctx, cx + dx - r * 0.25, cy + dy - r * 0.25, r * 0.45, r * 0.36, '#ffffff'); }
+    ctx.setLineDash([16, 16]); ln(ctx, cx, cy - 210, cx, by + 40, 6, 'rgba(255,255,255,0.7)'); ctx.setLineDash([]);
+    ctx.globalAlpha = 1 - pul; ctx.strokeStyle = '#ff4a5a'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(cx, by, 20 + pul * 70, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; el(ctx, cx, by, 18, 18, '#ff4a5a'); el(ctx, cx, by, 8, 8, '#ffffff');
+    const ry = lerp(840, 720, k); ar(ctx, cx - 17, ry - 26, 34, 52, 8, '#ffffff'); rt(ctx, cx - 17, ry - 4, 34, 7, '#e8742a'); luz(cx, ry - 60, 90, 'rgba(255,246,210,1)', 0.7);
+    const a = clamp((t - tL) / 0.5);
+    reserva(cx + 270, cy + 90, 2.9, { dir: 1, olhos: 1, braco: a }, t);
+    if (a >= 1) { ctx.save(); ctx.setLineDash([24, 20]); ctx.lineDashOffset = -t * 90; ln(ctx, cx + 400, cy - 52, W + 20, cy - 52, 9, VERDE_PLACA); ctx.restore(); }
+    return () => {
+      texto('NORTE', cx - 150, by + 6, 32, '#ffffff'); if (a >= 1) { texto('LESTE', 900, cy - 110, 40, VERDE_PLACA); texto('?', 930, cy + 40, 110, '#ffffff'); }
+      const v = saida(clamp((t - tC + 0.2) / 0.35)); selo('VOTAÇÃO DA COLÔNIA', 160, COR.ouro, 38);
+      if (v > 0) {
+        texto(((cena || {}).votacao || {}).tela || '', W / 2, 256, 38, '#ffffff', { maxW: W - 80 });
+        [['SIM', COR.ok, -1], ['NÃO', COR.alerta, 1]].forEach(([r, c, l], i) => {
+          const liga = Math.floor(t * 2) % 2 === i, s2 = v * (liga ? 1.08 : 1);
+          ctx.save(); ctx.translate(W / 2 + l * 215, 380); ctx.scale(s2, s2); ar(ctx, -170, -55, 340, 110, 28, liga ? c : '#140f26'); texto(r, 0, 4, 54, liga ? '#140f26' : c, { contorno: false }); ctx.restore();
+        });
+      }
+      if (t > tC + 2.4) selo('COMENTE + SUA PROFISSÃO', 1780, COR.agua, 34);
+    };
+  };
+
   /** Desenha a cena nova na tela cheia, com um empurrão leve de câmera. */
   function desenharCenaNova(tm, t) {
     const k = clamp((t - tm.ini) / (tm.fim - tm.ini)), z = 1 + k * 0.05;

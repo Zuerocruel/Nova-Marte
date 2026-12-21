@@ -8,6 +8,11 @@
     "NM000021"
   ],
   "partiu_ep": 10,
+  "resgate": {
+    "_leia": "Enzo Gabriel e Daniel Silva (andarilhos) saíram de rover no ep. 23 para buscar os dois. Do ep. 24 em diante também estão fora da colônia: não contam na população nem aparecem. Quando voltarem na história, apague a lista.",
+    "partiu_ep": 23,
+    "andarilhos": ["EnzoGabriel-o8j6c", "DanielSilva-f4b1x"]
+  },
   "volta_rover_ep": 13,
   "cena_volta": {
     "fala": "Alerta no portão norte! O rover voltou sozinho, com amostras e um mapa novo. Do VinnY e do Batata, nenhum sinal. No painel, o último diário: Tempestade chegando. Perdemos a trilha. Não venham pelas dunas!",

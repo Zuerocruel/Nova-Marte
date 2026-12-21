@@ -133,7 +133,7 @@ function thumbYoutube(info) {
   const w = 1280, h = 720;
   novo(w, h);
   const tM = cenaT('missao', 0.75) ?? EP.duracao * 0.6;
-  fotoMundo(tM, 'obra', 7.5);
+  fotoMundo(tM, info.obra ? 'obra' : 'colonia', info.obra ? 7.5 : 4.2);   // dia sem obra (ep. 22+): a colônia
   fundoMundo(w, h);
   const g = sx.createLinearGradient(0, 0, w * 0.75, 0);
   g.addColorStop(0, 'rgba(20,15,38,0.92)'); g.addColorStop(0.6, 'rgba(20,15,38,0.55)'); g.addColorStop(1, 'rgba(20,15,38,0)');
@@ -161,8 +161,12 @@ function thumbYoutube(info) {
 function capaVertical(info) {
   const w = 1080, h = 1920;
   novo(w, h);
-  fotoMundo(cenaT('missao', 0.8) ?? EP.duracao * 0.6, 'obra', 6);
-  fundoMundo(w, h, 0.25);
+  const cena = info.capa && (window.CENAS_NOVAS || {})[info.capa.cena];   // estudos[N].capa em colonia.json: a melhor cena do dia, limpa
+  if (cena) {
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = true;
+    cena(cenaT('missao', 0.7) ?? 1, info.capa.k ?? 0.5, EP.cenas.find((x) => x.tipo === 'missao'));
+    ctx.restore(); sx.drawImage(ctx.canvas, 0, 0, w, h);
+  } else { fotoMundo(cenaT('missao', 0.8) ?? EP.duracao * 0.6, info.obra ? 'obra' : 'colonia', info.obra ? 6 : 4.2); fundoMundo(w, h, 0.25); }
   const g = sx.createLinearGradient(0, 0, 0, h);
   g.addColorStop(0, 'rgba(20,15,38,0.9)'); g.addColorStop(0.36, 'rgba(20,15,38,0.1)');
   g.addColorStop(0.55, 'rgba(20,15,38,0.1)'); g.addColorStop(0.82, 'rgba(20,15,38,0.9)'); g.addColorStop(1, 'rgba(20,15,38,0.95)');
@@ -202,7 +206,7 @@ function slideCapa(info) {
 function slideBoletim(info) {
   const w = 1080, h = 1080;   // 1:1: aparece inteira na grade do perfil
   novo(w, h);
-  fotoMundo(cenaT('missao', 0.9) ?? EP.duracao * 0.6, 'obra', 5.5);
+  fotoMundo(cenaT('missao', 0.9) ?? EP.duracao * 0.6, info.obra ? 'obra' : 'colonia', 4.2);
   fundoMundo(w, h, 0.55);
   escrever('BOLETIM DA COLÔNIA', w / 2, 90, 52, COR.ouro);
   escrever(`DIA ${EP.numero} EM MARTE`, w / 2, 152, 28, COR.areia);

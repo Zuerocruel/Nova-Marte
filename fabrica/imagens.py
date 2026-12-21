@@ -35,6 +35,7 @@ def info_do_episodio(pasta: Path) -> dict:
         "missao": rot["missao_titulo"].split(" · ")[0].upper(),
         "estacao": {"nome": est["nome"], "temp": est["temp"]} if est else None,
         "problema": {"titulo": prob["titulo"], "heroi": prob.get("heroi")} if prob else None,
+        "capa": (config.colonia().get("estudos") or {}).get(str(rot["numero"]), {}).get("capa"),
         "populacao": d["populacao"],
         "novos": d["novos"],
         "novos_total": d["novos_total"],
