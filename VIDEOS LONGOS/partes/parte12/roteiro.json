@@ -1,0 +1,1275 @@
+{
+  "parte": 12,
+  "titulo": "Ninguém no volante",
+  "voce": "VinnY",
+  "parceiro": "Batata",
+  "_leia": "FALAS APROVADAS pelo dono em 21/12. Direção de voz feita com o ChatGPT: 'tom_voz' troca o tom base ('estilo_colonos') só nos momentos fortes; 'pausa_fixa' = pausa depois da fala.",
+  "abertura_v2": true,
+  "ritmo": "tenso",
+  "estabilidade": 0.0,
+  "voz_motor": "gemini",
+  "velocidade": 1.0,
+  "tempo_mult": 1.0,
+  "pausa_mult": 1.0,
+  "alonga_pausas": 1.3,
+  "emocao_colonos": false,
+  "mix_limpo": true,
+  "alien": true,
+  "sem_esticar": true,
+  "estilo_colonos": "tense, low voice",
+  "escaleta": [
+    "FLASH: três Batatas no rádio",
+    "A conta do ar não fecha",
+    "Teste do giz: ela só sabe o que escuta",
+    "Três Batatas; a baliza anda",
+    "Onde está a Vega? (a estrela)",
+    "O céu como mapa; 'Levanta a cabeça'",
+    "O recado TEM AR",
+    "Ela não escreve: são dois",
+    "Faróis no leste, em zigue-zague",
+    "NÃO É RESGATE; FARÓIS ou LETRA"
+  ],
+  "checklist": {},
+  "campos": {
+    "relogio_motivo": "Sol 15, de 04:04 a 05:40. As 4 fatias de giz da Parte 11 ainda estão no cilindro",
+    "plantado": "O protocolo VOLTA-CASA da Parte 1 (o rover deles foi embora sozinho); Deneb no para-brisa do Enzo, em linha reta (Parte 11); NÃO É RESGATE",
+    "anomalia": "O rover para quando vocês param e anda quando vocês andam, mas não tem ninguém dentro",
+    "fatos_reais": [
+      "O polegar com o braço esticado cobre uns 2 graus do céu: dois faróis a 2 m um do outro somem atrás dele a uns 60 m",
+      "Nas guerras mundiais, comboios de navios andavam em zigue-zague para o submarino errar a mira do torpedo",
+      "Drones de verdade têm retorno automático: sem sinal, voltam sozinhos ao ponto de partida"
+    ],
+    "numeros": [
+      "04:04: 58 min de ar nos trajes. 04:20, ao encaixar no rover: 42 min, que param de gastar porque eles respiram do rover",
+      "04:20: Enzo a uns 38,5 km. Rover a 20 km/h + Enzo a 5 = 25 km/h. Às 05:40 faltam uns 5 km",
+      "A pé (3 km/h) + Enzo (5 km/h): 5 km levam 38 min. Ar: 42 min. Folga: 4 min"
+    ],
+    "loops": [
+      "De quem é a casa no norte",
+      "Quem mandou o rover parar para eles",
+      "Quem escreveu no painel, e quem cortou o cinto do outro banco",
+      "O Enzo vem em linha reta: ela alcança o rover dele?"
+    ],
+    "cruzamento": "Só o Enzo Gabriel e o Daniel Silva, que já saíram no ep. 23 dos Shorts. Nada muda na série principal",
+    "twist": "A tela diz CASA desde o começo e eles comemoram. No fim, a baliza some, o rover dá meia-volta e a casa é no norte. O 4·1·7 é o chamado",
+    "pergunta": "Você fica no rover, com ar, e descobre quem mora no norte... ou pula agora e corre até o Enzo, com quatro minutos de folga?",
+    "tensao": {
+      "alvo_min": 9,
+      "conexao_serie": "Responde o zigue-zague (aberto desde os Shorts), o NÃO É RESGATE e o 4·1·7. O conselho que salvou o Enzo na Parte 11 vira o perigo dele",
+      "promessa": {
+        "cena": "cabineVazia",
+        "flash": "Batata... não tem ninguém dirigindo.",
+        "contexto": "Você é o VinnY. Você e o Batata, seu parceiro, estão perdidos em Marte.",
+        "pergunta": "Quem mandou esse rover buscar vocês?"
+      },
+      "gancho_paradoxo": "O rover parou do seu lado, o volante gira, e o banco está vazio",
+      "contador": {
+        "objeto": "O dedo com o braço esticado, tapando os dois faróis: 1 dedo = 60 m, 2 dedos = 30 m, 4 dedos = 15 m",
+        "mede": "A distância do rover; no fim, a dos faróis do Enzo",
+        "palavras": [
+          "dedo"
+        ]
+      },
+      "alivios": [
+        {
+          "vitoria": "O rover tem ar, e a mangueira encaixa",
+          "custo": "Só respiram dele enquanto estiverem presos a ele"
+        },
+        {
+          "vitoria": "O rover vai para o sul: em 80 min chegam perto do Enzo",
+          "custo": "Ninguém escolheu o caminho, e o volante não obedece"
+        },
+        {
+          "vitoria": "O Enzo responde com os faróis, sem rádio: ela não vê a luz",
+          "custo": "Ele acelera direto para vocês, em linha reta"
+        }
+      ],
+      "regra_do_mundo": {
+        "teste": "VinnY segura o volante reto durante um pulso: a areia explode bem na frente. O volante gira sozinho e escapa",
+        "descoberta": "Ela sente as rodas e mira na frente. Quem anda reto é alvo; por isso o zigue-zague",
+        "escala": "O Enzo está vindo reto para Deneb, porque vocês mandaram"
+      },
+      "dilema": {
+        "a": {
+          "acao": "FICAR no rover",
+          "perda": "Tem ar e está protegido, mas vai para o norte, e o Enzo segue em linha reta sem aviso"
+        },
+        "b": {
+          "acao": "PULAR e correr até o Enzo",
+          "risco": "5 km a pé, 42 min de ar para 38 de caminho, e a areia toda escutando"
+        }
+      }
+    },
+    "por_que_sul": "O rover atende a baliza de socorro (engolida pelo verme, que foi para o sul na Parte 11). Baliza perdida = volta para casa"
+  },
+  "titulos_ideias": [
+    "O Rover Parou do Nosso Lado. Não Tinha Ninguém Dentro | Expedição Norte 12",
+    "Entramos num Rover Vazio em Marte. Ele Sabia o Caminho | Expedição Norte 12"
+  ],
+  "capa_ideia": "Cabine acesa no escuro, banco vazio, volante girando, os dois do lado de fora. Texto: CADÊ O MOTORISTA?",
+  "blocos": [
+    {
+      "id": "gancho",
+      "nome": "NINGUÉM NO VOLANTE",
+      "falas": [
+        {
+          "t": "[whispers] Batata... [short pause] não tem ninguém dirigindo.",
+          "c": "cabineVazia",
+          "p": {
+            "_nova": true,
+            "fase": "flash"
+          },
+          "voz": "vinny",
+          "r": "SOL 15 · 04:20",
+          "h": {
+            "o2": "42 MIN",
+            "temp": -88,
+            "sinal": 1
+          },
+          "tom_voz": "scared whisper",
+          "pausa_fixa": 0.6
+        },
+        {
+          "t": "[tense] Um rover parou do seu lado. [short pause] O volante gira, e o banco do motorista está vazio.",
+          "c": "cabineVazia",
+          "p": {
+            "_nova": true,
+            "fase": "volante"
+          }
+        },
+        {
+          "t": "[tense] Você é o VinnY. Você e o Batata, seu parceiro, estão perdidos em Marte.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "doisNoDeserto"
+          }
+        },
+        {
+          "t": "[tense] O ar dos trajes acaba em quarenta e dois minutos.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "fatiasGiz",
+            "n": 3
+          }
+        },
+        {
+          "t": "[serious] E a porta acabou de abrir... Quem mandou esse rover buscar vocês?",
+          "c": "cabineVazia",
+          "p": {
+            "_nova": true,
+            "fase": "porta"
+          }
+        },
+        {
+          "t": "[serious] Dezesseis minutos antes.",
+          "c": "cenario",
+          "p": {
+            "_nova": true,
+            "ceu": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "sul",
+      "nome": "NEM FARÓIS, NEM LETRA",
+      "falas": [
+        {
+          "t": "[tense] No leste, os faróis de um rover que ninguém conhece.",
+          "c": "farois",
+          "p": {
+            "_nova": true,
+            "fase": "longe"
+          },
+          "r": "SOL 15 · 04:04",
+          "h": {
+            "o2": "58 MIN",
+            "temp": -88,
+            "sinal": 1
+          },
+          "sons": [
+            {
+              "s": "motor",
+              "kf": 0.3,
+              "vol": 0.6
+            }
+          ]
+        },
+        {
+          "t": "[tense] No oeste, um recado na areia com a letra do Batata... [short pause] Mas ele não escreveu.",
+          "c": "recado",
+          "p": {
+            "_nova": true,
+            "fase": "le"
+          }
+        },
+        {
+          "t": "[whispers] E se a gente não for em nenhum dos dois?",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "capacetesClose"
+          },
+          "voz": "vinny",
+          "tom_voz": "hopeful",
+          "pausa_fixa": 0.4
+        },
+        {
+          "t": "[whispers] No sul tem o Enzo, com o rover do resgate. [short pause] Tá longe, mas a gente sabe quem é.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "capacetesClose"
+          },
+          "voz": "batata"
+        },
+        {
+          "t": "[whispers] Então vamos pro sul.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "apontaSul"
+          },
+          "voz": "vinny",
+          "revela": true
+        },
+        {
+          "t": "[tense] Debaixo da areia, uma coisa escuta tudo. [short pause] E pulsa a cada sete segundos.",
+          "c": "mapaVermes",
+          "p": {
+            "_nova": true,
+            "fundo": true
+          },
+          "sons": [
+            {
+              "s": "pulso",
+              "kf": 0.3,
+              "vol": 0.6
+            }
+          ]
+        },
+        {
+          "t": "[tense] Vocês só andam junto com o pulso. [short pause] Três passos, e param.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "passoPulso"
+          }
+        },
+        {
+          "t": "[tense] Cinquenta e oito minutos de ar. [short pause] O Enzo está a quarenta quilômetros.",
+          "c": "mapa",
+          "p": {
+            "_nova": true,
+            "sul": true
+          }
+        },
+        {
+          "t": "[tense] A conta não fecha. [pause] Mas atrás de vocês, os faróis mudam de direção.",
+          "c": "farois",
+          "p": {
+            "_nova": true,
+            "fase": "vira"
+          }
+        },
+        {
+          "t": "[scared whisper] Ele tá seguindo a gente.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "olhaTras"
+          },
+          "voz": "batata",
+          "tom_voz": "scared whisper"
+        }
+      ]
+    },
+    {
+      "id": "dedo",
+      "nome": "UM DEDO",
+      "falas": [
+        {
+          "t": "[focused] Você estica o braço e fecha um olho. [short pause] Os dois faróis somem atrás do seu dedo.",
+          "c": "dedo",
+          "p": {
+            "_nova": true,
+            "n": 1
+          },
+          "r": "SOL 15 · 04:09",
+          "h": {
+            "o2": "53 MIN",
+            "temp": -88,
+            "sinal": 1
+          }
+        },
+        {
+          "t": "[whispers] Meu avô media boi no pasto assim.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "capacetesClose"
+          },
+          "voz": "vinny",
+          "tom_voz": "warm, amused",
+          "pausa_fixa": 0.3
+        },
+        {
+          "t": "[whispers] E funcionava?",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "capacetesClose"
+          },
+          "voz": "batata"
+        },
+        {
+          "t": "[whispers] Uma vez ele comprou um bezerro achando que era vaca.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "riso"
+          },
+          "voz": "vinny",
+          "tom_voz": "dry, deadpan",
+          "pausa_fixa": 0.6
+        },
+        {
+          "t": "[focused] Com o braço esticado, o dedão tapa dois graus. [short pause] Se ele esconde os dois faróis, o rover está a sessenta metros... ou mais.",
+          "c": "dedo",
+          "p": {
+            "_nova": true,
+            "n": 1,
+            "conta": true
+          }
+        },
+        {
+          "t": "[tense] Vocês param. [pause] Os faróis param.",
+          "c": "farois",
+          "p": {
+            "_nova": true,
+            "fase": "para"
+          }
+        },
+        {
+          "t": "[tense] Vocês andam. [pause] Os faróis andam.",
+          "c": "farois",
+          "p": {
+            "_nova": true,
+            "fase": "anda"
+          },
+          "sons": [
+            {
+              "s": "motor",
+              "kf": 0.3,
+              "vol": 0.6
+            }
+          ]
+        },
+        {
+          "t": "[whispers] Ele tá copiando o nosso ritmo.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "olhaTras"
+          },
+          "voz": "batata"
+        },
+        {
+          "t": "[tense] Você mede de novo. [short pause] Agora precisa de dois dedos. Trinta metros.",
+          "c": "dedo",
+          "p": {
+            "_nova": true,
+            "n": 2
+          },
+          "revela": true
+        },
+        {
+          "t": "[whispers] Se ele quisesse atropelar a gente, já tinha feito isso.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "capacetesClose"
+          },
+          "voz": "vinny",
+          "tom_voz": "dry, deadpan",
+          "pausa_fixa": 0.3
+        },
+        {
+          "t": "[whispers] Isso era pra me acalmar?",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "capacetesClose"
+          },
+          "voz": "batata",
+          "tom_voz": "dry, deadpan",
+          "pausa_fixa": 0.6
+        },
+        {
+          "t": "[tense] Quatro dedos. [short pause] A luz joga a sua sombra lá na frente.",
+          "c": "dedo",
+          "p": {
+            "_nova": true,
+            "n": 4,
+            "sombra": true
+          }
+        },
+        {
+          "t": "[tense] Você abaixa a mão. [pause] Não precisa mais medir.",
+          "c": "farois",
+          "p": {
+            "_nova": true,
+            "fase": "encosta"
+          },
+          "sons": [
+            {
+              "s": "motor",
+              "kf": 0.3,
+              "vol": 0.6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cabine",
+      "nome": "A CABINE",
+      "falas": [
+        {
+          "t": "[whispers] Batata... [short pause] não tem ninguém dirigindo.",
+          "c": "cabineVazia",
+          "p": {
+            "_nova": true,
+            "fase": "flash"
+          },
+          "voz": "vinny",
+          "r": "SOL 15 · 04:20",
+          "h": {
+            "o2": "42 MIN",
+            "temp": -88,
+            "sinal": 1
+          },
+          "tom_voz": "scared whisper",
+          "pausa_fixa": 0.8
+        },
+        {
+          "t": "[tense] Dois bancos vazios. [short pause] A cada pulso no chão, o volante vira um pouco.",
+          "c": "cabineVazia",
+          "p": {
+            "_nova": true,
+            "fase": "volante"
+          },
+          "sons": [
+            {
+              "s": "pulso",
+              "kf": 0.3,
+              "vol": 0.6
+            }
+          ]
+        },
+        {
+          "t": "[tense] A porta abre sozinha.",
+          "c": "cabineVazia",
+          "p": {
+            "_nova": true,
+            "fase": "porta"
+          },
+          "revela": true
+        },
+        {
+          "t": "[whispers] Não entra ainda. Deixa eu entender isso.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "seguraBraco"
+          },
+          "voz": "batata"
+        },
+        {
+          "t": "[whispers] Então pensa rápido. A gente tem quarenta e dois minutos.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "mostraAr"
+          },
+          "voz": "vinny",
+          "tom_voz": "urgent",
+          "pausa_fixa": 0.4
+        },
+        {
+          "t": "[focused] No painel tem uma saída de ar. [short pause] O encaixe é igual ao da sua mangueira.",
+          "c": "cabineVazia",
+          "p": {
+            "_nova": true,
+            "fase": "encaixe"
+          }
+        },
+        {
+          "t": "[tense] Você entra e encaixa a mangueira. [pause] Agora respira do rover, e o ar do traje fica guardado.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "encaixaAr",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          }
+        },
+        {
+          "t": "[softly] Quarenta e dois minutos guardados. [short pause] Esse aqui é por conta da casa.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "guardado",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "voz": "vinny",
+          "tom_voz": "relieved",
+          "pausa_fixa": 0.5
+        },
+        {
+          "t": "[whispers] Que casa...? [pause] Vinny?",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "capacetesClose",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "voz": "batata",
+          "tom_voz": "dry, deadpan",
+          "pausa_fixa": 0.6
+        },
+        {
+          "t": "[tense] A porta fecha atrás de vocês. [short pause] E o rover anda.",
+          "c": "cabineVazia",
+          "p": {
+            "_nova": true,
+            "fase": "fecha"
+          },
+          "revela": true,
+          "sons": [
+            {
+              "s": "motor",
+              "kf": 0.3,
+              "vol": 0.6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "casa",
+      "nome": "DESTINO: CASA",
+      "falas": [
+        {
+          "t": "[tense] Na tela, duas linhas. [short pause] Seguindo a baliza. [pause] E embaixo: depois, casa.",
+          "c": "painel",
+          "p": {
+            "_nova": true,
+            "linhas": 2,
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "r": "SOL 15 · 04:22"
+        },
+        {
+          "t": "[tense] A baliza é o sinal de socorro de vocês. [short pause] Um verme engoliu, e foi para o sul com ela.",
+          "c": "mapaVermes",
+          "p": {
+            "_nova": true,
+            "baliza": true
+          }
+        },
+        {
+          "t": "[whispers] Ele ouviu o pedido de socorro e veio. Igual ao Enzo.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "capacetesClose",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "voz": "batata"
+        },
+        {
+          "t": "[tense] O rover acelera. Vinte por hora, para o sul. [short pause] Na direção do Enzo.",
+          "c": "mapa",
+          "p": {
+            "_nova": true,
+            "roverSul": true
+          }
+        },
+        {
+          "t": "[focused] Vinte por hora a gente, cinco o Enzo. [short pause] Em uma hora e vinte, só faltam cinco quilômetros.",
+          "c": "mapa",
+          "p": {
+            "_nova": true,
+            "encontro": true
+          },
+          "voz": "batata"
+        },
+        {
+          "t": "[tense] Com o ar do rover, a conta fecha. [pause] Mas alguém escreveu no painel.",
+          "c": "painel",
+          "p": {
+            "_nova": true,
+            "giz": true,
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          }
+        },
+        {
+          "t": "[tense] É a letra do Batata. Com o lacinho no A... [pause] Ele sempre volta pra casa.",
+          "c": "painel",
+          "p": {
+            "_nova": true,
+            "giz": true,
+            "le": true,
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "revela": true
+        },
+        {
+          "t": "[excited] Casa, Batata! Ele vai levar a gente pra casa!",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "comemora",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "voz": "vinny",
+          "tom_voz": "excited",
+          "pausa_fixa": 0.5
+        },
+        {
+          "t": "[tense] O Batata não comemora. [short pause] Ele achou o cinto do outro banco. [pause] Foi cortado.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "cintoCortado",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "tom_voz": "slow, ominous"
+        }
+      ]
+    },
+    {
+      "id": "zigue",
+      "nome": "ZIGUE-ZAGUE",
+      "falas": [
+        {
+          "t": "[tense] A cada sete segundos, o rover vira. Para um lado, depois para o outro.",
+          "c": "zigue",
+          "p": {
+            "_nova": true,
+            "fase": "curvas",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "r": "SOL 15 · 04:40"
+        },
+        {
+          "t": "[tense] Na janela de trás, um monte de areia vem vindo. [short pause] Do tamanho de um dedo. [pause] Agora, de dois.",
+          "c": "dedo",
+          "p": {
+            "_nova": true,
+            "monte": true,
+            "n": 2,
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "sons": [
+            {
+              "s": "ronco",
+              "kf": 0.3,
+              "vol": 0.6
+            }
+          ]
+        },
+        {
+          "t": "[whispers] Assim a gente não chega nunca. Vou endireitar isso.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "pegaVolante",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "voz": "vinny",
+          "tom_voz": "urgent",
+          "pausa_fixa": 0.3
+        },
+        {
+          "t": "[tense] Você segura o volante com as duas mãos. [short pause] Reto, por um pulso inteiro.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "volanteReto",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "sons": [
+            {
+              "s": "pulso",
+              "kf": 0.3,
+              "vol": 0.6
+            }
+          ]
+        },
+        {
+          "t": "[urgent] A areia explode na frente do para-brisa!",
+          "c": "zigue",
+          "p": {
+            "_nova": true,
+            "fase": "explode",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "revela": true,
+          "sons": [
+            {
+              "s": "ronco",
+              "kf": 0.3,
+              "vol": 0.6
+            }
+          ],
+          "tom_voz": "urgent",
+          "pausa_fixa": 0.4
+        },
+        {
+          "t": "[loud] Solta o volante!",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "grita",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "voz": "batata",
+          "intercom": true,
+          "tom_voz": "shouting",
+          "pausa_fixa": 0.2
+        },
+        {
+          "t": "[loud] Já soltei! Ele tá virando sozinho!",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "maosPraCima",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "voz": "vinny",
+          "intercom": true,
+          "tom_voz": "panicked",
+          "pausa_fixa": 0.4
+        },
+        {
+          "t": "[tense] A boca fecha no vazio, bem onde o rover estaria se continuasse reto.",
+          "c": "zigue",
+          "p": {
+            "_nova": true,
+            "fase": "boca"
+          }
+        },
+        {
+          "t": "[breathless] Ela atacou o lugar onde a gente ia passar.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "capacetesClose",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "voz": "batata",
+          "tom_voz": "breathless",
+          "pausa_fixa": 0.6
+        },
+        {
+          "t": "[tense] Ela sente as rodas no chão. [short pause] Se você anda reto, ela sabe onde esperar.",
+          "c": "zigue",
+          "p": {
+            "_nova": true,
+            "fase": "corte",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          }
+        },
+        {
+          "t": "[serious] Na guerra, os navios faziam zigue-zague por isso. [short pause] O torpedo ia para onde eles iam estar, e eles já tinham virado.",
+          "c": "zigue",
+          "p": {
+            "_nova": true,
+            "fase": "navios"
+          }
+        },
+        {
+          "t": "[whispers] Então a gente não pode andar reto.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "alivio",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "voz": "vinny"
+        },
+        {
+          "t": "[tense] O Batata olha para o para-brisa. [pause] Para a estrela no meio do vidro.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "estrelaVidro",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          }
+        },
+        {
+          "t": "[scared whisper] Vinny... [short pause] eu mandei o Enzo vir reto.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "capacetesClose",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "voz": "batata",
+          "revela": true,
+          "tom_voz": "whispering"
+        }
+      ]
+    },
+    {
+      "id": "luz",
+      "nome": "LUZ NÃO FAZ BARULHO",
+      "falas": [
+        {
+          "t": "[tense] Avisar pelo rádio leva os vermes até o Enzo. [short pause] Vocês precisam chegar perto.",
+          "c": "mapaVermes",
+          "p": {
+            "_nova": true,
+            "enzo": true
+          },
+          "r": "SOL 15 · 05:10"
+        },
+        {
+          "t": "[softly] Quando a gente voltar, eu planto a semente na porta da sua casa.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "semente",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "voz": "vinny",
+          "tom_voz": "warm, amused",
+          "pausa_fixa": 0.4
+        },
+        {
+          "t": "[softly] Um pé de batata na porta do Batata?",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "capacetesClose",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "voz": "batata",
+          "tom_voz": "dry, deadpan",
+          "pausa_fixa": 0.3
+        },
+        {
+          "t": "[softly] Você vai ter que regar um parente.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "riso",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "voz": "vinny",
+          "tom_voz": "warm, amused",
+          "pausa_fixa": 1.0
+        },
+        {
+          "t": "[tense] Cinco e quarenta. [short pause] No alto de uma duna, no sul, aparecem dois faróis.",
+          "c": "lanterna",
+          "p": {
+            "_nova": true,
+            "fase": "aparece"
+          },
+          "r": "SOL 15 · 05:40",
+          "revela": true
+        },
+        {
+          "t": "[focused] Você estica o braço. [short pause] De tão longe, eles somem atrás da pontinha do dedo.",
+          "c": "dedo",
+          "p": {
+            "_nova": true,
+            "n": 1,
+            "enzo": true,
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          }
+        },
+        {
+          "t": "[tense] Ela escuta tudo. [short pause] Mas luz não faz barulho.",
+          "c": "lanterna",
+          "p": {
+            "_nova": true,
+            "fase": "ideia",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          }
+        },
+        {
+          "t": "[tense] O Batata encosta a lanterna no vidro. [short pause] Pisca três vezes.",
+          "c": "lanterna",
+          "p": {
+            "_nova": true,
+            "fase": "pisca",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          }
+        },
+        {
+          "t": "[tense] Nada. [long pause] Os faróis piscam três vezes.",
+          "c": "lanterna",
+          "p": {
+            "_nova": true,
+            "fase": "responde"
+          },
+          "revela": true
+        },
+        {
+          "t": "[excited whisper] Ele viu a gente! [short pause] Ele viu!",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "abraco",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "voz": "vinny",
+          "tom_voz": "excited",
+          "pausa_fixa": 0.4
+        },
+        {
+          "t": "[tense] O Batata balança a lanterna, de um lado para o outro. [short pause] Vira, Enzo. Vira.",
+          "c": "lanterna",
+          "p": {
+            "_nova": true,
+            "fase": "balanca"
+          }
+        },
+        {
+          "t": "[tense] Mas o Enzo entende que é para vir logo... [pause] E acelera. Reto.",
+          "c": "lanterna",
+          "p": {
+            "_nova": true,
+            "fase": "acelera",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "sons": [
+            {
+              "s": "motor",
+              "kf": 0.3,
+              "vol": 0.6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "volta",
+      "nome": "A CASA DELE",
+      "falas": [
+        {
+          "t": "[tense] Na tela, a primeira linha apaga. [short pause] Baliza perdida.",
+          "c": "painel",
+          "p": {
+            "_nova": true,
+            "apaga": true,
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "r": "SOL 15 · 05:41",
+          "sons": [
+            {
+              "s": "bipe",
+              "kf": 0.3,
+              "vol": 0.6
+            }
+          ]
+        },
+        {
+          "t": "[tense] O verme que engoliu a baliza mergulhou. [pause] Entre vocês e o Enzo.",
+          "c": "mapaVermes",
+          "p": {
+            "_nova": true,
+            "mergulha": true
+          },
+          "sons": [
+            {
+              "s": "ronco",
+              "kf": 0.3,
+              "vol": 0.6
+            }
+          ]
+        },
+        {
+          "t": "[tense] O volante começa a girar. [short pause] Só que dessa vez não para.",
+          "c": "cabineVazia",
+          "p": {
+            "_nova": true,
+            "fase": "meiaVolta",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "revela": true
+        },
+        {
+          "t": "[loud] Não, não! O Enzo tá do outro lado!",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "puxaVolante",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "voz": "vinny",
+          "intercom": true,
+          "tom_voz": "panicked",
+          "pausa_fixa": 0.3
+        },
+        {
+          "t": "[tense] Você puxa com o corpo inteiro. O volante não cede... [short pause] Os faróis do Enzo passam pela janela, e ficam para trás.",
+          "c": "zigue",
+          "p": {
+            "_nova": true,
+            "fase": "meiaVolta",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          }
+        },
+        {
+          "t": "[tense] A tela pisca. Quatro, um, sete. [short pause] O mesmo sinal que vocês escutam desde a primeira noite.",
+          "c": "painel",
+          "p": {
+            "_nova": true,
+            "codigo": true,
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "sons": [
+            {
+              "s": "bipe",
+              "kf": 0.3,
+              "vol": 0.6
+            }
+          ]
+        },
+        {
+          "t": "[whispers] É um chamado, Vinny. [short pause] Alguém tá mandando esse rover voltar.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "capacetesClose",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "voz": "batata",
+          "tom_voz": "cold, serious",
+          "pausa_fixa": 0.7
+        },
+        {
+          "t": "[tense] Sobrou uma linha na tela. Casa. [pause] E uma seta para o norte.",
+          "c": "painel",
+          "p": {
+            "_nova": true,
+            "seta": "norte",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "revela": true
+        },
+        {
+          "t": "[whispers] Essa casa não é a nossa.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "percebe",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "voz": "vinny",
+          "tom_voz": "scared whisper"
+        }
+      ]
+    },
+    {
+      "id": "fim",
+      "nome": "FICAR OU PULAR",
+      "falas": [
+        {
+          "t": "[tense] Aqui dentro tem ar. [short pause] Mas o rover está levando vocês para alguém que nunca apareceu.",
+          "c": "mapa",
+          "p": {
+            "_nova": true,
+            "norte": true
+          },
+          "r": "SOL 15 · 05:42"
+        },
+        {
+          "t": "[focused] Se a gente sair agora, são trinta e oito minutos até o Enzo. [short pause] Temos quarenta e dois de ar.",
+          "c": "mapa",
+          "p": {
+            "_nova": true,
+            "pular": true
+          },
+          "voz": "batata",
+          "tom_voz": "cold, serious",
+          "pausa_fixa": 0.5
+        },
+        {
+          "t": "[whispers] Quatro de folga. [short pause] E cada metro pro norte come um pouco.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "mostraAr",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "voz": "vinny",
+          "tom_voz": "breathless",
+          "pausa_fixa": 0.5
+        },
+        {
+          "t": "[tense] Na janela de trás, os faróis do Enzo ainda somem atrás do seu dedo. [short pause] E entre vocês, a areia começa a subir.",
+          "c": "dedo",
+          "p": {
+            "_nova": true,
+            "n": 1,
+            "enzo": true,
+            "areia": true,
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          },
+          "sons": [
+            {
+              "s": "ronco",
+              "kf": 0.3,
+              "vol": 0.6
+            }
+          ]
+        },
+        {
+          "t": "[tense] Uma mão na mangueira de ar. [short pause] A outra na trava da porta.",
+          "c": "acao",
+          "p": {
+            "_nova": true,
+            "a": "duasMaos",
+            "_amb": [
+              "barraca",
+              0.8
+            ]
+          }
+        },
+        {
+          "t": "[serious] Você fica no rover, com ar, e descobre quem mora no norte... [pause] ou pula agora, e corre até o Enzo com quatro minutos de folga?",
+          "c": "pergunta",
+          "p": {
+            "a": "FICAR · IR PARA O NORTE",
+            "b": "PULAR · CORRER ATÉ O ENZO"
+          },
+          "tom_voz": "cold, serious"
+        }
+      ]
+    }
+  ]
+}

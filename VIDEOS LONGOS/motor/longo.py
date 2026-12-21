@@ -175,12 +175,15 @@ def falas_planas(rot: dict) -> list[dict]:
             if rot.get("sem_esticar"):
                 tempo = 1.0
             pausa = round(min(pausa * rot.get("pausa_mult", 1.0), 5.5), 2)
+            if "pausa_fixa" in f:       # direção de voz: a pausa exata depois da fala
+                pausa = f["pausa_fixa"]
             out.append({"id": f"{bi:02d}-{fi:02d}", "ref": f"{b['id']}-{fi}", "bloco": b["id"], "bloco_nome": b["nome"],
                         "primeira_do_bloco": fi == 0, "texto": f["t"], "legenda": limpo(f["t"]), "cena": f["c"],
                         "p": f.get("p", {}), "relogio": relogio, "hud": dict(hud), "pausa": pausa, "tempo": tempo, "ajustes": ajustes,
                         "revela": bool(f.get("revela")),
                         "voz": rot.get("vozes", {}).get(f.get("voz", "narrador"), f.get("voz", "narrador")), "radio": bool(f.get("radio")), "intercom": bool(f.get("intercom")), "mix": f.get("mix", 1.0),
-                        "sons": f.get("sons", []), "tom": tags, "cam": f.get("cam")})
+                        "sons": f.get("sons", []), "tom": tags, "cam": f.get("cam"),
+                        "tom_voz": f.get("tom_voz", "")})
     return out
 
 
@@ -327,6 +330,13 @@ def texto_gemini(texto: str, emocao: bool = False) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+def texto_da_fala(f: dict) -> str:
+    """O texto que vai para o Gemini. "tom_voz" na fala (Parte 12 em diante) troca o tom base só naquele momento forte."""
+    if f.get("tom_voz"):
+        return f"[{f['tom_voz']}] {texto_gemini(f['texto'])}"
+    return texto_gemini(f["texto"], emocao_gemini(f))
+
+
 def emocao_gemini(f: dict) -> bool:
     return (EMOCAO_COLONOS or bool(ESTILO_COLONOS)) and f["voz"].split("_")[0] != "narrador"
 
@@ -339,8 +349,8 @@ def chave_gemini(f: dict, modelo: str | None = None) -> str:
                 return chave_gemini(f, m)
         modelo = GEMINI_MODELO
     v = GEMINI_VOZES[f["voz"].split("_")[0]]
-    extra = ["pt-BR"] if emocao_gemini(f) else []   # falas novas dos colonos: idioma fixo (o cache antigo não tinha)
-    return hashlib.sha1(json.dumps(["gemini", v, modelo, GEMINI_FILTRO, texto_gemini(f["texto"], emocao_gemini(f)), *extra],
+    extra = ["pt-BR"] if emocao_gemini(f) or f.get("tom_voz") else []   # falas novas dos colonos: idioma fixo (o cache antigo não tinha)
+    return hashlib.sha1(json.dumps(["gemini", v, modelo, GEMINI_FILTRO, texto_da_fala(f), *extra],
                                    ensure_ascii=False).encode()).hexdigest()[:20]
 
 
@@ -512,7 +522,7 @@ def gerar_voz_gemini(falas: list[dict]) -> dict:
     tmp = CACHE / "_lote"
     tmp.mkdir(exist_ok=True)
     for n_lote, (voz, fs) in enumerate(lotes, 1):
-        textos = [texto_gemini(f["texto"], emocao_gemini(f)) for f in fs]
+        textos = [texto_da_fala(f) for f in fs]
         print(f"  [lote {n_lote}/{len(lotes)}] {voz}: {len(fs)} falas, {sum(map(len, textos))} caracteres…")
         pcm, taxa = gemini_sintetizar(s, GEMINI_VOZES[voz], "\n\n".join(textos))
         bruto = tmp / f"lote{n_lote:02d}.wav"
@@ -891,7 +901,7 @@ def ambientes(cenas: list[dict]) -> list[dict]:
         if c["plano_ini"] in vistos:
             continue
         vistos.add(c["plano_ini"])
-        tipo, vol = AMBIENTE.get(c["cena"], ("vento", 0.4))
+        tipo, vol = c["p"].get("_amb") or AMBIENTE.get(c["cena"], ("vento", 0.4))   # "_amb": a mesma cena pode ser fora ou dentro (ex.: cabine)
         if c["cena"] == "acampamento":
             vol = 0.35 + 0.65 * c["p"].get("tempestade", 0.5)
         out.append({"tipo": tipo, "t": c["plano_ini"], "dur": round(c["plano_fim"] - c["plano_ini"], 3), "vol": vol})
