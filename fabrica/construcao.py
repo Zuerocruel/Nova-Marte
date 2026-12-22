@@ -374,6 +374,47 @@ ROTEIROS["laboratorio"] = {
                 "Cada seguidor vira colono na Operação Marte Zero. Link na bio 👆\n\n"
                 "#operacaomartezero #marte #laboratorio #comoefeito #colonizarmarte"),
 }
+ROTEIROS["respirar"] = {
+    "nome": "Como se vive em Marte",
+    # extra fora da série de obras: como a colônia respira e come (roteiro com apoio do GPT, aprovado pelo dono em 22/12)
+    # cenas próprias em construcao_respirar.js e _2.js: as máquinas funcionando por dentro, nada repete as obras
+    "etapas": [
+        {"id": "abertura", "min": 7, "fala_em": 0.05,
+         "fala": "Se ele abrir esse capacete, desmaia em segundos. Então, como uma colônia inteira respira e come em Marte?"},
+        {"id": "arfora", "etapa": 1, "titulo": "O AR DE FORA", "sub": "Quase todo gás carbônico", "min": 12,
+         "fala": "O ar de Marte é quase todo gás carbônico, e fino demais para respirar. Tudo que a colônia respira, ela fabrica."},
+        {"id": "usina", "etapa": 2, "titulo": "USINA DE OXIGÊNIO", "sub": "Quebra o gás carbônico", "min": 16,
+         "fala": "A usina puxa o ar de fora e, com calor e eletricidade, quebra o gás carbônico. "
+                 "O oxigênio vai para os tanques, e o gás venenoso que sobra é tratado."},
+        {"id": "gelo", "etapa": 3, "titulo": "GELO VIRA ÁGUA", "sub": "Do chão para o copo", "min": 10,
+         "fala": "O extrator tira gelo do chão. Ele é derretido e filtrado até virar água limpa."},
+        {"id": "eletrolise", "etapa": 4, "titulo": "ÁGUA VIRA AR", "sub": "Eletricidade divide a água", "min": 11,
+         "fala": "Com eletricidade, a água se divide em duas: oxigênio para respirar e hidrogênio, que vira combustível."},
+        {"id": "reciclagem", "etapa": 5, "titulo": "NADA SE PERDE", "sub": "A água volta quase toda", "min": 13,
+         "fala": "E sabe a água que o colono está bebendo agora? Ontem, ela era xixi. Filtrada, fervida e limpa, volta quase toda."},
+        {"id": "estufa", "etapa": 6, "titulo": "ESTUFA", "sub": "Sem terra: água e luz", "min": 12,
+         "fala": "Na estufa, as plantas crescem sem terra, com água e luz controlada. Alface, batata… e os morangos que vocês votaram."},
+        {"id": "plantas", "etapa": 7, "titulo": "AS PLANTAS RESPIRAM", "sub": "No escuro, elas puxam oxigênio", "min": 11,
+         "fala": "Mas tem uma surpresa: no escuro, as plantas também respiram oxigênio. Por isso a estufa nunca substitui a usina."},
+        {"id": "filtro", "etapa": 8, "titulo": "FILTRO DE GÁS CARBÔNICO", "sub": "Limpa o ar de dentro", "min": 10,
+         "fala": "E o ar de dentro? Cada colono solta gás carbônico. Filtros puxam esse gás do ar o tempo todo."},
+        {"id": "cantina", "etapa": 9, "titulo": "CANTINA", "sub": "Fresco + guardado", "min": 10,
+         "fala": "Na cantina, a colheita fresca se junta à comida guardada. Só salada não sustenta ninguém em Marte."},
+        {"id": "final", "min": 9,
+         "fala": "E tudo isso só funciona com o sol nos painéis. Porque aqui, até respirar é uma missão."},
+        {"id": "convite", "min": 9,
+         "fala": "O que seria mais difícil para você: beber água reciclada ou comer só o que cresce na estufa? "
+                 "Comenta aí. E cada seguidor vira colono em Marte."},
+    ],
+    "capa": {"t": 0, "plano": {}, "linhas": [], "thumb": {"y0": 560, "plano": {}, "linhas": []}},   # desenhadas pelo próprio vídeo
+    "legenda": ("Como se RESPIRA e se COME em Marte? 🫁🥔🚀 O ar lá fora é quase todo gás carbônico, então a colônia fabrica tudo: "
+                "a usina quebra o gás carbônico e separa o oxigênio, o extrator tira gelo do chão, a eletricidade divide a água em "
+                "oxigênio e hidrogênio, o xixi de ontem volta como água limpa, a estufa cresce sem terra e a cantina junta a colheita "
+                "com a comida guardada. Ciência de verdade, com os colonos trabalhando.\n\n"
+                "O que seria mais difícil para você: beber água reciclada ou comer só o que cresce na estufa? Comenta! 👇\n"
+                "Cada seguidor vira colono na Operação Marte Zero. Link na bio 👆\n\n"
+                "#operacaomartezero #marte #astronauta #ciencia #colonizarmarte"),
+}
 INICIO_FALA = 0.45     # respiro entre o começo da etapa e a narração
 SOBRA = 0.9            # respiro depois da fala
 
