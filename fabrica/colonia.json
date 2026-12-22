@@ -1727,6 +1727,35 @@
           ]
         }
       ]
+    },
+    "24": {
+      "titulo": "Seguindo o robô",
+      "isca": "O ROBÔ FUGIU ÀS 3 DA MANHÃ!",
+      "promessa": "Ontem ele apontou para o leste. Hoje ele foi. Fica até o fim: tem votação.",
+      "proxima": "o que tem embaixo da escotilha",
+      "capa": {"cena": "madPortao", "k": 0.86},
+      "cenas": [
+        {
+          "fala": "Os trajes têm ar para quatro horas. Três quilômetros depois, o robô para em cima de uma duna.",
+          "tomadas": [
+            {"tipo": "madAr", "fala_ate": "Três"},
+            {"tipo": "madDuna"}
+          ]
+        },
+        {
+          "fala": "Ele cava com o braço. Embaixo da areia, aparece uma escotilha de metal...",
+          "tomadas": [
+            {"tipo": "madCava", "fala_ate": "areia"},
+            {"tipo": "madEscotilha"}
+          ]
+        },
+        {
+          "fala": "...com o símbolo da Operação Marte Zero. Só que ninguém da colônia construiu isso.",
+          "tomadas": [
+            {"tipo": "madSimbolo"}
+          ]
+        }
+      ]
     }
   }
 }

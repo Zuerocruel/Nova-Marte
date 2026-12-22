@@ -486,7 +486,10 @@ def gerar_falas_gemini(roteiro: dict) -> dict:
         nome = personagem or config.GEMINI_VOZ
         estilo = config.GEMINI_ESTILO_PERSONAGEM if personagem else config.GEMINI_ESTILO
         estilo = c.get("estilo_voz") or estilo   # ex.: forçar português do Brasil numa fala que saiu com sotaque de Portugal
-        chave_de = lambda modelo: chave_cache(f"gemini:{nome}", c["fala"], modelo,
+        dita = c["fala"]   # o que a voz recebe: com a pronúncia dos nomes (config.PRONUNCIA); a legenda segue c["fala"]
+        for padrao, som in config.PRONUNCIA.items():
+            dita = re.sub(padrao, som, dita)
+        chave_de = lambda modelo: chave_cache(f"gemini:{nome}", dita, modelo,
                                               {"estilo": estilo, "filtro": config.GEMINI_FILTRO, "fim": "estouro",
                                                **({} if personagem else {"etiqueta": config.GEMINI_ETIQUETA})})
         # vale o cache de qualquer dos dois modelos (o principal primeiro)
@@ -499,15 +502,15 @@ def gerar_falas_gemini(roteiro: dict) -> dict:
         else:
             api = api or Gemini()
             print(f"  [{c['id']}] gerando no Gemini ({len(c['fala'])} caracteres)…")
-            texto = c["fala"] if personagem else f"{config.GEMINI_ETIQUETA} {c['fala']}"
+            texto = dita if personagem else f"{config.GEMINI_ETIQUETA} {dita}"
             for tentativa in range(4):   # o chiado de rádio às vezes vem depois de um silêncio curto demais para o corte
                 if tentativa >= 2:   # a etiqueta insiste em ser lida nessa fala: vai sem ela
-                    texto = c["fala"]
+                    texto = dita
                 pcm, taxa = api.sintetizar(nome, texto, estilo)
                 h = chave_de(api.modelo)   # o modelo que de fato falou (pode ter virado o reserva)
                 mp3, meta = config.CACHE_VOZ / f"{h}.mp3", config.CACHE_VOZ / f"{h}.json"
                 pcm_para_mp3(pcm, taxa, mp3)
-                problema = "chiado no fim da fala" if cauda_suja(mp3) else conferir_fala(api, mp3, c["fala"])
+                problema = "chiado no fim da fala" if cauda_suja(mp3) else conferir_fala(api, mp3, dita)
                 if not problema and sotaque_de_portugal(api, mp3):
                     problema = "sotaque de Portugal"
                 if not problema:

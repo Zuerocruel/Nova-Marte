@@ -86,6 +86,8 @@ GEMINI_ESTILO = ""
 GEMINI_ESTILO_PERSONAGEM = ""
 # etiqueta em inglês na frente da fala do narrador: não é lida em voz alta e segura o ritmo. Sem ela o Charon
 # corria e engolia palavras (dono, ep. 18, 11/12/2026). Testado: fala completa, ritmo ~5% mais calmo.
+# como a voz deve PRONUNCIAR um nome (a legenda continua com o texto original). 22/12: "É o Dg" saiu "é o drag"
+PRONUNCIA = {r"\bDg\b": "Dê Gê", r"\blprudenciobelitardod\b": "Prudêncio Belitardo"}
 GEMINI_ETIQUETA = "[clear diction]"   # "[narrating calmly, unhurried...]" deixou lento demais (ep. 18: 207 s)
 
 # ---------- vozes dos fundadores (Correio da colônia: respondem os comentários) ----------

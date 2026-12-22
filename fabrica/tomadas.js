@@ -5802,7 +5802,11 @@ function prepararTomadas() {
   const extr = EP.numero >= 21 && EP.problema && EP.problema.id === 'extrator-gelo-travado';   // ep. 21 (arte nova)
   const lag = EP.numero >= 22 && EP.problema && EP.problema.id === 'rastejante-rubro';   // ep. 22 (fauna de Marte)
   const res23 = EP.problema && EP.problema.id === 'baliza-socorro';   // ep. 23 (resgate + o robô que acorda)
-  if (prob && res23) {   // "Pedido de socorro! O VinnY e o Batata chamaram do deserto. E, no mesmo dia, um robô da colônia acordou sozinho!"
+  const mad24 = EP.problema && EP.problema.id === 'robo-madrugada';   // ep. 24 (o robô sai de madrugada)
+  if (prob && mad24) {   // "Três da manhã! O portão leste abriu sozinho. E o robô que acordou ontem saiu andando para o deserto."
+    const er = palavraEm(prob, /^rob[ôo]/i) ?? prob.fala_inicio + (prob.fim - prob.fala_inicio) * 0.6;
+    add(prob.inicio, er - 0.45, 'madPortao', prob); add(er - 0.45, prob.fim, 'madDeserto', prob);
+  } else if (prob && res23) {   // "Pedido de socorro! O VinnY e o Batata chamaram do deserto. E, no mesmo dia, um robô da colônia acordou sozinho!"
     const mm = palavraEm(prob, /^mesmo/i) ?? prob.fala_inicio + (prob.fim - prob.fala_inicio) * 0.55;
     add(prob.inicio, mm - 0.35, 'socorroRadio', prob); add(mm - 0.35, prob.fim, 'roboOlhos', prob);
   } else if (prob && lag) {   // "Ataque selvagem! Um Rastejante Rubro, caçador de seis patas dos cânions, está rondando a colônia, atraído pelo calor das casas."
@@ -5847,7 +5851,10 @@ function prepararTomadas() {
     const a = prob.fala_inicio + 1.4, d = prob.fim - a;
     add(a, a + d * 0.45, 'monitor', prob); add(a + d * 0.45, prob.fim - 0.25, ehVentania() ? 'ventania' : 'alarme', prob);
   }
-  if (sol && res23) {   // "{Enzo} sai para o resgate, com o Daniel Silva. Faróis acesos, portão aberto, rumo ao norte: 45 km de deserto. O resgate continua…"
+  if (sol && mad24) {   // "Agora, o problema do dia! {heroi} liga os faróis e segue as pegadas do robô. Oitenta graus abaixo de zero, e ele não diminui o passo."
+    const oi = palavraEm(sol, /^oitenta/i) ?? sol.fala_inicio + (sol.fim - sol.fala_inicio) * 0.62;
+    add(sol.inicio, oi - 0.15, 'madPegadas', sol); add(oi - 0.15, sol.fim, 'madFrio', sol);
+  } else if (sol && res23) {   // "{Enzo} sai para o resgate, com o Daniel Silva. Faróis acesos, portão aberto, rumo ao norte: 45 km de deserto. O resgate continua…"
     const fa = palavraEm(sol, /^far[óo]is/i) ?? sol.fala_inicio + (sol.fim - sol.fala_inicio) * 0.4;
     const qk = palavraEm(sol, /^quarenta/i) ?? sol.fala_inicio + (sol.fim - sol.fala_inicio) * 0.62;
     add(sol.inicio, fa - 0.15, 'resgGaragem', sol); add(fa - 0.15, qk - 0.1, 'resgPortao', sol); add(qk - 0.1, sol.fim, 'resgDeserto', sol);
@@ -5979,6 +5986,7 @@ function prepararTomadas() {
   if (vt && vt.votacao && vt.votacao.id === 'gerador-gelo') add(vt.inicio, vt.fim, 'votaGelo', vt);
   else if (vt && vt.votacao && vt.votacao.id === 'explorar-cratera-noite' && EP.numero >= 20) add(vt.inicio, vt.fim, 'crateraLuz', vt);
   else if (vt && vt.votacao && vt.votacao.id === 'seguir-robo') add(vt.inicio, vt.fim, 'votaLeste', vt);
+  else if (vt && vt.votacao && vt.votacao.id === 'abrir-escotilha') add(vt.inicio, vt.fim, 'votaEscotilha', vt);
   else if (vt && vt.votacao && vt.votacao.id === 'estudar-pedra') add(vt.inicio, vt.fim, 'pedraVota', vt);
   else if (vt && vt.votacao && vt.votacao.id === 'sinal-nave') add(vt.fala_inicio + 0.2, vt.fim - 0.2, 'sinalCeu', vt);
   else if (vt) add(vt.fala_inicio + 0.3, (palavraEm(vt, /^escreve/i, vt.fala_inicio + 2) ?? vt.fim) - 0.2, 'assembleia', vt);

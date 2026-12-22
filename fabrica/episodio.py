@@ -461,6 +461,7 @@ def coletar(numero: int, so_fundadores: bool = False) -> dict:
     anda = dados.get("andarilhos", [])
     resg = config.expedicao().get("resgate") or {}
     if numero > int(resg.get("partiu_ep", 10**6)):   # equipe do resgate (ep. 23): fora da colônia a partir do dia seguinte
+        dados["fora_resgate"] = sum(1 for x in anda if x["handle"] in resg.get("andarilhos", []))
         anda = dados["andarilhos"] = [x for x in anda if x["handle"] not in resg.get("andarilhos", [])]
     dados["populacao"] += len(anda)
     dados["populacao_anterior"] = dados.get("populacao_anterior", 0) + sum(1 for x in anda if not x.get("novo"))

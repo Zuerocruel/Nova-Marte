@@ -5,7 +5,8 @@
     "_": "ep. 16: o dono pediu outro problema (era o redemoinho) e o começo do verão",
     "19": "agua-percloratos",
     "22": "rastejante-rubro",
-    "23": "baliza-socorro"
+    "23": "baliza-socorro",
+    "24": "robo-madrugada"
   },
   "inicio": {
     "estacao": "primavera",
@@ -88,6 +89,23 @@
     "resgate": "PEDIDO DE SOCORRO"
   },
   "problemas": [
+    {
+      "id": "robo-madrugada",
+      "_": "ep. 24: o robô do ep. 23 sai sozinho de madrugada (votação seguir-robo). Só entra forçado. Roteiro aprovado pelo dono em 22/12, a partir do estudo de virais",
+      "isca": "O ROBÔ FUGIU ÀS 3 DA MANHÃ!",
+      "categoria": "descoberta",
+      "rotulo": "TRÊS DA MANHÃ",
+      "titulo": "O robô saiu sozinho de madrugada",
+      "alvo": "base",
+      "cargos": ["rover", "piloto"],
+      "peso": {"primavera": 0, "verao": 0, "outono": 0, "inverno": 0},
+      "alerta": [
+        "O portão leste abriu sozinho. E o robô que acordou ontem saiu andando para o deserto."
+      ],
+      "solucao": [
+        "{heroi} liga os faróis e segue as pegadas do robô. Oitenta graus abaixo de zero, e ele não diminui o passo."
+      ]
+    },
     {
       "id": "baliza-socorro",
       "_": "ep. 23, cruzamento com a Expedição Norte (Partes 10 e 11): só entra forçado. heroi_fixo = andarilho que resolve; ele e o Daniel ficam fora da colônia do ep. 24 em diante (expedicao.json resgate)",

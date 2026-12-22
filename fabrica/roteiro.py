@@ -524,6 +524,14 @@ def montar(d: dict, ritmo: bool = False) -> dict:
     else:
         f.add(f"A população segue firme: {plural(pop, 'colono', 'colonos')} na Operação Marte Zero.")
     fora = d.get("na_expedicao") or []
+    if d.get("fora_resgate") and d["colonos_total"]:
+        # ep. 24+: o resgate também saiu. Ontem o vídeo disse a conta com eles; "um a mais que ontem" soaria errado.
+        # Sem nomes aqui (o correio e o problema já falam deles: cada nome uma vez só)
+        fora_n = len(fora) + d["fora_resgate"]
+        f = Fala().add(f"Aqui dentro da colônia somos {plural(pop, 'colono', 'colonos')}. "
+                       f"{extenso(fora_n).capitalize()} estão lá fora, no deserto: a Expedição Norte e o resgate.")
+        fora = []
+        antes = pop   # o placar fica parado no número de hoje (subir de 69 para 70 parecia gente chegando)
     if fora and not (problema and problema["categoria"] == "resgate"):   # (no dia do socorro o problema já disse os nomes) a colônia sabe que eles saíram: a conta já vem sem eles, e a fala diz por quê
         nomes = fora[0] if len(fora) == 1 else ", ".join(fora[:-1]) + " e " + fora[-1]
         f.add(f" {nomes} {'está' if len(fora) == 1 else 'estão'} fora, na Expedição Norte.")

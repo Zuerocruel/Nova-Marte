@@ -2484,6 +2484,283 @@ window.ARTE_NOVA_DESDE = 19;
     };
   };
 
+  // ------------------------------------------------------------------ ep. 24 · O ROBÔ SAIU DE MADRUGADA (e a escotilha)
+  // Tudo de noite (3 da manhã). LESTE = para a direita, como no ep. 23.
+  function ceuNoite(hz, fobos = true) {
+    rt(ctx, 0, 0, W, hz, grad(0, hz, '#04050d', '#0d1026', '#2a1830')); estrelas(170, hz - 40);
+    if (fobos) { el(ctx, 830, 300, 20, 16, '#b9ad9e'); el(ctx, 836, 296, 6, 4, '#8f8579'); luz(830, 300, 120, 'rgba(220,210,190,1)', 0.18); }
+  }
+  const feixeDir = (x, y, alc, a = 0.55) => {   // farol para a direita (leste)
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createLinearGradient(x, 0, x + alc, 0); g.addColorStop(0, `rgba(255,246,210,${a})`); g.addColorStop(1, 'rgba(255,246,210,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + alc, y - alc * 0.16); ctx.lineTo(x + alc, y + alc * 0.32); ctx.closePath(); ctx.fill(); ctx.restore();
+  };
+  /** O símbolo da Operação Marte Zero: disco amarelo, Marte laranja e o "0" branco no meio. */
+  function emblema(x, y, r, gasto = 0) {
+    el(ctx, x, y, r, r, '#ffc83d'); el(ctx, x, y, r * 0.84, r * 0.84, '#e2603b'); el(ctx, x - r * 0.2, y - r * 0.24, r * 0.3, r * 0.22, 'rgba(255,255,255,0.18)');
+    ctx.strokeStyle = '#f3eefe'; ctx.lineWidth = r * 0.15; ctx.beginPath(); ctx.ellipse(x, y, r * 0.3, r * 0.46, 0, 0, Math.PI * 2); ctx.stroke();
+    if (gasto > 0) particulas(40, (i, a, b, c) => { ctx.globalAlpha = gasto * (0.3 + c * 0.4); const an = a * Math.PI * 2, d = Math.sqrt(b) * r; el(ctx, x + Math.cos(an) * d, y + Math.sin(an) * d, 2 + c * r * 0.06, 1.5 + c * r * 0.04, '#5a2e1e'); });
+  }
+  /** Escotilha redonda vista de cima e de lado (ry < rx dá a perspectiva). areia 0..1 = quanto ainda está coberta. */
+  function escotilha(x, y, rx, ry, o = {}) {
+    el(ctx, x, y + ry * 0.12, rx * 1.08, ry * 1.08, 'rgba(0,0,0,0.45)');
+    el(ctx, x, y, rx, ry, '#4a5262'); el(ctx, x, y - ry * 0.04, rx * 0.92, ry * 0.92, '#7d8597'); el(ctx, x, y - ry * 0.04, rx * 0.8, ry * 0.8, '#5d6575');
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; el(ctx, x + Math.cos(a) * rx * 0.86, y - ry * 0.04 + Math.sin(a) * ry * 0.86, rx * 0.025, ry * 0.025, '#c3c9d4'); }
+    if (o.emblema) { ctx.save(); ctx.translate(x, y - ry * 0.04); ctx.scale(1, ry / rx); emblema(0, 0, rx * 0.34, o.gasto ?? 0.5); ctx.restore(); }
+    if (o.roda) { ctx.save(); ctx.translate(x, y - ry * 0.04); ctx.scale(1, ry / rx); ctx.strokeStyle = '#2a2d36'; ctx.lineWidth = rx * 0.05; ctx.beginPath(); ctx.arc(0, 0, rx * 0.56, 0, Math.PI * 2); ctx.stroke(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4; ln(ctx, 0, 0, Math.cos(a) * rx * 0.56, Math.sin(a) * rx * 0.56, rx * 0.035, '#2a2d36'); } ctx.restore(); }
+    rt(ctx, x - rx * 0.5, y + ry * 0.55, rx * 0.12, ry * 0.12, '#f2c230');
+    const ar_ = clamp(o.areia ?? 0);
+    if (ar_ > 0) {   // areia por cima: escorre do meio para as bordas
+      const r0 = 1 - ar_;
+      ctx.save(); ctx.beginPath(); ctx.ellipse(x, y, rx * 1.05, ry * 1.05, 0, 0, Math.PI * 2); ctx.ellipse(x, y, rx * r0, ry * r0, 0, 0, Math.PI * 2); ctx.fillStyle = '#8a4430'; ctx.fill('evenodd'); ctx.restore();
+      particulas(260, (i, a, b, c) => {
+        const an = a * Math.PI * 2, d = r0 + (1.05 - r0) * b;
+        ctx.globalAlpha = 0.8; el(ctx, x + Math.cos(an) * d * rx, y + Math.sin(an) * d * ry, rx * (0.02 + c * 0.03), ry * (0.02 + c * 0.03), i % 3 ? '#6a3020' : '#b0603e');
+      });
+    }
+    ctx.globalAlpha = 1;
+  }
+  function ladoNoite(hz, cor1 = '#3a1c20', cor2 = '#0e0506') { rt(ctx, 0, hz, W, H - hz, grad(hz, H, cor1, cor2)); for (let i = 0; i < 9; i++) rt(ctx, 0, hz + 18 + i * i * 13, W, 3, 'rgba(0,0,0,0.18)'); }
+  const lanterna = (x, y, ang, alc, a = 0.35) => {   // luz do capacete
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(x, y); ctx.rotate(ang);
+    const g = ctx.createLinearGradient(0, 0, alc, 0); g.addColorStop(0, `rgba(210,235,255,${a})`); g.addColorStop(1, 'rgba(210,235,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(alc, -alc * 0.22); ctx.lineTo(alc, alc * 0.22); ctx.closePath(); ctx.fill(); ctx.restore();
+  };
+  const time24 = (cargos, n, off = 0) => time23(cargos, n + 2, off).filter((p) => p && p.codigo !== (EP.problema || {}).heroi_codigo).slice(0, n);
+
+  // "Três da manhã! O portão leste abriu sozinho": dentro da colônia, tudo dormindo; no painel do muro, 03:00; as duas
+  // folhas do portão se abrem para os lados sem ninguém por perto; a luz âmbar gira; o robô passa e sai
+  CENAS.madPortao = (t, k) => {
+    const hz = 930, chao = 1330, x0 = 330, w = 440, y0 = 640, ab = suave(faixa(k, 0.22, 0.55)), gira = t * 3.2;
+    ceuNoite(hz); morros(hz, '#160a12', 70, 4); ladoNoite(hz, '#2a1418', '#0a0406');
+    // o muro leste de frente, com o vão do portão
+    rt(ctx, 0, 560, W, chao - 560, grad(560, chao, '#3e4454', '#1e222c')); rt(ctx, 0, 548, W, 26, '#5d6575');
+    for (let x = 40; x < W; x += 180) { rt(ctx, x, 600, 4, chao - 610, 'rgba(0,0,0,0.3)'); rt(ctx, x + 4, 600, 2, chao - 610, 'rgba(255,255,255,0.05)'); }
+    ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, chao - y0); ctx.clip();
+    rt(ctx, x0, y0, w, chao - y0, grad(y0, chao, '#0b0d22', '#20142a', '#2c1418')); estrelas(30, 900);
+    ctx.fillStyle = '#1a0a0e'; ctx.beginPath(); ctx.moveTo(x0, chao); for (let q = 0; q <= w; q += 20) ctx.lineTo(x0 + q, 1010 - Math.sin(q * 0.02) * 30); ctx.lineTo(x0 + w, chao); ctx.fill();
+    const meia = w / 2, desl = ab * (meia - 12);
+    for (const lado of [-1, 1]) {   // as duas folhas correm para dentro do muro
+      const fx = lado < 0 ? x0 - desl : x0 + meia + desl;
+      rt(ctx, fx, y0, meia, chao - y0, grad(y0, chao, '#7d8597', '#4a5262'));
+      for (let i = 0; i < 7; i++) rt(ctx, fx, y0 + 40 + i * 92, meia, 4, 'rgba(0,0,0,0.25)');
+      listras(lado < 0 ? fx + meia - 30 : fx, y0, 30, chao - y0);
+    }
+    ctx.restore();
+    rt(ctx, x0 - 26, y0 - 30, w + 52, 30, '#8e96a6'); rt(ctx, x0 - 26, y0, 26, chao - y0, '#5d6575'); rt(ctx, x0 + w, y0, 26, chao - y0, '#5d6575');
+    // a luz âmbar girando em cima do portão
+    const bx = x0 + w / 2, by = y0 - 60; ar(ctx, bx - 30, by - 10, 60, 40, 8, '#2a2d36'); el(ctx, bx, by, 24, 22, ab > 0 ? '#ffb03a' : '#6a4a1a');
+    if (ab > 0) { luz(bx + Math.cos(gira) * 160, by + 40, 520, 'rgba(255,160,40,1)', 0.35 + 0.25 * Math.sin(gira)); luz(bx, by, 120, 'rgba(255,200,90,1)', 0.8); }
+    // o painel do muro: a hora e o estado do portão
+    ar(ctx, 70, 760, 200, 150, 14, '#14161e'); ar(ctx, 84, 774, 172, 122, 8, '#06130e');
+    // o robô passando pelo vão, sozinho
+    const an = faixa(k, 0.5, 1), rx = lerp(-80, 640, an);
+    ctx.save(); ctx.beginPath(); ctx.rect(-200, 0, x0 + w + 200, H); ctx.clip();
+    if (an > 0) reserva(rx, chao + 36, 4.6, { dir: 1, olhos: 1, anda: an < 1 ? t * 7.5 : 0 }, t);
+    ctx.restore();
+    // primeiro plano: caixas e um carrinho de ferramentas no escuro
+    ar(ctx, -30, 1500, 300, 260, 16, '#14161e'); ar(ctx, 220, 1600, 200, 170, 12, '#1b1e26'); rt(ctx, 0, 1760, W, H - 1760, '#07080c');
+    ar(ctx, 820, 1470, 300, 300, 18, '#14161e'); for (let i = 0; i < 3; i++) rt(ctx, 840, 1510 + i * 70, 240, 8, '#2a2d36');
+    rt(ctx, 0, 0, W, H, 'rgba(8,10,40,0.18)');
+    return () => {
+      const pisca = Math.floor(t * 2) % 2;
+      texto('03:00', 170, 818, 52, '#5aff9a', { contorno: false }); texto(ab > 0.1 ? (pisca ? 'ABERTO' : '') : 'FECHADO', 170, 872, 24, ab > 0.1 ? '#ff6a6a' : '#5aff9a', { contorno: false });
+      texto('PORTÃO LESTE', bx, y0 - 118, 30, '#c3c9d4', { contorno: false });
+      selo(k < 0.3 ? 'TRÊS DA MANHÃ' : 'NINGUÉM ABRIU O PORTÃO', 160, COR.alerta, 44);
+    };
+  };
+  // "E o robô que acordou ontem saiu andando para o deserto": plano aberto de noite; as luzes da colônia ficam para trás
+  // à esquerda e o robozinho segue para a direita, deixando uma fila de pegadas; os olhos verdes são a única luz no deserto
+  CENAS.madDeserto = (t, k) => {
+    const hz = 1000; ceuNoite(hz);
+    morros(hz, '#1c0c12', 90, 1.4); ladoNoite(hz, '#3a1a1c', '#0c0405');
+    // a colônia lá atrás: domos escuros com janelinhas acesas
+    for (const [x, r] of [[60, 70], [170, 46], [250, 60]]) { ctx.fillStyle = '#120a12'; ctx.beginPath(); ctx.ellipse(x, hz + 20, r, r * 0.8, 0, Math.PI, 0); ctx.fill(); el(ctx, x, hz - r * 0.3, 4, 4, '#ffd98a'); }
+    rt(ctx, 0, hz - 26, 320, 46, '#161018'); el(ctx, 300, hz - 40, 5, 5, Math.floor(t * 2) % 2 ? '#ffb03a' : '#4a3010');
+    const caminho = (q) => ({ x: lerp(340, 980, q), y: lerp(hz + 40, 1500, q) - Math.sin(q * Math.PI) * 120 });
+    const an = lerp(0.12, 0.62, suave(k)), p = caminho(an), s = lerp(2.2, 4.4, an);
+    for (let i = 0; i < 30; i++) { const q = i / 30 * an; if (q > an - 0.015) break; const c = caminho(q); ar(ctx, c.x - 7 * (0.6 + q), c.y + (i % 2) * 8 - 3, 14 * (0.6 + q), 6 * (0.6 + q), 3, 'rgba(10,4,4,0.6)'); }
+    luz(p.x + 30, p.y - 60 * s, 260, 'rgba(60,230,200,1)', 0.35);
+    reserva(p.x, p.y, s, { dir: 1, olhos: 1, anda: t * 7 }, t);
+    ctx.fillStyle = '#0a0304'; ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W + 20; x += 20) ctx.lineTo(x, 1700 - Math.sin(x * 0.006 + 2) * 60); ctx.lineTo(W, H); ctx.fill();
+    poeiraNoAr(t, 24, '#8a5a50');
+    return () => { selo('SAIU ANDANDO PARA O DESERTO', 160, VERDE_PLACA, 40); texto('LESTE', 960, hz - 120, 34, VERDE_PLACA); ln(ctx, 900, hz - 80, 1010, hz - 80, 5, VERDE_PLACA); ln(ctx, 1010, hz - 80, 994, hz - 92, 5, VERDE_PLACA); ln(ctx, 1010, hz - 80, 994, hz - 68, 5, VERDE_PLACA); };
+  };
+  // "{heroi} liga os faróis e segue as pegadas do robô": o rover de lado, andando para a direita; o chão corre para a
+  // esquerda e, dentro do farol, aparece a fila de pegadas pequenas do robô
+  CENAS.madPegadas = (t, k) => {
+    const hz = 900, chao = 1080, h = heroiEp(), liga = suave(faixa(k, 0.04, 0.2)), off = t * 260;
+    ceuNoite(hz); morros(hz, '#1a0c12', 60, 2.2); ladoNoite(hz, '#4a2224', '#120607');
+    for (let i = 0; i < 40; i++) { const x = ((i * 157 - off * 0.6) % 1400 + 1400) % 1400 - 160; el(ctx, x, chao + 40 + (i % 5) * 70, 10 + (i % 3) * 8, 4 + (i % 3) * 3, 'rgba(10,4,4,0.45)'); }
+    const rx = 360, ry = chao + 20;
+    if (liga > 0) feixeDir(rx + 250, ry - 110, 900, 0.6 * liga);
+    for (let i = 0; i < 26; i++) {   // as pegadas do robô: só aparecem bem dentro do farol
+      const x = ((i * 70 - off) % 1820 + 1820) % 1820 - 100, y = ry + 50 + (i % 2) * 16, dentro = x > rx + 230 && x < rx + 1100 ? liga * clamp(1 - (x - rx - 230) / 870) : 0.12;
+      ctx.globalAlpha = 0.25 + dentro * 0.75; ar(ctx, x - 11, y - 5, 22, 10, 5, '#2a0e0a'); rt(ctx, x - 7, y - 4, 3, 8, '#140605'); rt(ctx, x + 4, y - 4, 3, 8, '#140605');
+    }
+    ctx.globalAlpha = 1;
+    ctx.save(); ctx.translate(rx, ry); ctx.scale(10, 10); ARTE.roverNovo(ctx, 0, 0, 1, t, true, roupa(h.seed).corpo); ctx.restore();
+    if (liga > 0) luz(rx + 256, ry - 110, 90, 'rgba(255,248,220,1)', liga);
+    poeiraNoAr(t, 30, '#a07060');
+    return () => { tagNome(h, rx, ry - 330, faixa(k, 0.05, 0.15)); selo('SEGUINDO AS PEGADAS', 160, COR.ouro, 44); };
+  };
+  // "Oitenta graus abaixo de zero, e ele não diminui o passo": de dentro da cabine; o gelo vai tomando o vidro pelas
+  // bordas, o termômetro do painel desce até -80 e, lá na frente, no farol, o robozinho continua andando no mesmo ritmo
+  CENAS.madFrio = (t, k) => {
+    const temp = Math.round(lerp(-61, -80, suave(faixa(k, 0, 0.6))));
+    rt(ctx, 0, 0, W, H, '#06070c');
+    // o vidro: céu, deserto e o cone do farol
+    const vx = 60, vy = 300, vw = W - 120, vh = 900;
+    ctx.save(); ctx.beginPath(); ctx.roundRect(vx, vy, vw, vh, 60); ctx.clip();
+    rt(ctx, vx, vy, vw, vh, grad(vy, vy + vh, '#05061a', '#151230', '#2a1420')); estrelas(80, vy + 480);
+    rt(ctx, vx, vy + 520, vw, vh - 520, grad(vy + 520, vy + vh, '#2a1216', '#4a2420'));
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(0, vy + vh, 0, vy + 520); g.addColorStop(0, 'rgba(255,240,200,0.5)'); g.addColorStop(1, 'rgba(255,240,200,0.04)'); ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(vx + 120, vy + vh); ctx.lineTo(W / 2 - 60, vy + 540); ctx.lineTo(W / 2 + 60, vy + 540); ctx.lineTo(vx + vw - 120, vy + vh); ctx.fill(); ctx.restore();
+    for (let i = 0; i < 12; i++) { const q = ((i / 12 + t * 0.5) % 1), y = lerp(vy + 560, vy + vh, q * q), x = W / 2 + (i % 2 ? 1 : -1) * lerp(8, 140, q * q); ar(ctx, x - 6 - q * 10, y, 12 + q * 20, 4 + q * 6, 3, 'rgba(30,8,6,0.6)'); }
+    reserva(W / 2 + Math.sin(t * 0.8) * 6, vy + 600, 1.5, { dir: 1, olhos: 1, anda: t * 7 }, t);   // de longe, sempre no mesmo passo
+    luz(W / 2 + 10, vy + 540, 70, 'rgba(60,230,200,1)', 0.6);
+    // o gelo entrando pelas bordas
+    const ge = suave(faixa(k, 0.05, 0.9));
+    particulas(220, (i, a, b, c) => {
+      const borda = i % 4, u = a, d = b * b * b * (0.03 + ge * 0.16);
+      const x = borda === 0 ? vx + d * vw : borda === 1 ? vx + vw - d * vw : vx + u * vw, y = borda < 2 ? vy + u * vh : borda === 2 ? vy + d * vh : vy + vh - d * vh;
+      ctx.globalAlpha = 0.25 + c * 0.45; ln(ctx, x, y, x + (c - 0.5) * 40, y + (b - 0.5) * 40, 2 + c * 3, '#dff4ff');
+    });
+    ctx.globalAlpha = 1; ctx.restore();
+    ar(ctx, vx - 20, vy - 20, vw + 40, vh + 40, 72, 'rgba(0,0,0,0)'); ctx.strokeStyle = '#2a2d36'; ctx.lineWidth = 40; ctx.beginPath(); ctx.roundRect(vx - 10, vy - 10, vw + 20, vh + 20, 66); ctx.stroke();
+    // o painel e as luvas no volante
+    rt(ctx, 0, 1220, W, H - 1220, grad(1220, H, '#22262e', '#0a0b10')); ar(ctx, 600, 1450, 380, 200, 20, '#0d1218'); ar(ctx, 616, 1466, 348, 168, 12, '#061018');
+    ctx.strokeStyle = '#14161e'; ctx.lineWidth = 46; ctx.beginPath(); ctx.arc(300, 1760, 260, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+    for (const [x, y] of [[130, 1640], [470, 1630]]) { el(ctx, x, y, 62, 50, '#e8ebf1'); el(ctx, x, y + 8, 50, 38, '#c3c9d4'); }
+    return () => {
+      texto(`${temp} °C`, 790, 1550, 76, temp <= -78 ? '#7fd8ff' : '#ffffff', { contorno: false }); texto('LÁ FORA', 790, 1610, 24, '#7d8597', { contorno: false });
+      selo(k < 0.5 ? 'OITENTA GRAUS NEGATIVOS' : 'ELE NÃO DIMINUI O PASSO', 160, k < 0.5 ? '#7fd8ff' : VERDE_PLACA, 42);
+    };
+  };
+  // "Os trajes têm ar para quatro horas": o braço do traje de perto, com o visor do pulso; o relógio do ar começa a
+  // descer e a barra azul vai encolhendo
+  CENAS.madAr = (t, k) => {
+    rt(ctx, 0, 0, W, H, grad(0, H, '#0b0c1c', '#1c1020', '#2e1416')); estrelas(60, 700);
+    ctx.save(); ctx.filter = 'blur(6px)'; morros(1100, '#2a1418', 120, 3); rt(ctx, 0, 1100, W, H - 1100, '#1a0a0c'); ctx.restore();
+    lanterna(1100, 360, Math.PI * 0.8, 900, 0.2);
+    const seg = Math.max(0, 4 * 3600 - Math.floor(k * 40 * 60)), hh = Math.floor(seg / 3600), mm = Math.floor((seg % 3600) / 60), fr = seg / (4 * 3600);
+    // o braço atravessando a tela, com a luva
+    ctx.save(); ctx.translate(560, 820); ctx.rotate(-0.18);
+    ar(ctx, -720, -150, 900, 300, 140, '#c3c9d4'); ar(ctx, -720, -150, 900, 250, 130, '#e8ebf1'); for (let i = 0; i < 4; i++) rt(ctx, -620 + i * 120, -140, 10, 280, 'rgba(0,0,0,0.08)');
+    ar(ctx, 150, -170, 120, 340, 40, '#e8742a'); el(ctx, 380, 0, 190, 170, '#e8ebf1'); el(ctx, 380, 20, 160, 140, '#c3c9d4');
+    for (let i = 0; i < 4; i++) ar(ctx, 470, -110 + i * 62, 150, 54, 26, '#e8ebf1');
+    // o visor do pulso
+    ar(ctx, -300, -190, 400, 330, 34, '#2a2d36'); ar(ctx, -280, -170, 360, 290, 24, '#04121c');
+    ar(ctx, -250, 50, 300, 34, 17, '#0e2433'); ar(ctx, -250, 50, 300 * fr, 34, 17, fr < 0.85 ? '#5ab8ff' : '#7fe0ff');
+    ctx.restore();
+    return () => {
+      ctx.save(); ctx.translate(560, 820); ctx.rotate(-0.18);
+      texto('AR NO TRAJE', -100, -130, 30, '#7fd8ff', { contorno: false }); texto(`${hh}:${String(mm).padStart(2, '0')}`, -100, -30, 120, '#ffffff', { contorno: false });
+      ctx.restore();
+      selo('AR PARA QUATRO HORAS', 160, '#7fd8ff', 44);
+    };
+  };
+  // "Três quilômetros depois, o robô para em cima de uma duna": plano aberto; o rover parado de faróis acesos, a equipe
+  // descendo com as luzes do capacete; o robô sobe a duna e para no topo, de cabeça baixa. Lá atrás, a colônia a 3 km
+  CENAS.madDuna = (t, k) => {
+    const tags = [], hz = 860, h = heroiEp(), [a] = time24(['ciencia', 'robotica', 'engenharia'], 1, 0);
+    ceuNoite(hz); morros(hz, '#1a0c12', 50, 5);
+    rt(ctx, 0, hz, W, H - hz, grad(hz, H, '#3a1a1c', '#120607'));
+    el(ctx, 120, hz - 6, 30, 10, 'rgba(255,210,140,0.5)'); luz(120, hz - 10, 80, 'rgba(255,200,120,1)', 0.5);   // a colônia, pontinho lá atrás
+    ctx.setLineDash([12, 14]); ln(ctx, 150, hz + 10, 380, 1480, 4, 'rgba(255,255,255,0.35)'); ctx.setLineDash([]);
+    const duna = (x) => 1250 - Math.exp(-((x - 760) ** 2) / (2 * 190 ** 2)) * 330;
+    ctx.fillStyle = grad(900, 1300, '#6a3426', '#2a1012'); ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W + 20; x += 20) ctx.lineTo(x, duna(x)); ctx.lineTo(W, H); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,200,170,0.25)'; ctx.lineWidth = 4; ctx.beginPath(); for (let x = 560; x <= 960; x += 10) ctx.lineTo(x, duna(x) + 2); ctx.stroke();
+    const an = suave(faixa(k, 0, 0.55)), bx = lerp(560, 760, an), parado = an >= 1;
+    for (let i = 0; i < 6; i++) { const q = 560 + i * 34; if (q < bx - 20) ar(ctx, q - 8, duna(q) - 2, 16, 6, 3, 'rgba(10,4,4,0.6)'); }
+    luz(bx + 20, duna(bx) - 140, 200, 'rgba(60,230,200,1)', 0.35);
+    reserva(bx, duna(bx) + 2, 3.4, { dir: 1, olhos: 1, anda: parado ? 0 : t * 7, cabeca: parado ? lerp(0, 0.35, faixa(k, 0.6, 0.8)) : 0 }, t);
+    ctx.save(); ctx.translate(200, 1640); ctx.scale(7, 7); ARTE.roverNovo(ctx, 0, 0, 1, t, false, roupa(h.seed).corpo); ctx.restore();
+    feixeDir(380, 1570, 520, 0.4);
+    const desce = suave(faixa(k, 0.2, 0.7));
+    operario(tags, h, lerp(420, 560, desce), 1880, 2.5, { dir: 1, anda: desce > 0 && desce < 1 ? t * 8 : 0 }, t);
+    if (a) operario(tags, a, lerp(330, 450, desce), 1910, 2.6, { dir: 1, anda: desce > 0 && desce < 1 ? t * 8 + 1 : 0 }, t);
+    lanterna(lerp(420, 560, desce) + 20, 1880 - 115 * 2.5, -0.6, 700, 0.3);
+    return () => { soltarTags(tags, faixa(k, 0.05, 0.15)); texto('COLÔNIA · 3 KM', 230, hz - 50, 26, '#ffd9a0', { contorno: false }); selo(parado ? 'ELE PAROU' : 'TRÊS QUILÔMETROS DEPOIS', 160, parado ? VERDE_PLACA : COR.ouro, 44); };
+  };
+  // "Ele cava com o braço": o robô de perto, ajoelhado na areia; o braço desce e sobe, a areia voa, o buraco cresce e,
+  // no fundo, aparece uma borda de metal brilhando na luz dos capacetes
+  CENAS.madCava = (t, k) => {
+    const hz = 760, gx = 560, gy = 1580;
+    ceuNoite(hz, false); morros(hz, '#1a0c12', 40, 6); rt(ctx, 0, hz, W, H - hz, grad(hz, H, '#5a2a22', '#1c0a0a'));
+    lanterna(-40, 700, 0.55, 1200, 0.28); lanterna(1120, 760, Math.PI - 0.55, 1100, 0.22);
+    const fundo = suave(faixa(k, 0, 0.9)), hw = 160 + fundo * 130, hd = 40 + fundo * 60;
+    el(ctx, gx + 80, gy + 30, hw + 30, hd + 26, '#8a4a30'); el(ctx, gx + 80, gy + 30, hw, hd, '#1a0806');
+    if (k > 0.8) { const b = faixa(k, 0.8, 0.95); ctx.save(); ctx.beginPath(); ctx.ellipse(gx + 80, gy + 30, hw, hd, 0, 0, Math.PI * 2); ctx.clip(); el(ctx, gx + 80, gy + 30 + hd * 0.9, hw * 0.8 * b, hd * 0.5, '#8e96a6'); el(ctx, gx + 40, gy + 30 + hd * 0.7, hw * 0.3 * b, hd * 0.12, '#e8ebf1'); ctx.restore(); luz(gx + 80, gy + 50, 200, 'rgba(220,235,255,1)', 0.4 * b); }
+    const cav = Math.abs(Math.sin(t * 5.5)), braco = 0.15 + cav * 0.55;
+    reserva(gx - 150, gy + 40, 9, { dir: 1, olhos: 1, braco, cabeca: 0.38, treme: 0.15 }, t);
+    particulas(30, (i, a, b, c) => { const q = (t * 1.6 + a) % 1; ctx.globalAlpha = (1 - q) * 0.9; el(ctx, gx + 80 + (b - 0.5) * 380 * q, gy - 20 - Math.sin(q * Math.PI) * (160 + c * 200), 5 + c * 6, 4 + c * 4, i % 2 ? '#a5563a' : '#d08a60'); });
+    ctx.globalAlpha = 1;
+    // a areia jogada vai formando um monte do lado
+    pol(ctx, [[gx + 300, gy + 80], [gx + 380 - fundo * 20, gy + 40 - fundo * 120], [gx + 520, gy + 80]], '#9a5030');
+    return () => selo(k > 0.86 ? 'TEM METAL AÍ EMBAIXO' : 'ELE ESTÁ CAVANDO', 160, k > 0.86 ? '#dfe8ff' : VERDE_PLACA, 44);
+  };
+  // "Embaixo da areia, aparece uma escotilha de metal": vista de cima, em ângulo; a areia escorre para os lados e a
+  // tampa redonda aparece inteira, com a roda de abrir; a equipe chega na borda com as luzes do capacete
+  CENAS.madEscotilha = (t, k) => {
+    const tags = [], h = heroiEp(), [a] = time24(['ciencia', 'robotica', 'engenharia'], 1, 0);
+    rt(ctx, 0, 0, W, H, grad(0, H, '#4a2420', '#2a1012', '#120606'));
+    particulas(200, (i, x, y, c) => { ctx.globalAlpha = 0.3; el(ctx, x * W, y * H, 3 + c * 10, 2 + c * 6, i % 3 ? '#3a160e' : '#7a3a26'); }); ctx.globalAlpha = 1;
+    const cx = 540, cy = 1000;
+    luz(cx, cy, 520, 'rgba(210,235,255,1)', 0.3);
+    escotilha(cx, cy, 300, 200, { roda: true, areia: 1 - suave(faixa(k, 0.05, 0.85)) });
+    reserva(890, 820, 4.2, { dir: -1, olhos: 1, cabeca: 0.3 }, t);
+    operario(tags, h, 200, 1890, 2.9, { dir: 1, tronco: 0.25, maoF: { x: 30, y: -60 } }, t);
+    if (a) operario(tags, a, 880, 1900, 2.9, { dir: -1, tronco: 0.25, maoF: { x: -30, y: -60 } }, t);
+    lanterna(240, 1890 - 116 * 2.9, -1.0, 800, 0.3); lanterna(840, 1900 - 116 * 2.9, Math.PI + 1.0, 800, 0.3);
+    return () => { soltarTags(tags, faixa(k, 0.05, 0.15)); selo('UMA ESCOTILHA!', 160, '#dfe8ff', 52); };
+  };
+  // "...com o símbolo da Operação Marte Zero. Só que ninguém da colônia construiu isso.": a tampa de perto; a luva
+  // varre a areia e aparece o símbolo da colônia, com letras gastas; em "ninguém", a luz do capacete treme
+  CENAS.madSimbolo = (t, k, c) => {
+    const tN = palavraEm(c, /^ningu[ée]m/i) ?? lerp(c.inicio, c.fim, 0.5), depois = t >= tN;
+    rt(ctx, 0, 0, W, H, '#1a0a08');
+    const cx = 540, cy = 980, r = 470, var_ = suave(faixa(k, 0.02, 0.45));
+    luz(cx - 100, cy - 200, 900, 'rgba(210,235,255,1)', depois ? 0.3 + Math.abs(Math.sin(t * 13)) * 0.15 : 0.35);
+    el(ctx, cx, cy, r + 40, r + 40, '#3a3f4b'); el(ctx, cx, cy, r, r, '#7d8597'); el(ctx, cx, cy, r * 0.92, r * 0.92, '#5d6575');
+    for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; el(ctx, cx + Math.cos(a) * r * 0.96, cy + Math.sin(a) * r * 0.96, 12, 12, '#aeb4c0'); }
+    emblema(cx, cy - 40, 200, 0.55);
+    ar(ctx, cx - 300, cy + 200, 600, 70, 10, 'rgba(20,16,30,0.35)');
+    ctx.save(); ctx.globalAlpha = 0.85; texto('OPERAÇÃO MARTE ZERO', cx, cy + 236, 40, '#f3eefe', { contorno: false, maxW: 560 }); ctx.restore();
+    for (let i = 0; i < 14; i++) ln(ctx, cx - r + hashN(i, 4) * r * 2, cy - r + hashN(i, 5) * r * 2, cx - r + hashN(i, 4) * r * 2 + 60, cy - r + hashN(i, 5) * r * 2 + 8, 2, 'rgba(20,20,30,0.4)');   // riscos: está aqui faz tempo
+    // a areia ainda em cima, do lado que a luva não varreu
+    const varrido = var_ * Math.PI * 2.1, ang = varrido + Math.PI / 2;   // a luva gira em volta, a partir de baixo
+    particulas(520, (i, a, b, z) => { const q = a * Math.PI * 2; if (q < varrido) return; const an = q + Math.PI / 2, d = Math.sqrt(b) * r * 0.97; ctx.globalAlpha = 0.95; el(ctx, cx + Math.cos(an) * d, cy + Math.sin(an) * d, 9 + z * 14, 6 + z * 9, i % 3 ? '#7a3a26' : '#a5563a'); });
+    ctx.globalAlpha = 1;
+    if (var_ < 1) { const gx = cx + Math.cos(ang) * 240, gy = cy + Math.sin(ang) * 240; el(ctx, gx, gy, 110, 90, '#e8ebf1'); el(ctx, gx + 8, gy + 14, 90, 70, '#c3c9d4'); ln(ctx, gx - 60, gy + 60, -40, H + 40, 150, '#e8ebf1'); }
+    return () => selo(depois ? 'NINGUÉM DA COLÔNIA FEZ ISSO' : 'O SÍMBOLO DA COLÔNIA?!', 160, depois ? COR.alerta : COR.ouro, 42);
+  };
+  // votação: a equipe em volta da escotilha fechada, o robô apontando para ela; no alto, o ar dos trajes. Depois os botões
+  CENAS.votaEscotilha = (t, k, cena) => {
+    const tags = [], tC = palavraEm(cena, /^comenta/i) ?? lerp(cena.inicio, cena.fim, 0.6), h = heroiEp(), [a] = time24(['ciencia', 'robotica', 'engenharia'], 1, 0);
+    ceuNoite(760); rt(ctx, 0, 760, W, H - 760, grad(760, H, '#4a2420', '#140707'));
+    escotilha(540, 1040, 280, 150, { roda: true, emblema: true });
+    luz(540, 1040, 420, 'rgba(210,235,255,1)', 0.25 + 0.05 * Math.sin(t * 3));
+    reserva(860, 960, 4.4, { dir: -1, olhos: 1, braco: 0.75, cabeca: 0.3 }, t);
+    operario(tags, h, 230, 1880, 2.6, { dir: 1, maoF: { x: 26, y: -70 } }, t);
+    if (a) operario(tags, a, 560, 1910, 2.7, { dir: 1, tronco: 0.1 }, t);
+    lanterna(260, 1880 - 116 * 2.6, -0.9, 800, 0.3);
+    const seg = Math.max(0, 2 * 3600 + 50 * 60 - Math.floor((t - cena.inicio) * 30)), hh = Math.floor(seg / 3600), mm = Math.floor((seg % 3600) / 60);
+    return () => {
+      soltarTags(tags, faixa(k, 0.05, 0.15)); selo('VOTAÇÃO DA COLÔNIA', 160, COR.ouro, 38);
+      ar(ctx, 60, 560, 270, 90, 16, '#140f26e6'); texto(`AR ${hh}:${String(mm).padStart(2, '0')}`, 195, 606, 40, '#7fd8ff', { contorno: false });
+      const v = saida(clamp((t - tC + 0.2) / 0.35));
+      if (v > 0) {
+        texto(((cena || {}).votacao || {}).tela || '', W / 2, 256, 38, '#ffffff', { maxW: W - 80 });
+        [['SIM', COR.ok, -1], ['NÃO', COR.alerta, 1]].forEach(([r, c, l], i) => {
+          const liga = Math.floor(t * 2) % 2 === i, s2 = v * (liga ? 1.08 : 1);
+          ctx.save(); ctx.translate(W / 2 + l * 215, 380); ctx.scale(s2, s2); ar(ctx, -170, -55, 340, 110, 28, liga ? c : '#140f26'); texto(r, 0, 4, 54, liga ? '#140f26' : c, { contorno: false }); ctx.restore();
+        });
+      }
+      if (t > tC + 2.4) selo('COMENTE + O PORQUÊ', 1500, COR.agua, 34);
+    };
+  };
+
   /** Desenha a cena nova na tela cheia, com um empurrão leve de câmera. */
   function desenharCenaNova(tm, t) {
     const k = clamp((t - tm.ini) / (tm.fim - tm.ini)), z = 1 + k * 0.05;
