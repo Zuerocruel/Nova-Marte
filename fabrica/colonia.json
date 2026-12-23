@@ -1624,6 +1624,53 @@
     }
   ],
   "estudos": {
+    "25": {
+      "titulo": "O colono zero",
+      "isca": "ALGUÉM CHEGOU EM MARTE ANTES DE NÓS!",
+      "proxima": "quem é o colono zero",
+      "capa": {
+        "cena": "zeroEtiqueta",
+        "k": 0.85
+      },
+      "cenas": [
+        {
+          "fala": "Lá embaixo tem um corredor de metal. As luzes acendem sozinhas, uma por uma.",
+          "tomadas": [
+            {
+              "tipo": "zeroCorredor"
+            }
+          ]
+        },
+        {
+          "fala": "O medidor do traje sobe: tem ar de verdade aqui dentro. Alguém pressurizou esse lugar.",
+          "tomadas": [
+            {
+              "tipo": "zeroAr"
+            }
+          ]
+        },
+        {
+          "fala": "Em cima de uma mesa, um capacete igual aos nossos. Na etiqueta: colono número zero.",
+          "tomadas": [
+            {
+              "tipo": "zeroMesa",
+              "fala_ate": "Na"
+            },
+            {
+              "tipo": "zeroEtiqueta"
+            }
+          ]
+        },
+        {
+          "fala": "E o robô? Ele para na frente de uma porta trancada... e não sai dali.",
+          "tomadas": [
+            {
+              "tipo": "zeroPorta"
+            }
+          ]
+        }
+      ]
+    },
     "22": {
       "titulo": "Pedra e placa frente a frente",
       "isca": "A PEDRA ENCOSTOU NA PLACA ALIENÍGENA!",

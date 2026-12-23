@@ -2386,6 +2386,31 @@ function fadeCena(c, t, entra = 0.35, sai = 0.3) {
   return clamp((t - c.inicio) / entra) * clamp((c.fim - t) / sai);
 }
 
+// estrutura "historia" (ep. 25+, auditoria de 23/12): no lugar da vinheta narrada, um selo discreto nos primeiros
+// segundos com a série, o episódio, o resultado da votação de ontem e a população (a voz já está contando a história)
+function seloSerie(t) {
+  const s = EP.selo_serie;
+  if (!s || EP.estrutura !== 'historia') return;
+  const a = clamp((t - 0.5) / 0.35) * clamp((7.5 - t) / 0.5);
+  if (a <= 0) return;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = a;
+  ctx.font = `26px ${FONTE}`;
+  const w1 = Math.min(ctx.measureText(s.texto).width + 48, W - 108);
+  caixa(W / 2 - w1 / 2, 214, w1, 58, 0.82, COR.borda);
+  texto(s.texto, W / 2, 244, 26, COR.ouro, { contorno: false, maxW: W - 160 });
+  const chips = [s.voto && [s.voto, COR.verde || '#7dde8a'], s.populacao && [s.populacao, COR.texto]].filter(Boolean);
+  ctx.font = `22px ${FONTE}`;
+  const ws = chips.map(([tx]) => ctx.measureText(tx).width + 36), gap = 16;
+  let x = W / 2 - (ws.reduce((p, q) => p + q, 0) + gap * (chips.length - 1)) / 2;
+  chips.forEach(([tx, cor], i) => {
+    caixa(x, 284, ws[i], 48, 0.78, cor);
+    texto(tx, x + ws[i] / 2, 309, 22, cor, { contorno: false });
+    x += ws[i] + gap;
+  });
+  ctx.globalAlpha = 1;
+}
+
 function hudTopo(t) {
   const a = clamp((t - 2.6) / 0.5);
   if (a <= 0) return;
@@ -2644,6 +2669,7 @@ function desenhar(t) {
   const tm = window.tomadaEm && window.tomadaEm(t);
   if (tm) {
     window.desenharTomada(tm, t);
+    seloSerie(t);
     legendaGrande(t);
     if (EP.ritmo || EP.gancho_primeiro) return;   // sem entrar/sair do preto (o último quadro emenda no primeiro)
     const pr = Math.max(1 - clamp(t / 0.6), clamp((t - (EP.duracao - 0.9)) / 0.9));
@@ -2708,6 +2734,7 @@ function desenhar(t) {
   hudTopo(t);
   cartao(cena, t, cam);
   desenharPlantio25D(t);   // cena especial em 2,5D por cima de tudo
+  seloSerie(t);
   legendaGrande(t);        // texto grande da narração (por cima de tudo)
 
   // entra e sai do preto

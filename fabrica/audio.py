@@ -59,7 +59,27 @@ def expressao_musica() -> str:
     return f"({pad})*{env}*{lento}+{baixo}*{env}+{arp}"
 
 
-def gerar_musica(destino: Path, duracao: float, laco: bool = False) -> str:
+def expressao_musica_energia(bpm: float = 112) -> str:
+    """Trilha de suspense com pulso (23/12: o dono achou o pad calmo demais, "às vezes dá sono"). Estilo dos virais do nicho
+    no TikTok (suspense/épico), mas composta aqui: sem direito autoral de ninguém. Lá menor → Fá → Dó → Sol, 2 compassos cada."""
+    b = 60 / bpm
+    c = f"floor(mod(t,{32 * b:.5f})/{8 * b:.5f})"
+    raiz = _escolha(c, ["55", "43.65", "65.41", "49"])          # baixo (oitava de baixo)
+    notas = [["220", "261.63", "329.63", "440"], ["174.61", "220", "261.63", "349.23"],
+             ["261.63", "329.63", "392", "523.25"], ["196", "246.94", "293.66", "392"]]
+    j = f"floor(mod(t,{b:.5f})/{b / 4:.5f})"                     # semicolcheias
+    arp_n = _escolha(c, [_escolha(j, n) for n in notas])
+    mb, m8, m16 = f"mod(t,{b:.5f})", f"mod(t,{b / 2:.5f})", f"mod(t,{b / 4:.5f})"
+    kick = f"0.55*sin(2*PI*(48+90*exp(-28*{mb}))*{mb})*exp(-9*{mb})"
+    hat = f"0.035*(random(0)*2-1)*exp(-45*mod(t+{b / 2:.5f},{b:.5f}))"
+    baixo = f"(0.16*sin(2*PI*2*({raiz})*t)+0.07*sin(2*PI*4*({raiz})*t))*(0.35+0.65*exp(-7*{m8}))"
+    arp = f"gte(t,{4 * b:.5f})*0.05*sin(2*PI*({arp_n})*t)*exp(-9*{m16})"
+    sobe = f"(0.6+0.4*min(1,mod(t,{32 * b:.5f})/{32 * b:.5f}))"     # tensão que cresce a cada volta
+    pad = f"0.04*sin(2*PI*4*({raiz})*t)+0.03*sin(2*PI*6*({raiz})*t*1.003)"
+    return f"({kick}+{hat}+{baixo}+{arp}*{sobe}+{pad})"
+
+
+def gerar_musica(destino: Path, duracao: float, laco: bool = False, estilo: str | None = None) -> str:
     arquivos = sorted(p for p in config.MUSICA.glob("*") if p.suffix.lower() in (".mp3", ".wav", ".ogg", ".m4a", ".flac"))
     # modo ritmo: sem entrar/sair aos poucos (o fim emenda no começo); só 50 ms para não estalar
     fade = (f"afade=t=in:d=0.05,afade=t=out:st={max(0, duracao - 0.05):.3f}:d=0.05" if laco else
@@ -68,6 +88,13 @@ def gerar_musica(destino: Path, duracao: float, laco: bool = False) -> str:
         ffmpeg("-stream_loop", -1, "-i", arquivos[0], "-t", f"{duracao:.3f}",
                "-af", f"aformat=sample_rates={SR}:channel_layouts=stereo,{fade}", destino)
         return f"arquivo {arquivos[0].name}"
+    if (estilo or getattr(config, "MUSICA_ESTILO", "calma")) == "energia":
+        expr = expressao_musica_energia()
+        ffmpeg("-f", "lavfi", "-i", f"aevalsrc='{expr}':s={SR}:d={duracao:.3f}",
+               "-af", f"highpass=f=30,lowpass=f=6000,aecho=0.8:0.5:270:0.18,pan=stereo|c0=c0|c1=c0,"
+                      f"aformat=sample_rates={SR}:channel_layouts=stereo,{fade}",
+               destino)
+        return "gerada (suspense com pulso)"
     expr = expressao_musica()
     ffmpeg("-f", "lavfi", "-i", f"aevalsrc='{expr}':s={SR}:d={duracao:.3f}",
            "-af", f"lowpass=f=2600,aecho=0.8:0.6:380|610:0.3|0.2,pan=stereo|c0=c0|c1=c0,"

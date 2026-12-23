@@ -48,6 +48,8 @@ CACHE_VOZ = FABRICA / "cache_voz"
 SAIDA = FABRICA / "saida"
 FONTES = FABRICA / "fontes"
 MUSICA = FABRICA / "musica"     # coloque um .mp3/.wav aqui para trocar a trilha gerada
+MUSICA_ESTILO = "calma"         # trilha dos EPISÓDIOS: "calma" = o pad de sempre; "energia" = suspense com pulso
+MUSICA_ESTILO_EXTRAS = "energia"  # vídeos "Como se constrói" e de curiosidades (construcao.py): pedido do dono em 23/12
 COLONIA_JSON = FABRICA / "colonia.json"
 
 # ---------- ElevenLabs ----------
@@ -84,10 +86,18 @@ GEMINI_VOZES_PERSONAGENS = {"vega": "Fenrir", "lia": "Aoede"}
 # este modelo não aceita systemInstruction: vai só o texto
 GEMINI_ESTILO = ""
 GEMINI_ESTILO_PERSONAGEM = ""
+# estrutura do episódio (auditoria de 23/12, aprovada para o ep. 25 em diante):
+#   "historia"  = gancho → a história continua → placar/correio/chegadas → votação. A vinheta "Operação Marte Zero,
+#                 episódio N" vira só um selo na tela (sem narrar) e a população não é narrada (vai no selo).
+#   "classica"  = BACKUP do modelo até o ep. 24 (vinheta narrada, população, placar e correio antes da história).
+#                 O código inteiro desse modelo também está na tag do git "modelo-classico-ep24".
+ESTRUTURA_EPISODIO = "historia"
+ESTRUTURA_DESDE = 25
+
+# como a voz deve PRONUNCIAR um nome (a legenda continua com o texto original). 22/12: "É o Dg" saiu "é o drag"
+PRONUNCIA = {r"\bDg\b": "Dê Gê", r"\blprudenciobelitardod\b": "Prudêncio Belitardo", r"\bastro_ana\b": "Astro Ana"}
 # etiqueta em inglês na frente da fala do narrador: não é lida em voz alta e segura o ritmo. Sem ela o Charon
 # corria e engolia palavras (dono, ep. 18, 11/12/2026). Testado: fala completa, ritmo ~5% mais calmo.
-# como a voz deve PRONUNCIAR um nome (a legenda continua com o texto original). 22/12: "É o Dg" saiu "é o drag"
-PRONUNCIA = {r"\bDg\b": "Dê Gê", r"\blprudenciobelitardod\b": "Prudêncio Belitardo"}
 GEMINI_ETIQUETA = "[clear diction]"   # "[narrating calmly, unhurried...]" deixou lento demais (ep. 18: 207 s)
 
 # ---------- vozes dos fundadores (Correio da colônia: respondem os comentários) ----------

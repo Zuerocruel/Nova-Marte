@@ -301,8 +301,15 @@
       "id": "abrir-escotilha",
       "tela": "ABRIR A ESCOTILHA?",
       "fala": "Abrimos a escotilha? Lá dentro pode ter ar... ou pode não ter nada. Comenta SIM ou NÃO, e diz por quê: o melhor motivo aparece amanhã.",
-      "sim": "Vocês decidiram: SIM. A escotilha vai ser aberta.",
+      "sim": "Vocês decidiram: SIM, e a escotilha foi aberta.",
       "nao": "Vocês decidiram: NÃO. A escotilha fica fechada... mas o robô não sai de cima dela."
+    },
+    {
+      "id": "abrir-porta-zero",
+      "tela": "ABRIR A PORTA DO COLONO ZERO?",
+      "fala": "Abrimos a porta do colono zero? Pode ser a resposta... ou o motivo de ninguém ter voltado. Comenta SIM ou NÃO, e diz por quê.",
+      "sim": "Vocês decidiram: SIM. A porta do colono zero vai ser aberta.",
+      "nao": "Vocês decidiram: NÃO. A porta fica trancada... mas o robô não sai da frente dela."
     }
   ],
   "forcar": {
@@ -313,6 +320,7 @@
     "21": "estudar-pedra",
     "22": "ligar-placa",
     "23": "seguir-robo",
-    "24": "abrir-escotilha"
+    "24": "abrir-escotilha",
+    "25": "abrir-porta-zero"
   }
 }

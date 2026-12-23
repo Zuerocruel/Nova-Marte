@@ -415,6 +415,40 @@ ROTEIROS["respirar"] = {
                 "Cada seguidor vira colono na Operação Marte Zero. Link na bio 👆\n\n"
                 "#operacaomartezero #marte #astronauta #ciencia #colonizarmarte"),
 }
+ROTEIROS["curiosidades"] = {
+    "nome": "8 coisas de Marte que parecem mentira",
+    # extra fora da história: curiosidades REAIS de Marte (roteiro com apoio do GPT e fatos conferidos na NASA, aprovado em 23/12)
+    # cenas próprias em construcao_curiosidades.js; nenhuma repete as dos episódios ou dos outros extras
+    "etapas": [
+        {"id": "abertura", "min": 6, "fala_em": 0.05,
+         "fala": "Em Marte, o pôr do sol é azul, o som quase some e uma lua está caindo. E isso é só o começo."},
+        {"id": "porsol", "etapa": 1, "titulo": "PÔR DO SOL AZUL", "sub": "Foto do robô Curiosity", "min": 9,
+         "fala": "Primeiro: o pôr do sol é azul. A poeira de lá é tão fina que espalha a luz azul em volta do sol. O robô Curiosity fotografou isso."},
+        {"id": "som", "etapa": 2, "titulo": "O SOM QUASE SOME", "sub": "Microfones do Perseverance", "min": 9,
+         "fala": "Segundo: o som. O ar é tão fininho que, a oito metros, você quase não ouve uma pessoa. E os sons agudos somem primeiro."},
+        {"id": "idade", "etapa": 3, "titulo": "SEU ANIVERSÁRIO MUDA", "sub": "Um ano = 687 dias", "min": 9,
+         "fala": "E tem coisa mais estranha: até o seu aniversário muda. Um ano em Marte dura 687 dias. Se você tem 12 anos aqui, lá teria uns 6."},
+        {"id": "pulo", "etapa": 4, "titulo": "PULO GIGANTE", "sub": "Gravidade: 38% da Terra", "min": 8,
+         "fala": "A gravidade é só 38% da Terra. Com o mesmo impulso, você pularia duas vezes e meia mais alto."},
+        {"id": "olimpo", "etapa": 5, "titulo": "MONTE OLIMPO", "sub": "O maior vulcão do Sistema Solar", "min": 10,
+         "fala": "Agora uma coisa gigante. O Monte Olimpo é o maior vulcão do Sistema Solar: duas vezes e meia o Everest, e a base é maior que o estado de São Paulo."},
+        {"id": "canion", "etapa": 6, "titulo": "O CÂNION GIGANTE", "sub": "Valles Marineris: 4 mil km", "min": 7,
+         "fala": "E tem um cânion de quatro mil quilômetros. Ele atravessaria o Brasil quase inteiro."},
+        {"id": "tempestade", "etapa": 7, "titulo": "TEMPESTADE GLOBAL", "sub": "O fim do robô Opportunity", "min": 9,
+         "fala": "Às vezes uma tempestade de poeira cobre o planeta inteiro. Em 2018, uma delas tapou o sol do robô Opportunity, e ele nunca mais acordou."},
+        {"id": "fobos", "etapa": 8, "titulo": "A LUA QUE CAI", "sub": "Fobos: 2 metros por século", "min": 10,
+         "fala": "E a mais assustadora: a lua Fobos está caindo, uns dois metros a cada século. Daqui a uns 50 milhões de anos, ela pode virar um anel em volta de Marte."},
+        {"id": "final", "min": 10,
+         "fala": "É nesse planeta que os nossos colonos vivem todo dia. Qual delas mais te surpreendeu? Comenta o número. E quem comenta vira colono em Marte."},
+    ],
+    "capa": {"t": 0, "plano": {}, "linhas": [], "thumb": {"y0": 560, "plano": {}, "linhas": []}},   # desenhadas pelo próprio vídeo
+    "legenda": ("8 coisas de MARTE que parecem mentira (mas são reais) 🔴🚀 O pôr do sol é azul, o som quase some, "
+                "seu aniversário muda, você pularia muito mais alto, o maior vulcão do Sistema Solar, um cânion do tamanho do Brasil, "
+                "a tempestade que apagou o Opportunity e a lua que está caindo. Fatos conferidos com a NASA.\n\n"
+                "Qual delas mais te surpreendeu? Comenta o número! 👇\n"
+                "Cada seguidor vira colono na Operação Marte Zero. Link na bio 👆\n\n"
+                "#operacaomartezero #marte #curiosidades #ciencia #espaco"),
+}
 INICIO_FALA = 0.45     # respiro entre o começo da etapa e a narração
 SOBRA = 0.9            # respiro depois da fala
 
@@ -519,7 +553,7 @@ async def _gerar(obra: str, previa: list[float] | None, sem_voz: bool, abas: int
         srv.shutdown()
 
     musica = destino / "musica.wav"
-    gerar_musica(musica, info["duracao"])
+    gerar_musica(musica, info["duracao"], estilo=getattr(config, "MUSICA_ESTILO_EXTRAS", None))   # extras: trilha com pulso
     som = musica
     trilha = [{"audio": falas[e["id"]]["audio"], "fala_inicio": e["fala_ini"]} for e in info["etapas"] if falas[e["id"]].get("audio")]
     if trilha:

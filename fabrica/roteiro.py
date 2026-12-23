@@ -592,6 +592,18 @@ def montar(d: dict, ritmo: bool = False) -> dict:
         cenas.append(cena("pedido", "pedido", Fala().add(ped["fala"]), camera={"alvo": "colonia", "zoom": 4},
                           pedido={"autor": ped["autor"], "tela": ped["tela"], "rede": ped["rede"]}))
 
+    # estrutura "historia" (ep. 25+): quem já foi dito no correio não é dito de novo nas chegadas (cada nome uma vez só;
+    # a resposta da Vega/Lia dá as boas-vindas), e quem se cadastrou no site não aparece também como andarilho
+    ja_ditos = set()
+    if (getattr(config, "ESTRUTURA_EPISODIO", "classica") == "historia" and n >= getattr(config, "ESTRUTURA_DESDE", 25)
+            and not ritmo):
+        ja_ditos = {e["autor"].lower() for e in escolhidos[:2]}
+        nomes_site = {(c.get("nome") or "").lower() for c in d["novos"]} | {(c.get("handle") or "").lower() for c in d["novos"]}
+        novos = [c for c in d["novos"] if not ({(c.get("nome") or "").lower(), (c.get("handle") or "").lower()} & ja_ditos)]
+        dupl = sum(1 for a in d.get("andarilhos", []) if a.get("novo") and a["handle"].lower() in nomes_site)   # contado 2x
+        d = {**d, "novos": novos, "novos_total": d["novos_total"] - (len(d["novos"]) - len(novos)),
+             "populacao": d["populacao"] - dupl,
+             "andarilhos": [a for a in d.get("andarilhos", []) if a["handle"].lower() not in ja_ditos | nomes_site]}
     # 3. boas-vindas (chamando pelo nome; câmera vai em cada um quando o nome é dito)
     if d["novos"]:
         mostrados = d["novos"][:6]
@@ -660,7 +672,8 @@ def montar(d: dict, ritmo: bool = False) -> dict:
     if problema:
         alerta = problema["alerta"].format(**campos)
         # "Alerta de clima! Alerta de radiação!" soa repetido: o rótulo só entra se a fala não começar com "Alerta"
-        f = Fala() if alerta.lower().startswith("alerta") else Fala().add(f"{problema['rotulo'].capitalize()}! ")
+        f = (Fala() if alerta.lower().startswith("alerta") or problema.get("sem_rotulo")
+             else Fala().add(f"{problema['rotulo'].capitalize()}! "))
         if problema.get("furia"):   # comprado: quem chamou a Fúria de Marte é dito antes do alerta
             f = Fala().add(f"{problema['furia']['falado']} despertou a Fúria de Marte! ")
         f.add(alerta)
@@ -726,7 +739,10 @@ def montar(d: dict, ritmo: bool = False) -> dict:
 
     # 5b. problema RESOLVIDO (quem resolve é um colono de verdade, chamado pelo nome)
     if problema:
-        f = fala_com_heroi("Agora, o problema do dia! " + problema["solucao"], problema["heroi"], **campos)
+        # estrutura "historia" (ep. 25+): a solução continua a história logo depois do gancho, sem a vinheta
+        historia_ = (getattr(config, "ESTRUTURA_EPISODIO", "classica") == "historia"
+                     and n >= getattr(config, "ESTRUTURA_DESDE", 25) and n >= 22 and not ritmo)
+        f = fala_com_heroi(("" if historia_ else "Agora, o problema do dia! ") + problema["solucao"], problema["heroi"], **campos)
         cenas.append(cena("solucao", "solucao", f, camera=camera_do_problema(problema["alvo"]),
                           problema={k: problema[k] for k in ("id", "categoria", "titulo", "rotulo")}
                           | ({"furia": problema["furia"]["nome"]} if problema.get("furia") else {}),
@@ -774,6 +790,24 @@ def montar(d: dict, ritmo: bool = False) -> dict:
     if "solucao" in ids:
         sol = cenas.pop(ids.index("solucao"))
         cenas.insert(next(i for i, c in enumerate(cenas) if c["tipo"] == "missao"), sol)
+    # auditoria de 23/12 (ep. 25+): o público novo saía entre 5 e 20 s, na vinheta e na população. Agora a história
+    # segue direto depois do gancho; placar, correio e chegadas vêm depois dela. config.ESTRUTURA_EPISODIO = "classica"
+    # volta ao modelo antigo (backup).
+    estrutura = ("historia" if getattr(config, "ESTRUTURA_EPISODIO", "classica") == "historia"
+                 and n >= getattr(config, "ESTRUTURA_DESDE", 25) and gancho_primeiro and not ritmo else "classica")
+    selo_serie = None
+    if estrutura == "historia":
+        pop_cena = next((c for c in cenas if c["id"] == "populacao"), None)
+        tira = {"abertura"} | ({"populacao"} if pop_cena and not pop_cena.get("marco") else set())
+        cenas = [c for c in cenas if c["id"] not in tira]
+        fim = {"fundacao", "votacao", "gancho"}
+        abre = [c for c in cenas if c["id"] in ("problema", "solucao") or c["tipo"] == "missao"]
+        meio = [c for c in cenas if c not in abre and c["id"] not in fim]
+        cenas = abre + meio + [c for c in cenas if c["id"] in fim]
+        selo_serie = {"texto": f"OPERAÇÃO MARTE ZERO · EP {n}",
+                      "voto": (f"VOCÊS VOTARAM: {'SIM' if res['resultado'] == 'sim' else 'NÃO'}"
+                               if res and res.get("resultado") in ("sim", "nao") else None),
+                      "populacao": f"{d['populacao']} COLONOS"}
     titulo = f"Episódio {n} · {obra['nome']}"
     if concluida:   # dia em que a obra fica pronta: o episódio é a INAUGURAÇÃO
         titulo = f"Episódio {n} · Inauguração d{'a' if obra['nome'].split()[0].lower().endswith('a') else 'o'} {obra['nome']}"
@@ -782,6 +816,8 @@ def montar(d: dict, ritmo: bool = False) -> dict:
         "titulo": titulo,
         "ritmo": ritmo,
         "gancho_primeiro": gancho_primeiro,   # 1º quadro = problema, sem preto, fim emendado no começo
+        "estrutura": estrutura,               # "historia" (ep. 25+) ou "classica" (backup)
+        "selo_serie": selo_serie,             # estrutura "historia": selo na tela no lugar da vinheta narrada
         "missao_obra": obra["slug"],
         # "Construindo a Estufa Hidropônica" (a obra leva vários episódios); a partir do 2º dia "… · dia 2"
         "missao_titulo": (estudo["titulo"] if estudo else

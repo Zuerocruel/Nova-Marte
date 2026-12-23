@@ -6,7 +6,8 @@
     "19": "agua-percloratos",
     "22": "rastejante-rubro",
     "23": "baliza-socorro",
-    "24": "robo-madrugada"
+    "24": "robo-madrugada",
+    "25": "escotilha-chiado"
   },
   "inicio": {
     "estacao": "primavera",
@@ -89,6 +90,24 @@
     "resgate": "PEDIDO DE SOCORRO"
   },
   "problemas": [
+    {
+      "id": "escotilha-chiado",
+      "_": "ep. 25: a escotilha do ep. 24 abre (votação abrir-escotilha deu SIM). Só entra forçado. Roteiro aprovado pelo dono em 23/12 (colono zero). sem_rotulo: a fala abre direto, sem 'Descoberta!'",
+      "isca": "ALGUÉM CHEGOU EM MARTE ANTES DE NÓS!",
+      "categoria": "descoberta",
+      "rotulo": "A ESCOTILHA ABRIU",
+      "sem_rotulo": true,
+      "titulo": "A escotilha abriu",
+      "alvo": "base",
+      "cargos": ["rover", "piloto"],
+      "peso": {"primavera": 0, "verao": 0, "outono": 0, "inverno": 0},
+      "alerta": [
+        "A escotilha abriu com um chiado... e saiu AR lá de dentro!"
+      ],
+      "solucao": [
+        "{heroi} desce primeiro pela escada, devagar, do jeito que vocês pediram."
+      ]
+    },
     {
       "id": "robo-madrugada",
       "_": "ep. 24: o robô do ep. 23 sai sozinho de madrugada (votação seguir-robo). Só entra forçado. Roteiro aprovado pelo dono em 22/12, a partir do estudo de virais",

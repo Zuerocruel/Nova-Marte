@@ -38,6 +38,8 @@ def montar_ep(pasta: Path) -> dict:
         "curto": lt.get("curto"),          # corte do Instagram/TikTok (cortes.py): sem entrar do preto
         "ritmo": lt.get("ritmo"),
         "gancho_primeiro": lt.get("gancho_primeiro"),   # ep. 22+: abre no problema, sem preto, fim emendado no começo          # modo ritmo (fabricar.py --ritmo): closes, cortes secos e fim emendado no começo
+        "estrutura": lt.get("estrutura"),     # ep. 25+: "historia" (auditoria 23/12) ou "classica" (backup)
+        "selo_serie": lt.get("selo_serie"),   # selo na tela no lugar da vinheta narrada
         "estacao": lt.get("estacao"),      # clima/etiqueta do topo (eventos.py)
         "problema": lt.get("problema"),    # problema do dia (deixa o clima mais forte se for de clima)
         "modulo_azul_desde": config.modulo().get("azul_desde_ep"),   # pintura azul do módulo (fabrica/modulo.json)
