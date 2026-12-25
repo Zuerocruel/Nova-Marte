@@ -449,6 +449,58 @@ ROTEIROS["curiosidades"] = {
                 "Cada seguidor vira colono na Operação Marte Zero. Link na bio 👆\n\n"
                 "#operacaomartezero #marte #curiosidades #ciencia #espaco"),
 }
+ROTEIROS["natal"] = {
+    "nome": "Natal em Marte",
+    "musica": "natal",   # trilha própria (musica_natal.py): Jingle Bells e, da etapa "musica_troca" em diante, Noite Feliz
+    "musica_troca": "anoitecer",
+    # os 4 colonos novos da ceia (cadastros aprovados em 25/12; Leonardo entrou depois do ep. 25)
+    "convidados": [
+        {"codigo": "NM000050", "nome": "Junin", "cargo": "robotica", "seed": 577897422, "rede": "instagram"},
+        {"codigo": "NM000051", "nome": "Pixelzitos", "cargo": "engenharia", "seed": 181233533, "rede": "youtube"},
+        {"codigo": "NM000052", "nome": "Leonardo", "cargo": "astronomia", "seed": 1778697382, "rede": "instagram"},
+        {"codigo": "NM000049", "nome": "Lucas", "cargo": "rover", "seed": 2022215753, "rede": "instagram"},
+    ],
+    # especial de Natal (25/12/2026), fora da história: formato dos virais do mês ("viram algo estranho no céu no Natal" +
+    # "sem X, improvisaram Y"), com ajustes do GPT. Nada da Terra. 25/12 (dono): a árvore fica NA PRAÇA e não é de alface nem
+    # de morango: é de sobras de aço das obras, com enfeites de hematita, LEDs de cultivo e estrela de vidro marciano.
+    # A Terra, vista de Marte, só aparece perto do sol: estrela da tarde logo depois do pôr do sol (nunca à meia-noite).
+    # Cenas próprias em construcao_natal.js; nenhuma repete as dos episódios ou dos outros extras.
+    "etapas": [
+        {"id": "abertura", "min": 5.5, "fala_em": 0.05,
+         "fala": "No primeiro Natal da colônia, assim que o sol se pôs, uma luz azul apareceu no céu de Marte. E ninguém sabia o que era."},
+        {"id": "contexto", "min": 7,
+         "fala": "Desde cedo, a colônia estava quieta. Na Terra, cada família estava reunida. Aqui, cada um olhava a foto de casa no tablet."},
+        {"id": "vega", "min": 9,
+         "fala": "Aí o Comandante Vega chamou todo mundo na praça: se a gente vai passar o Natal longe de casa, vai ser do nosso jeito. Sem pinheiro, sem neve, sem loja. Só com o que Marte tem."},
+        {"id": "arvore", "etapa": 1, "titulo": "A ÁRVORE", "sub": "Chapas de aço que sobraram das obras", "min": 9,
+         "fala": "A árvore saiu das chapas de aço que sobraram das obras. Os robôs da oficina cortam cada camada em forma de galho, e a turma solda uma em cima da outra."},
+        {"id": "luzes", "etapa": 2, "titulo": "O PISCA-PISCA", "sub": "LEDs de cultivo na bateria solar", "min": 8,
+         "fala": "O pisca-pisca? Os LEDs de cultivo que sobraram, vermelhos e azuis, ligados na bateria da Fazenda Solar."},
+        {"id": "enfeites", "etapa": 3, "titulo": "OS ENFEITES", "sub": "Bolinhas de ferro do chão de Marte", "min": 8,
+         "fala": "Os enfeites são bolinhas de hematita, pedrinhas de ferro que a gente cata no chão de Marte. Mas o enfeite mais importante ainda não estava pronto."},
+        {"id": "estrela", "etapa": 4, "titulo": "A ESTRELA", "sub": "Areia de Marte que virou vidro", "min": 10,
+         "fala": "A Doutora Lia derreteu areia de Marte no forno do laboratório, e areia derretida vira vidro. A estrela saiu torta... mas brilha."},
+        {"id": "ceia", "etapa": 5, "titulo": "A CEIA", "sub": "Ciscador assado", "min": 9,
+         "fala": "E a ceia? Ciscador assado: um bichinho de Marte que vive ciscando o líquen das dunas. O laboratório testou, e a carne é branquinha, igual frango."},
+        {"id": "novos", "min": 8,
+         "fala": "Na mesa, quatro cadeiras vazias esperavam alguém: Junin, Pixelzitos, Leonardo e Lucas, os colonos novos, que chegaram bem na hora do pôr do sol."},
+        {"id": "anoitecer", "min": 8,
+         "fala": "O sol se pôs, a poeira baixou, e a luz azul apareceu. Todo mundo correu para a praça."},
+        {"id": "revela", "min": 10,
+         "fala": "O Leonardo, que é astrônomo, apontou o telescópio. Não era nave. Não era sinal. Era a Terra... com a Lua do lado."},
+        {"id": "final", "min": 7,
+         "fala": "A gente está longe de casa. Mas hoje, dá para ver ela daqui. Feliz Natal, Terra."},
+        {"id": "convite", "min": 7,
+         "fala": "Se você pudesse mandar um presente para a colônia, o que seria? Comenta, e diz a sua profissão: quem comenta entra na colônia!"},
+    ],
+    "capa": {"t": 0, "plano": {}, "linhas": [], "thumb": {"y0": 560, "plano": {}, "linhas": []}},   # desenhadas pelo próprio vídeo
+    "legenda": ("Uma LUZ AZUL apareceu no céu de Marte no Natal 🎄🔵🚀 Sem pinheiro, sem neve e sem loja, a colônia montou a árvore "
+                "no meio da praça só com o que tem em Marte: chapas de aço que sobraram das obras, pisca-pisca de LED de cultivo, enfeites de "
+                "hematita (as pedrinhas de ferro do chão marciano) e uma estrela de vidro feita de areia de Marte. Na ceia, ciscador assado, um bichinho de Marte que lembra frango. E a luz azul? Fica até o fim.\n\n"
+                "Que presente você mandaria para a colônia? Comenta e diz a sua profissão! 👇\n"
+                "Cada seguidor vira colono na Operação Marte Zero. Link na bio 👆\n\n"
+                "#operacaomartezero #marte #natal #feliznatal #espaco"),
+}
 INICIO_FALA = 0.45     # respiro entre o começo da etapa e a narração
 SOBRA = 0.9            # respiro depois da fala
 
@@ -475,8 +527,11 @@ def linha_do_tempo(obra: str, sem_voz: bool, motor: str | None = None) -> tuple[
                          "palavras": [{"p": w["p"], "i": round(fala_ini + w["i"], 3), "f": round(fala_ini + w["f"], 3)}
                                       for w in f.get("palavras", [])]})
         t = fim
-    return {"obra": obra, "nome": rot["nome"], "planoR": rot.get("planoR"), "etapas": etapas, "duracao": round(t + 0.3, 3),
-            "colonos": colonos_recentes()}, falas
+    info = {"obra": obra, "nome": rot["nome"], "planoR": rot.get("planoR"), "etapas": etapas, "duracao": round(t + 0.3, 3),
+            "colonos": colonos_recentes()}
+    if rot.get("convidados"):   # gente que ainda não está no mundo do último episódio (ex.: cadastrou depois dele)
+        info["convidados"] = rot["convidados"]
+    return info, falas
 
 
 async def _gerar(obra: str, previa: list[float] | None, sem_voz: bool, abas: int = 3, capa: bool = False, motor: str | None = None):
@@ -553,7 +608,12 @@ async def _gerar(obra: str, previa: list[float] | None, sem_voz: bool, abas: int
         srv.shutdown()
 
     musica = destino / "musica.wav"
-    gerar_musica(musica, info["duracao"], estilo=getattr(config, "MUSICA_ESTILO_EXTRAS", None))   # extras: trilha com pulso
+    if ROTEIROS[obra].get("musica") == "natal":   # especial de Natal: trilha própria com melodias de domínio público
+        import musica_natal
+        troca = next((e["ini"] for e in info["etapas"] if e["id"] == ROTEIROS[obra].get("musica_troca")), info["duracao"] * 0.7)
+        musica_natal.gerar(musica, info["duracao"], troca)
+    else:
+        gerar_musica(musica, info["duracao"], estilo=getattr(config, "MUSICA_ESTILO_EXTRAS", None))   # extras: trilha com pulso
     som = musica
     trilha = [{"audio": falas[e["id"]]["audio"], "fala_inicio": e["fala_ini"]} for e in info["etapas"] if falas[e["id"]].get("audio")]
     if trilha:

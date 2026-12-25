@@ -26,6 +26,18 @@
       "perigo": 0, "status": "desconhecida"
     },
     {
+      "id": "ciscador", "nome": "Ciscador", "tipo": "nativa", "porte": "pequeno", "desenho": false,
+      "tamanho": {"comprimento_m": 0.45, "altura_m": 0.4, "peso_kg": 3},
+      "habitat": ["deserto"], "raridade": "comum",
+      "descricao": "Bichinho de duas pernas que anda em bando pelas dunas, ciscando o chão atrás de líquen.",
+      "aparencia": "Corpo redondo coberto de escamas finas cor de ferrugem, que parecem penas curtas. Duas pernas fortes de três dedos e uma placa dura na frente da cabeça, como um bico curto.",
+      "alimentacao": "Cisca a areia e come o líquen preto que cresce embaixo das pedras.",
+      "comportamento": "Manso e barulhento. Anda em bandos de dez a vinte e foge correndo, nunca cava.",
+      "animacoes": ["andar", "ciscar", "correr_em_bando"],
+      "ciencia": "A carne é branca e magra. O laboratório da colônia testou e, cozida, ela é segura para comer (ceia do especial de Natal, 25/12/2026).",
+      "perigo": 0, "status": "catalogada"
+    },
+    {
       "id": "luminar", "nome": "Luminar", "tipo": "nativa", "porte": "pequeno", "desenho": false,
       "tamanho": {"comprimento_m": 0.5, "altura_m": 0.05, "peso_kg": 0.3},
       "habitat": ["caverna", "subterraneo"], "raridade": "incomum",
