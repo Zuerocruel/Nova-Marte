@@ -95,7 +95,7 @@ ESTRUTURA_EPISODIO = "historia"
 ESTRUTURA_DESDE = 25
 
 # como a voz deve PRONUNCIAR um nome (a legenda continua com o texto original). 22/12: "É o Dg" saiu "é o drag"
-PRONUNCIA = {r"\bDg\b": "Dê Gê", r"\blprudenciobelitardod\b": "Prudêncio Belitardo", r"\bastro_ana\b": "Astro Ana"}
+PRONUNCIA = {r"\bDg\b": "Dê Gê", r"\blprudenciobelitardod\b": "Prudêncio Belitardo", r"\bastro_ana\b": "Astro Ana", r"\bconquin\.junin\b": "Junin"}
 # etiqueta em inglês na frente da fala do narrador: não é lida em voz alta e segura o ritmo. Sem ela o Charon
 # corria e engolia palavras (dono, ep. 18, 11/12/2026). Testado: fala completa, ritmo ~5% mais calmo.
 GEMINI_ETIQUETA = "[clear diction]"   # "[narrating calmly, unhurried...]" deixou lento demais (ep. 18: 207 s)
